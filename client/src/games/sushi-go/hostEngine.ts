@@ -39,9 +39,11 @@ export class HostEngine {
     for (const p of this.state.players) this.hooks.sendPriv(p.id, privateState(this.state, p));
   }
   private sync() { this.armTimers(); this.broadcast(); }
-  /** The pick clock is always on (simultaneous drafting: one AFK player
-   *  blocks the whole table). It re-arms from pickEndsAt after every
-   *  broadcast; on expiry everyone without a pick gets a random card. */
+  /** The pick clock re-arms from pickEndsAt after every broadcast; on
+   *  expiry everyone without a pick gets a random card. pickSeconds 0
+   *  ("Tự do", design v56) means no clock: pickEndsAt stays null and
+   *  this arm is a no-op — one AFK player can then hold the table, by
+   *  the host's explicit choice. */
   private armTimers() {
     this.clear();
     const s = this.state;
@@ -81,7 +83,7 @@ export class HostEngine {
         if (!player.isHost || s.phase !== 'lobby') return;
         const c = msg.config as Partial<Config> | undefined;
         if (!c) return;
-        if (typeof c.pickSeconds === 'number' && [20, 30, 60].includes(c.pickSeconds)) s.config.pickSeconds = c.pickSeconds as 20 | 30 | 60;
+        if (typeof c.pickSeconds === 'number' && [20, 30, 45, 0].includes(c.pickSeconds)) s.config.pickSeconds = c.pickSeconds as 20 | 30 | 45 | 0;
         if (typeof c.passRightRound2 === 'boolean') s.config.passRightRound2 = c.passRightRound2;
         this.broadcast();
         break;

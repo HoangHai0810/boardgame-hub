@@ -26,11 +26,26 @@ const mk = (hands, tableaus = [], config) => {
   return s;
 };
 
-t('limits 2-5, 3 rounds, pick 20/30/60 default 30', () => {
+t('limits 2-5, 3 rounds, pick 20/30/45/free default 30', () => {
   assert.equal(MIN_PLAYERS, 2); assert.equal(MAX_PLAYERS, 5);
   assert.equal(ROUNDS, 3);
   assert.equal(DEFAULT_CONFIG.pickSeconds, 30);
   assert.equal(DEFAULT_CONFIG.passRightRound2, false);
+});
+
+t('pickSeconds 0 (Tự do, design v56): no pick clock, pickEndsAt stays null', () => {
+  const s = createGame('ABCDE');
+  s.players = [0, 1, 2].map(i => mkPlayer('p' + i, []));
+  s.config.pickSeconds = 0;
+  startGame(s, rng);
+  assert.equal(s.phase, 'playing');
+  assert.equal(s.pickEndsAt, null);
+  // All three pick — the turn resolves by itself (maybeResolve inside
+  // pickCards) and advances — still no clock.
+  const before = s.turnCount;
+  s.players.forEach(p => assert.equal(pickCards(s, p, [p.hand[0].id], false, rng), true));
+  assert.equal(s.turnCount, before + 1);
+  assert.equal(s.pickEndsAt, null);
 });
 
 t('deck is 108 cards with the rulebook counts', () => {

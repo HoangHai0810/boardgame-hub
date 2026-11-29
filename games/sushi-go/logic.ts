@@ -34,7 +34,8 @@ export const PICK_SECONDS_OPTIONS = [20, 30, 60] as const;
 export interface Card { id: string; kind: Kind }
 export interface ChatMsg { fromId: string; fromName: string; text: string; ts: number }
 export interface FeedEvent { ts: number; actorId: string; kind: string; targetId?: string; count?: number }
-export interface Config { pickSeconds: 20 | 30 | 60; passRightRound2: boolean }
+export interface Config { pickSeconds: 20 | 30 | 45 | 0; passRightRound2: boolean }
+/** pickSeconds 0 = "Tự do" (design v56): no pick clock, pickEndsAt stays null. */
 export const DEFAULT_CONFIG: Config = { pickSeconds: 30, passRightRound2: false };
 
 export interface Player {
@@ -152,7 +153,7 @@ export function startRound(s: GameState, rng: () => number = Math.random): void 
   s.picks = {};
   s.turnCount = 1;
   s.phase = 'playing';
-  s.pickEndsAt = Date.now() + s.config.pickSeconds * 1000;
+  s.pickEndsAt = s.config.pickSeconds > 0 ? Date.now() + s.config.pickSeconds * 1000 : null;
   feed(s, '', 'round-start', undefined, s.round);
 }
 
@@ -272,7 +273,7 @@ export function resolvePickPhase(s: GameState, rng: () => number = Math.random):
     return;
   }
   s.turnCount++;
-  s.pickEndsAt = Date.now() + s.config.pickSeconds * 1000;
+  s.pickEndsAt = s.config.pickSeconds > 0 ? Date.now() + s.config.pickSeconds * 1000 : null;
 }
 
 /* ---------- scoring ---------- */
