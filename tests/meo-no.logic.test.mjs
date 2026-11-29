@@ -5,7 +5,7 @@ import {
   playCard, playPair, playNope, passNope, nopePassProgress, canResolveNopeEarly, resolvePendingAction, drawCard, defuse, reinsert,
   reinsertPositions, giveFavorCard, autoTurn, autoResolvePending, advanceTurn,
   publicState, privateState, ekInDeck,
-  MIN_PLAYERS, MAX_PLAYERS, TURN_MS, NOPE_MS,
+  MIN_PLAYERS, MAX_PLAYERS, TURN_MS, NOPE_MS, CAT_VARIANTS,
 } from '../games/meo-no/logic.mjs';
 
 let n = 0;
@@ -18,7 +18,7 @@ const mk = (hands, config) => {
   if (config) s.config = { ...s.config, ...config };
   s.players = hands.map((h, i) => mkPlayer('p' + i, h));
   s.phase = 'playing'; s.turn = 'p0'; s.turnCount = 1;
-  s.deck = [C('d1', 'cat', 'tabby'), C('d2', 'cat', 'black'), C('d3', 'skip')];
+  s.deck = [C('d1', 'cat', 'tacocat'), C('d2', 'cat', 'potato'), C('d3', 'skip')];
   return s;
 };
 
@@ -35,7 +35,27 @@ t('deck is 50 cards before EKs (6 defuse, 4x6 actions, 20 cats)', () => {
   assert.equal(d.filter(c => c.kind === 'nope').length, 4);
   assert.equal(d.filter(c => c.kind === 'attack').length, 4);
   assert.equal(d.filter(c => c.kind === 'cat').length, 20);
-  assert.equal(d.filter(c => c.kind === 'cat' && c.variant === 'tabby').length, 4);
+  assert.equal(d.filter(c => c.kind === 'cat' && c.variant === 'tacocat').length, 4);
+});
+
+t('cat variants are the 5 official names, 4 of each in the deck', () => {
+  assert.deepEqual(CAT_VARIANTS, ['tacocat', 'rainbow', 'cattermelon', 'bikini', 'potato']);
+  const d = buildDeck();
+  for (const v of CAT_VARIANTS) assert.equal(d.filter(c => c.kind === 'cat' && c.variant === v).length, 4, v);
+  assert.equal(d.filter(c => c.kind === 'cat').length, 20);
+});
+
+t('pair-steal matches on the renamed variant only', () => {
+  const s = mk([
+    [C('a1', 'cat', 'cattermelon'), C('a2', 'cat', 'cattermelon'), C('df', 'defuse')],
+    [C('x1', 'skip')],
+  ]);
+  assert.equal(playPair(s, s.players[0], 'a1', 'a2', 'p1'), true);
+  const s2 = mk([
+    [C('a1', 'cat', 'cattermelon'), C('a2', 'cat', 'bikini'), C('df', 'defuse')],
+    [C('x1', 'skip')],
+  ]);
+  assert.equal(playPair(s2, s2.players[0], 'a1', 'a2', 'p1'), false);
 });
 
 t('deal gives 7 each incl 1 defuse; EKs = players-1', () => {
@@ -52,7 +72,7 @@ t('deal gives 7 each incl 1 defuse; EKs = players-1', () => {
 });
 
 t('cat cards and defuse are not playable; nope is not played via playCard', () => {
-  const s = mk([[C('c1', 'cat', 'tabby'), C('df', 'defuse'), C('np', 'nope'), C('sk', 'skip')]]);
+  const s = mk([[C('c1', 'cat', 'tacocat'), C('df', 'defuse'), C('np', 'nope'), C('sk', 'skip')]]);
   assert.equal(playCard(s, s.players[0], 'c1'), false);
   assert.equal(playCard(s, s.players[0], 'df'), false);
   assert.equal(playCard(s, s.players[0], 'np'), false);
@@ -60,7 +80,7 @@ t('cat cards and defuse are not playable; nope is not played via playCard', () =
 });
 
 t('skip ends the turn without drawing (nope off)', () => {
-  const s = mk([[C('sk', 'skip'), C('c1', 'cat', 'tabby')]], { nopeEnabled: false });
+  const s = mk([[C('sk', 'skip'), C('c1', 'cat', 'tacocat')]], { nopeEnabled: false });
   assert.equal(playCard(s, s.players[0], 'sk'), true);
   assert.equal(s.turn, 'p0'); // only 1 player in mk() — advanceTurn wraps to self
   assert.equal(s.deck.length, 3); // nothing drawn
@@ -80,8 +100,8 @@ t('skip with attack debt cancels one owed draw', () => {
 t('attack gives the next player a debt of 2 and passes the turn', () => {
   const s = mk([
     [C('a1', 'attack')],
-    [C('c1', 'cat', 'tabby')],
-    [C('c2', 'cat', 'black')],
+    [C('c1', 'cat', 'tacocat')],
+    [C('c2', 'cat', 'potato')],
   ], { nopeEnabled: false });
   assert.equal(playCard(s, s.players[0], 'a1'), true);
   assert.equal(s.turn, 'p1');
@@ -92,7 +112,7 @@ t('attack answers attack: debt stacks to 4 and passes on', () => {
   const s = mk([
     [C('a1', 'attack')],
     [C('a2', 'attack')],
-    [C('c1', 'cat', 'tabby')],
+    [C('c1', 'cat', 'tacocat')],
   ], { nopeEnabled: false });
   s.turn = 'p0'; s.debt = 2; // p0 was attacked, answers with attack
   assert.equal(playCard(s, s.players[0], 'a1'), true);
@@ -102,8 +122,8 @@ t('attack answers attack: debt stacks to 4 and passes on', () => {
 
 t('drawing twice clears a debt of 2, then the turn passes', () => {
   const s = mk([
-    [C('c1', 'cat', 'tabby')],
-    [C('c2', 'cat', 'black')],
+    [C('c1', 'cat', 'tacocat')],
+    [C('c2', 'cat', 'potato')],
   ]);
   s.debt = 2;
   drawCard(s, s.players[0], rng);
@@ -135,7 +155,7 @@ t('peek shows the top 3 privately, leftmost is drawn first', () => {
 t('favor: target hands over a card of their choice', () => {
   const s = mk([
     [C('fv', 'favor')],
-    [C('c1', 'cat', 'tabby'), C('c2', 'cat', 'black')],
+    [C('c1', 'cat', 'tacocat'), C('c2', 'cat', 'potato')],
   ], { nopeEnabled: false });
   assert.equal(playCard(s, s.players[0], 'fv', 'p1'), true);
   assert.deepEqual(s.pendingFavor, { fromId: 'p0', targetId: 'p1' });
@@ -148,7 +168,7 @@ t('favor: target hands over a card of their choice', () => {
 t('favor to self or a dead player is rejected', () => {
   const s = mk([
     [C('fv', 'favor')],
-    [C('c1', 'cat', 'tabby')],
+    [C('c1', 'cat', 'tacocat')],
   ], { nopeEnabled: false });
   assert.equal(playCard(s, s.players[0], 'fv', 'p0'), false);
   s.players[1].alive = false;
@@ -198,8 +218,8 @@ t('nope: a single unanswered nope blocks the action', () => {
 t('nope: early resolve when nobody holds a Nope', () => {
   const s = mk([
     [C('sk', 'skip')],
-    [C('c1', 'cat', 'tabby')],
-    [C('c2', 'cat', 'black')],
+    [C('c1', 'cat', 'tacocat')],
+    [C('c2', 'cat', 'potato')],
   ]);
   playCard(s, s.players[0], 'sk');
   assert.equal(canResolveNopeEarly(s), true);
@@ -212,7 +232,7 @@ t('nope: pass ends the window early once every Nope-holder passes', () => {
   const s = mk([
     [C('sk', 'skip')],
     [C('np', 'nope')],
-    [C('c2', 'cat', 'black')],
+    [C('c2', 'cat', 'potato')],
   ]);
   playCard(s, s.players[0], 'sk');
   assert.equal(canResolveNopeEarly(s), false);
@@ -271,7 +291,7 @@ t('nope disabled: actions resolve at once', () => {
 
 t('drawing an EK with a defuse opens the defuse flow', () => {
   const s = mk([[C('df', 'defuse')]]);
-  s.deck = [C('c9', 'cat', 'white'), { id: 'ek-0', kind: 'exploding' }];
+  s.deck = [C('c9', 'cat', 'rainbow'), { id: 'ek-0', kind: 'exploding' }];
   const drawn = drawCard(s, s.players[0], rng);
   assert.equal(drawn?.kind, 'exploding');
   assert.deepEqual(s.pendingExplode, { playerId: 'p0', hasDefuse: true });
@@ -281,7 +301,7 @@ t('drawing an EK with a defuse opens the defuse flow', () => {
 
 t('defuse + reinsert at the top: the next player draws the EK', () => {
   const s = mk([[C('df', 'defuse')]]);
-  s.deck = [C('c9', 'cat', 'white'), { id: 'ek-0', kind: 'exploding' }];
+  s.deck = [C('c9', 'cat', 'rainbow'), { id: 'ek-0', kind: 'exploding' }];
   drawCard(s, s.players[0], rng);
   assert.equal(defuse(s, s.players[0]), true);
   assert.equal(s.pendingReinsert, 'p0');
@@ -295,17 +315,17 @@ t('defuse + reinsert at the top: the next player draws the EK', () => {
 
 t('reinsert positions for a 17-card deck are 1/2/3/9/18', () => {
   const s = mk([[]]);
-  s.deck = Array.from({ length: 17 }, (_, i) => C('d' + i, 'cat', 'tabby'));
+  s.deck = Array.from({ length: 17 }, (_, i) => C('d' + i, 'cat', 'tacocat'));
   assert.deepEqual(reinsertPositions(s).map(o => o.pos), [1, 2, 3, 9, 18]);
 });
 
 t('drawing an EK without a defuse eliminates at once', () => {
   const s = mk([
-    [C('c1', 'cat', 'tabby')],
-    [C('c2', 'cat', 'black')],
-    [C('c3', 'cat', 'white')],
+    [C('c1', 'cat', 'tacocat')],
+    [C('c2', 'cat', 'potato')],
+    [C('c3', 'cat', 'rainbow')],
   ]);
-  s.deck = [C('c9', 'cat', 'white'), { id: 'ek-0', kind: 'exploding' }];
+  s.deck = [C('c9', 'cat', 'rainbow'), { id: 'ek-0', kind: 'exploding' }];
   drawCard(s, s.players[0], rng);
   assert.equal(s.players[0].alive, false);
   assert.equal(s.players[0].explodedTurn, 1);
@@ -316,8 +336,8 @@ t('drawing an EK without a defuse eliminates at once', () => {
 
 t('last player standing wins; wins increment', () => {
   const s = mk([
-    [C('c1', 'cat', 'tabby')],
-    [C('c2', 'cat', 'black')],
+    [C('c1', 'cat', 'tacocat')],
+    [C('c2', 'cat', 'potato')],
   ]);
   s.deck = [{ id: 'ek-0', kind: 'exploding' }];
   drawCard(s, s.players[0], rng);
@@ -328,7 +348,7 @@ t('last player standing wins; wins increment', () => {
 
 t('autoTurn defuses and reinserts mid-deck by default', () => {
   const s = mk([[C('df', 'defuse')]]);
-  s.deck = [C('c9', 'cat', 'white'), C('c8', 'cat', 'black'), { id: 'ek-0', kind: 'exploding' }];
+  s.deck = [C('c9', 'cat', 'rainbow'), C('c8', 'cat', 'potato'), { id: 'ek-0', kind: 'exploding' }];
   drawCard(s, s.players[0], rng);
   autoTurn(s, rng);
   assert.equal(s.pendingExplode, null);
@@ -339,7 +359,7 @@ t('autoTurn defuses and reinserts mid-deck by default', () => {
 t('autoResolvePending gives a random card for a forgotten favor', () => {
   const s = mk([
     [C('fv', 'favor')],
-    [C('c1', 'cat', 'tabby'), C('c2', 'cat', 'black')],
+    [C('c1', 'cat', 'tacocat'), C('c2', 'cat', 'potato')],
   ], { nopeEnabled: false });
   playCard(s, s.players[0], 'fv', 'p1');
   autoResolvePending(s, () => 0);
@@ -350,8 +370,8 @@ t('autoResolvePending gives a random card for a forgotten favor', () => {
 
 t('publicState hides hands and other players counts when showCounts is off', () => {
   const s = mk([
-    [C('c1', 'cat', 'tabby'), C('c2', 'cat', 'black')],
-    [C('c3', 'cat', 'white')],
+    [C('c1', 'cat', 'tacocat'), C('c2', 'cat', 'potato')],
+    [C('c3', 'cat', 'rainbow')],
   ], { showCounts: false });
   const pub = publicState(s);
   assert.equal(pub.players[0].handCount, null);
@@ -363,9 +383,9 @@ t('publicState hides hands and other players counts when showCounts is off', () 
 
 t('dead players are skipped in turn order', () => {
   const s = mk([
-    [C('c1', 'cat', 'tabby')],
-    [C('c2', 'cat', 'black')],
-    [C('c3', 'cat', 'white')],
+    [C('c1', 'cat', 'tacocat')],
+    [C('c2', 'cat', 'potato')],
+    [C('c3', 'cat', 'rainbow')],
   ]);
   s.players[1].alive = false;
   advanceTurn(s);
@@ -377,7 +397,7 @@ console.log(`\n== ${n} meo-no logic tests, exit ${process.exitCode ? 'FAIL' : 'P
 t('pair: two matching cats steal one random card from the target', () => {
   const stolen = C('x1', 'skip');
   const s = mk([
-    [C('a1', 'cat', 'tabby'), C('a2', 'cat', 'tabby'), C('df', 'defuse')],
+    [C('a1', 'cat', 'tacocat'), C('a2', 'cat', 'tacocat'), C('df', 'defuse')],
     [stolen, C('y2', 'peek')],
   ]);
   assert.equal(playPair(s, s.players[0], 'a1', 'a2', 'p1', () => 0), true);
@@ -392,7 +412,7 @@ t('pair: two matching cats steal one random card from the target', () => {
 
 t('pair: mismatched variants, same card twice, non-cats rejected', () => {
   const s = mk([
-    [C('a1', 'cat', 'tabby'), C('a2', 'cat', 'black'), C('sk', 'skip'), C('sk2', 'skip')],
+    [C('a1', 'cat', 'tacocat'), C('a2', 'cat', 'potato'), C('sk', 'skip'), C('sk2', 'skip')],
     [C('x1', 'skip')],
   ]);
   assert.equal(playPair(s, s.players[0], 'a1', 'a2', 'p1'), false);
@@ -404,7 +424,7 @@ t('pair: mismatched variants, same card twice, non-cats rejected', () => {
 
 t('pair: self-target, empty-handed target, wrong turn rejected', () => {
   const s = mk([
-    [C('a1', 'cat', 'tabby'), C('a2', 'cat', 'tabby')],
+    [C('a1', 'cat', 'tacocat'), C('a2', 'cat', 'tacocat')],
     [C('x1', 'skip')],
     [],
   ]);
@@ -460,9 +480,9 @@ t('favor to an empty-handed target is rejected — the card stays (L14)', () => 
 
 t('eliminate crowns the connected survivor, never a disconnected player (H1/H4)', () => {
   const s = mk([
-    [C('c1', 'cat', 'tabby')],
-    [C('c2', 'cat', 'black')],
-    [C('c3', 'cat', 'white')],
+    [C('c1', 'cat', 'tacocat')],
+    [C('c2', 'cat', 'potato')],
+    [C('c3', 'cat', 'rainbow')],
   ]);
   s.players[1].connected = false; // Mít left but is still "alive"
   s.deck = [{ id: 'ek-0', kind: 'exploding' }];
@@ -474,10 +494,10 @@ t('eliminate crowns the connected survivor, never a disconnected player (H1/H4)'
 
 t('advanceTurn passes from the departed seat, not back to player #1 (H2)', () => {
   const s = mk([
-    [C('c1', 'cat', 'tabby')],
-    [C('c2', 'cat', 'black')],
-    [C('c3', 'cat', 'white')],
-    [C('c4', 'cat', 'tabby')],
+    [C('c1', 'cat', 'tacocat')],
+    [C('c2', 'cat', 'potato')],
+    [C('c3', 'cat', 'rainbow')],
+    [C('c4', 'cat', 'tacocat')],
   ]);
   s.turn = 'p1';
   s.players[1].connected = false; // Mít's seat is empty

@@ -1,0 +1,184 @@
+LOBBY1P below-800 elements: {
+ "scrollH": 810,
+ "over": [
+  {
+   "tag": "DIV",
+   "cls": "",
+   "txt": "@keyframes ll-fly-to-pile { 0% { transform: translateY(84px)",
+   "top": 0,
+   "bottom": 810,
+   "display": "block",
+   "position": "static",
+   "overflow": "visible",
+   "visible": "visible"
+  },
+  {
+   "tag": "DIV",
+   "cls": "min-h-dvh text-[#FFFBEF] transition-colors duration-1000 lg:flex lg:flex-col",
+   "txt": "@keyframes ll-fly-to-pile { 0% { transform: translateY(84px)",
+   "top": 0,
+   "bottom": 810,
+   "display": "flex",
+   "position": "static",
+   "overflow": "visible",
+   "visible": "visible"
+  },
+  {
+   "tag": "DIV",
+   "cls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3 lg:flex-1 lg:flex lg:flex-col lg:w-full lg:min-h-0",
+   "txt": "💌 Love Letter?VIENEN‹💌 Love Letter · Phòng chờChờ chủ phòn",
+   "top": 0,
+   "bottom": 810,
+   "display": "flex",
+   "position": "static",
+   "overflow": "visible",
+   "visible": "visible"
+  }
+ ],
+ "count": 3
+}
+LOBBY1P gap probe: {
+ "playersBottom": 810,
+ "stripTop": 712,
+ "samples": [
+  {
+   "y": 100,
+   "tag": "DIV",
+   "cls": "flex items-center gap-3 mb-1",
+   "bg": "rgba(0, 0, 0, 0)",
+   "txt": "‹💌 Love Letter · Phòng c"
+  },
+  {
+   "y": 140,
+   "tag": "DIV",
+   "cls": "hidden lg:flex flex-col items-center justify-center rounded-",
+   "bg": "rgb(61, 18, 48)",
+   "txt": "PHÒNG 56QKKLove LetterĐưa"
+  },
+  {
+   "y": 180,
+   "tag": "DIV",
+   "cls": "hidden lg:flex flex-col items-center justify-center rounded-",
+   "bg": "rgb(61, 18, 48)",
+   "txt": "PHÒNG 56QKKLove LetterĐưa"
+  },
+  {
+   "y": 220,
+   "tag": "DIV",
+   "cls": "hidden lg:flex flex-col items-center justify-center rounded-",
+   "bg": "rgb(61, 18, 48)",
+   "txt": "PHÒNG 56QKKLove LetterĐưa"
+  },
+  {
+   "y": 260,
+   "tag": "DIV",
+   "cls": "hidden lg:flex flex-col items-center justify-center rounded-",
+   "bg": "rgb(61, 18, 48)",
+   "txt": "PHÒNG 56QKKLove LetterĐưa"
+  },
+  {
+   "y": 300,
+   "tag": "DIV",
+   "cls": "hidden lg:flex flex-col items-center justify-center rounded-",
+   "bg": "rgb(61, 18, 48)",
+   "txt": "PHÒNG 56QKKLove LetterĐưa"
+  },
+  {
+   "y": 340,
+   "tag": "DIV",
+   "cls": "hidden lg:flex flex-col items-center justify-center rounded-",
+   "bg": "rgb(61, 18, 48)",
+   "txt": "PHÒNG 56QKKLove LetterĐưa"
+  },
+  {
+   "y": 380,
+   "tag": "DIV",
+   "cls": "hidden lg:flex flex-col items-center justify-center rounded-",
+   "bg": "rgb(61, 18, 48)",
+   "txt": "PHÒNG 56QKKLove LetterĐưa"
+  },
+  {
+   "y": 420,
+   "tag": "H3",
+   "cls": "disp font-extrabold text-xl",
+   "bg": "rgba(0, 0, 0, 0)",
+   "txt": "Cài đặt ván"
+  },
+  {
+   "y": 460,
+   "tag": "DIV",
+   "cls": "disp font-extrabold text-sm mb-1",
+   "bg": "rgba(0, 0, 0, 0)",
+   "txt": "Mỗi lượt"
+  },
+  {
+   "y": 500,
+   "tag": "BUTTON",
+   "cls": "flex-1 px-1 py-2 min-h-[44px] rounded-full border-2 font-ext",
+   "bg": "rgb(255, 255, 255)",
+   "txt": "90s"
+  },
+  {
+   "y": 540,
+   "tag": "BUTTON",
+   "cls": "w-full flex items-center gap-2 text-left",
+   "bg": "rgba(0, 0, 0, 0)",
+   "txt": "⚡ Ván nhanhchỉ cần 3 ❤"
+  },
+  {
+   "y": 580,
+   "tag": "DIV",
+   "cls": "mt-2 space-y-3",
+   "bg": "rgba(0, 0, 0, 0)",
+   "txt": "Mỗi lượt30s60s90s⚡ Ván nh"
+  },
+  {
+   "y": 620,
+   "tag": "BUTTON",
+   "cls": "disp px-5 py-3 rounded-2xl font-extrabold hard push disabled",
+   "bg": "rgb(245, 176, 46)",
+   "txt": "▶ Bắt đầu ván"
+  },
+  {
+   "y": 660,
+   "tag": "BUTTON",
+   "cls": "disp px-5 py-3 rounded-2xl font-extrabold hard push disabled",
+   "bg": "rgb(245, 176, 46)",
+   "txt": "▶ Bắt đầu ván"
+  },
+  {
+   "y": 700,
+   "tag": "DIV",
+   "cls": "rounded-[24px] border-[3px] border-[#2B2016] p-3 mt-2 lg:mt-",
+   "bg": "rgb(61, 18, 48)",
+   "txt": "Cài đặt vánMỗi lượt30s60s"
+  },
+  {
+   "y": 740,
+   "tag": "IMG",
+   "cls": "relative w-full flex-1 min-h-0 object-cover",
+   "bg": "rgba(0, 0, 0, 0)",
+   "txt": ""
+  },
+  {
+   "y": 780,
+   "tag": "SPAN",
+   "cls": "rotate-[2deg] -translate-y-1",
+   "bg": "rgba(0, 0, 0, 0)",
+   "txt": "5"
+  }
+ ]
+}
+LOBBY 1P buttons: ["","","","?","VI","EN","EN","‹","🔗 Chép link","🤖 Thêm bot","🚪 Rời phòng","30s","60s","90s","⚡ Ván nhanhchỉ cần 3 ❤","▶ Bắt đầu ván"]
+LOBBY 3P buttons: ["","","","?","VI","EN","EN","‹","🔗 Chép link","🤖 Thêm bot","🚪 Rời phòng","30s","60s","90s","⚡ Ván nhanhchỉ cần 3 ❤","▶ Bắt đầu ván"]
+start btn count: 1 disabled: false
+after start: "💌 Love Letter ? VI EN ← Sảnh game Bot An 🤖 🃏 1 · ❤ 0 1 Bot Bình 🤖 🃏 2 · ❤ 0 — Lượt của Bot Bình 🕐 59s Vòng 1 Hết giờ: tự đánh 1 lá 💌 Chồng bài rút · 15 📜 Bot An đánh Guard — đoán Bot Bình giữ Handmaid — sai! Bài của bạn · 1 lá ❤ 0 / 5 7 KING Đổi bài trên tay với 1 người khác. Bài bạn đã đánh"
+PICKER open: {"scrollH":800,"txt":"💌 Love Letter ? VI EN ← Sảnh game Bot An 🤖 🃏 1 · ❤ 0 1 Bot Bình 🤖 🃏 1 · ❤ 0 🛡️ ĐƯỢC BẢO VỆ 4 Lượt của bạn! 🕐 59s Vòng 1 Hết giờ: tự đánh 1 lá 💌 Chồng bài rút · 14 📜 VA đánh Guard Bài của bạn "}
+after turn 1: {"scrollH":800,"txt":"💌 Love Letter ? VI EN ← Sảnh game Bot An 🤖 🃏 1 · ❤ 0 1 Bot Bình 🤖 🃏 1 · ❤ 0 🛡️ ĐƯỢC BẢO VỆ 4 Lượt của bạn! 🕐 58s Vòng 1 Hết giờ: tự đánh 1 lá 💌 Chồng bài rút · 14 📜 VA đánh Guard Bài của bạn · 1 lá ❤ 0 / 5 7 KING Đổi bài trên tay với 1 người"}
+PICKER open: {"scrollH":800,"txt":"💌 Love Letter ? VI EN ← Sảnh game Bot An 🤖 🃏 1 · ❤ 0 1 Bot Bình 🤖 🃏 1 · ❤ 0 🛡️ ĐƯỢC BẢO VỆ 4 Lượt của bạn! 🕐 51s Vòng 1 Hết giờ: tự đánh 1 lá 💌 Chồng bài rút · 14 📜 VA đánh Guard Bài của bạn "}
+after turn 2: {"scrollH":800,"txt":"💌 Love Letter ? VI EN ← Sảnh game Bot An 🤖 🃏 1 · ❤ 0 1 Bot Bình 🤖 🃏 1 · ❤ 0 🛡️ ĐƯỢC BẢO VỆ 4 Lượt của bạn! 🕐 50s Vòng 1 Hết giờ: tự đánh 1 lá 💌 Chồng bài rút · 14 📜 VA đánh Guard Bài của bạn · 1 lá ❤ 0 / 5 7 KING Đổi bài trên tay với 1 người"}
+PICKER open: {"scrollH":800,"txt":"💌 Love Letter ? VI EN ← Sảnh game Bot An 🤖 🃏 1 · ❤ 0 1 Bot Bình 🤖 🃏 1 · ❤ 0 🛡️ ĐƯỢC BẢO VỆ 4 Lượt của bạn! 🕐 43s Vòng 1 Hết giờ: tự đánh 1 lá 💌 Chồng bài rút · 14 📜 VA đánh Guard Bài của bạn "}
+after turn 3: {"scrollH":800,"txt":"💌 Love Letter ? VI EN ← Sảnh game Bot An 🤖 🃏 1 · ❤ 0 1 Bot Bình 🤖 🃏 1 · ❤ 0 🛡️ ĐƯỢC BẢO VỆ 4 Lượt của bạn! 🕐 42s Vòng 1 Hết giờ: tự đánh 1 lá 💌 Chồng bài rút · 14 📜 VA đánh Guard Bài của bạn · 1 lá ❤ 0 / 5 7 KING Đổi bài trên tay với 1 người"}
+turns played: 3 pickerSeen: true
+final table: {"scrollH":800,"txt":"💌 Love Letter ? VI EN ← Sảnh game Bot An 🤖 🃏 1 · ❤ 0 1 Bot Bình 🤖 🃏 1 · ❤ 0 🛡️ ĐƯỢC BẢO VỆ 4 Lượt của bạn! 🕐 41s Vòng 1 Hết giờ: tự đánh 1 lá 💌 Chồng bài rút · 14 📜 VA đánh Guard Bài của bạn · 1 lá ❤ 0 / 5 7 KING Đổi bài trên tay với 1 người khác. Bài bạn đã đánh: 1 💬 Chat Chưa có tin nhắn"}
+DONE2

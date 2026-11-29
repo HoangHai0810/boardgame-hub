@@ -1,0 +1,333 @@
+broker on 9043
+== LAPTOP LOBBY 1P ==
+  viewport 1280x800 scrollH=801 overflowY=1 overflowX=0 innerBottom=800
+  deepest overall: bottom=801 <SPAN "rotate-[-14deg] translate-y-2" txt="0">
+  right-col panels (bg dark-plum / player text, right half):
+    top=136 bottom=711 h=575 bg=rgba(0, 0, 0, 0) cls="order-1 lg:order-2 min-w-0 lg:flex lg:flex-col lg:min-h-0" txt="MÃ PHÒNGH7VKY🔗 Chép linkNgười chơi 1/6 · cần ít nhất 2🤖 Th"
+    top=217 bottom=711 h=495 bg=rgb(61, 18, 48) cls="rounded-[24px] border-[3px] border-[#2B2016] p-3 mt-2 hard text-[#FFFBEF] lg:flex-1 lg:flex lg:flex-col" txt="Người chơi 1/6 · cần ít nhất 2🤖 Thêm botVA (Bạn)👑 Chủ phòn"
+  bottom imgs (bottom in [vh-200, vh+50]):
+    src=spy.svg top=726 bottom=794 left=442 53x68
+    src=ll-guard.svg top=723 bottom=789 left=481 51x67
+    src=ll-priest.svg top=720 bottom=785 left=521 48x65
+    src=ll-baron.svg top=718 bottom=782 left=560 45x63
+    src=ll-handmaid.svg top=717 bottom=779 left=600 42x61
+    src=ll-prince.svg top=717 bottom=779 left=638 42x61
+    src=ll-chancellor.svg top=718 bottom=782 left=675 45x63
+    src=ll-king.svg top=720 bottom=785 left=711 48x65
+    src=ll-countess.svg top=723 bottom=789 left=748 51x67
+    src=ll-princess.svg top=726 bottom=794 left=785 53x68
+  rotated els in right half lower area (fan candidates): 12
+    <SPAN cls="rotate-[-10deg] translate-y-1" top=632 bottom=704 left=935 txt="💌">
+    <SPAN cls="absolute inset-x-[7px] top-1/2 -translate-y-1/2 h-[46%] bg-white/90 rounded-[50%] rotate-[-24deg]" top=649 bottom=687 left=945 txt="">
+    <SPAN cls="rotate-[-3deg] -translate-y-0.5" top=628 bottom=696 left=972 txt="💌">
+    <SPAN cls="absolute inset-x-[7px] top-1/2 -translate-y-1/2 h-[46%] bg-white/90 rounded-[50%] rotate-[-24deg]" top=644 bottom=680 left=979 txt="">
+    <SPAN cls="rotate-[3deg] -translate-y-0.5" top=628 bottom=696 left=1006 txt="💌">
+    <SPAN cls="absolute inset-x-[7px] top-1/2 -translate-y-1/2 h-[46%] bg-white/90 rounded-[50%] rotate-[-24deg]" top=644 bottom=680 left=1014 txt="">
+    <SPAN cls="rotate-[10deg] translate-y-1" top=632 bottom=704 left=1037 txt="💌">
+    <SPAN cls="absolute inset-x-[7px] top-1/2 -translate-y-1/2 h-[46%] bg-white/90 rounded-[50%] rotate-[-24deg]" top=651 bottom=685 left=1049 txt="">
+    <SPAN cls="rotate-[5deg] -translate-y-0.5" top=715 bottom=788 left=671 txt="6">
+    <SPAN cls="rotate-[8deg]" top=716 bottom=791 left=707 txt="7">
+    <SPAN cls="rotate-[11deg] translate-y-1" top=719 bottom=796 left=744 txt="8">
+    <SPAN cls="rotate-[14deg] translate-y-2" top=722 bottom=801 left=780 txt="9">
+  right-col (x=998) bg profile:
+    y 60-130 DIV bg=rgba(0, 0, 0, 0) txt="💌 Love Letter?VIENEN‹💌 Lov"
+    y 140-200 DIV bg=rgb(61, 18, 48) txt="MÃ PHÒNGH7VKY🔗 Chép link"
+    y 210-210 DIV bg=rgba(0, 0, 0, 0) txt="MÃ PHÒNGH7VKY🔗 Chép linkNgư"
+    y 220-220 DIV bg=rgb(61, 18, 48) txt="Người chơi 1/6 · cần ít nhất"
+    y 230-230 DIV bg=rgba(0, 0, 0, 0) txt="Người chơi 1/6 · cần ít nhất"
+    y 240-250 SPAN bg=rgba(0, 0, 0, 0) txt="1/6 · cần ít nhất 2"
+    y 260-260 H3 bg=rgba(0, 0, 0, 0) txt="Người chơi 1/6 · cần ít nhất"
+    y 270-270 DIV bg=rgb(61, 18, 48) txt="Người chơi 1/6 · cần ít nhất"
+    y 280-280 DIV bg=rgb(43, 32, 22) txt="VA (Bạn)👑 Chủ phòng"
+    y 290-300 SPAN bg=rgba(0, 0, 0, 0) txt="VA (Bạn)"
+    y 310-310 DIV bg=rgb(43, 32, 22) txt="VA (Bạn)👑 Chủ phòng"
+    y 320-320 DIV bg=rgb(61, 18, 48) txt="Người chơi 1/6 · cần ít nhất"
+    y 330-330 DIV bg=rgba(42, 10, 30, 0.6) txt="Luật cho 1 ngườiThắng 3 tim2"
+    y 340-360 DIV bg=rgba(0, 0, 0, 0) txt="Luật cho 1 người"
+    y 370-380 SPAN bg=rgba(0, 0, 0, 0) txt="21 lá"
+    y 390-390 DIV bg=rgba(42, 10, 30, 0.6) txt="Luật cho 1 ngườiThắng 3 tim2"
+    y 400-400 DIV bg=rgb(61, 18, 48) txt="Người chơi 1/6 · cần ít nhất"
+    y 410-450 BUTTON bg=rgb(255, 251, 239) txt="🚪 Rời phòng"
+    y 460-610 DIV bg=rgb(61, 18, 48) txt="Người chơi 1/6 · cần ít nhất"
+    y 620-620 DIV bg=rgba(0, 0, 0, 0) txt="💌💌💌💌"
+    y 630-640 SPAN bg=rgb(214, 58, 107) txt="💌"
+    y 650-670 SPAN bg=rgba(0, 0, 0, 0) txt="💌"
+    y 680-690 SPAN bg=rgb(214, 58, 107) txt="💌"
+    y 700-710 DIV bg=rgb(61, 18, 48) txt="Người chơi 1/6 · cần ít nhất"
+    y 720-790 DIV bg=rgba(0, 0, 0, 0) txt="0123456789"
+  left-col (x=320) bg profile:
+    y 60-60 DIV bg=rgba(0, 0, 0, 0) txt="💌 Love Letter?VIENEN‹💌 Lov"
+    y 70-90 H2 bg=rgba(0, 0, 0, 0) txt="💌 Love Letter · Phòng chờ"
+    y 100-100 DIV bg=rgba(0, 0, 0, 0) txt="💌 Love Letter · Phòng chờCh"
+    y 110-120 P bg=rgba(0, 0, 0, 0) txt="Chờ chủ phòng…"
+    y 130-130 DIV bg=rgba(0, 0, 0, 0) txt="‹💌 Love Letter · Phòng chờC"
+    y 140-220 DIV bg=rgb(61, 18, 48) txt="PHÒNG H7VKYLove LetterĐưa bứ"
+    y 230-240 P bg=rgba(0, 0, 0, 0) txt="Đưa bức thư đến tay Công chú"
+    y 250-250 DIV bg=rgba(0, 0, 0, 0) txt="1Guard2Priest9Princess7King"
+    y 260-370 IMG bg=rgba(0, 0, 0, 0) txt=""
+    y 380-390 SPAN bg=rgba(0, 0, 0, 0) txt="Guard"
+    y 400-400 SPAN bg=rgb(37, 99, 235) txt="1Guard"
+    y 410-420 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 430-440 H3 bg=rgba(0, 0, 0, 0) txt="Cài đặt ván"
+    y 450-450 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 460-490 DIV bg=rgba(0, 0, 0, 0) txt="Mỗi lượt"
+    y 500-500 BUTTON bg=rgb(255, 255, 255) txt="30s"
+    y 510-530 DIV bg=rgba(0, 0, 0, 0) txt="30s60s90s"
+    y 540-570 BUTTON bg=rgba(0, 0, 0, 0) txt="⚡ Ván nhanhchỉ cần 3 ❤"
+    y 580-580 DIV bg=rgba(0, 0, 0, 0) txt="Mỗi lượt30s60s90s⚡ Ván nhanh"
+    y 590-600 P bg=rgba(0, 0, 0, 0) txt="Cần 3 ❤"
+    y 610-610 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 620-660 BUTTON bg=rgb(245, 176, 46) txt="▶ Bắt đầu ván"
+    y 670-670 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 680-690 P bg=rgba(0, 0, 0, 0) txt="Cần ít nhất 2 người để bắt đ"
+    y 700-710 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 720-790 DIV bg=rgba(0, 0, 0, 0) txt="0123456789"
+== LAPTOP LOBBY 3P ==
+  viewport 1280x800 scrollH=800 overflowY=0 overflowX=0 innerBottom=800
+  deepest overall: bottom=800 <DIV "" txt="@keyframes ll-fly-to-pile { 0%">
+  right-col panels (bg dark-plum / player text, right half):
+    top=136 bottom=699 h=563 bg=rgba(0, 0, 0, 0) cls="order-1 lg:order-2 min-w-0 lg:flex lg:flex-col lg:min-h-0" txt="MÃ PHÒNGH7VKY🔗 Chép linkNgười chơi 3/6 · cần ít nhất 2🤖 Th"
+    top=217 bottom=699 h=483 bg=rgb(61, 18, 48) cls="rounded-[24px] border-[3px] border-[#2B2016] p-3 mt-2 hard text-[#FFFBEF] lg:flex-1 lg:flex lg:flex-col" txt="Người chơi 3/6 · cần ít nhất 2🤖 Thêm botVA (Bạn)👑 Chủ phòn"
+    top=275 bottom=403 h=128 bg=rgba(0, 0, 0, 0) cls="flex flex-col gap-1 mt-2" txt="VA (Bạn)👑 Chủ phòngBot An🤖 BOT✖ Bỏ botBot Bình🤖 BOT✖ Bỏ b"
+  bottom imgs (bottom in [vh-200, vh+50]):
+    src=spy.svg top=714 bottom=782 left=442 53x68
+    src=ll-guard.svg top=711 bottom=777 left=481 51x67
+    src=ll-priest.svg top=708 bottom=773 left=521 48x65
+    src=ll-baron.svg top=706 bottom=770 left=560 45x63
+    src=ll-handmaid.svg top=705 bottom=767 left=600 42x61
+    src=ll-prince.svg top=705 bottom=767 left=638 42x61
+    src=ll-chancellor.svg top=706 bottom=770 left=675 45x63
+    src=ll-king.svg top=708 bottom=773 left=711 48x65
+    src=ll-countess.svg top=711 bottom=777 left=748 51x67
+    src=ll-princess.svg top=714 bottom=782 left=785 53x68
+  rotated els in right half lower area (fan candidates): 12
+    <SPAN cls="rotate-[-10deg] translate-y-1" top=620 bottom=692 left=935 txt="💌">
+    <SPAN cls="absolute inset-x-[7px] top-1/2 -translate-y-1/2 h-[46%] bg-white/90 rounded-[50%] rotate-[-24deg]" top=637 bottom=675 left=945 txt="">
+    <SPAN cls="rotate-[-3deg] -translate-y-0.5" top=616 bottom=684 left=972 txt="💌">
+    <SPAN cls="absolute inset-x-[7px] top-1/2 -translate-y-1/2 h-[46%] bg-white/90 rounded-[50%] rotate-[-24deg]" top=632 bottom=668 left=979 txt="">
+    <SPAN cls="rotate-[3deg] -translate-y-0.5" top=616 bottom=684 left=1006 txt="💌">
+    <SPAN cls="absolute inset-x-[7px] top-1/2 -translate-y-1/2 h-[46%] bg-white/90 rounded-[50%] rotate-[-24deg]" top=632 bottom=668 left=1014 txt="">
+    <SPAN cls="rotate-[10deg] translate-y-1" top=620 bottom=692 left=1037 txt="💌">
+    <SPAN cls="absolute inset-x-[7px] top-1/2 -translate-y-1/2 h-[46%] bg-white/90 rounded-[50%] rotate-[-24deg]" top=639 bottom=673 left=1049 txt="">
+    <SPAN cls="rotate-[5deg] -translate-y-0.5" top=703 bottom=776 left=671 txt="6">
+    <SPAN cls="rotate-[8deg]" top=704 bottom=779 left=707 txt="7">
+    <SPAN cls="rotate-[11deg] translate-y-1" top=707 bottom=784 left=744 txt="8">
+    <SPAN cls="rotate-[14deg] translate-y-2" top=710 bottom=789 left=780 txt="9">
+  right-col (x=998) bg profile:
+    y 60-130 DIV bg=rgba(0, 0, 0, 0) txt="💌 Love Letter?VIENEN‹💌 Lov"
+    y 140-200 DIV bg=rgb(61, 18, 48) txt="MÃ PHÒNGH7VKY🔗 Chép link"
+    y 210-210 DIV bg=rgba(0, 0, 0, 0) txt="MÃ PHÒNGH7VKY🔗 Chép linkNgư"
+    y 220-220 DIV bg=rgb(61, 18, 48) txt="Người chơi 3/6 · cần ít nhất"
+    y 230-230 DIV bg=rgba(0, 0, 0, 0) txt="Người chơi 3/6 · cần ít nhất"
+    y 240-250 SPAN bg=rgba(0, 0, 0, 0) txt="3/6 · cần ít nhất 2"
+    y 260-260 H3 bg=rgba(0, 0, 0, 0) txt="Người chơi 3/6 · cần ít nhất"
+    y 270-270 DIV bg=rgb(61, 18, 48) txt="Người chơi 3/6 · cần ít nhất"
+    y 280-280 DIV bg=rgb(43, 32, 22) txt="VA (Bạn)👑 Chủ phòng"
+    y 290-300 SPAN bg=rgba(0, 0, 0, 0) txt="VA (Bạn)"
+    y 310-310 DIV bg=rgb(43, 32, 22) txt="VA (Bạn)👑 Chủ phòng"
+    y 320-320 DIV bg=rgb(107, 34, 83) txt="Bot An🤖 BOT✖ Bỏ bot"
+    y 330-340 SPAN bg=rgba(0, 0, 0, 0) txt="Bot An"
+    y 350-350 DIV bg=rgb(107, 34, 83) txt="Bot An🤖 BOT✖ Bỏ bot"
+    y 360-360 DIV bg=rgba(0, 0, 0, 0) txt="VA (Bạn)👑 Chủ phòngBot An🤖"
+    y 370-370 DIV bg=rgb(107, 34, 83) txt="Bot Bình🤖 BOT✖ Bỏ bot"
+    y 380-390 SPAN bg=rgba(0, 0, 0, 0) txt="Bot Bình"
+    y 400-400 DIV bg=rgb(107, 34, 83) txt="Bot Bình🤖 BOT✖ Bỏ bot"
+    y 410-410 DIV bg=rgba(42, 10, 30, 0.6) txt="Luật cho 3 ngườiThắng 5 tim2"
+    y 420-440 DIV bg=rgba(0, 0, 0, 0) txt="Luật cho 3 người"
+    y 450-460 SPAN bg=rgba(0, 0, 0, 0) txt="21 lá"
+    y 470-470 DIV bg=rgba(0, 0, 0, 0) txt="Thắng 5 tim21 lá1 lá úp bỏ r"
+    y 480-480 DIV bg=rgba(42, 10, 30, 0.6) txt="Luật cho 3 ngườiThắng 5 tim2"
+    y 490-540 BUTTON bg=rgb(255, 251, 239) txt="🚪 Rời phòng"
+    y 550-600 DIV bg=rgb(61, 18, 48) txt="Người chơi 3/6 · cần ít nhất"
+    y 610-610 DIV bg=rgba(0, 0, 0, 0) txt="💌💌💌💌"
+    y 620-630 SPAN bg=rgb(214, 58, 107) txt="💌"
+    y 640-660 SPAN bg=rgba(0, 0, 0, 0) txt="💌"
+    y 670-680 SPAN bg=rgb(214, 58, 107) txt="💌"
+    y 690-690 DIV bg=rgb(61, 18, 48) txt="Người chơi 3/6 · cần ít nhất"
+    y 700-790 DIV bg=rgba(0, 0, 0, 0) txt="0123456789"
+  left-col (x=320) bg profile:
+    y 60-60 DIV bg=rgba(0, 0, 0, 0) txt="💌 Love Letter?VIENEN‹💌 Lov"
+    y 70-90 H2 bg=rgba(0, 0, 0, 0) txt="💌 Love Letter · Phòng chờ"
+    y 100-100 DIV bg=rgba(0, 0, 0, 0) txt="💌 Love Letter · Phòng chờCh"
+    y 110-120 P bg=rgba(0, 0, 0, 0) txt="Chờ chủ phòng…"
+    y 130-130 DIV bg=rgba(0, 0, 0, 0) txt="‹💌 Love Letter · Phòng chờC"
+    y 140-230 DIV bg=rgb(61, 18, 48) txt="PHÒNG H7VKYLove LetterĐưa bứ"
+    y 240-250 P bg=rgba(0, 0, 0, 0) txt="Đưa bức thư đến tay Công chú"
+    y 260-260 SPAN bg=rgb(37, 99, 235) txt="1Guard"
+    y 270-370 IMG bg=rgba(0, 0, 0, 0) txt=""
+    y 380-400 SPAN bg=rgba(0, 0, 0, 0) txt="Guard"
+    y 410-420 DIV bg=rgba(0, 0, 0, 0) txt="PHÒNG H7VKYLove LetterĐưa bứ"
+    y 430-430 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 440-460 H3 bg=rgba(0, 0, 0, 0) txt="Cài đặt ván"
+    y 470-470 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 480-510 DIV bg=rgba(0, 0, 0, 0) txt="Mỗi lượt"
+    y 520-520 BUTTON bg=rgb(255, 255, 255) txt="30s"
+    y 530-550 DIV bg=rgba(0, 0, 0, 0) txt="30s60s90s"
+    y 560-580 BUTTON bg=rgba(0, 0, 0, 0) txt="⚡ Ván nhanhchỉ cần 3 ❤"
+    y 590-600 DIV bg=rgba(0, 0, 0, 0) txt="Mỗi lượt30s60s90s⚡ Ván nhanh"
+    y 610-620 P bg=rgba(0, 0, 0, 0) txt="Cần 5 ❤"
+    y 630-630 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 640-680 BUTTON bg=rgb(245, 176, 46) txt="▶ Bắt đầu ván"
+    y 690-690 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 700-790 DIV bg=rgba(0, 0, 0, 0) txt="0123456789"
+== LAPTOP LOBBY 6P ==
+  viewport 1280x800 scrollH=800 overflowY=0 overflowX=0 innerBottom=800
+  deepest overall: bottom=800 <DIV "" txt="@keyframes ll-fly-to-pile { 0%">
+  right-col panels (bg dark-plum / player text, right half):
+    top=136 bottom=699 h=563 bg=rgba(0, 0, 0, 0) cls="order-1 lg:order-2 min-w-0 lg:flex lg:flex-col lg:min-h-0" txt="MÃ PHÒNGH7VKY🔗 Chép linkNgười chơi 6/6 · cần ít nhất 2VA (B"
+    top=217 bottom=699 h=483 bg=rgb(61, 18, 48) cls="rounded-[24px] border-[3px] border-[#2B2016] p-3 mt-2 hard text-[#FFFBEF] lg:flex-1 lg:flex lg:flex-col" txt="Người chơi 6/6 · cần ít nhất 2VA (Bạn)👑 Chủ phòngBot An🤖 B"
+    top=267 bottom=527 h=260 bg=rgba(0, 0, 0, 0) cls="flex flex-col gap-1 mt-2" txt="VA (Bạn)👑 Chủ phòngBot An🤖 BOT✖ Bỏ botBot Bình🤖 BOT✖ Bỏ b"
+  bottom imgs (bottom in [vh-200, vh+50]):
+    src=spy.svg top=714 bottom=782 left=442 53x68
+    src=ll-guard.svg top=711 bottom=777 left=481 51x67
+    src=ll-priest.svg top=708 bottom=773 left=521 48x65
+    src=ll-baron.svg top=706 bottom=770 left=560 45x63
+    src=ll-handmaid.svg top=705 bottom=767 left=600 42x61
+    src=ll-prince.svg top=705 bottom=767 left=638 42x61
+    src=ll-chancellor.svg top=706 bottom=770 left=675 45x63
+    src=ll-king.svg top=708 bottom=773 left=711 48x65
+    src=ll-countess.svg top=711 bottom=777 left=748 51x67
+    src=ll-princess.svg top=714 bottom=782 left=785 53x68
+  rotated els in right half lower area (fan candidates): 4
+    <SPAN cls="rotate-[5deg] -translate-y-0.5" top=703 bottom=776 left=671 txt="6">
+    <SPAN cls="rotate-[8deg]" top=704 bottom=779 left=707 txt="7">
+    <SPAN cls="rotate-[11deg] translate-y-1" top=707 bottom=784 left=744 txt="8">
+    <SPAN cls="rotate-[14deg] translate-y-2" top=710 bottom=789 left=780 txt="9">
+  right-col (x=998) bg profile:
+    y 60-130 DIV bg=rgba(0, 0, 0, 0) txt="💌 Love Letter?VIENEN‹💌 Lov"
+    y 140-200 DIV bg=rgb(61, 18, 48) txt="MÃ PHÒNGH7VKY🔗 Chép link"
+    y 210-210 DIV bg=rgba(0, 0, 0, 0) txt="MÃ PHÒNGH7VKY🔗 Chép linkNgư"
+    y 220-220 DIV bg=rgb(61, 18, 48) txt="Người chơi 6/6 · cần ít nhất"
+    y 230-230 H3 bg=rgba(0, 0, 0, 0) txt="Người chơi 6/6 · cần ít nhất"
+    y 240-250 SPAN bg=rgba(0, 0, 0, 0) txt="6/6 · cần ít nhất 2"
+    y 260-260 DIV bg=rgb(61, 18, 48) txt="Người chơi 6/6 · cần ít nhất"
+    y 270-270 DIV bg=rgb(43, 32, 22) txt="VA (Bạn)👑 Chủ phòng"
+    y 280-290 SPAN bg=rgba(0, 0, 0, 0) txt="VA (Bạn)"
+    y 300-300 DIV bg=rgb(43, 32, 22) txt="VA (Bạn)👑 Chủ phòng"
+    y 310-310 DIV bg=rgb(107, 34, 83) txt="Bot An🤖 BOT✖ Bỏ bot"
+    y 320-340 SPAN bg=rgba(0, 0, 0, 0) txt="Bot An"
+    y 350-360 DIV bg=rgb(107, 34, 83) txt="Bot An🤖 BOT✖ Bỏ bot"
+    y 370-380 SPAN bg=rgba(0, 0, 0, 0) txt="Bot Bình"
+    y 390-400 DIV bg=rgb(107, 34, 83) txt="Bot Bình🤖 BOT✖ Bỏ bot"
+    y 410-420 SPAN bg=rgba(0, 0, 0, 0) txt="Bot Chi"
+    y 430-430 DIV bg=rgb(107, 34, 83) txt="Bot Chi🤖 BOT✖ Bỏ bot"
+    y 440-440 DIV bg=rgba(0, 0, 0, 0) txt="VA (Bạn)👑 Chủ phòngBot An🤖"
+    y 450-450 DIV bg=rgb(107, 34, 83) txt="Bot Dũng🤖 BOT✖ Bỏ bot"
+    y 460-470 SPAN bg=rgba(0, 0, 0, 0) txt="Bot Dũng"
+    y 480-490 DIV bg=rgb(107, 34, 83) txt="Bot Dũng🤖 BOT✖ Bỏ bot"
+    y 500-510 SPAN bg=rgba(0, 0, 0, 0) txt="Bot Hà"
+    y 520-520 DIV bg=rgb(107, 34, 83) txt="Bot Hà🤖 BOT✖ Bỏ bot"
+    y 530-530 DIV bg=rgb(61, 18, 48) txt="Người chơi 6/6 · cần ít nhất"
+    y 540-540 DIV bg=rgba(42, 10, 30, 0.6) txt="Luật cho 6 ngườiThắng 3 tim2"
+    y 550-570 DIV bg=rgba(0, 0, 0, 0) txt="Luật cho 6 người"
+    y 580-590 SPAN bg=rgba(0, 0, 0, 0) txt="21 lá"
+    y 600-600 DIV bg=rgba(42, 10, 30, 0.6) txt="Luật cho 6 ngườiThắng 3 tim2"
+    y 610-610 DIV bg=rgb(61, 18, 48) txt="Người chơi 6/6 · cần ít nhất"
+    y 620-660 BUTTON bg=rgb(255, 251, 239) txt="🚪 Rời phòng"
+    y 670-690 DIV bg=rgb(61, 18, 48) txt="Người chơi 6/6 · cần ít nhất"
+    y 700-790 DIV bg=rgba(0, 0, 0, 0) txt="0123456789"
+  left-col (x=320) bg profile:
+    y 60-60 DIV bg=rgba(0, 0, 0, 0) txt="💌 Love Letter?VIENEN‹💌 Lov"
+    y 70-90 H2 bg=rgba(0, 0, 0, 0) txt="💌 Love Letter · Phòng chờ"
+    y 100-100 DIV bg=rgba(0, 0, 0, 0) txt="💌 Love Letter · Phòng chờCh"
+    y 110-120 P bg=rgba(0, 0, 0, 0) txt="Chờ chủ phòng…"
+    y 130-130 DIV bg=rgba(0, 0, 0, 0) txt="‹💌 Love Letter · Phòng chờC"
+    y 140-230 DIV bg=rgb(61, 18, 48) txt="PHÒNG H7VKYLove LetterĐưa bứ"
+    y 240-250 P bg=rgba(0, 0, 0, 0) txt="Đưa bức thư đến tay Công chú"
+    y 260-260 SPAN bg=rgb(37, 99, 235) txt="1Guard"
+    y 270-370 IMG bg=rgba(0, 0, 0, 0) txt=""
+    y 380-400 SPAN bg=rgba(0, 0, 0, 0) txt="Guard"
+    y 410-420 DIV bg=rgba(0, 0, 0, 0) txt="PHÒNG H7VKYLove LetterĐưa bứ"
+    y 430-430 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 440-460 H3 bg=rgba(0, 0, 0, 0) txt="Cài đặt ván"
+    y 470-470 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 480-510 DIV bg=rgba(0, 0, 0, 0) txt="Mỗi lượt"
+    y 520-520 BUTTON bg=rgb(255, 255, 255) txt="30s"
+    y 530-550 DIV bg=rgba(0, 0, 0, 0) txt="30s60s90s"
+    y 560-580 BUTTON bg=rgba(0, 0, 0, 0) txt="⚡ Ván nhanhchỉ cần 3 ❤"
+    y 590-600 DIV bg=rgba(0, 0, 0, 0) txt="Mỗi lượt30s60s90s⚡ Ván nhanh"
+    y 610-620 P bg=rgba(0, 0, 0, 0) txt="Cần 3 ❤"
+    y 630-630 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 640-680 BUTTON bg=rgb(245, 176, 46) txt="▶ Bắt đầu ván"
+    y 690-690 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 700-790 DIV bg=rgba(0, 0, 0, 0) txt="0123456789"
+== PHONE LOBBY 1P ==
+  viewport 390x844 scrollH=844 overflowY=0 overflowX=0 innerBottom=729
+  deepest overall: bottom=844 <DIV "" txt="@keyframes ll-fly-to-pile { 0%">
+  right-col panels (bg dark-plum / player text, right half):
+  bottom imgs (bottom in [vh-200, vh+50]):
+  rotated els in right half lower area (fan candidates): 0
+  right-col (x=304) bg profile:
+    y 60-70 DIV bg=rgba(0, 0, 0, 0) txt="💌 Love Letter?VIENEN‹💌 Lov"
+    y 80-90 H2 bg=rgba(0, 0, 0, 0) txt="💌 Love Letter · Phòng chờ"
+    y 100-110 DIV bg=rgba(0, 0, 0, 0) txt="‹💌 Love Letter · Phòng chờC"
+    y 120-120 DIV bg=rgb(61, 18, 48) txt="MÃ PHÒNGPUKPH🔗 Chép link"
+    y 130-170 BUTTON bg=rgb(245, 176, 46) txt="🔗 Chép link"
+    y 180-180 DIV bg=rgb(61, 18, 48) txt="MÃ PHÒNGPUKPH🔗 Chép link"
+    y 190-190 DIV bg=rgba(0, 0, 0, 0) txt="MÃ PHÒNGPUKPH🔗 Chép linkNgư"
+    y 200-200 DIV bg=rgb(61, 18, 48) txt="Người chơi 1/6 · cần ít nhất"
+    y 210-210 DIV bg=rgba(0, 0, 0, 0) txt="Người chơi 1/6 · cần ít nhất"
+    y 220-250 BUTTON bg=rgb(219, 39, 119) txt="🤖 Thêm bot"
+    y 260-260 DIV bg=rgba(0, 0, 0, 0) txt="Người chơi 1/6 · cần ít nhất"
+    y 270-270 DIV bg=rgb(43, 32, 22) txt="VA (Bạn)👑 Chủ phòng"
+    y 280-300 SPAN bg=rgb(245, 176, 46) txt="👑 Chủ phòng"
+    y 310-310 DIV bg=rgb(43, 32, 22) txt="VA (Bạn)👑 Chủ phòng"
+    y 320-320 DIV bg=rgba(42, 10, 30, 0.6) txt="Luật cho 1 ngườiThắng 3 tim2"
+    y 330-340 DIV bg=rgba(0, 0, 0, 0) txt="Luật cho 1 người"
+    y 350-350 DIV bg=rgba(42, 10, 30, 0.6) txt="Luật cho 1 ngườiThắng 3 tim2"
+    y 360-380 DIV bg=rgba(0, 0, 0, 0) txt="Thắng 3 tim21 lá1 lá úp bỏ r"
+    y 390-390 DIV bg=rgba(42, 10, 30, 0.6) txt="Luật cho 1 ngườiThắng 3 tim2"
+    y 400-400 DIV bg=rgb(61, 18, 48) txt="Người chơi 1/6 · cần ít nhất"
+    y 410-410 DIV bg=rgba(0, 0, 0, 0) txt="MÃ PHÒNGPUKPH🔗 Chép linkNgư"
+    y 420-430 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 440-460 H3 bg=rgba(0, 0, 0, 0) txt="Cài đặt ván"
+    y 470-490 DIV bg=rgba(0, 0, 0, 0) txt="Mỗi lượt"
+    y 500-530 BUTTON bg=rgb(255, 255, 255) txt="90s"
+    y 540-540 DIV bg=rgba(0, 0, 0, 0) txt="Mỗi lượt30s60s90s⚡ Ván nhanh"
+    y 550-570 BUTTON bg=rgba(0, 0, 0, 0) txt="⚡ Ván nhanhchỉ cần 3 ❤"
+    y 580-580 DIV bg=rgba(0, 0, 0, 0) txt="Mỗi lượt30s60s90s⚡ Ván nhanh"
+    y 590-600 P bg=rgba(0, 0, 0, 0) txt="Cần 3 ❤"
+    y 610-620 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 630-670 BUTTON bg=rgb(245, 176, 46) txt="▶ Bắt đầu ván"
+    y 680-680 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 690-700 P bg=rgba(0, 0, 0, 0) txt="Cần ít nhất 2 người để bắt đ"
+    y 710-710 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 720-840 DIV bg=rgba(0, 0, 0, 0) txt="💌 Love Letter?VIENEN‹💌 Lov"
+  left-col (x=98) bg profile:
+    y 60-70 DIV bg=rgba(0, 0, 0, 0) txt="💌 Love Letter?VIENEN‹💌 Lov"
+    y 80-90 H2 bg=rgba(0, 0, 0, 0) txt="💌 Love Letter · Phòng chờ"
+    y 100-110 DIV bg=rgba(0, 0, 0, 0) txt="‹💌 Love Letter · Phòng chờC"
+    y 120-120 DIV bg=rgb(61, 18, 48) txt="MÃ PHÒNGPUKPH🔗 Chép link"
+    y 130-170 DIV bg=rgba(0, 0, 0, 0) txt="MÃ PHÒNG"
+    y 180-180 DIV bg=rgb(61, 18, 48) txt="MÃ PHÒNGPUKPH🔗 Chép link"
+    y 190-190 DIV bg=rgba(0, 0, 0, 0) txt="MÃ PHÒNGPUKPH🔗 Chép linkNgư"
+    y 200-200 DIV bg=rgb(61, 18, 48) txt="Người chơi 1/6 · cần ít nhất"
+    y 210-230 H3 bg=rgba(0, 0, 0, 0) txt="Người chơi 1/6 · cần ít nhất"
+    y 240-250 SPAN bg=rgba(0, 0, 0, 0) txt="1/6 · cần ít nhất 2"
+    y 260-260 H3 bg=rgba(0, 0, 0, 0) txt="Người chơi 1/6 · cần ít nhất"
+    y 270-270 DIV bg=rgb(43, 32, 22) txt="VA (Bạn)👑 Chủ phòng"
+    y 280-300 SPAN bg=rgba(0, 0, 0, 0) txt="VA (Bạn)"
+    y 310-310 DIV bg=rgb(43, 32, 22) txt="VA (Bạn)👑 Chủ phòng"
+    y 320-320 DIV bg=rgba(42, 10, 30, 0.6) txt="Luật cho 1 ngườiThắng 3 tim2"
+    y 330-340 DIV bg=rgba(0, 0, 0, 0) txt="Luật cho 1 người"
+    y 350-350 DIV bg=rgba(42, 10, 30, 0.6) txt="Luật cho 1 ngườiThắng 3 tim2"
+    y 360-380 SPAN bg=rgba(0, 0, 0, 0) txt="Thắng 3 tim"
+    y 390-390 DIV bg=rgba(42, 10, 30, 0.6) txt="Luật cho 1 ngườiThắng 3 tim2"
+    y 400-400 DIV bg=rgb(61, 18, 48) txt="Người chơi 1/6 · cần ít nhất"
+    y 410-410 DIV bg=rgba(0, 0, 0, 0) txt="MÃ PHÒNGPUKPH🔗 Chép linkNgư"
+    y 420-430 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 440-460 H3 bg=rgba(0, 0, 0, 0) txt="Cài đặt ván"
+    y 470-490 DIV bg=rgba(0, 0, 0, 0) txt="Mỗi lượt"
+    y 500-530 BUTTON bg=rgb(255, 255, 255) txt="30s"
+    y 540-540 DIV bg=rgba(0, 0, 0, 0) txt="Mỗi lượt30s60s90s⚡ Ván nhanh"
+    y 550-550 BUTTON bg=rgba(0, 0, 0, 0) txt="⚡ Ván nhanhchỉ cần 3 ❤"
+    y 560-570 SPAN bg=rgba(0, 0, 0, 0) txt="⚡ Ván nhanh"
+    y 580-580 DIV bg=rgba(0, 0, 0, 0) txt="Mỗi lượt30s60s90s⚡ Ván nhanh"
+    y 590-600 P bg=rgba(0, 0, 0, 0) txt="Cần 3 ❤"
+    y 610-620 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 630-670 BUTTON bg=rgb(245, 176, 46) txt="▶ Bắt đầu ván"
+    y 680-680 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 690-700 P bg=rgba(0, 0, 0, 0) txt="Cần ít nhất 2 người để bắt đ"
+    y 710-710 DIV bg=rgb(61, 18, 48) txt="Cài đặt vánMỗi lượt30s60s90s"
+    y 720-840 DIV bg=rgba(0, 0, 0, 0) txt="💌 Love Letter?VIENEN‹💌 Lov"
+DONE-FOLLOWUP

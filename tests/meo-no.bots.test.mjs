@@ -22,7 +22,7 @@ const mk = (hands, config) => {
   if (config) s.config = { ...s.config, ...config };
   s.players = hands.map((h, i) => mkPlayer('p' + i, h));
   s.phase = 'playing'; s.turn = 'p0'; s.turnCount = 1;
-  s.deck = [C('d1', 'cat', 'tabby'), C('d2', 'cat', 'black'), C('d3', 'skip')];
+  s.deck = [C('d1', 'cat', 'tacocat'), C('d2', 'cat', 'potato'), C('d3', 'skip')];
   return s;
 };
 /** Deterministic rng (mulberry32) so the bot-only games replay. */
@@ -78,21 +78,21 @@ t('botChooseAction is null when it is not the bot turn, or a window is open', ()
 });
 
 t('botChooseAction never picks a cat / defuse / nope card', () => {
-  const s = mk([[C('c1', 'cat', 'tabby'), C('df', 'defuse'), C('np', 'nope'), C('sk', 'skip')]]);
+  const s = mk([[C('c1', 'cat', 'tacocat'), C('df', 'defuse'), C('np', 'nope'), C('sk', 'skip')]]);
   for (const r of [0, 0.1, 0.34, 0.5, 0.99]) {
     const act = botChooseAction(s, s.players[0], () => r);
     if (act) assert.ok(['skip', 'shuffle', 'peek', 'attack', 'favor'].includes(s.players[0].hand.find(c => c.id === act.cardId)?.kind ?? ''));
   }
-  const onlyCats = mk([[C('c1', 'cat', 'tabby'), C('df', 'defuse'), C('np', 'nope')]]);
+  const onlyCats = mk([[C('c1', 'cat', 'tacocat'), C('df', 'defuse'), C('np', 'nope')]]);
   assert.equal(botChooseAction(onlyCats, onlyCats.players[0], () => 0), null);
 });
 
 t('botChooseAction with attack debt answers with Attack, else Skip, else draws', () => {
-  const atk = mk([[C('a1', 'attack')], [C('c1', 'cat', 'tabby')]]);
+  const atk = mk([[C('a1', 'attack')], [C('c1', 'cat', 'tacocat')]]);
   atk.debt = 2;
   assert.deepEqual(botChooseAction(atk, atk.players[0], () => 0), { cardId: 'a1' });
   assert.equal(botChooseAction(atk, atk.players[0], () => 0.9), null); // too timid: pays the debt by drawing
-  const skp = mk([[C('sk', 'skip')], [C('c1', 'cat', 'tabby')]]);
+  const skp = mk([[C('sk', 'skip')], [C('c1', 'cat', 'tacocat')]]);
   skp.debt = 2;
   assert.deepEqual(botChooseAction(skp, skp.players[0], () => 0), { cardId: 'sk' });
 });
@@ -100,16 +100,16 @@ t('botChooseAction with attack debt answers with Attack, else Skip, else draws',
 t('botChooseAction plays one action ~35% of turns; Favor picks a living opponent', () => {
   const s = mk([
     [C('sk', 'skip')],
-    [C('c1', 'cat', 'tabby')],
-    [C('c2', 'cat', 'black')],
+    [C('c1', 'cat', 'tacocat')],
+    [C('c2', 'cat', 'potato')],
   ]);
   s.players[2].alive = false;
   assert.deepEqual(botChooseAction(s, s.players[0], () => 0.1), { cardId: 'sk' });
   assert.equal(botChooseAction(s, s.players[0], () => 0.9), null); // 0.9 >= 0.35: just draws
   const fv = mk([
     [C('fv', 'favor')],
-    [C('c1', 'cat', 'tabby')],
-    [C('c2', 'cat', 'black')],
+    [C('c1', 'cat', 'tacocat')],
+    [C('c2', 'cat', 'potato')],
   ]);
   fv.players[2].alive = false;
   assert.deepEqual(botChooseAction(fv, fv.players[0], () => 0), { cardId: 'fv', targetId: 'p1' });
@@ -126,7 +126,7 @@ t('botShouldNope: ~15% roll, needs a Nope, never its own card or own Nope', () =
   assert.equal(botShouldNope(s, s.players[1], () => 0.1), true);
   assert.equal(botShouldNope(s, s.players[1], () => 0.2), false); // 0.2 >= 0.15: lets it pass
   assert.equal(botShouldNope(s, s.players[0], () => 0), false); // actor may not nope its own card
-  s.players[1].hand = [C('c9', 'cat', 'white')];
+  s.players[1].hand = [C('c9', 'cat', 'rainbow')];
   assert.equal(botShouldNope(s, s.players[1], () => 0), false); // no Nope in hand
   s.players[1].hand = [C('np', 'nope')];
   assert.equal(playNope(s, s.players[1]), true);
@@ -136,10 +136,10 @@ t('botShouldNope: ~15% roll, needs a Nope, never its own card or own Nope', () =
 
 t('botReinsertPos is one of the 5 legal positions; favor-give is a card from its hand', () => {
   const s = mk([[C('df', 'defuse')]]);
-  s.deck = Array.from({ length: 17 }, (_, i) => C('d' + i, 'cat', 'tabby'));
+  s.deck = Array.from({ length: 17 }, (_, i) => C('d' + i, 'cat', 'tacocat'));
   assert.deepEqual(reinsertPositions(s).map(o => o.pos), [1, 2, 3, 9, 18]);
   assert.ok([1, 2, 3, 9, 18].includes(botReinsertPos(s, () => 0.99)));
-  const gv = mk([[], [C('c1', 'cat', 'tabby'), C('c2', 'cat', 'black')]]);
+  const gv = mk([[], [C('c1', 'cat', 'tacocat'), C('c2', 'cat', 'potato')]]);
   assert.equal(botFavorGiveCardId(gv, gv.players[1], () => 0), 'c1');
   assert.equal(botFavorGiveCardId(gv, gv.players[1], () => 0.99), 'c2');
 });
@@ -232,18 +232,18 @@ console.log(`\n== ${n} meo-no bot tests, exit ${process.exitCode ? 'FAIL' : 'PAS
 
 t('botPair finds a matching pair, ignores mismatched cats', () => {
   const s = mk([
-    [C('a1', 'cat', 'tabby'), C('a2', 'cat', 'black'), C('a3', 'cat', 'black')],
+    [C('a1', 'cat', 'tacocat'), C('a2', 'cat', 'potato'), C('a3', 'cat', 'potato')],
     [C('x1', 'skip')],
   ]);
   const p = botPair(s, s.players[0]);
   assert.deepEqual(p, { cardId: 'a2', cardId2: 'a3' });
-  const onlySingles = mk([[C('a1', 'cat', 'tabby'), C('a2', 'cat', 'black')], [C('x1', 'skip')]]);
+  const onlySingles = mk([[C('a1', 'cat', 'tacocat'), C('a2', 'cat', 'potato')], [C('x1', 'skip')]]);
   assert.equal(botPair(onlySingles, onlySingles.players[0]), null);
 });
 
 t('botChooseAction steals with a pair when it wants to (rng 0)', () => {
   const s = mk([
-    [C('a1', 'cat', 'tabby'), C('a2', 'cat', 'tabby'), C('sk', 'skip')],
+    [C('a1', 'cat', 'tacocat'), C('a2', 'cat', 'tacocat'), C('sk', 'skip')],
     [C('x1', 'skip'), C('x2', 'peek')],
   ]);
   assert.deepEqual(botChooseAction(s, s.players[0], () => 0), { cardId: 'a1', cardId2: 'a2', targetId: 'p1' });
@@ -253,7 +253,7 @@ t('botFavorTarget skips empty-handed opponents (L14)', () => {
   const s = mk([
     [C('fv', 'favor')],
     [],
-    [C('c1', 'cat', 'tabby')],
+    [C('c1', 'cat', 'tacocat')],
   ]);
   assert.equal(botFavorTarget(s, s.players[0], () => 0), 'p2');
   s.players[2].hand = [];

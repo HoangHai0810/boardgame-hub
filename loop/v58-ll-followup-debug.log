@@ -1,0 +1,8 @@
+broker on 9043
+CONSOLE-ERR Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED
+URL: http://127.0.0.1:4173/?game=love-letter&broker=ws://127.0.0.1:9043
+TITLE: Sảnh Board Game — Chuột Phô Mai · Ma Sói · Uno · Mèo Nổ
+BODY: "← Sảnh game\n🔊\nVI\nEN\n\nTRÒ CHƠI BÀI · 2–6 NGƯỜI\n\nLove Letter\n\nĐưa bức thư đến tay Công chúa. Chỉ với 21 lá bài.\n\n💌\n💌\n💌\n💌\n0\nSPY\n1\nGUARD\n9\nPRINCESS\n6\nCHANCELLOR\n7\nKING\nTên của bạn\n💌 Tạo phòng mới\n\nNhập tên của bạn trước đã nhé\n\nHOẶC VÀO PHÒNG CỦA BẠN BÈ\n🚪 Vào Phòng\n\n2–6 người · ~20 phút\n\nXem 10 lá bài và cách chơi\n\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9"
+BUTTONS: ["← Sảnh game","🔊","VI","EN","💌 Tạo phòng mới","🚪 Vào Phòng","Xem 10 lá bài và cách chơi"]
+INPUTS: 2
+DEBUG-DONE

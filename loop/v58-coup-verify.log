@@ -1,0 +1,41 @@
+--- PHASE A: 2p phone my-turn ---
+2p phone my-turn fit: {"vh":844,"sh":844,"bottoms":[811],"innerBottom":811} coupBtn: {"top":761,"bottom":799,"visible":true} kinds: ["income","foreign-aid","tax","assassinate","steal","exchange","coup"] treasury: 47 banner: {"cls":"flex items-center justify-center gap-2 flex-wrap"}
+PASS 2p phone my-turn fits (inner bottom <= 844) inner=811 sh=844 vh=844
+PASS 2p phone coup button fully visible {"top":761,"bottom":799,"visible":true}
+PASS 2p 7 action buttons present ["income","foreign-aid","tax","assassinate","steal","exchange","coup"]
+FAIL 2p treasury = 46 (50-4) treasury=47
+PASS 2p amber my-turn banner present {"cls":"flex items-center justify-center gap-2 flex-wrap"}
+--- PHASE B: 3p full session (host laptop, 2 phones) ---
+PASS game starts, turn banner shows 
+PASS turn player holds 2 cards turn=Vũ Hoàng Long
+PASS 3p treasury at start = 44 (50-6) treasury=44
+MYTURN phone 390x844: {"fit":{"vh":844,"sh":844,"bottoms":[811],"innerBottom":811},"coupBtn":{"top":761,"bottom":799,"visible":true},"kinds":["income","foreign-aid","tax","assassinate","steal","exchange","coup"],"treasury":44,"banner":true,"layout":{"handX":10,"handRight":94,"firstBtnX":12,"firstBtnTop":611}}
+PASS 3p phone my-turn fits (inner bottom <= 844) inner=811 sh=844
+PASS 3p phone coup button fully visible {"top":761,"bottom":799,"visible":true}
+PASS 3p phone 7 action buttons present ["income","foreign-aid","tax","assassinate","steal","exchange","coup"]
+PASS 3p phone amber my-turn banner present 
+MYTURN laptop 1280x800: {"fit":{"vh":800,"sh":800,"bottoms":[759],"innerBottom":759},"coupBtn":{"top":709,"bottom":747,"visible":true},"kinds":["income","foreign-aid","tax","assassinate","steal","exchange","coup"],"treasury":41,"banner":true,"layout":{"handX":76,"handRight":186,"firstBtnX":374,"firstBtnTop":553}}
+PASS laptop my-turn fits (inner bottom <= 800) inner=759 sh=800
+PASS laptop coup button fully visible {"top":709,"bottom":747,"visible":true}
+PASS laptop 7 action buttons present ["income","foreign-aid","tax","assassinate","steal","exchange","coup"]
+PASS laptop layout: hand left, actions right {"handX":76,"handRight":186,"firstBtnX":374,"firstBtnTop":553}
+LOSE MODAL laptop count: {"occurrences":1,"leafEls":1,"hintOcc":1}
+PASS lose modal title appears EXACTLY ONCE (laptop) {"occurrences":1,"leafEls":1,"hintOcc":1}
+PASS lose modal hint appears exactly once (laptop) {"occurrences":1,"leafEls":1,"hintOcc":1}
+PASS session reaches results (KẾT THÚC VÁN) steps used
+PASS lose-influence modal observed {"challenge":true,"provenChallenge":true,"block":true,"bluffBlock":true,"blockChallenge":true,"exchange":true,"coup":true,"picker":true,"lose":true,"eliminated":true,"respondBar":true}
+PASS coup observed {"challenge":true,"provenChallenge":true,"block":true,"bluffBlock":true,"blockChallenge":true,"exchange":true,"coup":true,"picker":true,"lose":true,"eliminated":true,"respondBar":true}
+RESULTS laptop 1280x800: {"fit":{"vh":800,"sh":800,"bottoms":[475,463],"innerBottom":475},"namesOk":[{"name":"Valentino Rossi","present":true},{"name":"Vũ Hoàng Long","present":true},{"name":"Christopher Lee","present":true}],"overflowSpans":[]}
+PASS results fits one screen (laptop 1280x800) inner=475 sh=800
+PASS results shows every full name (laptop 1280x800) [{"name":"Valentino Rossi","present":true},{"name":"Vũ Hoàng Long","present":true},{"name":"Christopher Lee","present":true}]
+PASS results no truncated/ellipsized name spans (laptop 1280x800) []
+RESULTS phone 390x844: {"fit":{"vh":844,"sh":844,"bottoms":[689,677],"innerBottom":689},"namesOk":[{"name":"Valentino Rossi","present":true},{"name":"Vũ Hoàng Long","present":true},{"name":"Christopher Lee","present":true}],"overflowSpans":[]}
+PASS results fits one screen (phone 390x844) inner=689 sh=844
+PASS results shows every full name (phone 390x844) [{"name":"Valentino Rossi","present":true},{"name":"Vũ Hoàng Long","present":true},{"name":"Christopher Lee","present":true}]
+PASS results no truncated/ellipsized name spans (phone 390x844) []
+RESULTS phone 390x844: {"fit":{"vh":844,"sh":844,"bottoms":[689,677],"innerBottom":689},"namesOk":[{"name":"Valentino Rossi","present":true},{"name":"Vũ Hoàng Long","present":true},{"name":"Christopher Lee","present":true}],"overflowSpans":[]}
+PASS results fits one screen (phone 390x844) inner=689 sh=844
+PASS results shows every full name (phone 390x844) [{"name":"Valentino Rossi","present":true},{"name":"Vũ Hoàng Long","present":true},{"name":"Christopher Lee","present":true}]
+PASS results no truncated/ellipsized name spans (phone 390x844) []
+
+== 29/30 v58 coup checks, exit FAIL

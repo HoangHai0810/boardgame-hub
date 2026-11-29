@@ -304,6 +304,18 @@ t('autoTurn: a forgotten +4 decision takes the 4', () => {
   assert.equal(s.players[1].hand.length, 5);
   assert.equal(s.turn, 'p2');
 });
+t('publicState exposes display-only handPoints (sum of card values in hand)', () => {
+  const s = mk([
+    [C('r7', 'red', 'number', 7), C('w', 'wild', 'wild')],
+    [C('b1', 'blue', 'number', 1), C('rd', 'red', 'draw2')],
+  ]);
+  const pub = publicState(s);
+  assert.equal(pub.players[0].handPoints, 7 + 50); // number 7 + wild 50
+  assert.equal(pub.players[1].handPoints, 1 + 20); // number 1 + action 20
+  // Display-only: the session score is untouched by handPoints.
+  assert.equal(pub.players[0].points, 0);
+  assert.equal(pub.players[0].handCount, 2);
+});
 t('publicState hides hands; privateState shows only mine', () => {
   const s = mk([[C('r7', 'red', 'number', 7)], [C('b1', 'blue', 'number', 1)]]);
   const pub = publicState(s);

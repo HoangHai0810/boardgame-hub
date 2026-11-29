@@ -1,0 +1,104 @@
+broker on 9043
+== LAPTOP LANDING ==
+  viewport 1280x800 scrollH=801 bodyScrollH=801 overflowY=1px overflowX=0px innerContainerBottom=null
+  deepest overall: bottom=801 <SPAN class="rotate-[-14deg] translate-y-2" txt="0">
+  deepest in-view: bottom=801 <SPAN class="rotate-[-14deg] translate-y-2" txt="0">
+  near-bottom elements (bottom in [vh-160, vh]):
+    bottom=796 top=719 <SPAN class="rotate-[11deg] translate-y-1" txt="8">
+    bottom=793 top=719 <SPAN class="relative inline-flex flex-none flex-col rounded-xl border-[3px] border-[#2B2016] overflow-hidden w-[46px] h-[66px]" txt="8">
+    bottom=789 top=723 <IMG class="relative w-full flex-1 min-h-0 object-cover" txt="">
+    bottom=751 top=727 <SPAN class="absolute top-1 left-1 disp font-extrabold text-sm w-5 h-5 leading-none rounded-full bg-white/95 text-[#2B2016] flex item" txt="8">
+    bottom=801 top=722 <SPAN class="rotate-[14deg] translate-y-2" txt="9">
+    bottom=798 top=722 <SPAN class="relative inline-flex flex-none flex-col rounded-xl border-[3px] border-[#2B2016] overflow-hidden w-[46px] h-[66px]" txt="9">
+    bottom=794 top=726 <IMG class="relative w-full flex-1 min-h-0 object-cover" txt="">
+    bottom=755 top=731 <SPAN class="absolute top-1 left-1 disp font-extrabold text-sm w-5 h-5 leading-none rounded-full bg-white/95 text-[#2B2016] flex item" txt="9">
+  strip name check on landing: {"namesPresent":[],"bodyLen":339}
+  landing buttons: ["← Sảnh game","🔊","VI","EN","💌 Tạo phòng mới","🚪 Vào Phòng","Xem 10 lá bài và cách chơi"]
+  help modal opened, body starts: "← Sảnh game | 🔊 | VI | EN |  | TRÒ CHƠI BÀI · 2–6 NGƯỜI |  | Love Letter |  | Đưa bức thư đến tay Công chúa. Chỉ với 21 lá bài. |  | 💌 | 💌 | 💌 | 💌 | 0 | SPY | 1 | GUARD | 9 | PRINCESS | 6 | CHANCELLOR | 7 | KING | Tên của bạn | 💌 Tạo phòng mới |  | Nhập tên của bạn trước đã nhé |  | HOẶC VÀO PHÒNG CỦA BẠN BÈ | 🚪 Vào Phòng |  | 2–6 người · ~20 phút |  | Xem 10 l"
+== LAPTOP LOBBY 1P ==
+  viewport 1280x800 scrollH=810 bodyScrollH=810 overflowY=10px overflowX=0px innerContainerBottom=810
+  deepest overall: bottom=810 <DIV class="" txt="@keyframes ll-fly-to-pile { 0% { transfo">
+  deepest in-view: bottom=798 <SPAN class="rotate-[14deg] translate-y-2" txt="9">
+  near-bottom elements (bottom in [vh-160, vh]):
+    bottom=793 top=717 <SPAN class="rotate-[11deg] translate-y-1" txt="8">
+    bottom=790 top=717 <SPAN class="relative inline-flex flex-none flex-col rounded-xl border-[3px] border-[#2B2016] overflow-hidden w-[46px] h-[66px]" txt="8">
+    bottom=787 top=720 <IMG class="relative w-full flex-1 min-h-0 object-cover" txt="">
+    bottom=748 top=725 <SPAN class="absolute top-1 left-1 disp font-extrabold text-sm w-5 h-5 leading-none rounded-full bg-white/95 text-[#2B2016] flex item" txt="8">
+    bottom=798 top=720 <SPAN class="rotate-[14deg] translate-y-2" txt="9">
+    bottom=795 top=720 <SPAN class="relative inline-flex flex-none flex-col rounded-xl border-[3px] border-[#2B2016] overflow-hidden w-[46px] h-[66px]" txt="9">
+    bottom=791 top=724 <IMG class="relative w-full flex-1 min-h-0 object-cover" txt="">
+    bottom=753 top=728 <SPAN class="absolute top-1 left-1 disp font-extrabold text-sm w-5 h-5 leading-none rounded-full bg-white/95 text-[#2B2016] flex item" txt="9">
+  hero-ish panel (1p): {"top":146,"bottom":163,"h":17}
+== LAPTOP LOBBY 3P ==
+  viewport 1280x800 scrollH=800 bodyScrollH=800 overflowY=0px overflowX=0px innerContainerBottom=800
+  deepest overall: bottom=800 <DIV class="" txt="@keyframes ll-fly-to-pile { 0% { transfo">
+  deepest in-view: bottom=800 <DIV class="" txt="@keyframes ll-fly-to-pile { 0% { transfo">
+  near-bottom elements (bottom in [vh-160, vh]):
+    bottom=784 top=707 <SPAN class="rotate-[11deg] translate-y-1" txt="8">
+    bottom=781 top=707 <SPAN class="relative inline-flex flex-none flex-col rounded-xl border-[3px] border-[#2B2016] overflow-hidden w-[46px] h-[66px]" txt="8">
+    bottom=777 top=711 <IMG class="relative w-full flex-1 min-h-0 object-cover" txt="">
+    bottom=739 top=715 <SPAN class="absolute top-1 left-1 disp font-extrabold text-sm w-5 h-5 leading-none rounded-full bg-white/95 text-[#2B2016] flex item" txt="8">
+    bottom=789 top=710 <SPAN class="rotate-[14deg] translate-y-2" txt="9">
+    bottom=786 top=710 <SPAN class="relative inline-flex flex-none flex-col rounded-xl border-[3px] border-[#2B2016] overflow-hidden w-[46px] h-[66px]" txt="9">
+    bottom=782 top=714 <IMG class="relative w-full flex-1 min-h-0 object-cover" txt="">
+    bottom=743 top=719 <SPAN class="absolute top-1 left-1 disp font-extrabold text-sm w-5 h-5 leading-none rounded-full bg-white/95 text-[#2B2016] flex item" txt="9">
+  start failed locator.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for getByText('Chia bài, bắt đầu!')
+
+  table text: "💌 Love Letter ? VI EN ‹ 💌 Love Letter · Phòng chờ Chờ chủ phòng… MÃ PHÒNG SW9VQ 🔗 Chép link Người chơi 3/6 · cần ít nhất 2 🤖 Thêm bot VA (Bạn) 👑 Chủ phòng Bot An 🤖 BOT ✖ Bỏ bot Bot Bình 🤖 BOT ✖ Bỏ bot Luật cho 3 người Thắng 5 tim 21 lá 1 lá úp bỏ ra 🚪 Rời phòng PHÒNG SW9VQ Love Letter Đưa bức thư đến tay Công chúa. Chỉ với 21 lá bài. 1 GUARD 2 PRIEST 9 PRINCESS 7 KING Cài đặt ván Mỗi lượt "
+== LAPTOP TABLE (start) ==
+  viewport 1280x800 scrollH=800 bodyScrollH=800 overflowY=0px overflowX=0px innerContainerBottom=800
+  deepest overall: bottom=800 <DIV class="" txt="@keyframes ll-fly-to-pile { 0% { transfo">
+  deepest in-view: bottom=800 <DIV class="" txt="@keyframes ll-fly-to-pile { 0% { transfo">
+  near-bottom elements (bottom in [vh-160, vh]):
+    bottom=784 top=707 <SPAN class="rotate-[11deg] translate-y-1" txt="8">
+    bottom=781 top=707 <SPAN class="relative inline-flex flex-none flex-col rounded-xl border-[3px] border-[#2B2016] overflow-hidden w-[46px] h-[66px]" txt="8">
+    bottom=777 top=711 <IMG class="relative w-full flex-1 min-h-0 object-cover" txt="">
+    bottom=739 top=715 <SPAN class="absolute top-1 left-1 disp font-extrabold text-sm w-5 h-5 leading-none rounded-full bg-white/95 text-[#2B2016] flex item" txt="8">
+    bottom=789 top=710 <SPAN class="rotate-[14deg] translate-y-2" txt="9">
+    bottom=786 top=710 <SPAN class="relative inline-flex flex-none flex-col rounded-xl border-[3px] border-[#2B2016] overflow-hidden w-[46px] h-[66px]" txt="9">
+    bottom=782 top=714 <IMG class="relative w-full flex-1 min-h-0 object-cover" txt="">
+    bottom=743 top=719 <SPAN class="absolute top-1 left-1 disp font-extrabold text-sm w-5 h-5 leading-none rounded-full bg-white/95 text-[#2B2016] flex item" txt="9">
+  turns played by human: 0
+== LAPTOP TABLE (after play) ==
+  viewport 1280x800 scrollH=800 bodyScrollH=800 overflowY=0px overflowX=0px innerContainerBottom=800
+  deepest overall: bottom=800 <DIV class="" txt="@keyframes ll-fly-to-pile { 0% { transfo">
+  deepest in-view: bottom=800 <DIV class="" txt="@keyframes ll-fly-to-pile { 0% { transfo">
+  near-bottom elements (bottom in [vh-160, vh]):
+    bottom=784 top=707 <SPAN class="rotate-[11deg] translate-y-1" txt="8">
+    bottom=781 top=707 <SPAN class="relative inline-flex flex-none flex-col rounded-xl border-[3px] border-[#2B2016] overflow-hidden w-[46px] h-[66px]" txt="8">
+    bottom=777 top=711 <IMG class="relative w-full flex-1 min-h-0 object-cover" txt="">
+    bottom=739 top=715 <SPAN class="absolute top-1 left-1 disp font-extrabold text-sm w-5 h-5 leading-none rounded-full bg-white/95 text-[#2B2016] flex item" txt="8">
+    bottom=789 top=710 <SPAN class="rotate-[14deg] translate-y-2" txt="9">
+    bottom=786 top=710 <SPAN class="relative inline-flex flex-none flex-col rounded-xl border-[3px] border-[#2B2016] overflow-hidden w-[46px] h-[66px]" txt="9">
+    bottom=782 top=714 <IMG class="relative w-full flex-1 min-h-0 object-cover" txt="">
+    bottom=743 top=719 <SPAN class="absolute top-1 left-1 disp font-extrabold text-sm w-5 h-5 leading-none rounded-full bg-white/95 text-[#2B2016] flex item" txt="9">
+  table text after play: "💌 Love Letter ? VI EN ‹ 💌 Love Letter · Phòng chờ Chờ chủ phòng… MÃ PHÒNG SW9VQ 🔗 Chép link Người chơi 3/6 · cần ít nhất 2 🤖 Thêm bot VA (Bạn) 👑 Chủ phòng Bot An 🤖 BOT ✖ Bỏ bot Bot Bình 🤖 BOT ✖ Bỏ bot Luật cho 3 người Thắng 5 tim 21 lá 1 lá úp bỏ ra 🚪 Rời phòng PHÒNG SW9VQ Love Letter Đưa bứ"
+== PHONE LANDING ==
+  viewport 390x844 scrollH=844 bodyScrollH=844 overflowY=0px overflowX=0px innerContainerBottom=null
+  deepest overall: bottom=844 <DIV class="" txt="← Sảnh game🔊VIENTRÒ CHƠI BÀI · 2–6 NGƯỜ">
+  deepest in-view: bottom=844 <DIV class="" txt="← Sảnh game🔊VIENTRÒ CHƠI BÀI · 2–6 NGƯỜ">
+  near-bottom elements (bottom in [vh-160, vh]):
+    bottom=844 top=0 <DIV class="" txt="← Sảnh game🔊VIENTRÒ CHƠI BÀI · 2–6 NGƯỜ">
+    bottom=844 top=0 <DIV class="min-h-dvh lg:flex lg:flex-col text-[#FFFBEF]" txt="← Sảnh game🔊VIENTRÒ CHƠI BÀI · 2–6 NGƯỜ">
+    bottom=737 top=0 <DIV class="max-w-md lg:max-w-5xl mx-auto lg:flex-1 lg:flex lg:flex-col lg:w-full lg:min-h-0" txt="← Sảnh game🔊VIENTRÒ CHƠI BÀI · 2–6 NGƯỜ">
+    bottom=737 top=56 <DIV class="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-stretch lg:px-6 lg:flex-1 lg:min-h-0" txt="TRÒ CHƠI BÀI · 2–6 NGƯỜILove LetterĐưa b">
+    bottom=737 top=357 <DIV class="rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 lg:py-6 mt-5 lg:mt-0 lg:flex lg:flex-col lg:justify-center" txt="Tên của bạn💌 Tạo phòng mớiNhập tên của ">
+    bottom=713 top=689 <P class="text-center mt-3 lg:mt-5" txt="Xem 10 lá bài và cách chơi">
+    bottom=712 top=692 <BUTTON class="font-bold text-sm text-[#F5C6DD] underline" txt="Xem 10 lá bài và cách chơi">
+  card names present on phone landing (strip would show all 10 faces): []
+== PHONE LOBBY 1P ==
+  viewport 390x844 scrollH=844 bodyScrollH=844 overflowY=0px overflowX=0px innerContainerBottom=729
+  deepest overall: bottom=844 <DIV class="" txt="@keyframes ll-fly-to-pile { 0% { transfo">
+  deepest in-view: bottom=844 <DIV class="" txt="@keyframes ll-fly-to-pile { 0% { transfo">
+  near-bottom elements (bottom in [vh-160, vh]):
+    bottom=844 top=0 <DIV class="" txt="@keyframes ll-fly-to-pile { 0% { transfo">
+    bottom=844 top=0 <DIV class="min-h-dvh text-[#FFFBEF] transition-colors duration-1000 lg:flex lg:flex-col" txt="@keyframes ll-fly-to-pile { 0% { transfo">
+    bottom=729 top=0 <DIV class="max-w-3xl lg:max-w-6xl mx-auto px-3 py-3 lg:flex-1 lg:flex lg:flex-col lg:w-full lg:min-h-0" txt="💌 Love Letter?VIENEN‹💌 Love Letter · P">
+    bottom=717 top=64 <DIV class="lg:flex-1 lg:flex lg:flex-col lg:min-h-0" txt="‹💌 Love Letter · Phòng chờChờ chủ phòng">
+    bottom=717 top=116 <DIV class="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-4 mt-2 lg:flex-1 lg:min-h-0" txt="MÃ PHÒNG8PYKJ🔗 Chép linkNgười chơi 1/6 ">
+    bottom=717 top=413 <DIV class="order-2 lg:order-1 min-w-0 mt-2 lg:mt-0 lg:flex lg:flex-col lg:min-h-0" txt="PHÒNG 8PYKJLove LetterĐưa bức thư đến ta">
+    bottom=717 top=421 <DIV class="rounded-[24px] border-[3px] border-[#2B2016] p-3 mt-2 lg:mt-4 hard text-[#FFFBEF]" txt="Cài đặt vánMỗi lượt30s60s90s⚡ Ván nhanhc">
+    bottom=703 top=683 <P class="text-center font-bold text-[#FF9D9D] text-sm mt-2" txt="Cần ít nhất 2 người để bắt đầu">
+DONE
