@@ -14,6 +14,7 @@ const MeoNoApp = lazy(() => import('../games/meo-no/GameApp'));
 const GianDiepApp = lazy(() => import('../games/gian-diep/GameApp'));
 const LoveLetterApp = lazy(() => import('../games/love-letter/GameApp'));
 const CoupApp = lazy(() => import('../games/coup/GameApp'));
+const SushiGoApp = lazy(() => import('../games/sushi-go/GameApp'));
 
 export interface GameDef {
   id: string;
@@ -30,6 +31,7 @@ export const GAMES: GameDef[] = [
   { id: 'gian-diep', component: GianDiepApp },
   { id: 'love-letter', component: LoveLetterApp },
   { id: 'coup', component: CoupApp },
+  { id: 'sushi-go', component: SushiGoApp },
 ];
 
 export const GAME_IDS = new Set(GAMES.filter(g => !g.comingSoon).map(g => g.id));

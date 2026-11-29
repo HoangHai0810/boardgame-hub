@@ -62,6 +62,17 @@ function CoupIcon({ size = 44 }: { size?: number }) {
     </svg>
   );
 }
+/** Sushi Go! = a salmon nigiri on rice. Flat icon, readable at 44px. */
+function SushiIcon({ size = 44 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
+      <rect x="14" y="58" width="72" height="26" rx="8" fill="#FFFBEB" stroke="#D6C9A8" strokeWidth="3" />
+      <path d="M20 64 h60 M20 72 h60 M20 80 h60" stroke="#E5DCC0" strokeWidth="2" />
+      <rect x="12" y="34" width="76" height="26" rx="11" fill="#FB923C" stroke="#B45309" strokeWidth="3" />
+      <path d="M28 38 L36 58 M48 38 L56 58 M68 38 L76 58" stroke="#FFEDD5" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 /** Uno banner = two overlapping cards (design: "hai lá bài Uno"). */
 function UnoBanner() {
@@ -140,6 +151,14 @@ export default function Hub() {
       hubArt: HUB_ART.coup,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><CoupIcon size={44} /></span>,
       bannerIcon: <CoupIcon size={72} />,
+      bannerArt: undefined,
+    },
+    {
+      id: 'sushi-go', name: d.sushiName, tag: d.sushiTag, tagWide: d.sushiTagWide,
+      color: '#DE5B49', min: 2, max: 5, minsMobile: 20, minsWide: 20,
+      hubArt: HUB_ART.sushi,
+      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><SushiIcon size={44} /></span>,
+      bannerIcon: <SushiIcon size={72} />,
       bannerArt: undefined,
     },
   ];
