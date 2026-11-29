@@ -642,11 +642,9 @@ export default function SushiGoApp() {
               <div className={`${PANEL_CLS} px-4 py-1.5 flex items-center gap-3 hard`}>
                 <div className="min-w-0">
                   <div className="disp text-[#F5B02E] font-extrabold text-[11px] tracking-[0.18em]">{d.roomCode}</div>
-                  <div className="flex gap-1 mt-0.5" data-testid="room-code">
-                    {pub!.roomCode.split('').map((c, i) => (
-                      <span key={i} className="w-7 h-7 sm:w-8 sm:h-9 rounded-lg bg-[#FFFBef] text-[#2B2016] font-extrabold text-lg flex items-center justify-center">{c}</span>
-                    ))}
-                  </div>
+                  {/* v58.1: one big text, not letter tiles — matches the
+                      other games + design (Coup LOB-2). Same height. */}
+                  <div className="disp font-extrabold text-3xl tracking-[0.18em] text-[#FFF3CF] leading-none mt-1" data-testid="room-code">{pub!.roomCode}</div>
                 </div>
                 <span className="flex-1" />
                 <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=sushi-go&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? `✅ ${d.copied}` : `🔗 ${d.copyLink}`}</button>
@@ -779,7 +777,7 @@ export default function SushiGoApp() {
                       <h3 className="disp font-extrabold text-lg text-[#FFF3CF]">{d.myTableau}</h3>
                       <span className="font-bold text-[#D8CDB4] text-sm"><span className="text-[#F5B02E]">{d.scoreNow(me?.score ?? 0)}</span> · {d.puddingCount(me?.puddingCount ?? 0)}{me && me.tableau.length > 0 && ` · ${me.tableau.length} ${d.cards}`}</span>
                     </div>
-                    <div className="rounded-2xl border-2 border-dashed border-[#7A3A2C] px-2.5 py-2 mt-1">
+                    <div className="rounded-2xl border-2 border-dashed border-[#7A3A2C] px-2.5 py-1.5 mt-1">
                       <div className="flex gap-1.5 overflow-x-auto">
                         {me && groupTableau(me.tableau, me.dipped).map(g => (
                           <span key={g.kind} className="flex-none text-center">
@@ -821,7 +819,7 @@ export default function SushiGoApp() {
                   </div>
                 ) : (
                   <>
-                    <div className="lg:hidden bg-[#432019] border-2 border-[#A3E635] rounded-2xl px-2.5 py-1.5 flex items-center gap-2">
+                    <div className="lg:hidden bg-[#432019] border-2 border-[#A3E635] rounded-2xl px-2.5 py-1 flex items-center gap-2">
                       {selectedCard && (
                         <span className="flex-none w-10 h-11 rounded-lg overflow-hidden border-2 border-white/70 flex items-center justify-center" style={{ background: cardGradient(selectedCard.kind) }}><SushiArt kind={selectedCard.kind} size={34} /></span>
                       )}
@@ -829,12 +827,12 @@ export default function SushiGoApp() {
                       <button className="flex-none w-9 h-9 rounded-full bg-[#F5B02E] text-[#2B2016] font-extrabold text-lg border-2 border-[#2B2016] push" onClick={() => setShowHelp(true)} title={d.cardGuide}>?</button>
                     </div>
                     {useChop && chopAvailable && (
-                      <div className="bg-[#432019] border-2 border-[#F5B02E] rounded-2xl px-3 py-2 mt-2 font-bold text-[13px] text-[#FFF3CF] leading-snug flex items-center gap-2">
-                        <span className="flex-none w-9 h-9 rounded-lg overflow-hidden border-2 border-white/70 flex items-center justify-center" style={{ background: cardGradient('chopsticks') }}><SushiArt kind="chopsticks" size={30} /></span>
+                      <div className="bg-[#432019] border-2 border-[#F5B02E] rounded-2xl px-3 py-1.5 mt-2 font-bold text-[13px] text-[#FFF3CF] leading-snug flex items-center gap-2">
+                        <span className="flex-none w-8 h-8 rounded-lg overflow-hidden border-2 border-white/70 flex items-center justify-center" style={{ background: cardGradient('chopsticks') }}><SushiArt kind="chopsticks" size={26} /></span>
                         <span>{d.chopInfo(selected.length)}</span>
                       </div>
                     )}
-                    <div className="grid grid-cols-4 lg:grid-cols-7 gap-2 mt-2">
+                    <div className="grid grid-cols-4 lg:grid-cols-7 gap-1.5 mt-1.5">
                       {myHand.map(c => {
                         const isSelected = selected.includes(c.id);
                         return (
@@ -847,7 +845,7 @@ export default function SushiGoApp() {
                       })}
                       {myHand.length === 0 && <p className="font-bold text-[#D8CDB4] py-6 col-span-4">…</p>}
                     </div>
-                    <div className="flex gap-2 mt-2 lg:hidden">
+                    <div className="flex gap-2 mt-1.5 lg:hidden">
                       <button data-testid="confirm-pick-btn" className={`${BTN} btn-amber flex-1 ${confirmReady ? 'anim-turn-glow' : ''}`} disabled={!confirmReady} onClick={doConfirmPick}>
                         {maxSelect === 2 ? d.confirmPick2 : d.confirmPick}
                       </button>
@@ -859,7 +857,7 @@ export default function SushiGoApp() {
                       )}
                     </div>
                     {useChop && chopAvailable && (
-                      <button className="w-full mt-2 font-bold text-sm text-[#D8CDB4] underline lg:hidden" onClick={toggleChop}>{d.cancelChop}</button>
+                      <button className="w-full mt-0.5 font-bold text-sm text-[#D8CDB4] underline lg:hidden" onClick={toggleChop}>{d.cancelChop}</button>
                     )}
                   </>
                 )}

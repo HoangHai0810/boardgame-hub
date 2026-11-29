@@ -196,7 +196,7 @@ export default function Hub() {
               </div>
               <div className="p-2.5 lg:p-4 flex flex-col flex-1">
                 <div className="disp text-[15px] lg:text-2xl font-extrabold text-[#2B2016] leading-tight line-clamp-2 min-h-[38px] lg:min-h-0">{g.name}</div>
-                <p className="hidden lg:block font-bold text-[#5C4B33] text-[15px] leading-snug mt-2 line-clamp-2">{g.tagWide}</p>
+                <div className="hidden lg:block mt-2"><p className="font-bold text-[#5C4B33] text-[15px] leading-snug line-clamp-2">{g.tagWide}</p></div>
                 <p className="mt-1 lg:mt-auto lg:pt-3 font-bold text-[#2B2016] text-xs lg:text-[15px] whitespace-nowrap overflow-hidden text-ellipsis">{d.players(g.min, g.max)} · {d.minutesPlain(g.minsWide)}</p>
               </div>
             </a>

@@ -349,7 +349,7 @@ export default function MaSoiApp() {
       : 'grid-cols-4 lg:grid-cols-5';
     const emptySlots = variant === 'lobby' ? Math.max(0, 12 - players.length) : 0;
     return (
-      <div className={`grid ${cols} ${variant === 'pick' ? 'gap-1.5 my-2' : variant === 'lobby' ? 'gap-1.5 my-1' : variant === 'vote' ? 'gap-1 my-1.5' : 'gap-2 my-3'}`}>
+      <div className={`grid ${cols} ${variant === 'pick' ? 'gap-1.5 my-2' : variant === 'lobby' ? 'gap-1.5 my-1' : variant === 'vote' ? 'gap-1 my-1.5' : variant === 'results' ? 'gap-1.5 my-1.5' : 'gap-2 my-3'}`}>
         {players.map((p, pi) => {
           const canPick = onPick && pickable ? pickable(p) : false;
           const dead = !p.alive;
@@ -363,12 +363,14 @@ export default function MaSoiApp() {
           const avSize = variant === 'lobby' ? 30 : variant === 'pick' ? 44 : 52;
           if (variant === 'results') {
             const bg = p.role === 'wolf' ? 'bg-[#FBE3E0]' : dead ? 'bg-[#E5E5E5]' : 'bg-[#FFFBef]';
+            // sweep-a v58.1: 12p phone results ran 66px over — compact
+            // cards (avatar 44→38, py-2.5→py-2, role line 13px).
             return (
-              <div key={p.id} className={`flex items-center gap-2.5 rounded-2xl px-3 py-2.5 hard-xs ${bg} anim-slide-up`} style={{ animationDelay: `${pi * 60}ms` }}>
-                <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={44} fallback={isWolfCard ? <WolfAvatar seed={p.id} size={44} state="dead" /> : <MouseAvatar seed={p.id} size={44} state={dead ? 'dead' : 'awake'} />} /></span>
+              <div key={p.id} className={`flex items-center gap-2 rounded-2xl px-2.5 py-1.5 hard-xs ${bg} anim-slide-up`} style={{ animationDelay: `${pi * 60}ms` }}>
+                <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={38} fallback={isWolfCard ? <WolfAvatar seed={p.id} size={38} state="dead" /> : <MouseAvatar seed={p.id} size={38} state={dead ? 'dead' : 'awake'} />} /></span>
                 <span className="min-w-0">
-                  <span className={`block font-extrabold truncate ${dead ? 'line-through text-[#6B6257]' : 'text-[#2B2016]'}`}>{p.name}{isMe ? ` (${d.you})` : ''}</span>
-                  {p.role && <span className={`block text-sm font-extrabold ${roleColor(p.role)}`}>{ROLE_EMOJI[p.role]} {roleLabel(d, p.role)}</span>}
+                  <span className={`block font-extrabold truncate text-[15px] ${dead ? 'line-through text-[#6B6257]' : 'text-[#2B2016]'}`}>{p.name}{isMe ? ` (${d.you})` : ''}</span>
+                  {p.role && <span className={`block text-[13px] font-extrabold ${roleColor(p.role)}`}>{ROLE_EMOJI[p.role]} {roleLabel(d, p.role)}</span>}
                 </span>
               </div>
             );
@@ -639,7 +641,7 @@ export default function MaSoiApp() {
       </div>
     </aside>
   );
-  const chatPreviewBar = pub && lastChat && (phase === 'lobby' || phase === 'day' || phase === 'results') && (
+  const chatPreviewBar = pub && lastChat && (phase === 'lobby' || phase === 'day') && (
     <button className="lg:hidden w-full text-left bg-[#FFFBef] hard-sm rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
       <span className="font-bold text-sm text-[#5C4B33] shrink-0">💬 {lastChat.fromName}: </span>
       <span className="font-bold text-sm truncate flex-1">{chatPreview(d, lastChat.text, WOLF_REACTIONS)}</span>
@@ -723,7 +725,6 @@ export default function MaSoiApp() {
                 {joined.isHost && pub!.players.length < MAX_PLAYERS && (
                   <div className="mt-1.5">
                     <button className={`${BTN} btn-dark w-full !py-2.5`} disabled={botAdding} onClick={() => { setBotAdding(true); getNet().nightAction('addBot'); }}>🤖 {d.addBot}</button>
-                    <p className="font-bold text-[#8A7B63] text-xs text-center mt-1">{d.botHint}</p>
                   </div>
                 )}
                 <div className="mt-1.5 lg:hidden">
@@ -983,7 +984,6 @@ export default function MaSoiApp() {
                 </div>
                 <TimerPill endsAt={pub!.discussionEndsAt} />
               </div>
-              <p className="font-bold text-[#8A7B63] text-xs mt-1">{d.discussTimeout}</p>
               {(pub!.nightDeaths.length > 0 || pub!.lastVoteOut || pub!.voteTie) ? (
                 <div className={`${CARD}`}>
                   {pub!.nightDeaths.length > 0 ? (<>
@@ -1038,7 +1038,6 @@ export default function MaSoiApp() {
               </div>
               <TimerPill endsAt={pub!.voteEndsAt} />
             </div>
-            <p className="font-bold text-[#8A7B63] text-xs mt-1">{d.voteTimeout}</p>
             {amDead ? (
               <div className="card-cream p-2.5 sm:p-3">
                 <p className="text-center font-extrabold text-lg">💀 {d.deadSpectate}</p>
@@ -1061,15 +1060,15 @@ export default function MaSoiApp() {
         {phase === 'results' && (
           <div className="lg:max-w-6xl mx-auto">
             <p className="disp text-center font-extrabold tracking-[0.22em] text-[#F5B02E] text-xs mt-1">{d.results.toUpperCase()}</p>
-            <h2 className="disp font-extrabold text-4xl text-center text-[#FFF3CF] leading-tight">
+            <h2 className="disp font-extrabold text-3xl sm:text-4xl text-center text-[#FFF3CF] leading-tight">
               {pub!.winner === 'wolves' ? d.wolvesWin : d.villagersWin}
             </h2>
             <p className="text-center text-[#B9BCE0] font-bold mt-1">{pub!.winner === 'wolves' ? d.wolvesWinSub : d.villagersWinSub}</p>
-            <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-4 mt-4">
+            <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-4 mt-2 lg:mt-4">
               <PlayerGrid variant="results" />
               <div className="grid grid-cols-2 lg:grid-cols-1 gap-3 mt-3 lg:mt-0">
                 {pub!.players.some(p => (p.wins ?? 0) > 0) && (
-                  <div className="card-cream p-4 text-[#2B2016]">
+                  <div className="card-cream p-3 text-[#2B2016]">
                     <div className="font-extrabold text-sm">{d.standings}</div>
                     <div className="mt-2 space-y-1">
                       {[...pub!.players].filter(p => (p.wins ?? 0) > 0).sort((a, b) => (b.wins ?? 0) - (a.wins ?? 0)).map(p => (
@@ -1082,20 +1081,20 @@ export default function MaSoiApp() {
                   </div>
                 )}
                 {myRecord.w + myRecord.l > 0 && (
-                  <div className="rounded-[20px] border-2 border-[#2B2016] bg-[#FBE3E0] p-4 hard-sm">
+                  <div className="rounded-[20px] border-2 border-[#2B2016] bg-[#FBE3E0] p-3 hard-sm">
                     <div className="font-extrabold text-sm text-[#C23B32]">{d.recordTitle}</div>
-                    <div className="disp font-extrabold text-2xl text-[#2B2016] mt-1">{d.recordLine(myRecord.w, myRecord.l)}</div>
+                    <div className="disp font-extrabold text-xl text-[#2B2016] mt-1">{d.recordLine(myRecord.w, myRecord.l)}</div>
                     {priv?.myRole && <div className="font-bold text-sm text-[#C23B32] mt-1">{d.recordAs(roleLabel(d, priv.myRole))}</div>}
                   </div>
                 )}
                 <div className="col-span-2 lg:col-span-1 flex gap-2 lg:flex-col">
-                  <button className="disp flex-1 px-3 py-2.5 rounded-2xl font-extrabold hard push bg-[#FFFBef] text-[#2B2016] whitespace-nowrap" onClick={doShare}>
+                  <button className="disp flex-1 px-3 py-1.5 rounded-2xl font-extrabold hard push bg-[#FFFBef] text-[#2B2016] whitespace-nowrap" onClick={doShare}>
                     {shareCopied ? '✓ ' + d.copied : '📣 ' + d.shareResults}
                   </button>
                   {joined.isHost ? (
-                    <button className="disp flex-1 px-3 py-2.5 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] whitespace-nowrap" onClick={() => getNet().playAgain()}>{d.playAgain}</button>
+                    <button className="disp flex-1 px-3 py-1.5 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] whitespace-nowrap" onClick={() => getNet().playAgain()}>{d.playAgain}</button>
                   ) : (
-                    <p className="flex-1 text-center font-bold text-[#B9BCE0] self-center text-[13px] leading-tight">{d.waiting}</p>
+                    <p className="flex-1 min-w-0 text-center font-bold text-[#B9BCE0] self-center text-[13px] leading-tight truncate">{d.waiting}</p>
                   )}
                 </div>
               </div>

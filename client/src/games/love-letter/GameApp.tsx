@@ -59,19 +59,23 @@ const CARD_EFFECTS = (d: any): Record<CardKind, string> => ({
  *  values, names and counts are the 2019 edition, not the design's
  *  2012 numbering. Layout: art fills the card, value badge top-left,
  *  name + effect in a band at the bottom (the design's card layout). */
-function LLCardFace({ card, d, size = 'md', hideEffect = false }: { card: Card; d: any; size?: 'sm' | 'md' | 'lg'; hideEffect?: boolean }) {
-  const box = size === 'lg' ? 'w-[92px] h-[134px]' : size === 'sm' ? 'w-[46px] h-[66px]' : 'w-[76px] h-[112px]';
-  const val = size === 'sm' ? 'text-sm w-5 h-5' : size === 'lg' ? 'text-lg w-7 h-7' : 'text-base w-6 h-6';
-  const nm = size === 'sm' ? 'hidden' : size === 'lg' ? 'text-[11px]' : (CARD_NAMES[card.kind].length > 8 ? 'text-[8px]' : 'text-[9px]');
+function LLCardFace({ card, d, size = 'md', hideEffect = false }: { card: Card; d: any; size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg'; hideEffect?: boolean }) {
+  // v58.1: 'xxs' (28x40) is for the final-hand recap rows at 6p — the xs
+  // card (48px tall) drove each row to ~52px and the phone round-end
+  // overflowed by ~56px. The recap row names the card in text, so the
+  // tiny art + value badge suffice.
+  const box = size === 'lg' ? 'w-[92px] h-[134px]' : size === 'sm' ? 'w-[46px] h-[66px]' : size === 'xs' ? 'w-[34px] h-[48px]' : size === 'xxs' ? 'w-[28px] h-[40px]' : 'w-[76px] h-[112px]';
+  const val = size === 'sm' ? 'text-sm w-5 h-5' : size === 'xs' || size === 'xxs' ? 'text-[10px] w-4 h-4' : size === 'lg' ? 'text-lg w-7 h-7' : 'text-base w-6 h-6';
+  const nm = size === 'sm' || size === 'xs' || size === 'xxs' ? 'hidden' : size === 'lg' ? 'text-[11px]' : (CARD_NAMES[card.kind].length > 8 ? 'text-[8px]' : 'text-[9px]');
   const eff = CARD_EFFECTS(d)[card.kind];
   return (
     <span className={`relative inline-flex flex-none flex-col rounded-xl border-[3px] border-[#2B2016] overflow-hidden ${box}`} style={{ background: CARD_COLORS[card.kind] }}>
       <img src={LL_ART[card.kind]} alt="" className="relative w-full flex-1 min-h-0 object-cover" draggable={false} />
       <span className={`absolute top-1 left-1 disp font-extrabold ${val} leading-none rounded-full bg-white/95 text-[#2B2016] flex items-center justify-center flex-none shadow`}>{card.value}</span>
-      {size !== 'sm' && (
+      {size !== 'sm' && size !== 'xs' && (
         <span className="relative px-1 pt-1 pb-1.5">
           <span className={`block disp font-extrabold ${nm} leading-none text-white drop-shadow-[0_1px_0_rgba(0,0,0,0.35)] uppercase text-center truncate`}>{CARD_NAMES[card.kind]}</span>
-          {!hideEffect && <span className="block mx-0.5 mt-1 rounded-md bg-white/95 px-1 py-0.5 text-[8px] leading-[1.15] font-bold text-[#2B2016] text-center line-clamp-2">{eff}</span>}
+          {!hideEffect && <span className="mx-0.5 mt-1 rounded-md bg-white/95 px-1 py-0.5 text-[8px] leading-[1.15] font-bold text-[#2B2016] text-center line-clamp-2">{eff}</span>}
         </span>
       )}
     </span>
@@ -142,13 +146,13 @@ function FinalHandRows({ pub, playerName, d }: { pub: Pub; playerName: (id?: str
         const card = hands[p.id];
         const isWinner = pub.roundWinners.includes(p.id);
         return (
-          <div key={p.id} className={`flex items-center gap-2 rounded-2xl px-2 py-0.5 ${isWinner ? 'bg-[#6B2253] ring-2 ring-[#F5B02E]' : 'bg-[#2A0A1E]/60'}`}>
-            <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={28} fallback={<MouseAvatar seed={p.id} size={28} state="awake" />} /></span>
+          <div key={p.id} className={`flex items-center gap-2 rounded-2xl px-2 py-0.5 ${isWinner ? 'bg-[#6B2253] ring-2 ring-[#F5B02E]' : 'bg-[#2A0A1E]/60'} ${!card ? 'opacity-60' : ''}`}>
+            <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={24} fallback={<MouseAvatar seed={p.id} size={24} state={card ? 'awake' : 'dead'} />} /></span>
             <span className="flex-1 min-w-0 text-left">
               <span className="block font-extrabold text-sm truncate text-[#FFFBEF]">{p.name}{isWinner ? ' 👑' : ''}</span>
-              <span className="block font-bold text-xs text-[#F5C6DD]">{card ? d.holdsCard(CARD_NAMES[card.kind], card.value) : d.out}</span>
+              {card && <span className="block font-bold text-xs text-[#F5C6DD]">{d.holdsCard(CARD_NAMES[card.kind], card.value)}</span>}
             </span>
-            {card && <LLCardFace card={card} d={d} size="sm" />}
+            {card && <LLCardFace card={card} d={d} size="xxs" />}
           </div>
         );
       })}
@@ -228,18 +232,29 @@ export default function LoveLetterApp() {
   // render, so the guard must compare the full pair, not the outcome
   // alone. Every play creates a fresh lastPlay first, so the pair always
   // changes between two Chancellor resolutions.
+  // v58.1 STALE BUG: the old code only ever set the fx TRUE here — the
+  // 1800ms timeout that clears it was cancelled by this effect's own
+  // cleanup whenever a new play landed within 1.8s (e.g. the round
+  // ending right after a Chancellor), leaving chancellorFx stuck true
+  // into the NEXT round ("Qua ván mới vẫn có hiệu ứng"). Now a pair
+  // change to anything but chancellor explicitly clears it.
   const prevPairRef = useRef('');
   useEffect(() => {
     const lp = pub?.lastPlay;
     const pair = lp ? `${lp.by}:${lp.outcome}` : '';
     const prev = prevPairRef.current;
     prevPairRef.current = pair;
-    if (!lp || lp.outcome !== 'chancellor' || pair === prev) return;
+    if (pair === prev) return;
+    if (!lp || lp.outcome !== 'chancellor') { setChancellorFx(false); return; }
     setChancellorFx(true);
     const t = setTimeout(() => setChancellorFx(false), 1800);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pub?.lastPlay?.outcome, pub?.lastPlay?.by]);
+  // v58.1: the fx belongs to the round that played the Chancellor —
+  // a new round always starts with it cleared, no matter what the
+  // last play of the previous round was.
+  useEffect(() => { setChancellorFx(false); }, [pub?.round]);
   // Target/guess picker for the open card effect (mine only).
   const [pickOpen, setPickOpen] = useState(false);
   // Chancellor keep-one picker (mine only).
@@ -683,7 +698,7 @@ export default function LoveLetterApp() {
                * it — not empty plum — fills the grid height under the
                * room-code panel; lg:flex-col lets the card-back fan
                * below sit at the panel foot via mt-auto. Phone untouched. */}
-              <div className="rounded-[24px] border-[3px] border-[#2B2016] p-3 mt-2 hard text-[#FFFBEF] lg:flex-1 lg:flex lg:flex-col" style={{ background: '#3D1230' }}>
+              <div className="rounded-[24px] border-[3px] border-[#2B2016] p-2 mt-2 hard text-[#FFFBEF] lg:flex-1 lg:flex lg:flex-col" style={{ background: '#3D1230' }}>
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="disp font-extrabold text-lg">{d.players} <span className="font-bold text-[#F5C6DD] text-sm whitespace-nowrap">{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span></h3>
                   {/* Add-bot lives in the header (v57): the player list grows
@@ -694,7 +709,7 @@ export default function LoveLetterApp() {
                 </div>
                 <div className="flex flex-col gap-1 mt-2">
                   {pub!.players.map(p => (
-                    <div key={p.id} className={`flex items-center gap-2 rounded-2xl px-2.5 py-1 hard-xs ${p.id === joined.playerId ? 'bg-[#2B2016] ring-2 ring-amber-400' : 'bg-[#6B2253]'} text-[#FFF3CF]`}>
+                    <div key={p.id} className={`flex items-center gap-2 rounded-2xl px-2.5 py-0.5 hard-xs ${p.id === joined.playerId ? 'bg-[#2B2016] ring-2 ring-amber-400' : 'bg-[#6B2253]'} text-[#FFF3CF]`}>
                       <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={28} fallback={<MouseAvatar seed={p.id} size={28} state="awake" />} /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-extrabold truncate text-sm">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
@@ -712,7 +727,7 @@ export default function LoveLetterApp() {
                 {/* Rules for this table size (board-02): values from the
                  * engine — tokens to win for N players, 21 cards, 1 card
                  * set aside. 2019 edition, never the design's 2012 numbers. */}
-                <div className="rounded-2xl border-2 border-[#6B2253] bg-[#2A0A1E]/60 px-3 py-2 mt-2">
+                <div className="rounded-2xl border-2 border-[#6B2253] bg-[#2A0A1E]/60 px-3 py-1.5 mt-1.5">
                   <div className="disp font-extrabold text-sm">{d.rulesFor(pub!.players.length)}</div>
                   <div className="flex flex-wrap gap-1.5 mt-1.5">
                     <span className="rounded-full border border-[#F5C6DD]/40 px-2.5 py-1 text-xs font-extrabold">{d.winHearts(tokensFor(pub!.players.length, pub!.config.quickMode))}</span>
@@ -756,14 +771,14 @@ export default function LoveLetterApp() {
                 <div className="rounded-[24px] border-[3px] border-[#2B2016] p-3 mt-2 lg:mt-4 hard text-[#FFFBEF]" style={{ background: '#3D1230' }}>
                 <h3 className="disp font-extrabold text-xl">{d.settingsTitle}</h3>
                 {joined.isHost && (
-                  <div className="mt-2 space-y-3">
+                  <div className="mt-2 space-y-2">
                     <div>
                       <div className="disp font-extrabold text-sm mb-1">{d.turnTime}</div>
                       <div className="flex gap-1.5">
                         {[30, 60, 90].map(v => (
                           <button key={v} data-testid="pill-turnSeconds" data-val={String(v)}
                             onClick={() => { const n = Date.now(); if (n - turnSecondsGuard.current < 500) return; turnSecondsGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { turnSeconds: v } }); }}
-                            className={`flex-1 px-1 py-2 min-h-[44px] rounded-full border-2 font-extrabold text-sm push ${pub!.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-white border-[#C9BFA5] text-[#5C4B33]'}`}>{d.secondsUnit(v)}</button>
+                            className={`flex-1 px-1 py-2 min-h-[40px] rounded-full border-2 font-extrabold text-sm push ${pub!.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-white border-[#C9BFA5] text-[#5C4B33]'}`}>{d.secondsUnit(v)}</button>
                         ))}
                       </div>
                     </div>
@@ -775,7 +790,6 @@ export default function LoveLetterApp() {
                       </span>
                       <span>
                         <span className="disp font-extrabold text-sm block">⚡ {d.quickMode}</span>
-                        <span className="font-bold text-xs text-[#F5C6DD] hidden sm:block">{d.quickModeHint}</span>
                       </span>
                     </button>
                     <p className="font-bold text-sm text-[#F5C6DD]">{d.tokensToWin(tokensFor(connected, pub!.config.quickMode))}</p>
@@ -786,7 +800,7 @@ export default function LoveLetterApp() {
                 )}
                 {joined.isHost ? (
                   <>
-                    <button className={`${BTN} btn-amber w-full mt-3`} disabled={connected < MIN_PLAYERS}
+                    <button className={`${BTN} btn-amber w-full mt-2`} disabled={connected < MIN_PLAYERS}
                       onClick={() => { setError(''); getNet().startGame(); }}>▶ {d.start}</button>
                     {connected < MIN_PLAYERS && <p className="text-center font-bold text-[#FF9D9D] text-sm mt-2">{d.need2}</p>}
                   </>
@@ -816,8 +830,9 @@ export default function LoveLetterApp() {
                 {others.map(p => (
                   <div key={p.id} className={`flex-none rounded-2xl px-2 py-1 hard-xs min-w-[132px] border-2 border-[#2B2016] bg-[#4A1942] ${pub.turn === p.id ? 'ring-4 ring-amber-400' : ''} ${!p.inRound ? 'opacity-60' : ''} ${elimFlashId === p.id ? 'anim-elim-flash' : ''}`}>
                     <div className="flex items-center gap-2">
-                      <span className="relative flex-none">
+                      <span className={`relative flex-none ${p.protected ? 'anim-turn-glow rounded-full' : ''}`}>
                         <PlayerAvatar avatarId={p.avatar} size={36} fallback={<MouseAvatar seed={p.id} size={36} state={p.inRound ? 'awake' : 'dead'} />} />
+                        {p.protected && <span className="absolute -top-1 -right-1 z-10 text-sm leading-none" title="🛡️">🛡️</span>}
                         {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white text-[10px] rounded-full px-1 shadow">🎙️</span>}
                       </span>
                       <span className="min-w-0">
@@ -825,8 +840,11 @@ export default function LoveLetterApp() {
                         <span className="block font-bold text-xs text-[#F3C6D8]">🃏 {p.handCount} · ❤ {p.tokens}</span>
                       </span>
                     </div>
-                    {p.protected && <div className="font-extrabold text-[11px] text-[#2DD4BF] mt-1 uppercase">🛡️ {d.protected}</div>}
-                    {!p.inRound && <div className="font-extrabold text-[11px] text-[#F3C6D8] mt-1">{d.out}</div>}
+                    {/* v58.1: Handmaid protection is an EFFECT, not words —
+                     *  the avatar glows gold (anim-turn-glow) with a 🛡️
+                     *  badge. No "ĐƯỢC BẢO VỆ" text anywhere. Out players
+                     *  read as dimmed chip + dead avatar, no "BỊ LOẠI"
+                     *  line either. */}
                     <div className="mt-1"><DiscardChips pile={p.discardPile} dark /></div>
                   </div>
                 ))}
@@ -837,12 +855,13 @@ export default function LoveLetterApp() {
                * my turn (turn signal, no text needed). */}
               <div className={`mt-2 rounded-[28px] border-2 border-dashed border-[#F5C6DD]/60 p-3 ${myTurn ? 'anim-turn-glow' : ''}`} style={{ background: 'rgba(61,18,48,0.7)' }}>
                 <div className="flex items-center justify-center gap-2 flex-wrap">
-                  <span className="disp font-extrabold text-[#FFF3CF] text-lg">
-                    {roundEndHold ? (pub.roundWinners.length === 1 ? d.roundWinner(playerName(pub.roundWinners[0])) : d.roundWinners(pub.roundWinners.map(playerName).join(', '))) : myTurn ? d.yourTurn : d.turnOf(turnPlayer?.name ?? '')}
-                  </span>
+                  {roundEndHold && (
+                    <span className="disp font-extrabold text-[#FFF3CF] text-lg">
+                      {pub.roundWinners.length === 1 ? d.roundWinner(playerName(pub.roundWinners[0])) : d.roundWinners(pub.roundWinners.map(playerName).join(', '))}
+                    </span>
+                  )}
                   <TimerPill endsAt={pub.turnEndsAt} dark />
                   <span className="disp rounded-full bg-[#2A0A1E] border-2 border-[#6B2253] px-2.5 py-1 font-extrabold text-sm text-[#F5B02E]">{lang === 'vi' ? `Vòng ${pub.round}` : `Round ${pub.round}`}</span>
-                  <span className="hidden sm:inline font-bold text-[#F3C6D8] text-xs">{d.turnTimeout}</span>
                 </div>
                 <div className="relative flex items-center justify-center gap-4 mt-2">
                   {/* Draw pile is display-only (the draw is automatic at
@@ -850,14 +869,16 @@ export default function LoveLetterApp() {
                    * affordance that does nothing is a dead button. */}
                   <div data-testid="draw-pile" className={`text-center ${chancellorFx ? 'animate-pulse' : ''}`}>
                     <LLCardBack size="lg" />
-                    <span className="block font-extrabold text-[#FFF3CF] text-sm mt-1.5">{d.drawPile} · {pub.deckCount}</span>
+                    <span className="block font-extrabold text-[#FFF3CF] text-sm mt-1.5">🃏 {pub.deckCount}</span>
                   </div>
-                  {/* The card just drawn (last in hand) + its effect — the
-                   * player reads what they drew without tapping the card. */}
+                  {/* v58.1: the drawn card shows as a face (art + name,
+                   *  no effect text) — the effect used to be reprinted
+                   *  here as a paragraph, a 3rd copy after the two hand
+                   *  cards. The hand card below still carries the effect
+                   *  on its own face. */}
                   {myTurn && myHand.length === 2 && (
-                    <div className="text-left max-w-[240px]">
-                      <div className="disp font-extrabold text-[#FFFBEF]">{CARD_NAMES[myHand[myHand.length - 1].kind]}</div>
-                      <div className="font-bold text-sm leading-snug text-[#F5C6DD] mt-0.5">{CARD_EFFECTS(d)[myHand[myHand.length - 1].kind]}</div>
+                    <div className="text-center">
+                      <LLCardFace card={myHand[myHand.length - 1]} d={d} size="md" hideEffect />
                     </div>
                   )}
                   {chancellorFx && (
@@ -867,7 +888,7 @@ export default function LoveLetterApp() {
                     </div>
                   )}
                 </div>
-                {chancellorFx && <p className="text-center font-bold text-[#F5C6DD] text-xs mt-1">💌 {d.chancellorToBottom}</p>}
+                {chancellorFx && <div className="flex justify-center mt-1"><span className="inline-flex items-center gap-1 rounded-full bg-[#2A0A1E] border border-[#6B2253] px-2 py-0.5 font-extrabold text-[11px] text-[#F5C6DD]">💌 ↓2</span></div>}
                 {pub.faceUpRemoved.length > 0 && (
                   <div className="mt-2 text-center">
                     <span className="font-bold text-[#F3C6D8] text-xs">{d.removedFaceUp}: </span>
@@ -875,9 +896,6 @@ export default function LoveLetterApp() {
                       {pub.faceUpRemoved.map(c => <LLCardFace key={c.id} card={c} d={d} size="sm" />)}
                     </span>
                   </div>
-                )}
-                {pub.pendingAction && pub.pendingAction.actorId !== joined.playerId && (
-                  <p className="text-center font-bold text-[#FFF3CF] text-sm mt-3">🎯 {d.turnOf(pendingActor?.name ?? '')}</p>
                 )}
                 {myPending && myPending.type === 'chancellor' && !chancellorOpen && (
                   <button data-testid="reopen-chancellor" className="mt-3 w-full disp px-5 py-3 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-lg animate-pulse" onClick={() => setChancellorOpen(true)}>🎩 {d.chancellorTitle}</button>
@@ -899,10 +917,10 @@ export default function LoveLetterApp() {
                 </div>
               )}
 
-              {/* my hand */}
+              {/* my hand — no "Bài của bạn · N lá" header; the ❤ tokens
+               *  stay right-aligned (they are the score). */}
               <div className="mt-2">
-                <div className="flex items-baseline justify-between">
-                  <h3 className="disp font-extrabold text-lg">{d.myHand} · {myHand.length} {d.cards}</h3>
+                <div className="flex items-baseline justify-end">
                   <span className="font-bold text-[#F5C6DD] text-sm">❤ {me?.tokens ?? 0} / {pub.tokensToWin}</span>
                 </div>
                 {forcedCountess && <p className="font-bold text-sm text-[#FF8FBF] mt-1">⚠ {d.forcedCountess}</p>}
@@ -934,10 +952,10 @@ export default function LoveLetterApp() {
         {phase === 'roundEnd' && !roundEndHold && pub && (
           <div className="max-w-md lg:max-w-4xl mx-auto text-center">
             <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.roundEndTitle.toUpperCase()} · {lang === 'vi' ? `Vòng ${pub.round}` : `Round ${pub.round}`}</p>
-            <h2 className="disp font-extrabold text-2xl sm:text-3xl mt-1">
+            <h2 className="disp font-extrabold text-xl sm:text-3xl mt-1">
               {pub.roundWinners.length === 1 ? d.roundWinner(playerName(pub.roundWinners[0])) : d.roundWinners(pub.roundWinners.map(playerName).join(', '))}
             </h2>
-            <p className="text-[#F5C6DD] font-bold mt-1 text-sm">
+            <p className="text-[#F5C6DD] font-bold mt-0.5 text-sm">
               {pub.roundResult?.reason === 'last-standing' ? d.reasonLast
                 : pub.roundResult?.reason === 'showdown' ? d.reasonShowdown
                 : d.reasonTie}
@@ -950,35 +968,37 @@ export default function LoveLetterApp() {
               <p className="text-[#F5B02E] font-bold mt-1 text-sm">🕵️ {d.spyFavor(playerName(pub.roundResult.spyFavorId))}</p>
             )}
             {/* Laptop: final hands left, standings right (board-09). */}
-            <div className="lg:grid lg:grid-cols-2 lg:gap-4 mt-3 text-left">
-              <div className="rounded-[24px] border-[3px] border-[#2B2016] p-3 hard" style={{ background: '#3D1230' }}>
+            <div className="lg:grid lg:grid-cols-2 lg:gap-4 mt-1.5 text-left">
+              <div className="rounded-[24px] border-[3px] border-[#2B2016] p-2 hard" style={{ background: '#3D1230' }}>
                 <div className="disp font-extrabold text-[11px] tracking-[0.18em] text-[#F5B02E]">{d.finalHand.toUpperCase()}</div>
                 <FinalHandRows pub={pub} playerName={playerName} d={d} />
               </div>
-              <div className="rounded-[24px] border-[3px] border-[#2B2016] p-3 mt-3 lg:mt-0 hard" style={{ background: '#3D1230' }}>
+              <div className="rounded-[24px] border-[3px] border-[#2B2016] p-2 mt-2 lg:mt-0 hard" style={{ background: '#3D1230' }}>
                 <div className="disp font-extrabold text-lg text-[#FFFBEF]">{d.standings}</div>
-                <p className="font-bold text-xs text-[#F5C6DD]">{d.tokenRace(pub.tokensToWin)}</p>
-                <div className="mt-1.5 space-y-1">
+                {/* v58.1: the token-race line is gone here — every row already
+                    shows "❤ N/3" with the target. (Results keeps its own
+                    hearts-grid title.) */}
+                <div className="mt-1 space-y-0.5">
                   {[...pub.players].sort((a, b) => b.tokens - a.tokens || b.roundWins - a.roundWins).map(p => (
-                    <div key={p.id} className="flex items-center gap-2 font-bold">
-                      <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={28} fallback={<MouseAvatar seed={p.id} size={28} state="awake" />} /></span>
+                    <div key={p.id} className="flex items-center gap-1.5 font-bold">
+                      <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={24} fallback={<MouseAvatar seed={p.id} size={24} state="awake" />} /></span>
                       <span className="flex-1 truncate text-sm text-[#FFFBEF]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
                       <span className="text-sm text-[#FFFBEF]">❤ {p.tokens} / {pub.tokensToWin} · 🏆 {p.roundWins}</span>
                     </div>
                   ))}
                 </div>
-                <p className="font-bold text-xs text-[#F5C6DD] mt-2">{d.winnerGoesFirst(playerName(pub.nextFirstPlayerId ?? pub.roundWinners[0]))}</p>
+                <p className="font-bold text-xs text-[#F5C6DD] mt-1">{d.winnerGoesFirst(playerName(pub.nextFirstPlayerId ?? pub.roundWinners[0]))}</p>
               </div>
             </div>
             {joined.isHost ? (
-              <div className="flex gap-2 mt-3">
+              <div className="flex gap-2 mt-2">
                 <button data-testid="next-round" className={`${BTN} btn-amber flex-1`} onClick={() => getNet().nightAction('nextRound')}>▶ {d.nextRound}</button>
                 <button className={`${BTN} flex-1 border-2 border-[#FFFBEF]/60 text-[#FFFBEF]`} style={{ background: '#2A0A1E' }} onClick={() => getNet().playAgain()}>{d.backLobby}</button>
               </div>
             ) : (
               <>
-                <p className="text-center font-bold text-[#F5C6DD] mt-3">{d.waiting}</p>
-                <button className={`${BTN} w-full mt-2 border-2 border-[#FFFBEF]/60 text-[#FFFBEF]`} style={{ background: '#2A0A1E' }} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>🚪 {d.leave}</button>
+                <p className="text-center font-bold text-[#F5C6DD] mt-2">{d.waiting}</p>
+                <button className={`${BTN} w-full mt-1.5 !py-2 border-2 border-[#FFFBEF]/60 text-[#FFFBEF]`} style={{ background: '#2A0A1E' }} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>🚪 {d.leave}</button>
               </>
             )}
           </div>
@@ -1000,7 +1020,12 @@ export default function LoveLetterApp() {
               <p className="text-[#F5C6DD] font-bold mt-0.5 text-sm">{d.winnerSub(pub.tokensToWin)}</p>
               {pub.sessionWinner && pub.roundResult?.hands?.[pub.sessionWinner] && (
                 <div className="flex justify-center mt-1.5">
-                  <span className="inline-block rounded-2xl ring-4 ring-[#F5B02E] shadow-[0_0_36px_rgba(245,176,46,0.45)]">
+                  {/* Phone: the winner card is sm (66px) so the 6-player
+                      results fit 844px; laptop keeps md. */}
+                  <span className="sm:hidden inline-block rounded-2xl ring-4 ring-[#F5B02E] shadow-[0_0_36px_rgba(245,176,46,0.45)]">
+                    <LLCardFace card={pub.roundResult.hands[pub.sessionWinner]} d={d} size="sm" />
+                  </span>
+                  <span className="hidden sm:inline-block rounded-2xl ring-4 ring-[#F5B02E] shadow-[0_0_36px_rgba(245,176,46,0.45)]">
                     <LLCardFace card={pub.roundResult.hands[pub.sessionWinner]} d={d} size="md" />
                   </span>
                 </div>
@@ -1008,17 +1033,17 @@ export default function LoveLetterApp() {
             </div>
             {/* Laptop: final hands left, standings right (board-09). */}
             <div className="lg:grid lg:grid-cols-2 lg:gap-4 mt-2 text-left">
-              <div className="rounded-[24px] border-[3px] border-[#2B2016] p-3 hard" style={{ background: '#3D1230' }}>
+              <div className="rounded-[24px] border-[3px] border-[#2B2016] p-2 hard" style={{ background: '#3D1230' }}>
                 <div className="disp font-extrabold text-[11px] tracking-[0.18em] text-[#F5B02E]">{d.finalHand.toUpperCase()}</div>
                 <FinalHandRows pub={pub} playerName={playerName} d={d} />
               </div>
-              <div className="rounded-[24px] border-[3px] border-[#2B2016] p-3 mt-2 lg:mt-0 hard" style={{ background: '#3D1230' }}>
+              <div className="rounded-[24px] border-[3px] border-[#2B2016] p-2 mt-2 lg:mt-0 hard" style={{ background: '#3D1230' }}>
                 <div className="disp font-extrabold text-lg text-[#FFFBEF]">{d.standings}</div>
                 <p className="font-bold text-xs text-[#F5C6DD]">{d.heartsGridTitle(pub.tokensToWin)}</p>
-                <div className="mt-1 space-y-1">
+                <div className="mt-1 space-y-0.5">
                   {[...pub.players].sort((a, b) => b.tokens - a.tokens || b.roundWins - a.roundWins).map(p => (
                     <div key={p.id} className="flex items-center gap-2">
-                      <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={28} fallback={<MouseAvatar seed={p.id} size={28} state="awake" />} /></span>
+                      <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={24} fallback={<MouseAvatar seed={p.id} size={24} state="awake" />} /></span>
                       <span className="flex-1 truncate font-bold text-sm text-[#FFFBEF]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{p.id === pub.sessionWinner ? ' 👑' : ''}</span>
                       <span className="text-base leading-none tracking-tight">
                         {Array.from({ length: pub.tokensToWin }, (_, i) => (
@@ -1029,7 +1054,7 @@ export default function LoveLetterApp() {
                     </div>
                   ))}
                 </div>
-                <div className="mt-1.5 bg-[#2A0A1E]/60 rounded-2xl px-3 py-1.5 font-bold text-sm text-[#FFFBEF]">
+                <div className="mt-1.5 bg-[#2A0A1E]/60 rounded-2xl px-3 py-1 font-bold text-sm text-[#FFFBEF]">
                   📊 {d.recordTitle}: {d.recordLine(myRecord.w, myRecord.l, myRecord.tokens)}
                 </div>
               </div>
@@ -1050,26 +1075,20 @@ export default function LoveLetterApp() {
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setPickOpen(false)}>
             <div className="max-w-sm w-full text-center max-h-[calc(100dvh-2rem)] overflow-auto rounded-[24px] border-[3px] border-[#2B2016] p-4 sm:p-5 text-[#FFFBEF]" style={{ background: '#3D1230' }} onClick={e => e.stopPropagation()}>
               <div className="disp font-extrabold text-lg text-[#FFFBEF]">{d.playTitle(CARD_NAMES[myPending.type])}</div>
-              <p className="font-bold text-[13px] leading-snug text-[#F5C6DD] mt-1">
-                {myPending.type === 'guard' ? `${CARD_NAMES.guard} — ${d.effGuard}`
-                  : myPending.type === 'priest' ? `${CARD_NAMES.priest} — ${d.effPriest}`
-                  : myPending.type === 'baron' ? `${CARD_NAMES.baron} — ${d.effBaron}`
-                  : myPending.type === 'king' ? `${CARD_NAMES.king} — ${d.effKing}`
-                  : `${CARD_NAMES.prince} — ${d.effPrince}`}
-              </p>
-              <div className="disp font-extrabold text-sm mt-2 text-left text-[#F5B02E]">1 · {d.chooseTarget}</div>
+              {/* No effect paragraph here — the card face already printed it
+                  (and the help modal has it). Title + step only. */}
+              <div className="disp font-extrabold text-sm mt-1 text-left text-[#F5B02E]">1 · {d.chooseTarget}</div>
               <div className="grid grid-cols-3 gap-1.5 mt-2">
                 {pub!.players.filter(p => p.id !== joined.playerId || validTargets.some(v => v.id === p.id)).map(p => {
                   const isValid = validTargets.some(v => v.id === p.id);
-                  const stateText = !p.inRound ? d.out : p.protected ? d.protected : d.discardedCount(p.discardPile.length);
                   return (
                     <button key={p.id} data-testid="pick-target" data-player-id={p.id}
                       disabled={!isValid}
                       onClick={() => setPickTarget(p.id)}
-                      className={`relative flex flex-col items-center gap-0.5 rounded-2xl px-1.5 py-2 font-extrabold push text-center ${pickTarget === p.id ? 'bg-[#F5B02E] text-[#2B2016] ring-4 ring-[#F5B02E]/50' : 'bg-[#2A0A1E] text-[#FFFBEF] border-2 border-[#6B2253]'} ${!isValid ? 'opacity-50' : ''}`}>
+                      className={`relative flex flex-col items-center gap-0.5 rounded-2xl px-1.5 py-2 font-extrabold push text-center ${pickTarget === p.id ? 'bg-[#F5B02E] text-[#2B2016] ring-4 ring-[#F5B02E]/50' : 'bg-[#2A0A1E] text-[#FFFBEF] border-2 border-[#6B2253]'} ${p.protected && p.inRound ? 'ring-2 ring-[#F5B02E] shadow-[0_0_12px_rgba(245,176,46,0.6)]' : ''} ${!isValid ? 'opacity-50' : ''}`}>
                       <PlayerAvatar avatarId={p.avatar} size={32} fallback={<MouseAvatar seed={p.id} size={32} state={p.inRound ? 'awake' : 'dead'} />} />
                       <span className="w-full truncate text-[12px] leading-tight">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                      <span className="text-[10px] font-bold text-[#F5C6DD] uppercase leading-tight">{stateText}</span>
+                      {p.protected && p.inRound && <span className="absolute -top-1.5 -left-1.5 text-base leading-none" aria-label={d.protected}>🛡</span>}
                       {pickTarget === p.id && <span className="absolute -top-1.5 -right-1.5 text-base leading-none">✅</span>}
                     </button>
                   );
@@ -1111,7 +1130,6 @@ export default function LoveLetterApp() {
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setChancellorOpen(false)}>
             <div className={`${CARD} max-w-sm w-full text-center max-h-[85vh] overflow-auto`} onClick={e => e.stopPropagation()}>
               <div className="disp font-extrabold text-xl text-[#2B2016]">🎩 {d.chancellorTitle}</div>
-              <p className="font-bold text-sm text-[#5C4B33] mt-1">{d.chancellorHint}</p>
               <div className="flex justify-center gap-2 mt-3 flex-wrap">
                 {myHand.map(c => (
                   <button key={c.id} data-testid="chancellor-keep-pick" data-card-id={c.id}

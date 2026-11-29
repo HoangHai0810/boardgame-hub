@@ -89,20 +89,28 @@ function UnoCardBack({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   );
 }
 
-/* Direction arrows (v58 redraw): thick curved arrows with big heads,
- * forming a closed ↻-style arc so the direction reads at a glance.
- * Colour = the last played card's colour (FLAT_COLORS[currentColor]).
- * `flip` turns one arrow around; the pair is spun with the Web
- * Animations API when the direction reverses (see the table effect). */
-function DirArrow({ id, color, flip }: { id: string; color: string; flip?: boolean }) {
+/* Direction arrows — redrawn v58.1: two arcs of a circle hugging the
+ * table. The LEFT arc ALWAYS bulges left, the RIGHT arc ALWAYS bulges
+ * right; changing direction only moves the arrowhead to the other end of
+ * the SAME arc (a separate path drawn the other way round). v58 flipped
+ * one path with rotate-180, which in reverse made BOTH arcs cave INTO the
+ * table — the "ngược/khó chịu" shape. Thick (16px), solid (no pulse fade),
+ * big triangular head, colour = the last played card's colour. The pair
+ * is spun with the Web Animations API when the direction reverses (see
+ * the table effect). */
+function DirArrow({ side, flow, color }: { side: 'left' | 'right'; flow: 'down' | 'up'; color: string }) {
+  const d = side === 'left'
+    ? (flow === 'down' ? 'M 62 12 C 18 50, 18 130, 62 168' : 'M 62 168 C 18 130, 18 50, 62 12')
+    : (flow === 'down' ? 'M 18 12 C 62 50, 62 130, 18 168' : 'M 18 168 C 62 130, 62 50, 18 12');
+  const id = `dirhead-${side}-${flow}`;
   return (
-    <svg width="52" height="112" viewBox="0 0 64 128" aria-hidden="true" className={`flex-none anim-pulse-soft ${flip ? 'rotate-180' : ''}`}>
+    <svg width="64" height="148" viewBox="0 0 80 180" aria-hidden="true" className="flex-none" style={{ filter: `drop-shadow(0 0 7px ${color}99)` }}>
       <defs>
-        <marker id={id} markerWidth="22" markerHeight="22" refX="11" refY="11" orient="auto" markerUnits="userSpaceOnUse">
-          <path d="M1,1 L21,11 L1,21 Z" fill={color} />
+        <marker id={id} markerWidth="34" markerHeight="34" refX="27" refY="17" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M 4 4 L 30 17 L 4 30 Z" fill={color} stroke="#2B2016" strokeWidth="2.5" strokeLinejoin="round" />
         </marker>
       </defs>
-      <path d="M 52 14 C 16 30, 8 72, 32 108" fill="none" stroke={color} strokeWidth="10" strokeLinecap="round" markerEnd={`url(#${id})`} />
+      <path d={d} fill="none" stroke={color} strokeWidth="16" strokeLinecap="round" markerEnd={`url(#${id})`} />
     </svg>
   );
 }
@@ -334,14 +342,7 @@ export default function UnoApp() {
   const prevDrawnRef = useRef<string | null>(null);
   const flyFromRef = useRef<{ cardId: string; card: Card; rect: FlyRect } | null>(null);
   const prevTurnRef = useRef<string | null>(null);
-  // Effect-card flash: when a special card lands, flash what it does.
-  const [fx, setFx] = useState<{ kind: string; key: string } | null>(null);
   const seenTopRef = useRef(false);
-  useEffect(() => {
-    if (!fx) return;
-    const t = setTimeout(() => setFx(null), 1600);
-    return () => clearTimeout(t);
-  }, [fx]);
   const [codeCopied, setCodeCopied] = useState(false);
   const toggleGuard = useRef(0);
   const [ackOneCard, setAckOneCard] = useState('');
@@ -597,12 +598,11 @@ export default function UnoApp() {
       }
     }
     prevTurnRef.current = pub.turn;
-    // Effect-card flash: when the new top card is a special card, flash
-    // what it does so everyone sees it (not just the card face).
+    // A special card landing still plays its sound — the visual is the
+    // card face + arrow spin / skip slam / debt pill, not a text flash.
     const isFirstTop = !seenTopRef.current;
     seenTopRef.current = true;
     if (!isFirstTop && ['draw2', 'skip', 'reverse', 'wild', 'wild4'].includes(pub.topCard.kind)) {
-      setFx({ kind: pub.topCard.kind, key: topCardId });
       sfx('fx', muted);
     }
     // Skip slam (v58): the skipped player is one step past the actor in
@@ -729,6 +729,10 @@ export default function UnoApp() {
 
   /* ---------- shared bits ---------- */
   const tone = phase === 'results' || phase === 'playing' ? 'navy' : 'cream';
+  // sweep-a v58.1: at 10p the results list ran 99px over on laptop and
+  // 271px on phone — dense rows/title only when >6 players, so smaller
+  // games keep the design spacing.
+  const denseResults = (pub?.players.length ?? 0) > 6;
   const connected = pub?.players.filter(p => p.connected).length ?? 0;
   const playerName = (id?: string | null) => pub?.players.find(p => p.id === id)?.name ?? '';
   // Resolved +4 challenge / UNO catch feedback (M5): the engine stamps
@@ -766,18 +770,8 @@ export default function UnoApp() {
   const handCards = (priv?.drawnCardId && myTurn) ? myHand.filter(c => c.id !== priv.drawnCardId) : myHand;
   const anyPlayable = myHand.some(canPlay);
   const fan = fanLayout(handCards.length, 76, fanW, null, 4, 1.6, 110);
-  // Playable hint (design: "Đánh một lá đỏ hoặc số 7") — one short line,
-  // only on my turn, from the top card.
-  const playableHint = (() => {
-    if (!myTurn || !pub?.topCard || !anyPlayable || pub.pendingDraw4) return '';
-    const top = pub.topCard;
-    const col = colorLabel(pub.currentColor);
-    const what = top.kind === 'number' ? (lang === 'vi' ? `số ${top.value}` : `a ${top.value}`)
-      : top.kind === 'skip' ? (lang === 'vi' ? 'lá Cấm' : 'a Skip')
-      : top.kind === 'reverse' ? (lang === 'vi' ? 'lá Đảo' : 'a Reverse')
-      : top.kind === 'draw2' ? 'lá +2' : (lang === 'vi' ? 'bất kỳ lá nào' : 'any card');
-    return d.playHint(col, what);
-  })();
+  // anyPlayable drives the visual hierarchy: playable cards get the thick
+  // amber ring + lift, and the deck only glows when nothing is playable.
 
   const shareText = () => {
     const lines = [`🃏 ${d.title} — ${playerName(pub?.winner)} ${d.winner}`];
@@ -791,7 +785,10 @@ export default function UnoApp() {
 
   const chatAside = pub && phase === 'playing' && (
     <aside className="hidden lg:flex flex-col min-h-0">
-      <div className="card-cream p-3 flex flex-col flex-1 min-h-0">
+      {/* v58.1: card-cream sets no text colour — the navy page's pale
+          text was inherited, so "Chat" was cream-on-cream. MN already
+          sets text-[#2B2016] on its card; Uno was the only one missing it. */}
+      <div className="card-cream p-3 flex flex-col flex-1 min-h-0 text-[#2B2016]">
         <div className="disp font-extrabold text-lg mb-2">💬 {d.chatTitle}</div>
         <ChatPanel chat={pub.chat} myId={joined?.playerId ?? ''} d={d} height="flex" onChat={onChat} reactions={UNO_REACTIONS} />
       </div>
@@ -932,7 +929,6 @@ export default function UnoApp() {
               {joined.isHost && pub!.players.length < MAX_PLAYERS && (
                 <div className="mt-1">
                   <button className={`${BTN} btn-dark w-full !py-2`} onClick={() => getNet().nightAction('addBot')}>🤖 {d.addBot}</button>
-                  <p className="font-bold text-[#8A7B63] text-xs text-center mt-0.5">{d.botHint}</p>
                 </div>
               )}
             </div>
@@ -1016,50 +1012,46 @@ export default function UnoApp() {
                   slot BELOW, never inside, so the table never grows or
                   shrinks mid-game. Only the deck glows, never the table. */}
               <div className="relative mt-2 rounded-[28px] border-[3px] border-[#2B2016] hard p-4" style={{ background: '#15122B', minHeight: 264 }}>
+                {/* Turn state is shown by effects, not words: the turn
+                    player's chip glows, the clock counts down, the arrows
+                    show colour + direction. No "Lượt của bạn!" line, no
+                    timeout explanation, no +2/+4 flash badge. */}
                 <div className="flex items-center justify-center gap-2 flex-wrap">
                   {phase === 'results' ? (
                     <span className="disp font-extrabold text-[#FFF3CF] text-lg animate-pulse">{playerName(pub.winner)} {d.winner}</span>
                   ) : (
-                    <>
-                      <span className={`disp font-extrabold text-[#FFF3CF] text-lg ${myTurn ? 'animate-pulse' : ''}`}>
-                        {myTurn ? d.yourTurn : d.turnOf(turnPlayer?.name ?? '')}
-                      </span>
-                      <TimerPill endsAt={pub.turnEndsAt} dark />
-                    </>
+                    <TimerPill endsAt={pub.turnEndsAt} dark />
                   )}
                 </div>
-                {phase !== 'results' && <p className="text-center font-bold text-[#BFE8D2] text-xs mt-1">{d.turnTimer} — {d.turnTimeout}</p>}
-                {fx && (
-                  <div data-testid="fx-flash" className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
-                    <div key={fx.key} className="anim-pop disp font-extrabold text-3xl sm:text-4xl px-5 py-2.5 rounded-2xl border-[3px] border-[#2B2016] hard" style={{ background: FLAT_COLORS[pub.currentColor], color: '#fff', textShadow: '0 2px 0 rgba(0,0,0,.25)' }}>
-                      {{ draw2: d.fxDraw2, skip: d.fxSkip, reverse: d.fxReverse, wild: d.fxWild, wild4: d.fxWild4 }[fx.kind] ?? ''}
-                    </div>
-                  </div>
-                )}
                 <div className="relative mt-3">
                 <div className="flex items-start justify-center gap-4 sm:gap-8">
                   {/* The deck IS the draw control (tap it to draw) — the
                       separate "Bốc bài" button below the table is gone.
-                      It glows whenever I may draw; the count rides on
-                      the card back as a badge. */}
-                  <button data-testid="draw-pile" disabled={!canDraw || optDrew} onClick={doDraw} className={`relative text-center disabled:opacity-60 ${canDraw && !optDrew ? 'anim-turn-glow rounded-2xl' : ''}`} aria-label={d.draw}>
+                      It glows STRONGLY only when I have NO playable card
+                      (drawing is then the only move); while playable cards
+                      exist the eye must go to them first, not the deck.
+                      The count rides on the card back as a badge; a draw
+                      debt rides as a red +N pill. No label under it. */}
+                  <button data-testid="draw-pile" disabled={!canDraw || optDrew} onClick={doDraw} className={`relative text-center disabled:opacity-60 ${canDraw && !optDrew && !anyPlayable ? 'anim-turn-glow rounded-2xl' : ''}`} aria-label={d.draw}>
                     <UnoCardBack size="lg" />
                     <span className="absolute -top-2 -right-2 z-10 min-w-7 h-7 px-1 rounded-full bg-[#F5B02E] border-2 border-[#2B2016] disp font-extrabold text-sm text-[#2B2016] flex items-center justify-center">{pub.deckCount}</span>
-                    <span className="block font-extrabold text-[#FFF3CF] text-sm mt-1.5">{pub.drawDebt > 0 ? d.drawDebt(pub.drawDebt) : d.drawPile}</span>
+                    {pub.drawDebt > 0 && <span className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 z-10 min-w-8 h-6 px-1.5 rounded-full bg-[#C23B32] border-2 border-[#2B2016] disp font-extrabold text-xs text-white flex items-center justify-center">+{pub.drawDebt}</span>}
                   </button>
                   <div className="text-center">
                     {pub.topCard ? <span data-testid="discard-pile" className="inline-block" style={{ opacity: fly ? 0 : 1 }}><UnoCardFace card={pub.topCard} size="lg" /></span> : <UnoCardBack size="lg" />}
-                    <span className="mt-1.5 flex items-center justify-center gap-1.5 font-extrabold text-[#FFF3CF] text-sm whitespace-nowrap">
-                      <span className="inline-block w-4 h-4 rounded-full border-2 border-white" style={{ background: FLAT_COLORS[pub.currentColor] }} />
-                      {d.currentColor}: {colorLabel(pub.currentColor)} · {d.direction}: {pub.direction === 1 ? d.dirForward : d.dirReverse}
-                    </span>
                   </div>
                 </div>
-                {/* Direction arrows sit at the table's outer edges, clear
-                    of the draw-pile card back. Colour = last played card. */}
-                <div ref={arrowsRef} data-testid="dir-arrows" className="pointer-events-none absolute inset-x-1 top-2 flex items-start justify-between">
-                  <DirArrow id="dirHeadL" color={FLAT_COLORS[pub.currentColor]} flip={pub.direction === -1} />
-                  <DirArrow id="dirHeadR" color={FLAT_COLORS[pub.currentColor]} flip={pub.direction === 1} />
+                {/* Direction arrows hug the deck/discard row at the table's
+                    outer edges. Flow: forward = left side down, right side
+                    up; reverse = the opposite. Colour = last played card.
+                    The inner div spins (WAAPI) on Reverse; the outer div
+                    only centres — a WAAPI transform must never fight the
+                    Tailwind -translate-y-1/2 on the same element. */}
+                <div data-testid="dir-arrows" className="pointer-events-none absolute inset-x-1 top-1/2 -translate-y-1/2 z-10">
+                  <div ref={arrowsRef} className="flex items-center justify-between">
+                    <DirArrow side="left" flow={pub.direction === 1 ? 'down' : 'up'} color={FLAT_COLORS[pub.currentColor]} />
+                    <DirArrow side="right" flow={pub.direction === 1 ? 'up' : 'down'} color={FLAT_COLORS[pub.currentColor]} />
+                  </div>
                 </div>
                 </div>
                 {/* Drawn card (v58): the card I just drew lies BIG on the
@@ -1094,8 +1086,9 @@ export default function UnoApp() {
                 {pub.pendingDraw4 && pub.turn !== joined.playerId && (
                   <p className="text-center font-bold text-[#FFF3CF] text-sm">{d.draw4Title(draw4Player?.name ?? '')} — {d.turnOf(turnPlayer?.name ?? '')}</p>
                 )}
-                {playableHint && <p className="text-center font-extrabold text-[#F5B02E] text-sm">{playableHint}</p>}
-                {!pub.pendingDraw4 && <p className="text-center font-bold text-[#B9BCE0] text-[11px] leading-snug mt-1">{d.cardLegend}</p>}
+                {/* No hint/legend lines under the table any more: playable
+                    cards carry the ring + lift, the arrows carry colour +
+                    direction, the deck carries the count. */}
               </div>
 
               {/* UNO bell only (the draw button is gone — tap the deck):
@@ -1144,7 +1137,7 @@ export default function UnoApp() {
                         <button data-testid="hand-card" data-card-id={c.id} disabled={!playable || optPlayed === c.id}
                           onMouseEnter={() => setHoverCardId(c.id)} onMouseLeave={() => setHoverCardId(null)}
                           onClick={() => doPlay(c)}
-                          className={`flex-none rounded-xl ${playable ? 'cursor-pointer' : 'cursor-default'} ${playable && myTurn ? 'ring-2 ring-[#F5B02E]' : ''} ${optPlayed === c.id ? 'opacity-30 scale-90 pointer-events-none' : ''}`}>
+                          className={`flex-none rounded-xl ${playable ? 'cursor-pointer' : 'cursor-default'} ${playable && myTurn ? 'ring-4 ring-[#F5B02E] -translate-y-2 shadow-[0_0_18px_rgba(245,176,46,0.7)]' : ''} ${optPlayed === c.id ? 'opacity-30 scale-90 pointer-events-none' : ''}`}>
                           <UnoCardFace card={c} size="lg" />
                         </button>
                         </span>
@@ -1172,34 +1165,37 @@ export default function UnoApp() {
           <div className="max-w-md lg:max-w-3xl mx-auto text-center">
             <Confetti />
             <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.results.toUpperCase()}</p>
-            <h2 className="disp font-extrabold text-4xl mt-2">{playerName(pub.winner)} {d.winner}</h2>
+            <h2 className={`disp font-extrabold ${denseResults ? 'text-3xl' : 'text-4xl'} mt-2`}>{playerName(pub.winner)} {d.winner}</h2>
             <p className="text-[#B9BCE0] font-bold mt-1">{d.winnerSubName(playerName(pub.winner))}</p>
             {pub.forfeitWinner && (
               <p data-testid="forfeit-banner" className="inline-block bg-[#F5B02E] text-[#2B2016] font-extrabold rounded-2xl px-4 py-2 mt-3 hard-xs">🏳️ {d.forfeitWin(playerName(pub.forfeitWinner))}</p>
             )}
             <div className="lg:grid lg:grid-cols-[1fr_280px] lg:gap-4 lg:text-left">
-              <div className="space-y-2 mt-4">
+              {/* sweep-a v58.1: 1-col rank rows still ran 106px over on phone
+                  at 10p even after dense rows — above 6 players the phone
+                  list becomes 2 columns (5 rows); laptop keeps 1 column. */}
+              <div className={denseResults ? 'grid grid-cols-2 gap-1.5 mt-3 lg:block lg:space-y-1.5' : 'space-y-2 mt-4'}>
                 {[...pub.players].sort((a, b) => a.handCount - b.handCount || b.points - a.points).map((p, i) => {
                   const isWinner = p.id === pub.winner;
                   return (
-                    <div key={p.id} className={`flex items-center gap-2.5 rounded-2xl border-2 border-[#2B2016] hard-xs px-3 py-2 text-left ${isWinner ? 'bg-[#FFE08A]' : 'bg-[#FFFBEF]'}`}>
-                      <span className="disp font-extrabold text-xl w-6 flex-none text-center text-[#2B2016]">{i + 1}</span>
-                      <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={36} fallback={<MouseAvatar seed={p.id} size={36} state="awake" />} /></span>
+                    <div key={p.id} className={`flex items-center ${denseResults ? 'gap-1.5' : 'gap-2.5'} rounded-2xl border-2 border-[#2B2016] hard-xs ${denseResults ? 'px-2 py-1' : 'px-3 py-2'} text-left ${isWinner ? 'bg-[#FFE08A]' : 'bg-[#FFFBEF]'}`}>
+                      <span className={`disp font-extrabold ${denseResults ? 'text-base' : 'text-xl'} w-5 flex-none text-center text-[#2B2016]`}>{i + 1}</span>
+                      <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={denseResults ? 24 : 36} fallback={<MouseAvatar seed={p.id} size={denseResults ? 24 : 36} state="awake" />} /></span>
                       <span className="flex-1 min-w-0">
-                        <span className="block font-extrabold truncate text-[#2B2016]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{isWinner ? ' 👑' : ''}</span>
+                        <span className={`block font-extrabold truncate text-[#2B2016] ${denseResults ? 'text-sm' : ''}`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{isWinner && !denseResults ? ' 👑' : ''}</span>
                         {isWinner
-                          ? <span className="block font-bold text-xs text-[#8A7B63]">{d.outOfCards}</span>
-                          : <span className="block font-bold text-xs text-[#8A7B63]">{d.remaining(p.handCount, p.handPoints)}</span>}
+                          ? <span className={`block font-bold ${denseResults ? 'text-[11px] truncate' : 'text-xs'} text-[#8A7B63]`}>{d.outOfCards}</span>
+                          : <span className={`block font-bold ${denseResults ? 'text-[11px] truncate' : 'text-xs'} text-[#8A7B63]`}>{d.remaining(p.handCount, p.handPoints)}</span>}
                       </span>
-                      {isWinner && <span className="disp font-extrabold text-xl text-[#2B2016]">+{pub.roundPoints}</span>}
+                      {isWinner && <span className={`disp font-extrabold ${denseResults ? 'text-sm' : 'text-xl'} flex-none text-[#2B2016]`}>+{pub.roundPoints}</span>}
                     </div>
                   );
                 })}
               </div>
               <div>
-                <div className="card-cream !rounded-[28px] p-4 mt-4 lg:mt-4 text-left text-[#2B2016]">
-                  <div className="disp font-extrabold text-lg">{d.standings}</div>
-                  <div className="mt-2 space-y-1.5">
+                <div className={`card-cream !rounded-[28px] ${denseResults ? 'p-3 mt-3' : 'p-4 mt-4'} lg:mt-4 text-left text-[#2B2016]`}>
+                  <div className={`disp font-extrabold ${denseResults ? 'text-base' : 'text-lg'}`}>{d.standings}</div>
+                  <div className={`mt-2 ${denseResults ? 'space-y-1' : 'space-y-1.5'}`}>
                     {[...pub.players].filter(p => p.wins > 0).sort((a, b) => b.wins - a.wins || b.points - a.points).map(p => (
                       <div key={p.id} className="flex items-center justify-between font-bold">
                         <span className="truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
@@ -1208,7 +1204,7 @@ export default function UnoApp() {
                     ))}
                   </div>
                 </div>
-                <div className="flex gap-2 mt-4">
+                <div className={`flex gap-2 ${denseResults ? 'mt-3' : 'mt-4'}`}>
                   <button className={`${BTN} flex-1 bg-[#FFFBEF] text-[#2B2016] border-2 border-[#2B2016] whitespace-nowrap`} onClick={doShare}>📋 {shareCopied ? d.copied : d.shareResults}</button>
                 </div>
                 {joined.isHost ? (
@@ -1217,7 +1213,7 @@ export default function UnoApp() {
                     <button className={`${BTN} bg-[#FFFBEF] text-[#2B2016] flex-1 whitespace-nowrap`} onClick={() => getNet().playAgain()}>{d.backLobby}</button>
                   </div>
                 ) : (
-                  <p className="text-center font-bold text-[#B9BCE0] mt-4">{d.waiting}</p>
+                  <p className={`text-center font-bold text-[#B9BCE0] ${denseResults ? 'mt-3' : 'mt-4'}`}>{d.waiting}</p>
                 )}
               </div>
             </div>

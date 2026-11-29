@@ -94,7 +94,7 @@ export function RetryDefaultButton({ d }: { d: any }) {
   );
 }
 
-export function ChatPanel({ chat, myId, d, height = 'h-48', onChat, reactions = DEFAULT_REACTIONS, readOnly = false }: { chat: any[]; myId?: string; d: any; height?: string; onChat: (text: string) => void; reactions?: string[]; readOnly?: boolean }) {
+export function ChatPanel({ chat, myId, d, height = 'h-48', onChat, reactions = DEFAULT_REACTIONS, readOnly = false, quickRow = true }: { chat: any[]; myId?: string; d: any; height?: string; onChat: (text: string) => void; reactions?: string[]; readOnly?: boolean; quickRow?: boolean }) {
   const [text, setText] = useState('');
   const boxRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
@@ -124,6 +124,7 @@ export function ChatPanel({ chat, myId, d, height = 'h-48', onChat, reactions = 
       {readOnly ? (
         <p className="text-center font-extrabold text-[#8A7B63] text-sm mt-2 py-2">{d.deadSpectate ?? ''}</p>
       ) : (<>
+      {quickRow && (
       <div className="flex gap-1.5 mt-2 overflow-x-auto pb-1" aria-label="quick reactions">
         {reactions.map(e => (
           <button key={e} className="text-2xl bg-white hard-xs rounded-full w-10 h-10 shrink-0 active:scale-90 transition"
@@ -134,6 +135,7 @@ export function ChatPanel({ chat, myId, d, height = 'h-48', onChat, reactions = 
             onClick={() => onChat('QC' + (i + 1))}>{d[k]}</button>
         ))}
       </div>
+      )}
       <div className="flex gap-2 mt-2">
         <input className="inp flex-1 min-w-0 px-4 py-2.5 font-bold" placeholder={d.chatPh} maxLength={300}
           value={text} onChange={e => setText(e.target.value)}
@@ -145,7 +147,7 @@ export function ChatPanel({ chat, myId, d, height = 'h-48', onChat, reactions = 
   );
 }
 
-export function ChatSheet({ open, onClose, chat, myId, d, onChat, reactions = DEFAULT_REACTIONS, readOnly = false }: { open: boolean; onClose: () => void; chat: any[]; myId?: string; d: any; onChat: (t: string) => void; reactions?: string[]; readOnly?: boolean }) {
+export function ChatSheet({ open, onClose, chat, myId, d, onChat, reactions = DEFAULT_REACTIONS, readOnly = false, quickRow = true }: { open: boolean; onClose: () => void; chat: any[]; myId?: string; d: any; onChat: (t: string) => void; reactions?: string[]; readOnly?: boolean; quickRow?: boolean }) {
   if (!open) return null;
   return (
     <div className="absolute inset-0 z-50 flex flex-col justify-end">
@@ -155,7 +157,7 @@ export function ChatSheet({ open, onClose, chat, myId, d, onChat, reactions = DE
           <span className="disp font-extrabold text-lg text-[#2B2016] inline-flex items-center gap-2"><IcoChat size={18} /> {d.chatTitle ?? 'Chat'}</span>
           <button className="bg-white hard-xs push rounded-full w-11 h-11 font-extrabold text-[#2B2016] flex items-center justify-center" onClick={onClose}>✕</button>
         </div>
-        <ChatPanel chat={chat} myId={myId} d={d} height="flex" onChat={onChat} reactions={reactions} readOnly={readOnly} />
+        <ChatPanel chat={chat} myId={myId} d={d} height="flex" onChat={onChat} reactions={reactions} readOnly={readOnly} quickRow={quickRow} />
       </div>
     </div>
   );

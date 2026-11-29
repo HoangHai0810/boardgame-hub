@@ -6,8 +6,7 @@ import { sfx, ensureCtx } from '../../transport/sound';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
 import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
 import { CatAvatar } from '../../platform/avatars';
-import { MeoCard, NoticeBanner, PlayerAvatar, fanLayout, fanFrameH } from '../../platform/GameCard';
-import { CAT_ART } from '../../platform/art';
+import { MeoCard, PlayerAvatar, fanLayout, fanFrameH } from '../../platform/GameCard';
 import { MIN_PLAYERS, MAX_PLAYERS, NOPE_MS } from '../../../../games/meo-no/logic';
 import type { Card, Kind } from '../../../../games/meo-no/logic';
 
@@ -46,7 +45,10 @@ function fanForHand(n: number, availW: number, selIdx: number | null) {
     { W: 72, cardH: 128, size: 'sm' as const },
   ];
   for (const s of sizes) {
-    for (const per of [3.4, 2, 1.2, 0.6, 0]) {
+    // v58.1: the fan was too steep (per 3.4 → outer cards ±10°) and names
+    // were cut mid-word by the neighbour. Cap the tilt so cards stay
+    // near-upright and readable; the strip width still guards tap size.
+    for (const per of [1.6, 1.0, 0.6, 0]) {
       const f = fanLayout(n, s.W, availW, selIdx, per, 1.2, s.cardH);
       const step = n <= 1 ? Infinity : f[1].ml + s.W;
       if (step >= MIN_STRIP || per === 0) {
@@ -234,8 +236,6 @@ export default function MeoNoApp() {
   const [favorGiveId, setFavorGiveId] = useState<string | null>(null);
   const [showPeek, setShowPeek] = useState(false);
   const [showEliminated, setShowEliminated] = useState(false);
-  const [dismissedNope, setDismissedNope] = useState('');
-  const [ackAttack, setAckAttack] = useState('');
   const [seenChat, setSeenChat] = useState(0);
   const unreadChat = Math.max(0, (pub?.chat.length ?? 0) - seenChat);
   useEffect(() => { setSeenChat(pub?.chat.length ?? 0); }, [pub?.phase]);
@@ -573,11 +573,12 @@ export default function MeoNoApp() {
   const turnPlayer = pub?.players.find(p => p.id === pub?.turn);
   const risk = pub && pub.deckCount > 0 ? Math.round((pub.ekInDeck / pub.deckCount) * 100) : 0;
   const pendingNope = pub?.pendingAction ?? null;
-  const nopeKey = pendingNope ? `${pendingNope.actorId}:${pendingNope.kind}:${pendingNope.endsAt}` : '';
   const iHoldNope = myHand.some(c => c.kind === 'nope');
+  // v58.1: no more banner, no more "Bỏ qua" — the window is shown only
+  // by the thin countdown line above the table + the glowing NOPE card.
+  // iCanNope gates the glow/tap; the window always runs its full 8s.
   const iCanNope = !!pendingNope && iHoldNope && me?.alive
-    && (pendingNope.nopes === 0 ? pendingNope.actorId !== joined?.playerId : pendingNope.lastNoper !== joined?.playerId)
-    && dismissedNope !== nopeKey;
+    && (pendingNope.nopes === 0 ? pendingNope.actorId !== joined?.playerId : pendingNope.lastNoper !== joined?.playerId);
   // The Nope drain bar ticks at 1s — the countdown shows whole seconds,
   // so 250ms only bought 4×/second full re-renders during the window.
   // M12: tick immediately when the window opens — nopeNow is otherwise
@@ -595,11 +596,6 @@ export default function MeoNoApp() {
   const favorFrom = pub?.pendingFavor ? pub.players.find(p => p.id === pub.pendingFavor!.fromId) : null;
   const lastDrewEk = pub?.feed.length ? [...pub.feed].reverse().find(e => e.kind === 'drew-ek') : null;
   const pileShake = !!lastDrewEk && Date.now() - lastDrewEk.ts < 1200;
-  // The Attack banner: who hit me, so the banner can name them. The banner
-  // stays until I tap "Đã hiểu" (design MN3) — never auto-dismissed.
-  const attackKey = myTurn && (pub?.debt ?? 0) > 0 ? `${pub?.turnCount}:${pub?.debt}` : '';
-  const attackEvent = pub?.feed ? [...pub.feed].reverse().find(e => e.kind === 'attack' && e.targetId === joined?.playerId) : null;
-  const attackActor = attackEvent ? playerName(attackEvent.actorId) : '';
 
   const shareText = () => {
     const lines = [`💣 ${d.title} — ${playerName(pub?.winner)} ${d.winner}`];
@@ -766,7 +762,6 @@ export default function MeoNoApp() {
                 {joined.isHost && pub!.players.length < MAX_PLAYERS && (
                   <div className="mt-2">
                     <button className={`${BTN} btn-dark w-full`} onClick={() => getNet().nightAction('addBot')}>🤖 {d.addBot}</button>
-                    <p className="font-bold text-[#8A7B63] text-sm text-center mt-1.5">{d.botHint}</p>
                   </div>
                 )}
                 <button className={`${BTN} bg-[#FFFBef] text-[#C23B32] w-full mt-2`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>🚪 {d.leave}</button>
@@ -818,12 +813,11 @@ export default function MeoNoApp() {
         {phase === 'playing' && pub && (
           <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4">
             <div className="min-w-0">
-              {/* header: turn + attack debt + timer */}
+              {/* header: turn state is effects, not words — the turn
+               *  player's chip glows amber, the table glows on my turn,
+               *  the clock counts down. No "Lượt của bạn!" title. */}
               <div className="flex items-center gap-2 flex-wrap">
                 <button className="disp font-extrabold text-[#F5B02E] text-sm flex-none" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
-                <h2 className={`disp font-extrabold text-2xl leading-none ${myTurn ? 'animate-pulse' : ''}`}>
-                  {myTurn ? d.yourTurn : d.turnOf(turnPlayer?.name ?? '')}
-                </h2>
                 {pub.config.timerEnabled && <TimerPill endsAt={pub.turnEndsAt} dark />}
                 {!me?.alive && <span className="font-extrabold text-[#F87171] text-sm">💥 {d.exploded} — {d.keepWatching}</span>}
                 <span className="flex-1" />
@@ -833,13 +827,13 @@ export default function MeoNoApp() {
                 <button data-testid="chat-open-btn" title={d.chatTitle} aria-label={d.chatTitle}
                   className="lg:hidden flex-none w-11 h-11 rounded-2xl bg-[#23233F] border-2 border-[#3D3D63] push font-extrabold text-lg text-[#FFF3CF]"
                   onClick={() => setChatSheet(true)}>💬</button>
+                {/* v58.1: the "?" card guide moved here from the removed
+                 *  hand detail bar, so the guide stays one tap away. */}
+                <button data-testid="help-btn" className="flex-none w-11 h-11 rounded-full bg-[#F5B02E] text-[#2B2016] font-extrabold text-lg border-2 border-[#2B2016] push" onClick={() => setShowHelp(true)} title={d.cardGuide}>?</button>
               </div>
-              {myTurn && (pub.debt ?? 0) > 0 && ackAttack !== attackKey && (
-                <NoticeBanner
-                  text={attackActor ? d.attackBanner(attackActor, pub.debt) : d.attackedNote(pub.debt)}
-                  ackLabel={d.gotIt} onAck={() => setAckAttack(attackKey)} tone="red" />
-              )}
-
+              {/* v58.1: the Attack banner is gone (words explaining the
+               *  debt). The debt itself is a number on the draw pile:
+               *  a red ⚔️ pill under the deck while I owe draws. */}
               {/* opponents (design MN3) */}
               <div className="flex gap-1.5 mt-1">
                 {others.map(p => (
@@ -856,19 +850,11 @@ export default function MeoNoApp() {
                 ))}
               </div>
 
-              {/* Nope window — slim NON-modal banner (v58: the popup sheet
-               *  is gone). One line + countdown bar + a small "Bỏ qua" that
-               *  ends the window early once everyone who could block has
-               *  passed. A NOPE in hand glows and is tappable off-turn. */}
-              {pendingNope && (
-                <div className="mt-2 bg-[#EDE9FE] border-2 border-[#7C4DBD] rounded-2xl px-3 py-1.5 flex items-center gap-2">
-                  <span className="font-bold text-sm flex-1 text-[#4C1D95] leading-snug">{dismissedNope === nopeKey ? d.nopeDismissed : iCanNope ? <>{d.nopeBannerTap} · {d.nopeSecondsLeft(nopeSecs ?? 0)}</> : !iHoldNope ? <>{d.nopeWaitOnly} · {pendingNope.passed}/{pendingNope.passNeeded} ✓</> : <>{d.nopePlayedBy(playerName(pendingNope.actorId))} — {d.nopeSecondsLeft(nopeSecs ?? 0)}</>}</span>
-                  <span className="w-full max-w-[90px] h-2 bg-white rounded-full overflow-hidden border border-[#7C4DBD] flex-none"><span className="block h-full bg-[#7C4DBD]" style={{ width: `${Math.max(0, Math.min(100, ((nopeSecs ?? 0) / (NOPE_MS / 1000)) * 100))}%` }} /></span>
-                  {dismissedNope !== nopeKey && me?.alive && (
-                    <button data-testid="nope-pass-btn" className="disp flex-none px-2.5 py-1.5 min-h-[36px] rounded-xl font-extrabold bg-[#7C4DBD] text-white text-xs push" onClick={() => { getNet().nightAction('passNope'); setDismissedNope(nopeKey); }}>{d.nopeSkip}</button>
-                  )}
-                </div>
-              )}
+              {/* v58.1: NO banner for the Nope window — no words, no
+               *  button. The window is a thin 3px countdown line at the
+               *  table's top edge (space always reserved, so nothing
+               *  shifts when it appears) + the glowing NOPE card in hand.
+               *  It always runs its full 8s; there is no early pass. */}
               {/* Favor waiting banner */}
               {pub.pendingFavor && favorFrom?.id !== joined.playerId && favorTarget?.id !== joined.playerId && (
                 <div className="mt-2 bg-[#FFFBef] hard-sm rounded-2xl px-3 py-2 font-bold text-sm text-[#5C4B33]">
@@ -881,11 +867,25 @@ export default function MeoNoApp() {
                 </div>
               )}
 
+              {/* Nope countdown line — 3px, no text. Width = time left
+               *  in the 8s window; the track is always there (empty) so
+               *  the table never shifts when a window opens, but the
+               *  testid'd fill only exists WHILE a window is open —
+               *  an always-present element would read as "window open"
+               *  to any DOM check (this stalled verify-meo-no: the
+               *  driver waited out a window that never existed). */}
+              <div className="mt-2 h-[3px] rounded-full overflow-hidden">
+                {pendingNope && (
+                  <div data-testid="nope-timer-line" className="h-full bg-[#A78BFA] rounded-full transition-[width] duration-1000 ease-linear" style={{ width: `${Math.max(0, Math.min(100, ((nopeSecs ?? 0) / (NOPE_MS / 1000)) * 100))}%` }} />
+                )}
+              </div>
+
               {/* table: draw pile + last played + danger meter */}
               <div className={`mt-2 rounded-[28px] border-[3px] border-[#2B2016] hard p-2 ${myTurn ? 'anim-turn-glow' : ''}`} style={{ background: '#15122B' }}>
                 <div className="flex items-start justify-center gap-4 sm:gap-8">
-                  <button data-testid="draw-pile" disabled={!canDraw} onClick={doDraw} className={`text-center disabled:opacity-60 ${myTurn && canDraw ? 'anim-turn-glow rounded-2xl' : ''}`} title={d.drawPile}>
+                  <button data-testid="draw-pile" disabled={!canDraw} onClick={doDraw} className={`relative text-center disabled:opacity-60 ${myTurn && canDraw ? 'anim-turn-glow rounded-2xl' : ''}`} title={d.drawPile}>
                     <DeckBack count={pub.deckCount} shake={pileShake} />
+                    {myTurn && (pub.debt ?? 0) > 0 && <span data-testid="debt-pill" className="absolute -top-2 -right-2 z-10 bg-[#C23B32] text-white border-2 border-[#2B2016] rounded-full px-2 py-0.5 disp font-extrabold text-sm leading-none">⚔️{pub.debt}</span>}
                   </button>
                   <div className="text-center">
                     {pub.topCard ? (
@@ -903,27 +903,19 @@ export default function MeoNoApp() {
                     <span className="text-[#F87171] font-extrabold whitespace-nowrap">{d.risk(risk)}</span>
                   </div>
                   <div className="h-2.5 bg-[#15122B] rounded-full overflow-hidden mt-1.5 border border-[#3D3D63]">
-                    <span className="block h-full bg-[#C23B32] transition-all" style={{ width: `${risk}%` }} />
+                    <span className="block h-full bg-[#C23B32] transition-[width] duration-500 ease-linear" style={{ width: `${risk}%` }} />
                   </div>
                 </div>
               </div>
 
               {/* my hand — curved fan (design v47): cards overlap and rotate
                *  around a pivot below the hand; the selected card lifts,
-               *  straightens and grows. The detail bar sits ABOVE the fan and
-               *  always renders so the layout never shifts on pick. */}
+               *  straightens and grows. v58.1: the "Bài của bạn · N lá" /
+               *  selected-card detail bar is GONE — it only restated what
+               *  the fan already shows. The selected card is readable on
+               *  its own face (ability text now fits the card), and the
+               *  "?" guide lives in the top bar. */}
               <div className="mt-2">
-                <div className="bg-[#221D45] border-2 border-[#F5B02E] rounded-2xl px-2.5 py-1 flex items-center gap-2">
-                  {selectedCard ? (
-                    <>
-                      <img src={CAT_ART[selectedCard.kind] ?? CAT_ART.cat} alt="" className="flex-none w-10 h-11 rounded-lg object-cover border-2 border-white/70" draggable={false} />
-                      <span className="font-bold text-[13px] flex-1 text-[#FFF3CF] leading-snug"><span className="disp font-extrabold">{cardLabel(d, selectedCard)}</span> — {cardAbility(d, selectedCard)}</span>
-                    </>
-                  ) : (
-                    <span className="font-bold text-[13px] flex-1 text-[#EDEDF7] leading-snug">{d.yourHand} · {myHand.length} {d.cards}</span>
-                  )}
-                  <button className="flex-none w-11 h-11 rounded-full bg-[#F5B02E] text-[#2B2016] font-extrabold text-lg border-2 border-[#2B2016] push" onClick={() => setShowHelp(true)} title={d.cardGuide}>?</button>
-                </div>
                 {/* Hand + actions (v48): on laptop the two action buttons sit
                  *  BESIDE the fan (design MN3 laptop board) instead of below
                  *  it — below the fan they fell off-screen and the player had
@@ -955,7 +947,11 @@ export default function MeoNoApp() {
                           onPointerDown={e => onCardPointerDown(e, c)} onPointerMove={e => onCardPointerMove(e, c)} onPointerUp={e => onCardPointerUp(e, c)} onPointerCancel={onCardPointerCancel}
                           onClick={() => { if (dragged.current) { dragged.current = false; return; } onCardTap(c); }}
                           className={`flex-none rounded-xl touch-none cursor-pointer ${nopeGlow ? 'anim-turn-glow ring-4 ring-[#A78BFA]' : ''} ${selected ? 'ring-4 ring-[#F5B02E]' : ''}`}>
-                          <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size={fanCfg.size} variant={c.variant} tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} />
+                          {/* v58.1: hide the ability box on unselected fan
+                              cards — the fan strip always cuts it mid-sentence
+                              (complaint 1). The selected/hovered card pops
+                              above the fan and shows its full face + ability. */}
+                          <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size={fanCfg.size} variant={c.variant} tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} hideAbility={!(selected || hovered)} hideBottomName />
                         </button>
                         </span>
                       );

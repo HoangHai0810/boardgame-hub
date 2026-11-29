@@ -52,7 +52,7 @@ function ResponseCountdown({ endsAt, totalSeconds, d }: { endsAt: number | null 
     <>
       <div className="text-center font-extrabold text-xs text-[#F5B02E] mt-2">{d.respondCountdown(secs)}</div>
       <div className="h-2 rounded-full bg-[#1A0F2E] overflow-hidden mt-1">
-        <div className="h-full rounded-full bg-[#F5B02E] transition-[width] duration-500" style={{ width: `${frac * 100}%` }} />
+        <div className="h-full rounded-full bg-[#F5B02E] transition-[width] duration-500 ease-linear" style={{ width: `${frac * 100}%` }} />
       </div>
     </>
   );
@@ -142,7 +142,7 @@ function CoupCardFace({ card, d, size = 'md' }: { card: Card; d: any; size?: 'xs
       {size !== 'sm' && size !== 'xs' && (
         <span className="relative px-1 pt-1 pb-1.5">
           <span className={`block disp font-extrabold ${nm} leading-none text-white drop-shadow-[0_1px_0_rgba(0,0,0,0.35)] uppercase text-center truncate`}>{CARD_NAMES[card.kind]}</span>
-          <span className="block mx-0.5 mt-1 rounded-md bg-white/95 px-1 py-0.5 text-[8px] leading-[1.15] font-bold text-[#2B2016] text-center line-clamp-2">{eff}</span>
+          <span className="mx-0.5 mt-1 rounded-md bg-white/95 px-1 py-0.5 text-[8px] leading-[1.15] font-bold text-[#2B2016] text-center line-clamp-2">{eff}</span>
         </span>
       )}
     </span>
@@ -713,7 +713,7 @@ export default function CoupApp() {
 
   return (
     <div className={`min-h-dvh ${PAGE_BG} text-[#FFFDF6] transition-colors duration-1000`} style={{ background: 'radial-gradient(120% 45% at 50% 0%, #5B21B6 0%, #1A0F2E 55%)' }}>
-      <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-3">
+      <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-2">
         <TopBar logo={<span className="text-2xl">👑</span>} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
         {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
@@ -755,10 +755,10 @@ export default function CoupApp() {
                   <h3 className={`disp font-extrabold text-xl ${TXT}`}>{d.players}</h3>
                   <span className={`font-bold ${TXT_MUTED} text-sm`}>{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
                 </div>
-                <div className="flex flex-col gap-1.5 my-1.5">
+                <div className="flex flex-col gap-1 my-1.5">
                   {pub!.players.map(p => (
                     <div key={p.id} className={`flex items-center gap-2.5 rounded-2xl px-3 py-1 ${p.id === joined.playerId ? 'bg-[#1A0F2E] ring-2 ring-amber-400' : 'bg-[#1A0F2E]'} ${TXT}`}>
-                      <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={36} fallback={<MouseAvatar seed={p.id} size={36} state="awake" />} /></span>
+                      <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={32} fallback={<MouseAvatar seed={p.id} size={32} state="awake" />} /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-extrabold truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
                         {!p.connected && <span className="text-red-400 text-xs font-bold">{d.offline}</span>}
@@ -828,14 +828,20 @@ export default function CoupApp() {
               )}
               {/* v58 TBL-2: top pills — my coins + the Treasury, computed
                *  50−Σ (D8; never the design's wrong "Kho 41"). */}
-              <div className="grid grid-cols-2 gap-2 mb-2">
+              <div className="grid grid-cols-2 gap-2 mb-1.5">
                 <div className="bg-[#2A1A47] border-[3px] border-[#4B2F7A] rounded-2xl px-3 py-1 sm:py-1.5 font-extrabold text-sm flex items-center gap-2"><span className="text-lg">🪙</span><span className="truncate">{me?.coins ?? 0} {lang === 'vi' ? 'xu của bạn' : 'coins — yours'}</span></div>
                 <div className="bg-[#2A1A47] border-[3px] border-[#4B2F7A] rounded-2xl px-3 py-1 sm:py-1.5 font-extrabold text-sm flex items-center gap-2"><span>{d.treasury}</span><span className="text-lg">🪙</span><span>{Math.max(0, TREASURY_TOTAL - pub.players.reduce((a, p) => a + p.coins, 0))}</span></div>
               </div>
-              {/* v58 TBL-3: compact amber instruction banner on my turn
-               *  (playHint was defined but never rendered). */}
-              {myTurn && (
-                <div className="bg-[#F5B02E] text-[#2B2016] rounded-2xl px-3 py-1 sm:py-1.5 mb-1.5 sm:mb-2 font-extrabold text-[13px] leading-snug">{d.playHint}{feedText(pub.feed?.[0]) && pub.feed[0].kind === 'lose' ? ` ${feedText(pub.feed[0])}` : ''}</div>
+              {/* v58.1: the amber banner is NO LONGER an instruction — it
+               *  only ever shows the latest LOSE event (decision info:
+               *  you just lost influence and must pick a card). The
+               *  "Chọn 1 hành động — có thể nói dối…" line is gone.
+               *  Hidden while the target picker is open: the picker state
+               *  is the tallest table state, and the banner pushed it
+               *  ~30px over the fold (837→868). The lose info is still in
+               *  the 📜 feed line below the court. */}
+              {myTurn && !actionPick && pub.feed?.[0]?.kind === 'lose' && feedText(pub.feed[0]) && (
+                <div className="bg-[#F5B02E] text-[#2B2016] rounded-2xl px-3 py-1 sm:py-1.5 mb-1.5 sm:mb-2 font-extrabold text-[13px] leading-snug">{feedText(pub.feed[0])}</div>
               )}
               {/* opponents — 3-column grid on phones, 5 on laptop so all
                *  5 foes fit one row (design v54): mini card backs for
@@ -845,15 +851,14 @@ export default function CoupApp() {
                   <div key={p.id} className={`min-w-0 rounded-2xl px-2 py-0.5 sm:py-1 border-2 border-[#4B2F7A] bg-[#2A1A47] ${pub.turn === p.id ? 'ring-4 ring-amber-400' : ''} ${p.eliminated ? 'opacity-60' : ''} ${elimFlashId === p.id ? 'anim-elim-flash' : ''}`}>
                     <div className="flex items-center gap-2">
                       <span className="relative flex-none">
-                        <PlayerAvatar avatarId={p.avatar} size={36} fallback={<MouseAvatar seed={p.id} size={36} state={p.eliminated ? 'dead' : 'awake'} />} />
+                        <PlayerAvatar avatarId={p.avatar} size={32} fallback={<MouseAvatar seed={p.id} size={32} state={p.eliminated ? 'dead' : 'awake'} />} />
                         {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white text-[10px] rounded-full px-1 shadow">🎙️</span>}
                       </span>
                       <span className="min-w-0">
                         <span className={`block font-extrabold text-sm truncate ${TXT} max-w-[96px]`}>{p.name}{!p.connected ? ` (${d.offline})` : ''}</span>
-                        <span className={`block font-bold text-xs ${TXT_MUTED}`}>🪙 {p.coins}</span>
+                        <span className={`block font-bold text-xs ${TXT_MUTED}`}>{p.eliminated ? <span className="text-[#F3C6D8]">{d.out}</span> : <>🪙 {p.coins}</>}</span>
                       </span>
                     </div>
-                    {p.eliminated && <div className="font-extrabold text-[11px] text-[#F3C6D8] mt-1">{d.out}</div>}
                     <div className="flex gap-0.5 mt-1">
                       {p.revealed.map((c, i) => (
                         <span key={c.id + '-' + i} className="opacity-75"><CoupCardFace card={c} d={d} size="xs" /></span>
@@ -865,32 +870,24 @@ export default function CoupApp() {
               </div>
 
               {/* table — glows amber on my turn (turn signal, no text needed) */}
-              <div className={`mt-1.5 sm:mt-2 rounded-[28px] border-[3px] border-[#4B2F7A] p-1.5 sm:p-2 shadow-[0_5px_0_#16082E] ${myTurn ? 'anim-turn-glow' : ''}`} style={{ background: '#2A1A47' }}>
+              <div className={`mt-1.5 sm:mt-2 rounded-[28px] border-[3px] border-[#4B2F7A] p-1 sm:p-2 shadow-[0_5px_0_#16082E] ${myTurn ? 'anim-turn-glow' : ''}`} style={{ background: '#2A1A47' }}>
                 <div className="flex items-center justify-center gap-2 flex-wrap">
-                  <span className={`disp font-extrabold ${TXT} text-lg`}>
-                    {myTurn ? d.yourTurn : d.turnOf(turnPlayer?.name ?? '')}
-                  </span>
                   <TimerPill endsAt={pub.turnEndsAt} dark />
-                  {/* L9: the timeout default depends on the turn player's
-                   *  coins — 10+ means an auto-Coup of the richest
-                   *  opponent, not Income. Never show the wrong one. */}
-                  <span className={`hidden sm:inline font-bold ${TXT_MUTED} text-xs`}>{(turnPlayer?.coins ?? 0) >= MUST_COUP_AT ? d.turnTimeoutCoup : d.turnTimeout}</span>
                 </div>
-                <p className={`text-center font-bold ${TXT_FAINT} text-xs mt-0.5`}>{d.tableInfo(pub.players.length, pub.courtCount)}</p>
                 <div className="flex items-start justify-center gap-4 sm:gap-8 mt-1 sm:mt-1.5">
                   <div className="text-center">
                     <CoupCardBack size="xs" />
                     <span className={`block font-extrabold ${TXT} text-sm mt-1`}>{d.courtDeck} · {pub.courtCount}</span>
                   </div>
                   <div className="text-center">
-                    <span className="inline-flex w-[46px] h-[50px] lg:w-[64px] lg:h-[68px] items-center justify-center rounded-xl border-[3px] border-[#4B2F7A] bg-[#1A0F2E] flex-col">
+                    <span className="inline-flex w-[42px] h-[46px] lg:w-[64px] lg:h-[68px] items-center justify-center rounded-xl border-[3px] border-[#4B2F7A] bg-[#1A0F2E] flex-col">
                       <span className="text-xl">🪙</span>
                       <span className={`font-extrabold ${TXT} text-xs`}>{Math.max(0, TREASURY_TOTAL - pub.players.reduce((a, p) => a + p.coins, 0))}</span>
                     </span>
                     <span className={`block font-extrabold ${TXT} text-sm mt-1`}>{d.treasury}</span>
                   </div>
                   <div className="text-center">
-                    <span className="inline-flex w-[46px] h-[50px] lg:w-[64px] lg:h-[68px] items-center justify-center rounded-xl border-[3px] border-[#F5B02E]/70 bg-[#1A0F2E] flex-col">
+                    <span className="inline-flex w-[42px] h-[46px] lg:w-[64px] lg:h-[68px] items-center justify-center rounded-xl border-[3px] border-[#F5B02E]/70 bg-[#1A0F2E] flex-col">
                       <span className="text-xl">🪙</span>
                       <span className={`font-extrabold ${TXT} text-xs`}>{me?.coins ?? 0}</span>
                     </span>
@@ -914,7 +911,7 @@ export default function CoupApp() {
               {/* last event banner — one line, ALL sizes (the laptop
                *  Diễn biến feed panel is removed; this is the only feed) */}
               {feedText(pub.feed?.[0]) && (
-                <div className={`mt-1.5 sm:mt-2 bg-[#2A1A47] border-2 border-[#4B2F7A] rounded-2xl px-3 py-1 font-bold text-[13px] ${TXT_MUTED}`}>📜 {feedText(pub.feed[0])}</div>
+                <div className={`mt-1.5 sm:mt-2 bg-[#2A1A47] border-2 border-[#4B2F7A] rounded-2xl px-3 py-0.5 font-bold text-[13px] ${TXT_MUTED}`}>📜 {feedText(pub.feed[0])}</div>
               )}
 
               {/* response sheet — bottom sheet (design v52, boards 4–5):
@@ -947,7 +944,6 @@ export default function CoupApp() {
                           <span className="disp font-extrabold text-[#F5B02E] tracking-[0.22em] text-xs">{d.blockLabel}</span>
                         </div>
                         <div className={`disp font-extrabold text-lg leading-tight text-center ${TXT} mt-1`}>🛡️ {d.blockWaiting(playerName(pendingBlocker.id), CARD_NAMES[pending.blockChar])}</div>
-                        <p className={`font-bold text-sm text-center ${TXT_MUTED} mt-1`}>{d.challengeBlockHint}</p>
                         <ResponseCountdown endsAt={pub.turnEndsAt} totalSeconds={pub.config.turnSeconds} d={d} />
                         {respondHandStrip}
                         <div className="flex flex-wrap gap-2 mt-3">
@@ -1011,12 +1007,9 @@ export default function CoupApp() {
               {/* v58 TBL-7: laptop two-column split [my cards | actions];
                *  phone keeps the stacked order. */}
               <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-5 lg:items-start">
-              {/* my hand */}
+              {/* my hand — no "Bài của tôi · N lá" header: the cards below
+               *  are obviously mine (and only I can see them). */}
               <div className="mt-1.5 sm:mt-2">
-                <div className="flex items-baseline justify-between">
-                  <h3 className={`disp font-extrabold text-lg ${TXT}`}>{d.myHand} · {myHand.length} {d.cards}</h3>
-                  <span className={`font-bold ${TXT_FAINT} text-sm`}>{d.onlyYouSee}</span>
-                </div>
                 <div className="flex gap-2 overflow-x-auto pb-1 pt-0.5 sm:pt-1 -mx-1 px-1">
                   {myHand.map((c, hi) => (
                     <span key={c.id} data-testid="hand-card" data-card-id={c.id} className="flex-none anim-card-fall" style={{ animationDelay: `${hi * 45}ms` }}>
@@ -1035,8 +1028,6 @@ export default function CoupApp() {
                *  half-cut off the phone screen. */}
               {myActionPending && (
                 <div className="mt-1.5 sm:mt-2">
-                  {/* laptop bottom-row header (design): my coins + whose turn */}
-                  <p className={`hidden lg:block font-extrabold text-sm ${TXT} mb-1`}>🪙 {me?.coins ?? 0} {lang === 'vi' ? 'xu của bạn' : 'coins — yours'} · {myTurn ? d.yourTurn : d.turnOf(turnPlayer?.name ?? '')}</p>
                   <div className="grid grid-cols-2 gap-1 sm:gap-1.5 mt-1">
                     {(mustCoup ? ACTIONS.filter(a => a.kind === 'coup') : ACTIONS).map(a => {
                       const ok = legal.has(a.kind);
@@ -1045,7 +1036,7 @@ export default function CoupApp() {
                       return (
                         <button key={a.kind} data-testid="action-btn" data-action-kind={a.kind} disabled={!ok || migrating}
                           onClick={() => { if (a.needsTarget) { setActionPick(a.kind); setPickTarget(null); } else doDeclare(a.kind); }}
-                          className={`rounded-2xl border-[3px] px-2 py-1 font-extrabold text-sm push text-left ${ok ? 'bg-[#2A1A47] border-[#4B2F7A] text-[#FFFDF6]' : 'bg-[#241640] border-[#4B2F7A] text-[#9D8FD0] opacity-60'} ${a.kind === 'coup' ? 'bg-[#C23B32] !text-white border-[#2B2016]' : ''} ${mustCoup ? 'col-span-2' : ''}`}>
+                          className={`rounded-2xl border-[3px] px-2 py-0.5 sm:py-1 font-extrabold text-sm push text-left ${ok ? 'bg-[#2A1A47] border-[#4B2F7A] text-[#FFFDF6]' : 'bg-[#241640] border-[#4B2F7A] text-[#9D8FD0] opacity-60'} ${a.kind === 'coup' ? 'bg-[#C23B32] !text-white border-[#2B2016]' : ''} ${mustCoup ? 'col-span-2' : ''}`}>
                           <span className="flex items-center gap-1.5">
                             {char ? (
                               <span className="w-6 h-6 rounded-full overflow-hidden border-2 border-[#2B2016] flex-none"><img src={COUP_ART[char]} alt="" className="w-full h-full object-cover" draggable={false} /></span>
@@ -1054,7 +1045,7 @@ export default function CoupApp() {
                             )}
                             <span className="flex-1 min-w-0">
                               <span className="block disp text-sm leading-none">{label}</span>
-                              {char && <span className="block text-[11px] font-bold text-[#D9C8FF] mt-0.5">{CARD_NAMES[char]}</span>}
+                              {char && <span className="hidden sm:block text-[11px] font-bold text-[#D9C8FF] mt-0.5">{CARD_NAMES[char]}</span>}
                             </span>
                             <CostChip kind={a.kind} />
                           </span>
@@ -1062,7 +1053,7 @@ export default function CoupApp() {
                       );
                     })}
                   </div>
-                  {mustCoup && <p className="font-bold text-xs text-[#F87171] mt-1.5">{d.mustCoupHint}</p>}
+                  {mustCoup && <p className="font-bold text-xs text-[#F87171] mt-1">{d.mustCoupHint}</p>}
                 </div>
               )}
               </div>
@@ -1185,7 +1176,6 @@ export default function CoupApp() {
              *  sheet), not where it duplicates it. */}
             <div className={`${PANEL} max-w-sm w-full text-center max-h-[85vh] overflow-auto p-4 sm:p-5 ${TXT}`}>
               <div className="disp font-extrabold text-xl">💥 {d.loseTitle}</div>
-              <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.loseHint}</p>
               <div className="flex justify-center gap-2 mt-3 flex-wrap">
                 {myHand.map(c => {
                   const sel = losePick === c.id;
@@ -1212,7 +1202,6 @@ export default function CoupApp() {
           <div className="fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
             <div className={`${PANEL} max-w-sm w-full text-center max-h-[85vh] overflow-auto p-4 sm:p-5 ${TXT}`}>
               <div className="disp font-extrabold text-xl">🔄 {d.exchangeTitle}</div>
-              <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.exchangeHint}</p>
               <p className="font-extrabold text-sm mt-1">{d.keepCount(keepCount)} · {d.exchangePicked(keepPick.length, keepCount)}</p>
               <div className="flex justify-center gap-2 mt-3 flex-wrap">
                 {myHand.map((c, i) => {
