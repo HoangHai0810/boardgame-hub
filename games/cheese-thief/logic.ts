@@ -50,6 +50,11 @@ export interface GameState {
   discussionMs: number; // room option set by the host in the lobby (Cycle 6)
   voteEndsAt: number | null;
   hourEndsAt: number | null;
+  /** roleReveal auto-advance deadline (host engine sets it in startRound;
+   *  null on the dedicated server, which uses its own CT_REVEAL_MS timer
+   *  and does not publish a deadline — the UI then shows the warning
+   *  without a ticking countdown). */
+  revealEndsAt: number | null;
   winner: 'sleepyheads' | 'thief' | 'fallmouse' | null;
   thiefId: string | null; // set only at results
   round: number;
@@ -74,7 +79,7 @@ export function createGame(roomCode: string): GameState {
   return {
     roomCode, phase: 'lobby', players: [], currentHour: 0,
     cheeseStolen: false, cheeseStolenAtHour: null, chat: [],
-    discussionEndsAt: null, discussionMs: DISCUSSION_MS, voteEndsAt: null, hourEndsAt: null, recruitEndsAt: null,
+    discussionEndsAt: null, discussionMs: DISCUSSION_MS, voteEndsAt: null, hourEndsAt: null, recruitEndsAt: null, revealEndsAt: null,
     winner: null, thiefId: null, round: 1, revealReady: [], dayReady: [],
     stolenWitnessIds: [], pendingFollowerChoice: null, recap: [],
   };
@@ -129,6 +134,9 @@ export function assignRolesAndDice(state: GameState, rng: () => number = Math.ra
   state.currentHour = 0;
   state.winner = null;
   state.thiefId = null;
+  // A stale reveal deadline must never leak into the next round — the
+  // engine sets a fresh one when the round starts.
+  state.revealEndsAt = null;
   // Chat is a room conversation: lobby chat is NOT wiped when the game
   // starts (publicState caps it at the last 100 messages).
   state.revealReady = [];
@@ -357,8 +365,13 @@ export function resolveVotes(state: GameState): VoteTally {
   state.winner = caught ? 'sleepyheads' : 'thief';
   state.thiefId = thief.id;
   state.phase = 'results';
+  // RULE: the Fall Mouse wins ALONE only via the top-vote branch above.
+  // When the village catches the thief, ONLY plain Sleepyheads score —
+  // the Fall Mouse is not a villager win (isVillager() still includes it
+  // for night play: inspect / witness / recruit, where it plays exactly
+  // like a Sleepyhead). Followers on the thief side score with the thief.
   score(caught
-    ? state.players.filter(p => isVillager(p) && !p.isFollower)
+    ? state.players.filter(p => p.role === 'sleepyhead' && !p.isFollower)
     : state.players.filter(p => p.role === 'thief' || !!p.isFollower));
   return { counts, topIds, caught };
 }
@@ -379,6 +392,7 @@ export function publicState(state: GameState, forPlayerId?: string) {
     voteEndsAt: state.voteEndsAt,
     hourEndsAt: state.hourEndsAt,
     recruitEndsAt: state.recruitEndsAt,
+    revealEndsAt: state.revealEndsAt,
     winner: state.winner,
     revealReady: state.revealReady,
     dayReady: state.dayReady,

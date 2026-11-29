@@ -11,11 +11,12 @@
 import {
   GameState, Player, createGame, deal, publicState, privateState,
   playCard, drawCard, passTurn, callUno, catchUno,
-  takeDraw4, challengeWild4, pickColor, autoTurn, advanceTurn,
+  takeDraw4, challengeWild4, pickColor, autoTurn,
+  applyDisconnect,
   addBot, removeBot,
   MIN_PLAYERS, MAX_PLAYERS,
 } from '../../../../games/uno/logic';
-import type { Color } from '../../../../games/uno/logic';
+import type { Color, UnoConfig } from '../../../../games/uno/logic';
 import { botPickCard, botChooseColor, botShouldChallenge, botCatchTarget } from '../../../../games/uno/bots';
 
 export type Pub = ReturnType<typeof publicState>;
@@ -74,7 +75,7 @@ export class HostEngine {
   private driveBots() {
     const s = this.state;
     if (s.phase !== 'playing') return;
-    const phaseKey = `${s.phase}:${s.turn ?? ''}:${s.round}:${s.pendingDraw4 ? 'd4' : ''}:${s.colorPickPending ?? ''}:${s.unoPending ?? ''}:${s.unoArmed ?? ''}:${s.turnDrawn}:${s.drawnCardId ?? ''}`;
+    const phaseKey = `${s.phase}:${s.turn ?? ''}:${s.round}:${s.pendingDraw4 ? 'd4' : ''}:${s.colorPickPending ?? ''}:${s.unoPending ?? ''}:${s.unoArmed ?? ''}:${s.turnDrawn}:${s.drawnCardId ?? ''}:${s.drawDebt}`;
     if (phaseKey !== this.botPhaseKey) { this.botPhaseKey = phaseKey; this.botPending.clear(); }
     const bots = s.players.filter(p => p.isBot && p.connected);
     if (!bots.length) return;
@@ -126,7 +127,13 @@ export class HostEngine {
       // drawCard() advances the turn itself when the drawn card is not
       // playable; when it IS playable the turn stays and driveBots()
       // (via the broadcast below) schedules the play-or-pass decision.
-      if (drawCard(s, b) !== null) this.sync();
+      // Taking a stacked +2/+4 debt returns null AND advances the turn —
+      // that still needs a broadcast (new turn + re-armed timer), or the
+      // table sits frozen until the old 30s timer fires and autoTurn
+      // then acts for the next player instead.
+      const before = s.turn;
+      const drew = drawCard(s, b);
+      if (drew !== null || s.turn !== before) this.sync();
       return;
     }
     if (passTurn(s, b)) this.sync();
@@ -225,8 +232,18 @@ export class HostEngine {
         if (text) { s.chat.push({ fromId: player.id, fromName: player.name, text, ts: now }); this.broadcast(); }
         break;
       }
-      // Lobby setup (host only): bots fill the table when humans are
-      // short — they count toward the minimum player count.
+      // Lobby setup (host only): house rules from the design's "Luật
+      // chơi" panel, then bots to fill the table when humans are short.
+      case 'setConfig': {
+        if (!player.isHost || s.phase !== 'lobby') break;
+        const c = msg.config as Partial<UnoConfig> | undefined;
+        if (!c) break;
+        if (typeof c.stacking === 'boolean') s.config.stacking = c.stacking;
+        if (typeof c.mustCallUno === 'boolean') s.config.mustCallUno = c.mustCallUno;
+        if (typeof c.drawUntilPlayable === 'boolean') s.config.drawUntilPlayable = c.drawUntilPlayable;
+        this.broadcast();
+        break;
+      }
       case 'addBot': {
         if (!player.isHost || s.phase !== 'lobby') break;
         if (addBot(s)) this.broadcast();
@@ -248,7 +265,7 @@ export class HostEngine {
       }
       case 'playAgain':
         if (player.isHost && s.phase === 'results') {
-          s.round++; s.phase = 'lobby'; s.turn = null; s.turnEndsAt = null;
+          s.round++; s.phase = 'lobby'; s.turn = null; s.turnEndsAt = null; s.drawDebt = 0;
           s.players.forEach(p => { p.hand = []; });
           this.broadcast();
         }
@@ -265,9 +282,13 @@ export class HostEngine {
       const next = s.players.find(x => x.connected && x.id !== playerId);
       if (next) s.players.forEach(x => { x.isHost = x.id === next.id; });
     }
-    // A disconnected player never holds the turn: pass it on at once so
-    // the table never stalls on an empty chair.
-    if (s.phase === 'playing' && s.turn === playerId) advanceTurn(s, 1);
+    // Mid-round disconnects live in the engine (games/uno/logic.ts
+    // applyDisconnect): the turn advances from the departed seat, a +4
+    // / stacked debt owed by the departed player is voided instead of
+    // landing on the next player, a first-card Wild pick moves to the
+    // next live player, and a lone survivor wins by forfeit — no silent
+    // solo play. A disconnected player never holds the turn.
+    applyDisconnect(s, playerId);
     this.sync();
   }
   canAcceptJoin(playerId: string): 'ok' | 'started' | 'full' {

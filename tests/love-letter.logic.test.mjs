@@ -648,3 +648,50 @@ t('last-standing round result reveals the winner final hand', () => {
   assert.equal(s.roundResult?.reason, 'last-standing');
   assert.equal(s.roundResult?.hands?.[me.id]?.kind, 'priest');
 });
+
+t('autoTurn never auto-plays the Princess (timer must not suicide you)', () => {
+  const s = mk(4);
+  const me = turnPlayer(s);
+  give(s, me.id, ['princess', 'guard']);
+  give(s, 'p1', ['spy']);
+  // rng 0 would pick the FIRST legal card — the Princess — before the fix.
+  autoTurn(s, () => 0);
+  assert.equal(s.lastPlay?.card, 'guard');
+  assert.equal(me.inRound, true);
+  assert.equal(me.hand.some(c => c.kind === 'princess'), true);
+});
+
+t('autoTurn never resolves a Prince onto yourself while holding the Princess', () => {
+  const s = mk(4);
+  const me = turnPlayer(s);
+  give(s, me.id, ['princess']);
+  give(s, 'p1', ['guard']);
+  s.pendingAction = { type: 'prince', actorId: me.id, cardId: 'prince-play' };
+  s.lastPlay = { by: me.id, card: 'prince', outcome: 'none' };
+  // rng 0 would pick the FIRST valid target — yourself — before the fix.
+  autoTurn(s, () => 0);
+  assert.equal(s.lastPlay?.targetId, 'p1');
+  assert.equal(s.lastPlay?.outcome, 'redraw');
+  assert.equal(me.inRound, true);
+  assert.equal(me.hand[0]?.kind, 'princess');
+  assert.equal(s.players[1].discardPile.some(c => c.kind === 'guard'), true);
+});
+
+t('tied showdown: publicState exposes the randomly chosen next first player', () => {
+  const s = mk(3);
+  const me = turnPlayer(s);
+  // Empty the deck and tie the two best hands, so the round ends in a
+  // showdown tie the moment the turn's card is played.
+  s.deck = [];
+  give(s, me.id, ['spy', 'guard']);
+  give(s, 'p1', ['guard']);
+  give(s, 'p2', ['spy']);
+  assert.equal(playCard(s, me, me.hand.find(c => c.kind === 'spy').id, () => 0.99), true);
+  assert.equal(s.phase, 'roundEnd');
+  assert.equal(s.roundResult?.reason, 'showdown-tie');
+  assert.deepEqual([...s.roundWinners].sort(), ['p0', 'p1']);
+  // rng 0.99 picks the LAST tied winner as first player next round —
+  // the UI must print that one, not roundWinners[0].
+  assert.equal(s.nextFirstPlayerId, 'p1');
+  assert.equal(publicState(s).nextFirstPlayerId, 'p1');
+});

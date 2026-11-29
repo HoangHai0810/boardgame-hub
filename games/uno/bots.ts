@@ -8,7 +8,7 @@
 // their own hand, the top discard and the current color — never another
 // player's hand or the deck.
 
-import { Card, Color, COLORS, GameState, Player, isPlayable, topCard } from './logic';
+import { Card, Color, COLORS, GameState, Player, canPlayCard } from './logic';
 
 const pick = <T,>(arr: T[], rng: () => number): T | null =>
   arr.length ? arr[Math.floor(rng() * arr.length)] : null;
@@ -42,7 +42,9 @@ export interface BotPlay { cardId: string; color?: Color }
 export function botPickCard(s: GameState, bot: Player, rng: () => number = Math.random): BotPlay | null {
   if (s.phase !== 'playing' || s.turn !== bot.id) return null;
   if (s.pendingDraw4 || s.colorPickPending) return null; // decision turns only
-  let playable = bot.hand.filter(c => isPlayable(c, topCard(s), s.currentColor));
+  // canPlayCard also enforces the stacking debt: while a +2/+4 debt is
+  // owed, only a +2/+4 may answer it — otherwise the bot must draw.
+  let playable = bot.hand.filter(c => canPlayCard(s, c));
   if (s.turnDrawn && s.drawnCardId) playable = playable.filter(c => c.id === s.drawnCardId);
   if (!playable.length) return null;
   const tier = (c: Card): number =>
@@ -69,8 +71,10 @@ export function botShouldChallenge(rng: () => number = Math.random): boolean {
 }
 
 /** The player this bot would catch for a forgotten UNO, if any: anyone
- *  sitting on 1 card without calling UNO — never itself. */
+ *  sitting on 1 card without calling UNO — never itself. No-op when the
+ *  must-call-UNO rule is off. */
 export function botCatchTarget(s: GameState, bot: Player): string | null {
+  if (!s.config.mustCallUno) return null;
   if (s.phase !== 'playing' || !s.unoPending || s.unoPending === bot.id) return null;
   return s.unoPending;
 }

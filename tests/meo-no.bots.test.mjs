@@ -248,3 +248,14 @@ t('botChooseAction steals with a pair when it wants to (rng 0)', () => {
   ]);
   assert.deepEqual(botChooseAction(s, s.players[0], () => 0), { cardId: 'a1', cardId2: 'a2', targetId: 'p1' });
 });
+
+t('botFavorTarget skips empty-handed opponents (L14)', () => {
+  const s = mk([
+    [C('fv', 'favor')],
+    [],
+    [C('c1', 'cat', 'tabby')],
+  ]);
+  assert.equal(botFavorTarget(s, s.players[0], () => 0), 'p2');
+  s.players[2].hand = [];
+  assert.equal(botFavorTarget(s, s.players[0], () => 0), null);
+});

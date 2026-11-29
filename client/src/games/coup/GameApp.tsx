@@ -29,7 +29,7 @@ function TimerPill({ endsAt, dark = false }: { endsAt: number | null | undefined
   }, [endsAt]);
   if (secs === null || secs === undefined) return null;
   const label = secs >= 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : `${secs}s`;
-  return <span className={`disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base ${dark ? 'bg-[#23233F] border-2 border-[#3D3D63] text-[#FFB020]' : 'bg-[#FFFBef] hard-xs text-[#2B2016]'}`}>🕐 {label}</span>;
+  return <span className={`disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base ${dark ? 'bg-[#23233F] border-2 border-[#3D3D63] text-[#F5B02E]' : 'bg-[#FFFDF6] hard-xs text-[#2B2016]'}`}>🕐 {label}</span>;
 }
 
 /** A thin countdown bar for the response sheet: fraction of the window
@@ -46,25 +46,26 @@ function ResponseCountdown({ endsAt, totalSeconds }: { endsAt: number | null | u
   }, [endsAt, totalSeconds]);
   if (!endsAt) return null;
   return (
-    <div className="h-2 rounded-full bg-[#1E0A3C] overflow-hidden mt-2">
-      <div className="h-full rounded-full bg-[#FFB020] transition-[width] duration-500" style={{ width: `${frac * 100}%` }} />
+    <div className="h-2 rounded-full bg-[#1A0F2E] overflow-hidden mt-2">
+      <div className="h-full rounded-full bg-[#F5B02E] transition-[width] duration-500" style={{ width: `${frac * 100}%` }} />
     </div>
   );
 }
 
 const BTN = 'disp px-5 py-3 rounded-2xl font-extrabold hard push disabled:opacity-40';
 
-/* ---------- Coup dark-purple theme (Claude Design v52). The whole Coup
- *  game runs on a deep purple night: page #1E0A3C, panels #2A1B4E with a
- *  lighter purple border, cream headings, lavender secondary text, the
- *  platform amber for primary actions. ---------- */
-const PAGE_BG = 'bg-[#1E0A3C]';
-const PANEL = 'bg-[#2A1B4E] border-[3px] border-[#4C3A8A] rounded-[24px] shadow-[0_5px_0_#16082E]';
-const PANEL_SM = 'bg-[#2A1B4E] border-[3px] border-[#4C3A8A] rounded-[20px]';
-const TXT = 'text-[#FFF3CF]';
-const TXT_MUTED = 'text-[#C4B5FD]';
+/* ---------- Coup dark-purple theme (Claude Design v52, palette v54).
+ *  The whole Coup game runs on a deep purple night: page #1A0F2E
+ *  (radial from #5B21B6), panels #2A1A47 with a lighter purple border
+ *  #4B2F7A, cream headings #FFFDF6, lavender secondary text #D9C8FF,
+ *  amber #F5B02E for primary actions. ---------- */
+const PAGE_BG = 'bg-[#1A0F2E]';
+const PANEL = 'bg-[#2A1A47] border-[3px] border-[#4B2F7A] rounded-[24px] shadow-[0_5px_0_#16082E]';
+const PANEL_SM = 'bg-[#2A1A47] border-[3px] border-[#4B2F7A] rounded-[20px]';
+const TXT = 'text-[#FFFDF6]';
+const TXT_MUTED = 'text-[#D9C8FF]';
 const TXT_FAINT = 'text-[#9D8FD0]';
-const INP_DARK = 'bg-[#1E0A3C] border-[3px] border-[#4C3A8A] rounded-2xl text-[#FFF3CF] placeholder:text-[#9D8FD0] focus:outline-none focus:ring-2 focus:ring-[#FFB020]';
+const INP_DARK = 'bg-[#1A0F2E] border-[3px] border-[#4B2F7A] rounded-2xl text-[#FFFDF6] placeholder:text-[#9D8FD0] focus:outline-none focus:ring-2 focus:ring-[#F5B02E]';
 /** The Coup treasury holds 50 coins (La Mame 2012 box). Coins in play
  *  are public, so the remainder is public too. */
 const TREASURY_TOTAL = 50;
@@ -72,7 +73,15 @@ const TREASURY_TOTAL = 50;
 /* ---------- Coup character cards (CSS art, same chunky style as the platform).
  *  Character names stay in English — they are the original game's names. ---------- */
 const CARD_COLORS: Record<CharKind, string> = {
-  duke: '#7C3AED', assassin: '#1F2937', captain: '#2563EB', ambassador: '#0E7490', contessa: '#BE185D',
+  duke: '#7C3AED', assassin: '#475569', captain: '#2563EB', ambassador: '#0D9488', contessa: '#BE123C',
+};
+/* Design v54 card-face gradients — top stop = the solid chip colour. */
+const CARD_GRADIENTS: Record<CharKind, string> = {
+  duke: 'linear-gradient(165deg, #7C3AED 0%, #2E1065 100%)',
+  assassin: 'linear-gradient(165deg, #475569 0%, #0F172A 100%)',
+  captain: 'linear-gradient(165deg, #2563EB 0%, #172554 100%)',
+  ambassador: 'linear-gradient(165deg, #0D9488 0%, #042F2E 100%)',
+  contessa: 'linear-gradient(165deg, #BE123C 0%, #4C0519 100%)',
 };
 const CARD_NAMES: Record<CharKind, string> = {
   duke: 'Duke', assassin: 'Assassin', captain: 'Captain', ambassador: 'Ambassador', contessa: 'Contessa',
@@ -101,17 +110,17 @@ const ACTION_COST: Record<ActionKind, { n: number; tone: 'gain' | 'take' | 'cost
 function CostChip({ kind }: { kind: ActionKind }) {
   const c = ACTION_COST[kind];
   if ('swap' in c) return <span className="inline-flex items-center gap-1 rounded-full bg-[#7C4DBD] text-white px-2 text-xs font-extrabold">⇄</span>;
-  const bg = c.tone === 'gain' ? 'bg-[#0E9F6E] text-white' : c.tone === 'take' ? 'bg-[#FFB020] text-[#2B2016]' : 'bg-[#D63A2F] text-white';
+  const bg = c.tone === 'gain' ? 'bg-[#0E7C6B] text-white' : c.tone === 'take' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#C23B32] text-white';
   return <span className={`inline-flex items-center gap-0.5 rounded-full px-2 text-xs font-extrabold ${bg}`}>🪙 {c.n > 0 ? `+${c.n}` : c.n}</span>;
 }
-function CoupCardFace({ card, d, size = 'md' }: { card: Card; d: any; size?: 'xs' | 'sm' | 'md' | 'lg' }) {
-  const box = size === 'lg' ? 'w-[92px] h-[134px]' : size === 'sm' ? 'w-[46px] h-[66px]' : size === 'xs' ? 'w-[34px] h-[50px]' : 'w-[80px] h-[112px]';
+function CoupCardFace({ card, d, size = 'md' }: { card: Card; d: any; size?: 'xs' | 'sm' | 'md' | 'lg' | 'hand' }) {
+  const box = size === 'lg' ? 'w-[92px] h-[134px]' : size === 'hand' ? 'w-[110px] h-[154px]' : size === 'sm' ? 'w-[46px] h-[66px]' : size === 'xs' ? 'w-[34px] h-[50px]' : 'w-[80px] h-[112px]';
   // "AMBASSADOR" (10 chars) truncated at 9px on the 76px md face and at
   // 11px on the 92px lg face — 8px/9px fits the full name.
-  const nm = size === 'sm' || size === 'xs' ? 'hidden' : size === 'lg' ? 'text-[9px]' : 'text-[8px]';
+  const nm = size === 'sm' || size === 'xs' ? 'hidden' : size === 'lg' || size === 'hand' ? 'text-[9px]' : 'text-[8px]';
   const eff = CARD_EFFECTS(d)[card.kind];
   return (
-    <span className={`relative inline-flex flex-none flex-col rounded-xl border-[3px] border-[#2B2016] overflow-hidden ${box}`} style={{ background: CARD_COLORS[card.kind] }}>
+    <span className={`relative inline-flex flex-none flex-col rounded-xl border-[3px] border-[#2B2016] overflow-hidden ${box}`} style={{ background: CARD_GRADIENTS[card.kind] }}>
       <img src={COUP_ART[card.kind]} alt="" className="relative w-full flex-1 min-h-0 object-cover" draggable={false} />
       {size !== 'sm' && size !== 'xs' && (
         <span className="relative px-1 pt-1 pb-1.5">
@@ -130,8 +139,8 @@ function CoupCardBack({ size = 'md' }: { size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg
   const border = size === 'xxs' ? 'border-[2px] rounded-md' : 'border-[3px] rounded-xl';
   const ellipse = size === 'xxs' ? 'inset-x-[2px]' : 'inset-x-[7px]';
   return (
-    <span className={`relative inline-flex flex-none items-center justify-center ${border} border-[#2B2016] ${box}`} style={{ background: '#3B2F1E' }}>
-      <span className={`absolute ${ellipse} top-1/2 -translate-y-1/2 h-[46%] bg-white/90 rounded-[50%] rotate-[-24deg]`} />
+    <span className={`relative inline-flex flex-none items-center justify-center ${border} border-[#2B2016] ${box}`} style={{ background: 'linear-gradient(160deg, #7C3AED 0%, #2E1065 100%)' }}>
+      <span className={`absolute ${ellipse} top-1/2 -translate-y-1/2 h-[46%] bg-[#F5B02E]/40 rounded-[50%] rotate-[-24deg]`} />
       <span className={`relative disp font-extrabold ${crown}`}>👑</span>
     </span>
   );
@@ -163,7 +172,7 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
         <div className="disp font-extrabold text-lg mt-5">{d.cardsRefTitle}</div>
         <div className="flex flex-col gap-1.5 mt-3">
           {chars.map(k => (
-            <div key={k} className="flex items-center gap-3 rounded-2xl border-2 border-[#4C3A8A] bg-[#1E0A3C] px-2.5 py-2">
+            <div key={k} className="flex items-center gap-3 rounded-2xl border-2 border-[#4B2F7A] bg-[#1A0F2E] px-2.5 py-2">
               <CoupCardFace card={{ id: k, kind: k }} d={d} size="sm" />
               <span className="flex-1 min-w-0 text-left">
                 <span className="flex items-center gap-1.5">
@@ -175,7 +184,7 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
                 <span className={`block font-bold text-xs ${TXT_MUTED} leading-snug mt-0.5`}>{CARD_EFFECTS(d)[k]}</span>
               </span>
               {BLOCKS[k] && (
-                <span className="flex-none inline-flex items-center gap-1 rounded-full bg-[#1E0A3C] border-2 border-[#4C3A8A] px-2 py-1 text-[11px] font-extrabold text-[#C4B5FD]">🛡️ {ACTION_NAMES(d)[BLOCKS[k]!]}</span>
+                <span className="flex-none inline-flex items-center gap-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] px-2 py-1 text-[11px] font-extrabold text-[#D9C8FF]">🛡️ {ACTION_NAMES(d)[BLOCKS[k]!]}</span>
               )}
             </div>
           ))}
@@ -242,7 +251,11 @@ export default function CoupApp() {
   const unreadChat = Math.max(0, (pub?.chat.length ?? 0) - seenChat);
   useEffect(() => { setSeenChat(pub?.chat.length ?? 0); }, [pub?.phase]);
   useEffect(() => { setActionPick(null); setPickTarget(null); setLosePick(null); setKeepPick([]); setElimOpen(false); }, [pub?.phase]);
-  useEffect(() => { setActionPick(null); setPickTarget(null); }, [pub?.pending?.stage]);
+  // A new stage is a fresh choice: a selection made in an earlier
+  // Exchange (M4) or lose-choice must never carry into the next one —
+  // the timer auto-resolve path never clicks Confirm, so without this
+  // the old keepPick/losePick stayed selected and pre-enabled Confirm.
+  useEffect(() => { setActionPick(null); setPickTarget(null); setLosePick(null); setKeepPick([]); }, [pub?.pending?.stage]);
   const recordedSession = useRef(false);
   const netRef = useRef<Net | null>(null);
   const voiceRef = useRef<VoiceHandle | null>(null);
@@ -288,6 +301,8 @@ export default function CoupApp() {
         },
         onStatus: (m) => {
           if (!m) { setStatus(''); return; }
+          if (m === 'NET_LOST') { setConnLost(true); return; }
+          if (m === 'NET_OK') { setConnLost(false); return; }
           if (m === 'STATUS_MIGRATING') { setMigrating(true); return; }
           if (m === 'STATUS_CREATING') setStatus(d.statusCreating);
           else if (m.startsWith('STATUS_CONNECTING:')) setStatus(d.statusConnecting(m.slice('STATUS_CONNECTING:'.length)));
@@ -440,6 +455,21 @@ export default function CoupApp() {
     getNet().nightAction('respondBlock', undefined, { move });
   };
 
+  // H2: my hand, shown INSIDE the response sheet — the fixed bottom
+  // sheet covers the in-flow hand while I decide Challenge/Block, so
+  // the decision would be made blind without this strip. Same cards,
+  // readable size, distinct testid from the in-flow hand.
+  const respondHandStrip = myHand.length > 0 ? (
+    <div className="mt-3">
+      <div className={`text-center font-extrabold text-xs ${TXT_MUTED}`}>{d.myHand}</div>
+      <div className="flex justify-center gap-1.5 mt-1">
+        {myHand.map(c => (
+          <span key={c.id} data-testid="respond-hand-card"><CoupCardFace card={c} d={d} size="md" /></span>
+        ))}
+      </div>
+    </div>
+  ) : null;
+
   /* ---------- shared bits ---------- */
   // The whole Coup game is dark purple (design v52); the TopBar always
   // renders in its dark ('navy') variant on it.
@@ -532,6 +562,12 @@ export default function CoupApp() {
       return;
     }
     if (elimOpen) return;
+    // Never queue a VS verdict while I owe a mandatory choice (M3):
+    // the lose-influence and Exchange modals are the confirm the
+    // player must reach — a VS overlay on top of them swallows the tap.
+    // The feed entry stays unseen, so the verdict appears once the
+    // choice is done (if its 6s window has not expired).
+    if (myLose || myExchange) return;
     // Proven claims first (the card is the claimed character).
     for (let i = 0; i < Math.min(3, feed.length); i++) {
       const e = feed[i];
@@ -563,7 +599,7 @@ export default function CoupApp() {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pub?.feed, phase, elimOpen]);
+  }, [pub?.feed, phase, elimOpen, myLose, myExchange]);
   // Auto-dismiss the challenge verdict after 6s (it never blocks play).
   useEffect(() => {
     if (!challengeReveal) return;
@@ -585,20 +621,11 @@ export default function CoupApp() {
     try { await navigator.clipboard.writeText(shareText()); setShareCopied(true); setTimeout(() => setShareCopied(false), 2000); } catch { /* ignore */ }
   };
 
+  // No Diễn biến feed panel anywhere (user order: removed in every
+  // game) — the one-line last-event banner below the table is the only
+  // feed, on all screen sizes. The aside is chat only.
   const chatAside = pub && phase === 'playing' && (
     <aside className="hidden lg:flex flex-col min-h-0">
-      <div className={`${PANEL} p-4 hard mb-4`}>
-        <div className={`disp font-extrabold text-lg mb-2 ${TXT}`}>📜 {d.feedTitle}</div>
-        <div className="space-y-1.5">
-          {(pub.feed ?? []).map((e, i) => (
-            <div key={i} className={`flex items-start gap-2 font-bold text-sm leading-snug ${TXT_MUTED}`}>
-              <span className="mt-1.5 w-2 h-2 rounded-full bg-[#FFB020] flex-none" />
-              <span>{feedText(e)}</span>
-            </div>
-          ))}
-          {(pub.feed ?? []).length === 0 && <p className={`font-bold text-sm ${TXT_MUTED}`}>…</p>}
-        </div>
-      </div>
       <div className={`${PANEL} p-3 flex flex-col flex-1 min-h-0`}>
         <div className={`disp font-extrabold text-lg mb-2 ${TXT}`}>💬 {d.chatTitle}</div>
         <ChatPanel chat={pub.chat} myId={joined?.playerId ?? ''} d={d} height="flex" onChat={onChat} reactions={COUP_REACTIONS} />
@@ -606,33 +633,33 @@ export default function CoupApp() {
     </aside>
   );
   const chatPreviewBar = pub && lastChat && (
-    <button className="lg:hidden w-full text-left bg-[#2A1B4E] border-2 border-[#4C3A8A] rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
+    <button className="lg:hidden w-full text-left bg-[#2A1A47] border-2 border-[#4B2F7A] rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
       <span className={`font-bold text-sm ${TXT_MUTED} shrink-0`}>💬 {lastChat.fromName}: </span>
       <span className={`font-bold text-sm truncate flex-1 ${TXT}`}>{chatPreview(d, lastChat.text, COUP_REACTIONS)}</span>
-      {unreadChat > 0 && <span className="flex-none bg-[#D63A2F] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
+      {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
     </button>
   );
 
   /* ---------- landing ---------- */
   if (!joined) {
     return (
-      <div className={`min-h-dvh ${PAGE_BG} text-[#2B2016]`} style={{ background: 'radial-gradient(120% 55% at 50% 0%, #3B1D7A 0%, #1E0A3C 62%)' }}>
+      <div className={`min-h-dvh ${PAGE_BG} text-[#2B2016]`} style={{ background: 'radial-gradient(120% 55% at 50% 0%, #5B21B6 0%, #1A0F2E 62%)' }}>
         <div className="max-w-md lg:max-w-5xl mx-auto">
           <div className="flex items-center gap-2 px-3 pt-3">
-            <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#2A1B4E] border-2 border-[#4C3A8A] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
+            <button className="disp font-extrabold text-[#FFFDF6] text-sm bg-[#2A1A47] border-2 border-[#4B2F7A] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
-            <button title={muted ? '🔕' : '🔊'} className="w-11 h-11 push rounded-full bg-[#2A1B4E] border-2 border-[#4C3A8A] text-lg flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
-            <span className="inline-flex rounded-full overflow-hidden border-2 border-[#4C3A8A] text-sm font-black">
-              <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#FFB020] text-[#2B2016]' : 'bg-[#2A1B4E] text-[#C4B5FD]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
-              <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#FFB020] text-[#2B2016]' : 'bg-[#2A1B4E] text-[#C4B5FD]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
+            <button title={muted ? '🔕' : '🔊'} className="w-11 h-11 push rounded-full bg-[#2A1A47] border-2 border-[#4B2F7A] text-lg flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
+            <span className="inline-flex rounded-full overflow-hidden border-2 border-[#4B2F7A] text-sm font-black">
+              <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#2A1A47] text-[#D9C8FF]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
+              <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#2A1A47] text-[#D9C8FF]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
             </span>
           </div>
           <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-center lg:px-6">
             <div>
           <div className="text-center px-4 pt-6">
-            <p className="disp text-[#FFB020] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
-            <h1 className="disp text-[#FFF3CF] font-extrabold text-5xl leading-none mt-2">{d.title}</h1>
-            <p className="text-[#C4B5FD] font-bold mt-2 leading-snug">{d.subtitle}</p>
+            <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
+            <h1 className="disp text-[#FFFDF6] font-extrabold text-5xl leading-none mt-2">{d.title}</h1>
+            <p className="text-[#D9C8FF] font-bold mt-2 leading-snug">{d.subtitle}</p>
           </div>
           <div className="flex justify-center items-end mt-5 -space-x-3">
             <span className="rotate-[-18deg] translate-y-2"><CoupCardFace card={{ id: 'fan-duke', kind: 'duke' }} d={d} size="md" /></span>
@@ -642,7 +669,7 @@ export default function CoupApp() {
             <span className="rotate-[18deg] translate-y-2"><CoupCardFace card={{ id: 'fan-contessa', kind: 'contessa' }} d={d} size="md" /></span>
           </div>
             </div>
-          <div className="bg-[#2A1B4E] border-[3px] border-b-0 lg:border-b-[3px] border-[#4C3A8A] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 mt-5 lg:mt-0">
+          <div className="bg-[#2A1A47] border-[3px] border-b-0 lg:border-b-[3px] border-[#4B2F7A] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 mt-5 lg:mt-0">
             <label className={`disp font-extrabold text-sm ${TXT}`}>{d.name}</label>
             <input className={`${INP_DARK} w-full px-4 py-3 font-bold mt-1`} placeholder="VD: An"
               value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
@@ -650,15 +677,15 @@ export default function CoupApp() {
               onClick={() => { setError(''); getNet().createRoom(name.trim()); }}>👑 {d.create}</button>)}
             {!name.trim() && <p className={`text-center font-bold ${TXT_MUTED} text-sm mt-2`}>{d.nameFirst}</p>}
             {!joinMode && (<div className="flex items-center gap-3 mt-4 mb-3">
-              <span className="flex-1 border-t-2 border-[#4C3A8A]" />
+              <span className="flex-1 border-t-2 border-[#4B2F7A]" />
               <span className={`disp font-extrabold text-xs ${TXT_FAINT} tracking-wide`}>{d.orJoinFriend}</span>
-              <span className="flex-1 border-t-2 border-[#4C3A8A]" />
+              <span className="flex-1 border-t-2 border-[#4B2F7A]" />
             </div>)}
             <div className="flex gap-2">
               <input className={`${INP_DARK} flex-1 min-w-0 px-4 py-3 font-bold uppercase`} placeholder={d.codePh}
                 value={roomCodeInput} maxLength={5} onChange={e => setRoomCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
                 onKeyDown={e => { if (e.key === 'Enter' && roomCodeInput.trim() && name.trim()) getNet().joinRoom(roomCodeInput.trim(), name.trim()); }} />
-              <button className={`${BTN} ${joinMode ? 'bg-[#D63A2F] text-white' : 'btn-dark'}`} disabled={!name.trim() || !roomCodeInput.trim() || !!status}
+              <button className={`${BTN} ${joinMode ? 'bg-[#C23B32] text-white' : 'btn-dark'}`} disabled={!name.trim() || !roomCodeInput.trim() || !!status}
                 onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>🚪 {d.join}</button>
             </div>
             {joinMode && (<p className="text-center mt-3"><button className={`font-bold text-sm ${TXT_MUTED} underline`} onClick={() => setForceCreate(true)}>＋ {d.create}</button></p>)}
@@ -677,10 +704,10 @@ export default function CoupApp() {
   }
 
   return (
-    <div className={`min-h-dvh ${PAGE_BG} text-[#FFF3CF] transition-colors duration-1000`} style={{ background: 'radial-gradient(120% 45% at 50% 0%, #2E1065 0%, #1E0A3C 55%)' }}>
+    <div className={`min-h-dvh ${PAGE_BG} text-[#FFFDF6] transition-colors duration-1000`} style={{ background: 'radial-gradient(120% 45% at 50% 0%, #5B21B6 0%, #1A0F2E 55%)' }}>
       <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-3">
         <TopBar logo={<span className="text-2xl">👑</span>} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
-        {phase !== 'lobby' && (<button className="disp font-extrabold text-[#FFB020] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
+        {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
         {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">🔄 {d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border-2 border-red-400 rounded-2xl px-3 py-2 mb-2 font-bold text-red-700 text-center">{error}</div><RetryDefaultButton d={d} /></>}
@@ -688,23 +715,23 @@ export default function CoupApp() {
         {phase === 'lobby' && (
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <button className={`w-11 h-11 flex-none rounded-2xl bg-[#2A1B4E] border-2 border-[#4C3A8A] push font-extrabold text-xl ${TXT}`} onClick={() => { location.href = location.pathname; }}>‹</button>
+              <button className={`w-11 h-11 flex-none rounded-2xl bg-[#2A1A47] border-2 border-[#4B2F7A] push font-extrabold text-xl ${TXT}`} onClick={() => { location.href = location.pathname; }}>‹</button>
               <div className="min-w-0">
                 <h2 className={`disp font-extrabold text-xl sm:text-2xl leading-none ${TXT}`}>👑 {d.title} · {d.lobby}</h2>
                 <p className={`font-bold ${TXT_MUTED} text-sm mt-1 hidden sm:block`}>{d.waiting}</p>
               </div>
             </div>
-            <div className="bg-[#2A1B4E] border-[3px] border-[#FFB020]/70 rounded-[20px] px-4 py-2 flex items-center gap-3 shadow-[0_4px_0_#16082E]">
+            <div className="bg-[#2A1A47] border-[3px] border-[#F5B02E]/70 rounded-[20px] px-4 py-2 flex items-center gap-3 shadow-[0_4px_0_#16082E]">
               <div className="min-w-0">
-                <div className="disp text-[#FFB020] font-extrabold text-[11px] tracking-[0.18em]">{d.roomCode}</div>
+                <div className="disp text-[#F5B02E] font-extrabold text-[11px] tracking-[0.18em]">{d.roomCode}</div>
                 <div className="flex gap-1.5 mt-1" data-testid="room-code">
                   {pub!.roomCode.split('').map((c, i) => (
-                    <span key={i} className="w-7 h-7 sm:w-9 sm:h-10 rounded-lg bg-[#FFFBef] text-[#2B2016] font-extrabold text-lg sm:text-xl flex items-center justify-center">{c}</span>
+                    <span key={i} className="w-7 h-7 sm:w-9 sm:h-10 rounded-lg bg-[#FFFDF6] text-[#2B2016] font-extrabold text-lg sm:text-xl flex items-center justify-center">{c}</span>
                   ))}
                 </div>
               </div>
               <span className="flex-1" />
-              <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#FFB020] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=coup&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? `✅ ${d.copied}` : `🔗 ${d.copyLink}`}</button>
+              <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=coup&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? `✅ ${d.copied}` : `🔗 ${d.copyLink}`}</button>
             </div>
             <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4 mt-2">
               <div className={`${PANEL} p-3`}>
@@ -714,13 +741,13 @@ export default function CoupApp() {
                 </div>
                 <div className="flex flex-col gap-1.5 my-1.5">
                   {pub!.players.map(p => (
-                    <div key={p.id} className={`flex items-center gap-2.5 rounded-2xl px-3 py-1 ${p.id === joined.playerId ? 'bg-[#1E0A3C] ring-2 ring-amber-400' : 'bg-[#1E0A3C]'} ${TXT}`}>
+                    <div key={p.id} className={`flex items-center gap-2.5 rounded-2xl px-3 py-1 ${p.id === joined.playerId ? 'bg-[#1A0F2E] ring-2 ring-amber-400' : 'bg-[#1A0F2E]'} ${TXT}`}>
                       <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={36} fallback={<MouseAvatar seed={p.id} size={36} state="awake" />} /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-extrabold truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
                         {!p.connected && <span className="text-red-400 text-xs font-bold">{d.offline}</span>}
                       </span>
-                      {p.isHost && <span className="flex-none text-xs font-extrabold bg-[#FFB020] text-[#2B2016] rounded-full px-2 py-1">👑 {d.host}</span>}
+                      {p.isHost && <span className="flex-none text-xs font-extrabold bg-[#F5B02E] text-[#2B2016] rounded-full px-2 py-1">👑 {d.host}</span>}
                       {joined.isHost && p.id !== joined.playerId && (
                         <span role="button" title={d.kick}
                           onClick={() => { getNet().kick(p.id); }}
@@ -728,11 +755,11 @@ export default function CoupApp() {
                     </div>
                   ))}
                   {6 - pub!.players.length > 0 && (
-                    <div className={`rounded-2xl border-2 border-dashed border-[#4C3A8A] px-3 py-1.5 text-center ${TXT_FAINT} font-bold text-xs hidden lg:block`}>{lang === 'vi' ? `Còn ${6 - pub!.players.length} chỗ trống` : `${6 - pub!.players.length} seats left`}</div>
+                    <div className={`rounded-2xl border-2 border-dashed border-[#4B2F7A] px-3 py-1.5 text-center ${TXT_FAINT} font-bold text-xs hidden lg:block`}>{lang === 'vi' ? `Còn ${6 - pub!.players.length} chỗ trống` : `${6 - pub!.players.length} seats left`}</div>
                   )}
                 </div>
                 {joined.isHost && <p className={`font-bold ${TXT_MUTED} text-sm hidden lg:block`}>{d.kickHint}</p>}
-                <button className={`${BTN} bg-[#1E0A3C] text-[#F87171] border-2 border-[#4C3A8A] w-full mt-2 hidden lg:block`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>🚪 {d.leave}</button>
+                <button className={`${BTN} bg-[#1A0F2E] text-[#F87171] border-2 border-[#4B2F7A] w-full mt-2 hidden lg:block`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>🚪 {d.leave}</button>
               </div>
               <div className={`${PANEL} p-3 mt-2 lg:mt-0`}>
                 <h3 className={`disp font-extrabold text-xl ${TXT}`}>{d.settingsTitle}</h3>
@@ -744,7 +771,7 @@ export default function CoupApp() {
                         {[30, 60, 90].map(v => (
                           <button key={v} data-testid="pill-turnSeconds" data-val={String(v)}
                             onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { turnSeconds: v } }); }}
-                            className={`flex-1 px-1 py-2 min-h-[44px] rounded-full border-2 font-extrabold text-sm push ${pub!.config.turnSeconds === v ? 'bg-[#FFB020] border-[#2B2016] text-[#2B2016]' : 'bg-[#1E0A3C] border-[#4C3A8A] text-[#C4B5FD]'}`}>{d.secondsUnit(v)}</button>
+                            className={`flex-1 px-1 py-2 min-h-[44px] rounded-full border-2 font-extrabold text-sm push ${pub!.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#1A0F2E] border-[#4B2F7A] text-[#D9C8FF]'}`}>{d.secondsUnit(v)}</button>
                         ))}
                       </div>
                     </div>
@@ -753,6 +780,10 @@ export default function CoupApp() {
                 {!joined.isHost && (
                   <p className={`font-bold text-sm ${TXT_MUTED} mt-2`}>🕐 {d.secondsUnit(pub!.config.turnSeconds)}</p>
                 )}
+                <div className="flex flex-wrap gap-1.5 mt-3">
+                  <span className="px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs">🃏 {d.deckInfo}</span>
+                  <span className="px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs">👥 {d.startInfo}</span>
+                </div>
                 {joined.isHost ? (
                   <>
                     <button className={`${BTN} btn-amber w-full mt-3`} disabled={connected < MIN_PLAYERS}
@@ -773,16 +804,17 @@ export default function CoupApp() {
             <div className="min-w-0">
               {/* spectating banner — labelled, with a way out (v50) */}
               {me && me.eliminated && !elimOpen && (
-                <div className="flex items-center gap-2 bg-[#2B2016] text-[#FFF3CF] rounded-2xl px-3 py-1.5 mb-2 font-bold text-sm">
+                <div className="flex items-center gap-2 bg-[#2B2016] text-[#FFFDF6] rounded-2xl px-3 py-1.5 mb-2 font-bold text-sm">
                   <span className="flex-1">👀 {d.spectating}</span>
-                  <button className="font-extrabold text-[#FFB020] underline" onClick={() => { location.href = location.pathname; }}>{d.leaveTable}</button>
+                  <button className="font-extrabold text-[#F5B02E] underline" onClick={() => { location.href = location.pathname; }}>{d.leaveTable}</button>
                 </div>
               )}
-              {/* opponents — mini card backs for hidden influence, greyed
-               *  faces for revealed cards (design v52, board 3) */}
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              {/* opponents — 3-column grid on phones, 5 on laptop so all
+               *  5 foes fit one row (design v54): mini card backs for
+               *  hidden influence, greyed faces for revealed cards. */}
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 pb-1">
                 {others.map(p => (
-                  <div key={p.id} className={`flex-none rounded-2xl px-2 py-1 min-w-[150px] border-2 border-[#4C3A8A] bg-[#2A1B4E] ${pub.turn === p.id ? 'ring-4 ring-amber-400' : ''} ${p.eliminated ? 'opacity-60' : ''} ${elimFlashId === p.id ? 'anim-elim-flash' : ''}`}>
+                  <div key={p.id} className={`min-w-0 rounded-2xl px-2 py-1 border-2 border-[#4B2F7A] bg-[#2A1A47] ${pub.turn === p.id ? 'ring-4 ring-amber-400' : ''} ${p.eliminated ? 'opacity-60' : ''} ${elimFlashId === p.id ? 'anim-elim-flash' : ''}`}>
                     <div className="flex items-center gap-2">
                       <span className="relative flex-none">
                         <PlayerAvatar avatarId={p.avatar} size={36} fallback={<MouseAvatar seed={p.id} size={36} state={p.eliminated ? 'dead' : 'awake'} />} />
@@ -805,13 +837,16 @@ export default function CoupApp() {
               </div>
 
               {/* table — glows amber on my turn (turn signal, no text needed) */}
-              <div className={`mt-2 rounded-[28px] border-[3px] border-[#4C3A8A] p-2 shadow-[0_5px_0_#16082E] ${myTurn ? 'anim-turn-glow' : ''}`} style={{ background: '#2A1B4E' }}>
+              <div className={`mt-2 rounded-[28px] border-[3px] border-[#4B2F7A] p-2 shadow-[0_5px_0_#16082E] ${myTurn ? 'anim-turn-glow' : ''}`} style={{ background: '#2A1A47' }}>
                 <div className="flex items-center justify-center gap-2 flex-wrap">
                   <span className={`disp font-extrabold ${TXT} text-lg`}>
                     {myTurn ? d.yourTurn : d.turnOf(turnPlayer?.name ?? '')}
                   </span>
                   <TimerPill endsAt={pub.turnEndsAt} dark />
-                  <span className={`hidden sm:inline font-bold ${TXT_MUTED} text-xs`}>{d.turnTimeout}</span>
+                  {/* L9: the timeout default depends on the turn player's
+                   *  coins — 10+ means an auto-Coup of the richest
+                   *  opponent, not Income. Never show the wrong one. */}
+                  <span className={`hidden sm:inline font-bold ${TXT_MUTED} text-xs`}>{(turnPlayer?.coins ?? 0) >= MUST_COUP_AT ? d.turnTimeoutCoup : d.turnTimeout}</span>
                 </div>
                 <p className={`text-center font-bold ${TXT_FAINT} text-xs mt-0.5`}>{d.tableInfo(pub.players.length, pub.courtCount)}</p>
                 <div className="flex items-start justify-center gap-4 sm:gap-8 mt-1.5">
@@ -820,14 +855,14 @@ export default function CoupApp() {
                     <span className={`block font-extrabold ${TXT} text-sm mt-1`}>{d.courtDeck} · {pub.courtCount}</span>
                   </div>
                   <div className="text-center">
-                    <span className="inline-flex w-[46px] h-[50px] items-center justify-center rounded-xl border-[3px] border-[#4C3A8A] bg-[#1E0A3C] flex-col">
+                    <span className="inline-flex w-[46px] h-[50px] items-center justify-center rounded-xl border-[3px] border-[#4B2F7A] bg-[#1A0F2E] flex-col">
                       <span className="text-xl">🪙</span>
                       <span className={`font-extrabold ${TXT} text-xs`}>{Math.max(0, TREASURY_TOTAL - pub.players.reduce((a, p) => a + p.coins, 0))}</span>
                     </span>
                     <span className={`block font-extrabold ${TXT} text-sm mt-1`}>{d.treasury}</span>
                   </div>
                   <div className="text-center">
-                    <span className="inline-flex w-[46px] h-[50px] items-center justify-center rounded-xl border-[3px] border-[#FFB020]/70 bg-[#1E0A3C] flex-col">
+                    <span className="inline-flex w-[46px] h-[50px] items-center justify-center rounded-xl border-[3px] border-[#F5B02E]/70 bg-[#1A0F2E] flex-col">
                       <span className="text-xl">🪙</span>
                       <span className={`font-extrabold ${TXT} text-xs`}>{me?.coins ?? 0}</span>
                     </span>
@@ -848,9 +883,10 @@ export default function CoupApp() {
                 )}
               </div>
 
-              {/* last event banner — phone only; on laptop the Diễn biến feed shows it */}
+              {/* last event banner — one line, ALL sizes (the laptop
+               *  Diễn biến feed panel is removed; this is the only feed) */}
               {feedText(pub.feed?.[0]) && (
-                <div className={`mt-2 bg-[#2A1B4E] border-2 border-[#4C3A8A] rounded-2xl px-3 py-1 font-bold text-[13px] ${TXT_MUTED} lg:hidden`}>📜 {feedText(pub.feed[0])}</div>
+                <div className={`mt-2 bg-[#2A1A47] border-2 border-[#4B2F7A] rounded-2xl px-3 py-1 font-bold text-[13px] ${TXT_MUTED}`}>📜 {feedText(pub.feed[0])}</div>
               )}
 
               {/* response sheet — bottom sheet (design v52, boards 4–5):
@@ -860,63 +896,71 @@ export default function CoupApp() {
                *  the old in-flow bar. */}
               {(iRespond || iChallengeBlock) && (
                 <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center p-3 pointer-events-none">
-                  <div data-testid="respond-bar" className="pointer-events-auto w-full max-w-md bg-[#2A1B4E] border-[3px] border-[#FFB020] rounded-[24px] shadow-[0_8px_0_#16082E] p-4 anim-slide-up">
+                  <div data-testid="respond-bar" className="pointer-events-auto w-full max-w-md bg-[#2A1A47] border-[3px] border-[#F5B02E] rounded-[24px] shadow-[0_8px_0_#16082E] p-4 anim-slide-up">
                     {iChallengeBlock && pendingBlocker ? (
                       <>
-                        <div className="flex items-center gap-3">
+                        <div className="flex justify-center -mt-[76px] mb-2">
                           <CoupCardFace card={{ id: 'block-' + pending.blockChar, kind: pending.blockChar }} d={d} size="lg" />
-                          <div className="min-w-0">
-                            <div className={`disp font-extrabold text-lg leading-tight ${TXT}`}>🛡️ {d.blockWaiting(playerName(pendingBlocker.id), CARD_NAMES[pending.blockChar])}</div>
-                            <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.challengeBlockHint}</p>
-                          </div>
                         </div>
+                        <div className="flex items-center justify-center gap-2">
+                          <span className="flex-none"><PlayerAvatar avatarId={pendingBlocker.avatar} size={32} fallback={<MouseAvatar seed={pendingBlocker.id} size={32} state="awake" />} /></span>
+                          <span className="disp font-extrabold text-[#F5B02E] tracking-[0.22em] text-xs">{d.blockLabel}</span>
+                        </div>
+                        <div className={`disp font-extrabold text-lg leading-tight text-center ${TXT} mt-1`}>🛡️ {d.blockWaiting(playerName(pendingBlocker.id), CARD_NAMES[pending.blockChar])}</div>
+                        <p className={`font-bold text-sm text-center ${TXT_MUTED} mt-1`}>{d.challengeBlockHint}</p>
                         <ResponseCountdown endsAt={pub.turnEndsAt} totalSeconds={pub.config.turnSeconds} />
+                        {respondHandStrip}
                         <div className="flex flex-wrap gap-2 mt-3">
-                          <button data-testid="respond-block-challenge" className={`${BTN} btn-dark flex-1 min-w-[120px]`} onClick={() => doRespondBlock('challenge')}>🗡️ {d.challengeBlock}</button>
-                          <button data-testid="respond-pass" className={`${BTN} bg-[#1E0A3C] border-2 border-[#4C3A8A] text-[#C4B5FD] flex-1 min-w-[120px]`} onClick={() => doRespondBlock('pass')}>{d.pass}</button>
+                          <button data-testid="respond-block-challenge" disabled={migrating} className={`${BTN} btn-dark flex-1 min-w-[120px]`} onClick={() => doRespondBlock('challenge')}>🗡️ {d.challengeBlock}</button>
+                          <button data-testid="respond-pass" disabled={migrating} className={`${BTN} bg-[#1A0F2E] border-2 border-[#4B2F7A] text-[#D9C8FF] flex-1 min-w-[120px]`} onClick={() => doRespondBlock('pass')}>{d.pass}</button>
                         </div>
                       </>
                     ) : pendingAction ? (
                       <>
-                        {iAmTarget && pendingAction.kind === 'assassinate' && (
-                          <div className="disp font-extrabold text-[#F87171] text-lg text-center mb-1">💀 {d.youAreTargeted}</div>
-                        )}
-                        <div className="flex items-center gap-3">
+                        <div className="flex justify-center -mt-[76px] mb-2">
                           {pendingAction.char ? (
                             <CoupCardFace card={{ id: 'claim-' + pendingAction.char, kind: pendingAction.char }} d={d} size="lg" />
                           ) : (
-                            <span className="flex-none w-[92px] h-[134px] rounded-xl border-[3px] border-[#2B2016] bg-[#FFB020] flex items-center justify-center text-4xl">🪙</span>
+                            <span className="flex-none w-[92px] h-[134px] rounded-xl border-[3px] border-[#2B2016] bg-[#F5B02E] flex items-center justify-center text-4xl">🪙</span>
                           )}
-                          <div className="min-w-0">
-                            <div className={`disp font-extrabold text-base leading-tight ${TXT}`}>
-                              {pendingAction.char ? d.claimSays(playerName(pendingAction.actorId), CARD_NAMES[pendingAction.char]) : `${playerName(pendingAction.actorId)} · ${ACTION_NAMES(d)[pendingAction.kind]}`}
-                            </div>
-                            <p className={`font-bold text-sm ${TXT_MUTED} mt-1 flex items-center gap-1.5 flex-wrap`}>
-                              <span>{ACTION_NAMES(d)[pendingAction.kind]}</span>
-                              <CostChip kind={pendingAction.kind} />
-                              {pendingAction.targetId ? <span>→ {playerName(pendingAction.targetId)}</span> : null}
-                            </p>
-                          </div>
                         </div>
+                        {iAmTarget && pendingAction.kind === 'assassinate' && (
+                          <div className="disp font-extrabold text-[#F87171] text-lg text-center mb-1">💀 {d.youAreTargeted}</div>
+                        )}
+                        <div className="flex items-center justify-center gap-2">
+                          {pendingActor && (
+                            <span className="flex-none"><PlayerAvatar avatarId={pendingActor.avatar} size={32} fallback={<MouseAvatar seed={pendingActor.id} size={32} state="awake" />} /></span>
+                          )}
+                          <span className="disp font-extrabold text-[#F5B02E] tracking-[0.22em] text-xs">{d.claimLabel}</span>
+                        </div>
+                        <div className={`disp font-extrabold text-base leading-tight text-center ${TXT} mt-1`}>
+                          {pendingAction.char ? d.claimSays(playerName(pendingAction.actorId), CARD_NAMES[pendingAction.char]) : `${playerName(pendingAction.actorId)} · ${ACTION_NAMES(d)[pendingAction.kind]}`}
+                        </div>
+                        <p className={`font-bold text-sm ${TXT_MUTED} mt-1 flex items-center justify-center gap-1.5 flex-wrap`}>
+                          <span>{ACTION_NAMES(d)[pendingAction.kind]}</span>
+                          <CostChip kind={pendingAction.kind} />
+                          {pendingAction.targetId ? <span>→ {playerName(pendingAction.targetId)}</span> : null}
+                        </p>
                         <ResponseCountdown endsAt={pub.turnEndsAt} totalSeconds={pub.config.turnSeconds} />
+                        {respondHandStrip}
                         {canChallengeNow ? (
                           <div className="flex flex-wrap gap-1.5 mt-2">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#D63A2F]/25 border-2 border-[#D63A2F] px-2.5 py-1 text-xs font-extrabold text-[#F87171]">❌ {d.wrong} · {d.you} −1 lá</span>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#0E9F6E]/25 border-2 border-[#0E9F6E] px-2.5 py-1 text-xs font-extrabold text-[#34D399]">✅ {d.right} · {playerName(pendingAction.actorId)} −1 lá</span>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#C23B32]/25 border-2 border-[#C23B32] px-2.5 py-1 text-xs font-extrabold text-[#F87171]">❌ {d.wrong} · {d.you} −1 lá</span>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#0E7C6B]/25 border-2 border-[#0E7C6B] px-2.5 py-1 text-xs font-extrabold text-[#34D399]">✅ {d.right} · {playerName(pendingAction.actorId)} −1 lá</span>
                           </div>
                         ) : canBlockNow ? (
                           <div className="flex flex-wrap gap-1.5 mt-2">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#1E0A3C] border-2 border-[#4C3A8A] px-2.5 py-1 text-xs font-extrabold text-[#C4B5FD]">{d.blockStakes}</span>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] px-2.5 py-1 text-xs font-extrabold text-[#D9C8FF]">{d.blockStakes}</span>
                           </div>
                         ) : null}
                         <div className="flex flex-wrap gap-2 mt-2">
                           {canChallengeNow && (
-                            <button data-testid="respond-challenge" className={`${BTN} bg-[#D63A2F] text-white flex-1 min-w-[120px]`} onClick={() => doRespond('challenge')}>🗡️ {iAmTarget && pendingAction.kind === 'assassinate' ? d.challengeName(playerName(pendingAction.actorId)) : d.challenge}</button>
+                            <button data-testid="respond-challenge" disabled={migrating} className={`${BTN} bg-[#C23B32] text-white flex-1 min-w-[120px]`} onClick={() => doRespond('challenge')}>🗡️ {iAmTarget && pendingAction.kind === 'assassinate' ? d.challengeName(playerName(pendingAction.actorId)) : d.challenge}</button>
                           )}
                           {canBlockNow && blockChars.map(c => (
-                            <button key={c} data-testid="respond-block" data-block-char={c} className={`${BTN} flex-1 min-w-[120px] text-white`} style={{ background: CARD_COLORS[c] }} onClick={() => doRespond('block', c)}>🛡️ {d.blockAs(CARD_NAMES[c])}</button>
+                            <button key={c} data-testid="respond-block" data-block-char={c} disabled={migrating} className={`${BTN} bg-[#F5B02E] text-[#2B2016] flex-1 min-w-[120px]`} onClick={() => doRespond('block', c)}>🛡️ {d.blockAs(CARD_NAMES[c])}</button>
                           ))}
-                          <button data-testid="respond-pass" className={`${BTN} bg-[#1E0A3C] border-2 border-[#4C3A8A] text-[#C4B5FD] flex-1 min-w-[120px]`} onClick={() => doRespond('pass')}>{iAmTarget && pendingAction.kind === 'assassinate' ? d.acceptHit : d.pass}</button>
+                          <button data-testid="respond-pass" disabled={migrating} className={`${BTN} bg-[#1A0F2E] border-2 border-[#4B2F7A] text-[#D9C8FF] flex-1 min-w-[120px]`} onClick={() => doRespond('pass')}>{iAmTarget && pendingAction.kind === 'assassinate' ? d.acceptHit : d.pass}</button>
                         </div>
                       </>
                     ) : null}
@@ -933,7 +977,7 @@ export default function CoupApp() {
                 <div className="flex gap-2 overflow-x-auto pb-1 pt-1 -mx-1 px-1">
                   {myHand.map((c, hi) => (
                     <span key={c.id} data-testid="hand-card" data-card-id={c.id} className="flex-none anim-card-fall" style={{ animationDelay: `${hi * 45}ms` }}>
-                      <CoupCardFace card={c} d={d} size="md" />
+                      <CoupCardFace card={c} d={d} size="hand" />
                     </span>
                   ))}
                   {myHand.length === 0 && <p className={`font-bold ${TXT_FAINT} py-6`}>…</p>}
@@ -944,31 +988,32 @@ export default function CoupApp() {
                 </div>
               </div>
 
-              {/* action bar — my turn, no open pending. Compact: the
-               *  my-turn table must fit one phone screen (the v52 fit
-               *  probe caught +44px overflow when the 3-row action grid
-               *  + the 2-line playHint showed together). The bluff hint
-               *  lives in the HelpModal; the grid stays readable. */}
+              {/* action bar — my turn, no open pending. Compact (M6): one
+               *  row per button — avatar + label + cost chip inline — so
+               *  the grid is ~20px shorter per row, and at 10+ coins
+               *  only the Coup button shows (the other six are not legal
+               *  anyway) instead of a 4-row grid whose Coup row was
+               *  half-cut off the phone screen. */}
               {myActionPending && (
                 <div className="mt-2">
-                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5 mt-1">
-                    {ACTIONS.map(a => {
+                  <div className="grid grid-cols-2 gap-1.5 mt-1">
+                    {(mustCoup ? ACTIONS.filter(a => a.kind === 'coup') : ACTIONS).map(a => {
                       const ok = legal.has(a.kind);
                       const label = ACTION_NAMES(d)[a.kind];
                       const char = (ACTION_CHAR as any)[a.kind] as CharKind | undefined;
                       return (
-                        <button key={a.kind} data-testid="action-btn" data-action-kind={a.kind} disabled={!ok}
+                        <button key={a.kind} data-testid="action-btn" data-action-kind={a.kind} disabled={!ok || migrating}
                           onClick={() => { if (a.needsTarget) { setActionPick(a.kind); setPickTarget(null); } else doDeclare(a.kind); }}
-                          className={`rounded-2xl border-[3px] border-[#2B2016] px-2 py-1 font-extrabold text-sm push text-left ${ok ? 'bg-[#FFFBef] text-[#2B2016]' : 'bg-[#3D2A6B] text-[#9D8FD0] opacity-60'} ${a.kind === 'coup' ? 'bg-[#D63A2F] !text-white' : ''}`}>
+                          className={`rounded-2xl border-[3px] border-[#2B2016] px-2 py-1 font-extrabold text-sm push text-left ${ok ? 'bg-[#FFFDF6] text-[#2B2016]' : 'bg-[#3D2A6B] text-[#9D8FD0] opacity-60'} ${a.kind === 'coup' ? 'bg-[#C23B32] !text-white' : ''} ${mustCoup ? 'col-span-2' : ''}`}>
                           <span className="flex items-center gap-1.5">
                             {char ? (
                               <span className="w-6 h-6 rounded-full overflow-hidden border-2 border-[#2B2016] flex-none"><img src={COUP_ART[char]} alt="" className="w-full h-full object-cover" draggable={false} /></span>
                             ) : (
-                              <span className="w-6 h-6 rounded-full bg-[#FFB020] border-2 border-[#2B2016] flex-none items-center justify-center text-sm flex">🪙</span>
+                              <span className="w-6 h-6 rounded-full bg-[#F5B02E] border-2 border-[#2B2016] flex-none items-center justify-center text-sm flex">🪙</span>
                             )}
-                            <span className="block disp text-sm leading-none">{label}</span>
+                            <span className="block disp text-sm leading-none flex-1 min-w-0">{label}</span>
+                            <CostChip kind={a.kind} />
                           </span>
-                          <span className="block mt-1"><CostChip kind={a.kind} /></span>
                         </button>
                       );
                     })}
@@ -983,18 +1028,21 @@ export default function CoupApp() {
         )}
 
         {phase === 'results' && pub && (
-          <div className="max-w-md lg:max-w-lg mx-auto text-center">
-            <p className="disp text-[#FFB020] font-extrabold tracking-[0.22em] text-xs">{d.results.toUpperCase()}</p>
-            <div className="mt-3 flex justify-center">
-              <span className="relative">
-                <PlayerAvatar avatarId={pub.players.find(x => x.id === pub.winner)?.avatar} size={84} fallback={<MouseAvatar seed={pub.winner ?? ''} size={84} state="awake" />} />
-                <span className="absolute -top-3 -right-2 text-3xl">👑</span>
-              </span>
+          <div className="max-w-md lg:max-w-3xl mx-auto text-center lg:text-left lg:grid lg:grid-cols-[1fr_1.15fr] lg:gap-6 lg:items-start">
+            <div>
+              <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.results.toUpperCase()}</p>
+              <div className="mt-3 flex justify-center lg:justify-start">
+                <span className="relative">
+                  <PlayerAvatar avatarId={pub.players.find(x => x.id === pub.winner)?.avatar} size={84} fallback={<MouseAvatar seed={pub.winner ?? ''} size={84} state="awake" />} />
+                  <span className="absolute -top-3 -right-2 text-3xl">👑</span>
+                </span>
+              </div>
+              <h2 className={`disp font-extrabold text-4xl mt-2 ${TXT}`}>👑 {playerName(pub.winner)} {d.winner}</h2>
+              <p className={`font-bold mt-1 ${TXT_MUTED}`}>{d.winnerSub}</p>
+              <p className={`font-bold text-sm mt-1 ${TXT_FAINT}`}>{d.roundEnd(pub.round)}</p>
             </div>
-            <h2 className={`disp font-extrabold text-4xl mt-2 ${TXT}`}>👑 {playerName(pub.winner)} {d.winner}</h2>
-            <p className={`font-bold mt-1 ${TXT_MUTED}`}>{d.winnerSub}</p>
-            <p className={`font-bold text-sm mt-1 ${TXT_FAINT}`}>{d.roundEnd(pub.round)}</p>
-            <div className={`${PANEL} !rounded-[28px] p-4 mt-4 text-left ${TXT}`}>
+            <div>
+              <div className={`${PANEL} !rounded-[28px] p-4 mt-4 lg:mt-0 text-left ${TXT}`}>
               <div className="disp font-extrabold text-lg">{d.standings}</div>
               <div className="mt-2 space-y-1.5">
                 {standings.map((pid, i) => {
@@ -1005,19 +1053,19 @@ export default function CoupApp() {
                       <span className="flex-none w-7 text-center disp font-extrabold">{i + 1}</span>
                       <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={36} fallback={<MouseAvatar seed={p.id} size={36} state="awake" />} /></span>
                       <span className="flex-1 truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{p.id === pub.winner ? ' 👑' : ''}</span>
-                      <span className={`text-sm ${TXT_MUTED}`}>{p.eliminated ? d.out : d.stillIn(p.handCount)} · 🪙 {p.coins}</span>
+                      <span className={`text-sm ${TXT_MUTED}`}>{p.eliminated ? d.out : d.stillIn(p.handCount)} · 🪙 {p.coins}{pub.stats && pub.stats[pid] ? ` · 🎲 ${pub.stats[pid].actions}` : ''}</span>
                     </div>
                   );
                 })}
               </div>
               {pub.stats && joined?.playerId && pub.stats[joined.playerId] && (
                 <div className="flex flex-wrap gap-1.5 mt-3">
-                  <span className="px-2.5 py-1 rounded-full bg-[#1E0A3C] border-2 border-[#4C3A8A] font-extrabold text-xs">🎯 {d.statChallengeWins} {pub.stats[joined.playerId].challengeWins}</span>
-                  <span className="px-2.5 py-1 rounded-full bg-[#1E0A3C] border-2 border-[#4C3A8A] font-extrabold text-xs">🤥 {d.statBluffs} {pub.stats[joined.playerId].bluffs}</span>
-                  <span className="px-2.5 py-1 rounded-full bg-[#1E0A3C] border-2 border-[#4C3A8A] font-extrabold text-xs">🎲 {d.statTurns(Object.values(pub.stats).reduce((a, s) => a + s.actions, 0))}</span>
+                  <span className="px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs">🎯 {d.statChallengeWins} {pub.stats[joined.playerId].challengeWins}</span>
+                  <span className="px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs">🤥 {d.statBluffs} {pub.stats[joined.playerId].bluffs}</span>
+                  <span className="px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs">🎲 {d.statTurns(pub.stats[joined.playerId].actions)}</span>
                 </div>
               )}
-              <div className="mt-3 bg-[#1E0A3C] border-2 border-[#4C3A8A] rounded-2xl px-3 py-2 font-bold text-sm">
+              <div className="mt-3 bg-[#1A0F2E] border-2 border-[#4B2F7A] rounded-2xl px-3 py-2 font-bold text-sm">
                 📊 {d.recordTitle}: {d.recordLine(myRecord.w, myRecord.l, 0)}
               </div>
             </div>
@@ -1026,12 +1074,13 @@ export default function CoupApp() {
             </div>
             {joined.isHost ? (
               <div className="flex gap-2 mt-2">
-                <button className={`${BTN} btn-green flex-1`} onClick={() => getNet().startGame()}>▶ {d.playAgain}</button>
-                <button className={`${BTN} bg-[#2A1B4E] border-2 border-[#4C3A8A] text-[#FFF3CF] flex-1`} onClick={() => getNet().nightAction('playAgain')}>{d.backLobby}</button>
+                <button className={`${BTN} btn-amber flex-1`} onClick={() => getNet().startGame()}>▶ {d.playAgain}</button>
+                <button className={`${BTN} bg-[#2A1A47] border-2 border-[#4B2F7A] text-[#FFFDF6] flex-1`} onClick={() => getNet().nightAction('playAgain')}>{d.backLobby}</button>
               </div>
             ) : (
               <p className={`text-center font-bold ${TXT_MUTED} mt-4`}>{d.waiting}</p>
             )}
+            </div>
           </div>
         )}
 
@@ -1048,7 +1097,7 @@ export default function CoupApp() {
                 {pub!.players.filter(p => p.id !== joined.playerId && !p.eliminated).map(p => (
                   <button key={p.id} data-testid="pick-target" data-player-id={p.id}
                     onClick={() => setPickTarget(p.id)}
-                    className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-2xl font-extrabold text-sm push text-left ${pickTarget === p.id ? 'bg-[#FFB020] text-[#2B2016] ring-4 ring-[#FFB020]/50' : 'bg-[#1E0A3C] text-[#FFF3CF] border-2 border-[#4C3A8A]'}`}>
+                    className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-2xl font-extrabold text-sm push text-left ${pickTarget === p.id ? 'bg-[#F5B02E] text-[#2B2016] ring-4 ring-[#F5B02E]/50' : 'bg-[#1A0F2E] text-[#FFFDF6] border-2 border-[#4B2F7A]'}`}>
                     <PlayerAvatar avatarId={p.avatar} size={32} fallback={<MouseAvatar seed={p.id} size={32} state="awake" />} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{p.name}</span>
@@ -1059,8 +1108,8 @@ export default function CoupApp() {
                 ))}
               </div>
               <div className="flex gap-2 mt-3">
-                <button data-testid="pick-confirm" className={`${BTN} btn-amber flex-1`} disabled={!pickTarget} onClick={() => { if (pickTarget) doDeclare(actionPick, pickTarget); }}>{pickTarget ? d.confirmTargetNamed(ACTION_NAMES(d)[actionPick], playerName(pickTarget)) : d.confirmTarget}</button>
-                <button className={`px-3 py-2 rounded-2xl font-bold text-sm bg-[#1E0A3C] border-2 border-[#4C3A8A] ${TXT_MUTED} push`} onClick={() => setActionPick(null)}>{d.cancelPick}</button>
+                <button data-testid="pick-confirm" className={`${BTN} bg-[#BE123C] text-white flex-1`} disabled={!pickTarget || migrating} onClick={() => { if (pickTarget) doDeclare(actionPick, pickTarget); }}>{pickTarget ? d.confirmTargetNamed(ACTION_NAMES(d)[actionPick], playerName(pickTarget)) : d.confirmTarget}</button>
+                <button className={`px-3 py-2 rounded-2xl font-bold text-sm bg-[#1A0F2E] border-2 border-[#4B2F7A] ${TXT_MUTED} push`} onClick={() => setActionPick(null)}>{d.cancelPick}</button>
               </div>
               {actionPick === 'coup' && pickTarget && (
                 <p className={`font-bold text-[13px] ${TXT_MUTED} mt-2`}>{d.coupAftermath(Math.max(0, (pub!.players.find(p => p.id === joined.playerId)?.coins ?? 0) - 7), playerName(pickTarget))}</p>
@@ -1072,7 +1121,7 @@ export default function CoupApp() {
          *  cards, the chosen one ringed red with a label, and the
          *  confirm button names the card. */}
         {myLose && (
-          <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
             <div className={`${PANEL} max-w-sm w-full text-center max-h-[85vh] overflow-auto p-4 sm:p-5 ${TXT}`}>
               <div className="disp font-extrabold text-xl">💥 {d.loseTitle}</div>
               <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.loseHint}</p>
@@ -1082,14 +1131,14 @@ export default function CoupApp() {
                   return (
                     <button key={c.id} data-testid="lose-pick" data-card-id={c.id}
                       onClick={() => setLosePick(c.id)}
-                      className={`rounded-xl push transition ${sel ? 'ring-4 ring-[#D63A2F] -translate-y-1' : ''}`}>
+                      className={`rounded-xl push transition ${sel ? 'ring-4 ring-[#C23B32] -translate-y-1' : ''}`}>
                       <CoupCardFace card={c} d={d} size="lg" />
                       {sel && <span className="block font-extrabold text-xs text-[#F87171] mt-1">{d.loseSelected}</span>}
                     </button>
                   );
                 })}
               </div>
-              <button data-testid="lose-confirm" className={`${BTN} bg-[#D63A2F] text-white w-full mt-4`} disabled={!losePick}
+              <button data-testid="lose-confirm" className={`${BTN} bg-[#C23B32] text-white w-full mt-4`} disabled={!losePick || migrating}
                 onClick={() => { if (!losePick) return; getNet().nightAction('chooseLose', undefined, { cardId: losePick }); setLosePick(null); }}>
                 {losePick && myHand.find(c => c.id === losePick) ? d.revealCardNamed(CARD_NAMES[myHand.find(c => c.id === losePick)!.kind]) : d.loseReveal}
               </button>
@@ -1098,7 +1147,7 @@ export default function CoupApp() {
         )}
         {/* exchange modal (my choice) */}
         {myExchange && (
-          <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
             <div className={`${PANEL} max-w-sm w-full text-center max-h-[85vh] overflow-auto p-4 sm:p-5 ${TXT}`}>
               <div className="disp font-extrabold text-xl">🔄 {d.exchangeTitle}</div>
               <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.exchangeHint}</p>
@@ -1110,14 +1159,14 @@ export default function CoupApp() {
                   return (
                     <button key={c.id} data-testid="exchange-pick" data-card-id={c.id}
                       onClick={() => setKeepPick(prev => sel ? prev.filter(x => x !== c.id) : [...prev, c.id])}
-                      className={`rounded-xl push transition ${sel ? 'ring-4 ring-[#0E9F6E] -translate-y-1' : ''}`}>
+                      className={`rounded-xl push transition ${sel ? 'ring-4 ring-[#0E7C6B] -translate-y-1' : ''}`}>
                       <CoupCardFace card={c} d={d} size="md" />
-                      <div className={`font-extrabold text-[11px] mt-1 ${isNew ? 'text-[#FFB020]' : TXT_MUTED}`}>{isNew ? d.exchangeNew : d.exchangeOld} · {sel ? d.exchangeKeepOne : d.exchangeReturnOne}</div>
+                      <div className={`font-extrabold text-[11px] mt-1 ${isNew ? 'text-[#F5B02E]' : TXT_MUTED}`}>{isNew ? d.exchangeNew : d.exchangeOld} · {sel ? d.exchangeKeepOne : d.exchangeReturnOne}</div>
                     </button>
                   );
                 })}
               </div>
-              <button data-testid="exchange-confirm" className={`${BTN} btn-amber w-full mt-4`} disabled={keepPick.length !== keepCount}
+              <button data-testid="exchange-confirm" className={`${BTN} btn-amber w-full mt-4`} disabled={keepPick.length !== keepCount || migrating}
                 onClick={() => { getNet().nightAction('chooseExchange', undefined, { keepCardIds: keepPick }); setKeepPick([]); }}>{d.exchangeKeep}</button>
             </div>
           </div>
@@ -1137,33 +1186,39 @@ export default function CoupApp() {
               <p className={`font-bold text-xs ${TXT_FAINT} mt-2`}>{d.elimHandNote}</p>
               <div className="flex gap-2 mt-4">
                 <button data-testid="elim-spectate" className={`${BTN} btn-amber flex-1`} onClick={() => setElimOpen(false)}>{d.spectate}</button>
-                <button className={`px-3 py-2 rounded-2xl font-bold text-sm bg-[#1E0A3C] border-2 border-[#4C3A8A] ${TXT_MUTED} push`} onClick={() => { location.href = location.pathname; }}>{d.leaveTable}</button>
+                <button className={`px-3 py-2 rounded-2xl font-bold text-sm bg-[#1A0F2E] border-2 border-[#4B2F7A] ${TXT_MUTED} push`} onClick={() => { location.href = location.pathname; }}>{d.leaveTable}</button>
               </div>
             </div>
           </div>
         )}
         {/* Challenge-reveal verdict (design v52, board 6): the VS moment
          *  — challenger vs claimant, the revealed card big, one outcome
-         *  line, then "Tiếp tục". Local-only, auto-dismisses in 6s. */}
-        {phase === 'playing' && challengeReveal && (
+         *  line, then "Tiếp tục". Local-only, auto-dismisses in 6s.
+         *  Never rendered over a mandatory choice (M3): the lose and
+         *  Exchange modals sit above it (z-60) and the verdict is
+         *  suppressed entirely while either is open. */}
+        {phase === 'playing' && challengeReveal && !myLose && !myExchange && (
           <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={() => setChallengeReveal(null)}>
             <div data-testid="challenge-reveal" className={`${PANEL} max-w-sm w-full text-center p-5 anim-pop ${TXT}`} onClick={e => e.stopPropagation()}>
               <div className="disp font-extrabold text-xl">⚖️ {d.challenge}</div>
+              <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.revealSubtitle(playerName(challengeReveal.challengerId), playerName(challengeReveal.claimantId))}</p>
               <div className="flex items-center justify-center gap-3 mt-3">
                 <span className="text-center">
                   <PlayerAvatar avatarId={pub?.players.find(p => p.id === challengeReveal.challengerId)?.avatar} size={44} fallback={<MouseAvatar seed={challengeReveal.challengerId} size={44} state="awake" />} />
                   <span className="block font-extrabold text-sm mt-1 truncate max-w-[110px]">{playerName(challengeReveal.challengerId)}</span>
                   <span className="block font-extrabold text-[11px] text-[#F87171]">{d.revealChallenger}</span>
                 </span>
-                <span className="disp font-extrabold text-2xl text-[#FFB020]">VS</span>
+                <span className="disp font-extrabold text-2xl text-[#F5B02E]">VS</span>
                 <span className="text-center">
                   <PlayerAvatar avatarId={pub?.players.find(p => p.id === challengeReveal.claimantId)?.avatar} size={44} fallback={<MouseAvatar seed={challengeReveal.claimantId} size={44} state="awake" />} />
                   <span className="block font-extrabold text-sm mt-1 truncate max-w-[110px]">{playerName(challengeReveal.claimantId)}</span>
-                  <span className="block font-extrabold text-[11px] text-[#FFB020]">{challengeReveal.isBlock ? d.revealBlocker(CARD_NAMES[challengeReveal.cardKind]) : d.revealClaimant(CARD_NAMES[challengeReveal.cardKind])}</span>
+                  <span className="block font-extrabold text-[11px] text-[#F5B02E]">{challengeReveal.isBlock ? d.revealBlocker(CARD_NAMES[challengeReveal.cardKind]) : d.revealClaimant(CARD_NAMES[challengeReveal.cardKind])}</span>
                 </span>
               </div>
               <div className="flex justify-center mt-3">
-                <CoupCardFace card={{ id: 'reveal-' + challengeReveal.cardKind, kind: challengeReveal.cardKind }} d={d} size="lg" />
+                <span className="inline-block rounded-xl ring-4 ring-[#F5B02E] shadow-[0_0_28px_rgba(245,176,46,0.65)]">
+                  <CoupCardFace card={{ id: 'reveal-' + challengeReveal.cardKind, kind: challengeReveal.cardKind }} d={d} size="lg" />
+                </span>
               </div>
               {challengeReveal.outcome && <p className={`font-bold text-sm ${TXT_MUTED} mt-3`}>{challengeReveal.outcome}</p>}
               <button data-testid="challenge-continue" className={`${BTN} btn-amber w-full mt-4`} onClick={() => setChallengeReveal(null)}>{d.continueBtn}</button>

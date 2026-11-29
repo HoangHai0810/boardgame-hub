@@ -141,6 +141,9 @@ export interface GameState {
   finalPickEndsAt: number | null;
   finalVote: FinalVote | null;
   revealReady: string[];
+  /** Fixed deadline for the reveal fallback (M7): armed once per deal
+   *  in dealRound, so a late ready cannot re-arm the 30s timer. */
+  revealEndsAt: number | null;
   roundResult: RoundResult | null;
   chat: ChatMsg[];
   feed: FeedEvent[];
@@ -154,6 +157,7 @@ export function createGame(code: string): GameState {
     accusedOnce: [], roundEndsAt: null, roundRemainingMs: null,
     accusation: null, finalPhase: false, finalOrder: [], finalIdx: 0,
     finalPickEndsAt: null, finalVote: null, revealReady: [],
+    revealEndsAt: null,
     roundResult: null, chat: [], feed: [],
   };
 }
@@ -204,6 +208,14 @@ function feed(s: GameState, actorId: string, kind: string, targetId?: string, co
 export function dealRound(s: GameState, rng: () => number = Math.random): void {
   const pool = connectedPlayers(s);
   if (pool.length < MIN_PLAYERS) return;
+  // A new round starts with a clean feed (M4): the last-ask banner and
+  // the "ĐANG ĐƯỢC HỎI" tile derive from the feed, so a stale ask from
+  // the previous round must not carry over. Chat is session-long and
+  // is intentionally kept.
+  s.feed = [];
+  // Arm the reveal fallback once per deal (M7): the deadline lives in
+  // the state, so a late ready (or a host migration) cannot re-arm it.
+  s.revealEndsAt = Date.now() + REVEAL_MS;
   const prevLoc = s.locationIdx;
   let loc = Math.floor(rng() * LOCATIONS.length);
   if (LOCATIONS.length > 1 && loc === prevLoc) loc = (loc + 1) % LOCATIONS.length;
@@ -239,6 +251,7 @@ export function dealRound(s: GameState, rng: () => number = Math.random): void {
 export function startQuestioning(s: GameState): void {
   if (s.phase !== 'roleReveal') return;
   s.phase = 'questioning';
+  s.revealEndsAt = null;
   s.roundEndsAt = Date.now() + s.config.roundMinutes * 60000;
   s.askEndsAt = Date.now() + ASK_MS;
 }
@@ -260,11 +273,20 @@ export function askTarget(s: GameState, asker: Player, targetId: string, questio
 
 /** A forgotten question gets a sensible default: a random other
  *  connected player is picked (the platform's rule — never a silent
- *  stall). */
+ *  stall). If the current asker is gone (disconnected without the
+ *  engine's disconnect() running — e.g. a host migration restores a
+ *  state whose asker is already dead), the ask itself is handed to a
+ *  connected player instead of stalling on the dead one (H1). */
 export function autoAsk(s: GameState, rng: () => number = Math.random): void {
   if (s.phase !== 'questioning' || s.finalPhase || s.accusation || s.finalVote) return;
   const asker = byId(s, s.currentAskerId);
-  if (!asker) return;
+  if (!asker || !asker.connected) {
+    const pool = connectedPlayers(s);
+    if (!pool.length) return;
+    s.currentAskerId = pool[Math.floor(rng() * pool.length)].id;
+    s.askEndsAt = Date.now() + ASK_MS;
+    return;
+  }
   const others = connectedPlayers(s).filter(p => p.id !== asker.id);
   if (!others.length) return;
   askTarget(s, asker, others[Math.floor(rng() * others.length)].id);
@@ -459,18 +481,22 @@ export function advanceFinal(s: GameState): void {
 export function endRound(s: GameState, winner: Winner, reason: RoundReason, accuserId?: string): void {
   const points: Record<string, number> = {};
   const award = (id: string, n: number) => { points[id] = (points[id] ?? 0) + n; };
+  // Only connected players earn round points or round wins (M8): a
+  // player who dropped mid-round keeps their session score but earns
+  // nothing for a round they did not finish.
+  const pool = connectedPlayers(s);
   if (s.config.pointsOn) {
     if (reason === 'spy-caught') {
-      for (const p of s.players) {
+      for (const p of pool) {
         if (p.id === s.spyId) continue;
         award(p.id, p.id === accuserId ? 2 : 1);
       }
     } else if (reason === 'innocent-convicted' || reason === 'spy-guess-right') {
-      if (s.spyId) award(s.spyId, 4);
+      if (s.spyId && pool.some(p => p.id === s.spyId)) award(s.spyId, 4);
     } else if (reason === 'spy-guess-wrong') {
-      for (const p of s.players) if (p.id !== s.spyId) award(p.id, 1);
+      for (const p of pool) if (p.id !== s.spyId) award(p.id, 1);
     } else if (reason === 'timeout-spy-wins') {
-      if (s.spyId) award(s.spyId, 2);
+      if (s.spyId && pool.some(p => p.id === s.spyId)) award(s.spyId, 2);
     }
   }
   for (const [id, n] of Object.entries(points)) {
@@ -479,9 +505,9 @@ export function endRound(s: GameState, winner: Winner, reason: RoundReason, accu
   }
   if (winner === 'spy') {
     const spy = byId(s, s.spyId);
-    if (spy) spy.roundWins++;
+    if (spy && spy.connected) spy.roundWins++;
   } else {
-    for (const p of s.players) if (p.id !== s.spyId) p.roundWins++;
+    for (const p of pool) if (p.id !== s.spyId) p.roundWins++;
   }
   s.roundResult = {
     winner, reason, spyId: s.spyId ?? '', locationIdx: s.locationIdx ?? 0,
@@ -521,6 +547,7 @@ export function publicState(s: GameState) {
       accuserId: s.accusation.accuserId, suspectId: s.accusation.suspectId,
       endsAt: s.accusation.endsAt, voted: Object.keys(s.accusation.votes),
       yes: Object.values(s.accusation.votes).filter(Boolean).length,
+      no: Object.values(s.accusation.votes).filter(v => v === false).length,
     } : null,
     finalPhase: s.finalPhase, finalOrder: s.finalOrder, finalIdx: s.finalIdx,
     finalPickEndsAt: s.finalPickEndsAt,
@@ -528,6 +555,7 @@ export function publicState(s: GameState) {
       suspectId: s.finalVote.suspectId, endsAt: s.finalVote.endsAt,
       voted: Object.keys(s.finalVote.votes),
       yes: Object.values(s.finalVote.votes).filter(Boolean).length,
+      no: Object.values(s.finalVote.votes).filter(v => v === false).length,
     } : null,
     revealReady: s.revealReady,
     roundResult: s.roundResult,

@@ -29,6 +29,32 @@ export class HostEngine {
   state: GameState;
   timers: ReturnType<typeof setTimeout>[] = [];
   lastChat = new Map<string, number>();
+  /** Rapid-chat queue (L9): messages sent <400ms apart are DELAYED, never
+   *  dropped — one per 400ms, in order. Flush timers are raw setTimeouts
+   *  (not this.later): a phase transition clears engine timers, and a
+   *  queued message must not die with them. Delivery re-checks the phase
+   *  lock (voting / roleReveal stay chat-free) and that the player is
+   *  still in the room. */
+  private chatQueue = new Map<string, { fromId: string; fromName: string; text: string }[]>();
+  private chatFlushDue = new Set<string>();
+  private deliverChat(entry: { fromId: string; fromName: string; text: string }) {
+    const s = this.state;
+    if (s.phase === 'voting' || s.phase === 'roleReveal') return;
+    if (!s.players.some(p => p.id === entry.fromId)) return;
+    s.chat.push({ fromId: entry.fromId, fromName: entry.fromName, text: entry.text, ts: Date.now() });
+    this.lastChat.set(entry.fromId, Date.now());
+    this.broadcast();
+  }
+  private flushChatQueue(playerId: string) {
+    this.chatFlushDue.delete(playerId);
+    const q = this.chatQueue.get(playerId);
+    if (!q?.length) return;
+    this.deliverChat(q.shift()!);
+    if (q.length) {
+      this.chatFlushDue.add(playerId);
+      setTimeout(() => this.flushChatQueue(playerId), 400);
+    } else this.chatQueue.delete(playerId);
+  }
   /** Bot actions already scheduled (one key per decision). driveBots()
    *  re-runs after every broadcast, so without this a bot would collect
    *  a new timer on every state change. Keys are scoped to the phase /
@@ -160,7 +186,12 @@ export class HostEngine {
     this.state.players.push(p); return p;
   }
   startRound() {
-    this.clear(); assignRolesAndDice(this.state); this.state.phase = 'roleReveal'; this.broadcast();
+    this.clear(); assignRolesAndDice(this.state); this.state.phase = 'roleReveal';
+    // M8: the reveal auto-advances after 30s — publish the deadline so
+    // the UI can show a ticking countdown instead of yanking the last
+    // reader into the night with no warning.
+    this.state.revealEndsAt = Date.now() + 30000;
+    this.broadcast();
     this.later(30000, () => { if (this.state.phase === 'roleReveal') this.startNight(); });
   }
   startNight() {
@@ -198,7 +229,7 @@ export class HostEngine {
     const s = this.state;
     const remain = (ts?: number | null) => Math.max(0, (ts ?? 0) - Date.now());
     if (s.phase === 'roleReveal') {
-      this.later(30000, () => { if (this.state.phase === 'roleReveal') this.startNight(); });
+      this.later(s.revealEndsAt ? remain(s.revealEndsAt) : 30000, () => { if (this.state.phase === 'roleReveal') this.startNight(); });
     } else if (s.phase === 'night') {
       this.later(remain(s.hourEndsAt), () => this.nightStep(s.currentHour + 1));
     } else if (s.phase === 'recruit') {
@@ -279,11 +310,25 @@ export class HostEngine {
         // chat while "sleeping" so the wait isn't dead time), recruit, day
         // and results. Only the secret ballot (voting) stays locked.
         if (s.phase === 'voting' || s.phase === 'roleReveal') return;
-        const now = Date.now();
-        if (now - (this.lastChat.get(player.id) ?? 0) < 400) return;
-        this.lastChat.set(player.id, now);
         const text = String(msg.text ?? '').replace(/[<>]/g, '').trim().slice(0, 300);
-        if (text) { s.chat.push({ fromId: player.id, fromName: player.name, text, ts: now }); this.broadcast(); }
+        if (!text) return;
+        const entry = { fromId: player.id, fromName: player.name, text };
+        const now = Date.now();
+        const sinceLast = now - (this.lastChat.get(player.id) ?? 0);
+        const queued = this.chatQueue.get(player.id);
+        if (sinceLast >= 400 && !queued?.length) {
+          // Fast path: first message in a burst goes out immediately.
+          this.deliverChat(entry);
+        } else {
+          // Rapid follow-up: queue it (in order) instead of dropping it
+          // silently — it lands 400ms after the previous one.
+          if (!queued) this.chatQueue.set(player.id, [entry]);
+          else queued.push(entry);
+          if (!this.chatFlushDue.has(player.id)) {
+            this.chatFlushDue.add(player.id);
+            setTimeout(() => this.flushChatQueue(player.id), Math.max(0, 400 - sinceLast));
+          }
+        }
         break;
       }
       case 'toVoting': if (player.isHost && s.phase === 'day') this.startVoting(); break;

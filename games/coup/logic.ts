@@ -83,7 +83,7 @@ export type Pending =
   | { stage: 'blockWindow'; action: DeclaredAction; passed: string[] }
   | { stage: 'blockRespond'; action: DeclaredAction; blockerId: string; blockChar: CharKind; passed: string[] }
   | { stage: 'chooseLose'; playerId: string; after: AfterLose }
-  | { stage: 'exchange'; actorId: string; keepCount: number };
+  | { stage: 'exchange'; actorId: string; keepCount: number; drawnCount: number };
 
 export type FeedKind =
   | 'action' | 'challenge-win' | 'challenge-fail' | 'block'
@@ -207,14 +207,21 @@ function beginTurn(s: GameState, player: Player): void {
 
 /** Step the turn to the next living, connected player (clockwise in seat
  *  order). A disconnected player never holds the turn — the same rule
- *  as Love Letter / Uno. */
+ *  as Love Letter / Uno. When the current turn holder is gone (eliminated
+ *  on their own turn, or disconnected on it), advance from the DEPARTED
+ *  seat — the next player clockwise after them — never jump back to
+ *  seat #1 (the old findIndex -1 → idx 0 did exactly that, skipping
+ *  everyone between the departed seat and the table's start). */
 export function advanceTurn(s: GameState): void {
   const order = alivePlayers(s).filter(p => p.connected);
   if (!order.length) { s.turn = null; s.turnEndsAt = null; return; }
-  let idx = order.findIndex(p => p.id === s.turn);
-  if (idx < 0) idx = 0;
-  else idx = (idx + 1) % order.length;
-  beginTurn(s, order[idx]);
+  const seatIdx = s.players.findIndex(p => p.id === s.turn);
+  if (seatIdx < 0) { beginTurn(s, order[0]); return; }
+  for (let step = 1; step <= s.players.length; step++) {
+    const cand = s.players[(seatIdx + step) % s.players.length];
+    if (order.includes(cand)) { beginTurn(s, cand); return; }
+  }
+  beginTurn(s, order[0]);
 }
 
 function endIfWon(s: GameState): boolean {
@@ -559,13 +566,17 @@ export function resolveAction(s: GameState, action: DeclaredAction, rng: () => n
     }
     case 'exchange': {
       // Draw 2 from the Court deck, then keep as many as you hold
-      // influence for and return the rest (chooseExchange).
+      // influence for and return the rest (chooseExchange). The Court
+      // can hold fewer than 2 cards late in the game (even exactly 1):
+      // draw what is there and record how many, so chooseExchange
+      // accepts returning exactly that many instead of deadlocking on
+      // a hard-coded "return 2".
       const drawn: Card[] = [];
       for (let i = 0; i < 2; i++) { const c = s.court.pop(); if (c) drawn.push(c); }
       if (!drawn.length) { endTurn(s); return; }
       actor.hand.push(...drawn);
       const keepCount = actor.hand.length - drawn.length;
-      s.pending = { stage: 'exchange', actorId: actor.id, keepCount };
+      s.pending = { stage: 'exchange', actorId: actor.id, keepCount, drawnCount: drawn.length };
       if (!actor.connected) {
         // A disconnected actor never holds the table: keep the cards
         // held before the draw (the drawn ones sit at the end).
@@ -597,7 +608,11 @@ export function chooseLose(s: GameState, player: Player, cardId: string, rng: ()
 }
 
 /** Resolve an open Exchange: keep `keepCardIds` (exactly keepCount of
- *  them) and return the rest to the Court deck (shuffled back in). */
+ *  them) and return the rest to the Court deck (shuffled back in). The
+ *  returned count is the drawn count (usually 2, but 1 when the Court
+ *  held only 1 card — see resolveAction); `?? 2` keeps pre-fix
+ *  snapshots (e.g. a state restored by host migration from an older
+ *  build) working. */
 export function chooseExchange(s: GameState, player: Player, keepCardIds: string[], rng: () => number = Math.random): boolean {
   const pending = s.pending;
   if (!pending || pending.stage !== 'exchange' || s.phase !== 'playing') return false;
@@ -607,7 +622,8 @@ export function chooseExchange(s: GameState, player: Player, keepCardIds: string
   if (keepCardIds.some(id => !player.hand.some(c => c.id === id))) return false;
   const kept = player.hand.filter(c => keep.has(c.id));
   const returned = player.hand.filter(c => !keep.has(c.id));
-  if (kept.length !== pending.keepCount || returned.length !== 2) return false;
+  const drawnCount = pending.drawnCount ?? 2;
+  if (kept.length !== pending.keepCount || returned.length !== drawnCount) return false;
   player.hand = kept;
   s.court.push(...returned);
   shuffle(s.court, rng);

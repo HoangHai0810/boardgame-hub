@@ -351,17 +351,28 @@ export function scorePuddings(players: Player[]): Record<string, number> {
   return out;
 }
 
+/** Score the round, then show the breakdown — including after round 3.
+ *  The final round used to jump straight to the results screen, so its
+ *  breakdown was never shown (v57 M4). Puddings / winners are only
+ *  decided when the host advances from the round-3 breakdown. */
 function endRound(s: GameState): void {
   const rs = scoreRound(s);
   s.roundScores.push(rs);
   for (const p of s.players) p.score += rs.per[p.id]?.total ?? 0;
   feed(s, '', 'round-scored', undefined, s.round);
-  if (s.round >= ROUNDS) {
-    finishGame(s);
-    return;
-  }
   s.phase = 'roundEnd';
   s.pickEndsAt = null;
+}
+
+/** Advance from the round-end breakdown: deal the next round, or — after
+ *  round 3 — score puddings and finish the game. Returns false unless
+ *  the state was actually waiting at a round end. */
+export function advanceAfterRoundEnd(s: GameState, rng: () => number = Math.random): boolean {
+  if (s.phase !== 'roundEnd') return false;
+  if (s.round >= ROUNDS) { finishGame(s); return true; }
+  s.round++;
+  startRound(s, rng);
+  return true;
 }
 
 function finishGame(s: GameState): void {

@@ -15,8 +15,8 @@
 // it at one of 5 fixed positions (top / 2nd / 3rd / middle / bottom);
 // without one you explode at once — hand discarded, out of the game.
 // Nope (when the lobby toggle is on): any other player holding a Nope
-// may block an action card within 5s; a Nope may itself be Noped, and
-// the chain restarts its 5s window each time — an odd number of Nopes
+// may block an action card within 8s; a Nope may itself be Noped, and
+// the chain restarts its 8s window each time — an odd number of Nopes
 // cancels the action. Cat cards have no standalone effect in v1.
 export type Kind = 'exploding' | 'defuse' | 'nope' | 'skip' | 'shuffle' | 'peek' | 'attack' | 'favor' | 'cat';
 export type CatVariant = 'tabby' | 'siamese' | 'calico' | 'black' | 'white';
@@ -27,7 +27,7 @@ export const CAT_VARIANTS: CatVariant[] = ['tabby', 'siamese', 'calico', 'black'
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 5;
 export const TURN_MS = 30000;
-export const NOPE_MS = 5000;
+export const NOPE_MS = 8000;
 /** Fallback for a pending decision (defuse / reinsert / give a card)
  *  when the 30s turn timer is OFF — a forgotten decision still gets a
  *  sensible default instead of stalling the table. */
@@ -36,7 +36,11 @@ export const DEAL_N = 7;
 
 export interface Card { id: string; kind: Kind; variant?: CatVariant }
 export interface ChatMsg { fromId: string; fromName: string; text: string; ts: number }
-export interface FeedEvent { ts: number; actorId: string; kind: string; targetId?: string; count?: number }
+export interface FeedEvent {
+  ts: number; actorId: string; kind: string; targetId?: string; count?: number;
+  /** The card a pair-steal took (L13) — the banner names it for the victim. */
+  cardKind?: Kind; variant?: CatVariant;
+}
 export interface Config { nopeEnabled: boolean; showCounts: boolean; timerEnabled: boolean }
 export const DEFAULT_CONFIG: Config = { nopeEnabled: true, showCounts: true, timerEnabled: false };
 
@@ -80,6 +84,9 @@ export interface GameState {
   pendingFavor: PendingFavor | null;
   /** Who may currently see the top 3 cards (See the Future). */
   peekShownFor: string | null;
+  /** Bumps on every Peek (M11) — a second Peek with identical top 3
+   *  cards is still a fresh reveal, not the same one. */
+  peekSeq: number;
   chat: ChatMsg[];
   feed: FeedEvent[];
   winner: string | null;
@@ -90,7 +97,7 @@ export function createGame(code: string): GameState {
     roomCode: code, phase: 'lobby', round: 1, config: { ...DEFAULT_CONFIG },
     players: [], deck: [], discard: [], turn: null, turnCount: 0, turnEndsAt: null,
     debt: 0, pendingAction: null, pendingExplode: null, pendingReinsert: null,
-    pendingFavor: null, peekShownFor: null, chat: [], feed: [], winner: null,
+    pendingFavor: null, peekShownFor: null, peekSeq: 0, chat: [], feed: [], winner: null,
   };
 }
 
@@ -116,10 +123,14 @@ export const topDiscard = (s: GameState): Card | null => s.discard.length ? s.di
 export const ekInDeck = (s: GameState): number => s.deck.filter(c => c.kind === 'exploding').length;
 const byId = (s: GameState, id?: string | null) => s.players.find(p => p.id === id);
 export const alivePlayers = (s: GameState): Player[] => s.players.filter(p => p.alive);
+/** Players still in the game AND still at the table (H1/H4): a
+ *  disconnected player counts as out for win and turn purposes — they
+ *  can never hold the table hostage or be crowned winner. */
+export const contenders = (s: GameState): Player[] => s.players.filter(p => p.alive && p.connected);
 const isAction = (k: Kind): k is ActionKind => k === 'skip' || k === 'shuffle' || k === 'peek' || k === 'attack' || k === 'favor';
 
-function feed(s: GameState, actorId: string, kind: string, targetId?: string, count?: number): void {
-  s.feed.push({ ts: Date.now(), actorId, kind, targetId, count });
+function feed(s: GameState, actorId: string, kind: string, targetId?: string, count?: number, extra?: { cardKind?: Kind; variant?: CatVariant }): void {
+  s.feed.push({ ts: Date.now(), actorId, kind, targetId, count, ...extra });
   if (s.feed.length > 30) s.feed = s.feed.slice(-30);
 }
 
@@ -151,12 +162,15 @@ export function removeBot(s: GameState, id: string): boolean {
 }
 
 /** Deal 7 cards each (1 Defuse + 6), then insert players−1 Exploding
- *  Kittens into the deck. First player is the host (players[0]). */
+ *  Kittens into the deck. The starter rotates by round (L17) — round 1
+ *  is players[0] (the host), round 2 players[1], and so on — and the
+ *  previous round's winner, feed and chat are cleared. */
 export function deal(s: GameState, rng: () => number = Math.random): void {
   const n = s.players.length;
   const deck = shuffle(buildDeck(), rng);
   s.discard = [];
   s.deck = [];
+  s.winner = null; s.feed = []; s.chat = [];
   for (const p of s.players) { p.hand = []; p.alive = true; p.explodedTurn = null; }
   for (const p of s.players) {
     const d = deck.findIndex(c => c.kind === 'defuse');
@@ -167,32 +181,54 @@ export function deal(s: GameState, rng: () => number = Math.random): void {
   for (let i = 0; i < n - 1; i++) s.deck.push({ id: `ek-${i}`, kind: 'exploding' });
   shuffle(s.deck, rng);
   s.pendingAction = null; s.pendingExplode = null; s.pendingReinsert = null;
-  s.pendingFavor = null; s.peekShownFor = null; s.debt = 0; s.turnCount = 1;
-  s.turn = s.players[0]?.id ?? null;
+  s.pendingFavor = null; s.peekShownFor = null; s.peekSeq = 0; s.debt = 0; s.turnCount = 1;
+  s.turn = n ? s.players[(s.round - 1) % n].id : null;
   s.turnEndsAt = s.config.timerEnabled && s.turn ? Date.now() + TURN_MS : null;
   feed(s, s.turn ?? '', 'start');
 }
 
-/** Step the turn to the next living, connected player. */
+/** Step the turn to the next living, connected player (H1/H2): the
+ *  scan starts from the CURRENT turn holder's seat in the full seating
+ *  order, so a departed (disconnected / exploded) player's seat passes
+ *  to whoever sits after them — never back to player #1. */
 export function advanceTurn(s: GameState): void {
-  const live = s.players.filter(p => p.alive && p.connected);
-  if (!live.length) { s.turn = null; return; }
-  let idx = live.findIndex(p => p.id === s.turn);
-  if (idx < 0) idx = 0; else idx = (idx + 1) % live.length;
-  s.turn = live[idx].id;
-  s.turnCount++;
-  s.debt = 0;
-  s.peekShownFor = null;
-  s.turnEndsAt = s.config.timerEnabled ? Date.now() + TURN_MS : null;
+  const curIdx = s.players.findIndex(p => p.id === s.turn);
+  for (let step = 1; step <= s.players.length; step++) {
+    const cand = s.players[(curIdx + step) % s.players.length];
+    if (cand && cand.alive && cand.connected) {
+      s.turn = cand.id;
+      s.turnCount++;
+      s.debt = 0;
+      s.peekShownFor = null;
+      s.turnEndsAt = s.config.timerEnabled ? Date.now() + TURN_MS : null;
+      return;
+    }
+  }
+  s.turn = null;
 }
 
-/** The next living player after the current turn (without moving it). */
+/** The next living, connected player after the current turn (without
+ *  moving it) — an Attack never targets a disconnected player. */
 export function nextAlive(s: GameState): Player | null {
-  const live = s.players.filter(p => p.alive);
-  if (!live.length) return null;
-  let idx = live.findIndex(p => p.id === s.turn);
-  if (idx < 0) idx = 0; else idx = (idx + 1) % live.length;
-  return live[idx];
+  const curIdx = s.players.findIndex(p => p.id === s.turn);
+  for (let step = 1; step <= s.players.length; step++) {
+    const cand = s.players[(curIdx + step) % s.players.length];
+    if (cand && cand.alive && cand.connected) return cand;
+  }
+  return null;
+}
+
+/** End the round when a disconnect (or an explosion) leaves at most one
+ *  player still at the table: one contender wins at once; zero means
+ *  the round ends with no winner (nobody left to crown). Returns
+ *  whether the round ended. Called after a disconnect and available
+ *  to any future caller that changes the contender set. */
+export function checkRoundEnd(s: GameState): boolean {
+  if (s.phase !== 'playing') return false;
+  const live = contenders(s);
+  if (live.length === 1) { finishRound(s, live[0]); return true; }
+  if (live.length === 0) { endRoundNoWinner(s); return true; }
+  return false;
 }
 
 function finishRound(s: GameState, winner: Player): void {
@@ -203,14 +239,27 @@ function finishRound(s: GameState, winner: Player): void {
   feed(s, winner.id, 'win');
 }
 
+/** The round ends with nobody left to crown (everyone else disconnected
+ *  or exploded). The results screen shows a "no winner" line instead of
+ *  a name — a disconnected player can never win (H4). */
+function endRoundNoWinner(s: GameState): void {
+  s.winner = null; s.phase = 'results';
+  s.turn = null; s.turnEndsAt = null; s.debt = 0;
+  s.pendingAction = null; s.pendingExplode = null; s.pendingReinsert = null; s.pendingFavor = null;
+  feed(s, '', 'no-winner');
+}
+
 function eliminate(s: GameState, p: Player): void {
   p.alive = false;
   p.explodedTurn = s.turnCount;
   s.discard.push(...p.hand);
   p.hand = [];
   feed(s, p.id, 'exploded');
-  const live = alivePlayers(s);
+  // Only players still at the table can win (H1/H4): a disconnected
+  // player who is still "alive" does not block the win.
+  const live = contenders(s);
   if (live.length === 1) finishRound(s, live[0]);
+  else if (live.length === 0) endRoundNoWinner(s);
 }
 
 /** Draw one card off the deck (reshuffling the discard back in when the
@@ -235,7 +284,7 @@ export function canPlayCard(s: GameState, player: Player, card: Card): boolean {
 }
 
 /** Play an action card. Favor needs a target. When Nope is enabled the
- *  card waits out its 5s Nope window instead of resolving at once. */
+ *  card waits out its 8s Nope window instead of resolving at once. */
 export function playCard(s: GameState, player: Player, cardId: string, targetId?: string, rng: () => number = Math.random): boolean {
   if (s.phase !== 'playing' || s.turn !== player.id || !player.alive) return false;
   if (s.pendingAction || s.pendingExplode || s.pendingReinsert || s.pendingFavor) return false;
@@ -244,6 +293,9 @@ export function playCard(s: GameState, player: Player, cardId: string, targetId?
   if (card.kind === 'favor') {
     const target = byId(s, targetId);
     if (!target || target.id === player.id || !target.alive) return false;
+    // L14: a 0-card target must be rejected here, not resolved into a
+    // silent no-op — the Favor stays in hand instead of being eaten.
+    if (!target.hand.length) return false;
   }
   player.hand = player.hand.filter(c => c.id !== cardId);
   if (s.config.nopeEnabled) {
@@ -273,7 +325,9 @@ export function playPair(s: GameState, player: Player, cardId1: string, cardId2:
   const idx = Math.floor(rng() * target.hand.length);
   const [stolen] = target.hand.splice(idx, 1);
   player.hand.push(stolen);
-  feed(s, player.id, 'steal', target.id);
+  // L13: the feed carries the stolen card, so the table can show a
+  // banner naming it — the victim learns what they lost.
+  feed(s, player.id, 'steal', target.id, undefined, { cardKind: stolen.kind, variant: stolen.variant });
   return true;
 }
 
@@ -298,6 +352,7 @@ function resolveActionEffect(s: GameState, kind: ActionKind, actor: Player, targ
     }
     case 'peek': {
       s.peekShownFor = actor.id;
+      s.peekSeq++; // M11: every Peek is a fresh reveal, even with the same top 3
       feed(s, actor.id, 'peek');
       return true;
     }
@@ -342,7 +397,7 @@ export function resolvePendingAction(s: GameState, rng: () => number = Math.rand
 
 /** Play a Nope against the pending action (or against the last Nope).
  *  The first Nope must come from someone other than the actor; a Nope
- *  may never answer its own player's Nope. Each Nope restarts the 5s
+ *  may never answer its own player's Nope. Each Nope restarts the 8s
  *  window. Returns whether it landed. */
 export function playNope(s: GameState, player: Player): boolean {
   const pa = s.pendingAction;
@@ -566,6 +621,7 @@ export function publicState(s: GameState) {
     pendingReinsert: s.pendingReinsert,
     pendingFavor: s.pendingFavor,
     peekShownFor: s.peekShownFor,
+    peekSeq: s.peekSeq,
     feed: s.feed.slice(-20),
     winner: s.winner,
     chat: s.chat,

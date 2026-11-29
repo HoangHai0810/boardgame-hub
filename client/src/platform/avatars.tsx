@@ -108,8 +108,8 @@ export function WolfAvatar({ seed, size = 48, state = 'villager', halo }: { seed
         </>
       ) : state === 'wolf' ? (
         <>
-          <circle cx="37" cy="50" r="5" fill="#D63A2F" />
-          <circle cx="63" cy="50" r="5" fill="#D63A2F" />
+          <circle cx="37" cy="50" r="5" fill="#C23B32" />
+          <circle cx="63" cy="50" r="5" fill="#C23B32" />
           <path d="M29 41 L45 46" stroke="#2B2016" strokeWidth="3.5" strokeLinecap="round" />
           <path d="M71 41 L55 46" stroke="#2B2016" strokeWidth="3.5" strokeLinecap="round" />
           <path d="M50 72 L50 77 M50 77 Q44 82 40 79 M50 77 Q56 82 60 79" stroke="#2B2016" strokeWidth="2.5" fill="none" strokeLinecap="round" />
@@ -162,7 +162,7 @@ export const ROLE_TINT: Record<Role, string> = {
   wolf: '#FBE3E0', seer: '#DBEAFE', guardian: '#D1FAE5', witch: '#EDE9FE', hunter: '#FEF3C7', villager: '#F5EED3',
 };
 export const ROLE_STRONG: Record<Role, string> = {
-  wolf: '#D63A2F', seer: '#2E7CD6', guardian: '#0E9F6E', witch: '#7C4DBD', hunter: '#B45309', villager: '#5C4B33',
+  wolf: '#C23B32', seer: '#2E7CD6', guardian: '#0E7C6B', witch: '#7C4DBD', hunter: '#B45309', villager: '#5C4B33',
 };
 export function RoleIcon({ role, size = 96 }: { role: Role; size?: number }) {
   const ink = '#2B2016';
@@ -177,7 +177,7 @@ export function RoleIcon({ role, size = 96 }: { role: Role; size?: number }) {
         </svg>
       ) : role === 'guardian' ? (
         <svg width={size * 0.52} height={size * 0.52} viewBox="0 0 100 100" aria-hidden>
-          <path d="M50 8 L86 22 V52 Q86 76 50 92 Q14 76 14 52 V22 Z" fill="#0E9F6E" stroke={ink} strokeWidth="5" strokeLinejoin="round" />
+          <path d="M50 8 L86 22 V52 Q86 76 50 92 Q14 76 14 52 V22 Z" fill="#0E7C6B" stroke={ink} strokeWidth="5" strokeLinejoin="round" />
           <path d="M34 50 L46 62 L68 36" fill="none" stroke="#FFF3CF" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       ) : role === 'witch' ? (
@@ -228,7 +228,7 @@ export function MoonVillage({ width = 390 }: { width?: number }) {
         <path d="M250 202 L250 176 L278 158 L306 176 L306 202 Z" />
         <path d="M314 202 L314 172 L343 152 L372 172 L372 202 Z" />
       </g>
-      <g fill="#FFB020">
+      <g fill="#F5B02E">
         <rect x="27" y="182" width="10" height="12" />
         <rect x="88" y="176" width="10" height="12" />
         <rect x="149" y="184" width="10" height="12" />

@@ -33,6 +33,12 @@ const cleanName = (n: string) => n.replace(/[<>]/g, '').trim().slice(0, 20) || '
 
 const STEP_ORDER: NightStep[] = ['hunter', 'wolves', 'seer', 'guardian', 'witch'];
 
+/** Bot day-ready delay, scaled to the table's configured discussion
+ *  length (see HostEngine.botDayDelayMs). Exported for tests. */
+export function botDayDelayMs(discussionMs: number, rng: () => number = Math.random): number {
+  return Math.round(discussionMs * (0.15 + rng() * 0.35));
+}
+
 export class HostEngine {
   state: GameState;
   timers: ReturnType<typeof setTimeout>[] = [];
@@ -68,6 +74,12 @@ export class HostEngine {
     this.later(ms, () => { this.botPending.delete(key); fn(); });
   }
   private botDelay(min: number, spread: number) { return min + Math.random() * spread; }
+
+  /** Bot day-ready delay, scaled to the table's configured discussion
+   *  length: a fixed 20–40s ignored a 3:00 setting entirely (bots ended
+   *  every discussion early). 15–50% of the setting, so bots still ready
+   *  well before the timer fires. */
+  private botDayDelayMs() { return botDayDelayMs(this.state.discussionMs); }
 
   /** Make sure every bot that owes an action has one scheduled. Called
    *  after every broadcast, so a bot whose timer was wiped by a phase
@@ -113,10 +125,11 @@ export class HostEngine {
       return;
     }
     if (s.phase === 'day') {
-      // Bots let the humans talk first: they only ready after 20–40s.
+      // Bots let the humans talk first, scaled to the table's discussion
+      // setting (a fixed 20–40s ended a 3:00 discussion after ~30s).
       for (const b of bots.filter(p => p.alive)) {
         if (s.dayReady.includes(b.id)) continue;
-        this.scheduleBot(`day:${s.round}:${b.id}`, this.botDelay(20000, 20000), () => {
+        this.scheduleBot(`day:${s.round}:${b.id}`, this.botDayDelayMs(), () => {
           if (this.state.phase !== 'day' || this.state.dayReady.includes(b.id)) return;
           this.state.dayReady.push(b.id);
           const pool = this.state.players.filter(p => p.connected && p.alive);
@@ -196,7 +209,14 @@ export class HostEngine {
     this.state.players.push(p); return p;
   }
   startRound() {
-    this.clear(); assignRoles(this.state); this.state.phase = 'roleReveal'; this.broadcast();
+    this.clear(); assignRoles(this.state);
+    // A fresh round starts clean: stale reveal/day ready lists from the
+    // last round skipped the whole reveal (round 2 started on one tap),
+    // a stale night counter opened round 2 on "Đêm 4", and stale chat
+    // leaked round 1 into round 2.
+    this.state.revealReady = []; this.state.dayReady = [];
+    this.state.night = 0; this.state.chat = [];
+    this.state.phase = 'roleReveal'; this.broadcast();
     this.later(30000, () => { if (this.state.phase === 'roleReveal') this.startNight(); });
   }
   startNight() {
@@ -244,6 +264,11 @@ export class HostEngine {
     const s = this.state;
     if (step === 'hunter') {
       s.pendingHunterShot = null; // the hunter never shot: no shot, by rule
+      // The hunter's shot resolves BEFORE the game ends: a hunter whose
+      // death also decided the game still gets the shot, and the shot can
+      // un-decide a wolves win (it breaks parity), so re-check here.
+      const w = checkWin(s);
+      if (w) { this.finishGame(w); return; }
       this.runNightStep('wolves');
       return;
     }
@@ -257,7 +282,17 @@ export class HostEngine {
     // witch step ends the night: resolve deaths, then day (or results).
     resolveNight(s);
     const w = checkWin(s);
-    if (w) { this.finishGame(w); return; }
+    if (w) {
+      // The hunter's revenge shot resolves BEFORE the game ends: when a
+      // hunter died tonight and that death also decided the game, play
+      // the hunter step first (startNight runs it before the wolves).
+      // The shot can break a wolves win by parity, so the game may
+      // continue afterwards. Known cost: the dawn announcement for
+      // tonight's deaths is skipped — the game goes straight to the
+      // hunter's night, and results show every role.
+      if (s.pendingHunterShot) { this.startNight(); return; }
+      this.finishGame(w); return;
+    }
     this.startDay();
   }
   /** Everyone who must act in this step already acted — move on early
@@ -277,6 +312,22 @@ export class HostEngine {
       if (!g || s.guardianTarget) { this.clear(); this.advanceNightStep(); }
     }
   }
+  /** True when the current night step has nobody left who can act: its
+   *  sole actor disconnected (or is gone), or every living wolf is
+   *  disconnected. Without this the step burns its full 30s on a player
+   *  who will never tap. */
+  private stepActorGone(): boolean {
+    const s = this.state;
+    if (s.phase !== 'night' || !s.nightStep) return false;
+    const connectedAlive = s.players.filter(p => p.connected && p.alive);
+    if (s.nightStep === 'hunter') {
+      const h = s.players.find(p => p.id === s.pendingHunterShot);
+      return !h || !h.connected;
+    }
+    if (s.nightStep === 'wolves') return !connectedAlive.some(p => p.role === 'wolf');
+    const role = s.nightStep === 'seer' ? 'seer' : s.nightStep === 'guardian' ? 'guardian' : 'witch';
+    return !connectedAlive.some(p => p.role === role);
+  }
   /** Re-arm the phase timers of a RESTORED state (host migration): every
    *  phase deadline lives in the state itself, so the successor engine
    *  simply re-schedules whatever the dead host had pending. */
@@ -286,6 +337,11 @@ export class HostEngine {
     if (s.phase === 'roleReveal') {
       this.later(30000, () => { if (this.state.phase === 'roleReveal') this.startNight(); });
     } else if (s.phase === 'night') {
+      // The dead host may have left behind a step whose actor is already
+      // gone, or a wolves step every living wolf already settled — skip
+      // it at once instead of re-arming its full 30s.
+      if (this.stepActorGone()) { this.advanceNightStep(); return; }
+      if (s.nightStep === 'wolves') { const before = s.nightStep; this.maybeAdvance('wolves'); if (s.nightStep !== before) return; }
       this.later(remain(s.nightEndsAt), () => this.advanceNightStep());
     } else if (s.phase === 'day') {
       this.later(remain(s.discussionEndsAt), () => { if (this.state.phase === 'day') this.startVoting(); });
@@ -309,7 +365,13 @@ export class HostEngine {
     this.clear(); applyDefaultVotes(this.state);
     resolveVotes(this.state);
     const w = checkWin(this.state);
-    if (w) { this.finishGame(w); return; }
+    if (w) {
+      // Same hunter rule as the night end: a hunter voted out on the
+      // winning ballot still gets the revenge shot before results, and
+      // the shot can un-decide a wolves win.
+      if (this.state.pendingHunterShot) { this.startNight(); return; }
+      this.finishGame(w); return;
+    }
     this.startNight();
   }
   private finishGame(_w: 'wolves' | 'villagers') {
@@ -377,7 +439,11 @@ export class HostEngine {
       }
       case 'wolfPass':
         if (s.phase === 'night' && s.nightStep === 'wolves' && player.alive && player.role === 'wolf') {
-          player.wolfPick = null; s.wolfConfirmed = s.wolfConfirmed.filter(id => id !== player.id);
+          // A confirmed pick stays locked: Pass must never undo a
+          // confirmation (it used to clear pick AND confirmation, so a
+          // wolf could confirm, pass, and re-pick — the lock was fake).
+          if (s.wolfConfirmed.includes(player.id)) break;
+          player.wolfPick = null;
           this.wolfPassed.add(player.id);
           const wolves = s.players.filter(p => p.alive && p.role === 'wolf');
           if (wolves.every(p => p.wolfPick || this.wolfPassed.has(p.id))) { this.clear(); this.advanceNightStep(); } else this.broadcast();
@@ -459,7 +525,18 @@ export class HostEngine {
       case 'playAgain':
         if (player.isHost && s.phase === 'results') {
           s.round++; s.phase = 'lobby';
-          s.players.forEach(p => { p.role = undefined; p.alive = true; p.vote = null; p.hasVoted = false; });
+          // Full round reset: stale revealReady skipped round 2's reveal,
+          // a stale night counter opened round 2 on "Đêm 4", and stale
+          // chat leaked round 1 into round 2. (startRound resets the
+          // same fields for the results -> startGame path.)
+          s.night = 0; s.revealReady = []; s.dayReady = [];
+          s.chat = []; s.wolfChat = []; s.wolfConfirmed = [];
+          s.nightDeaths = []; s.lastVoteOut = null; s.voteTie = false; s.winner = null;
+          s.pendingHunterShot = null; s.nightStep = null;
+          s.nightEndsAt = null; s.discussionEndsAt = null; s.voteEndsAt = null;
+          s.wolfTarget = null; s.guardianTarget = null; s.witchKillTarget = null; s.witchSaved = false;
+          this.wolfPassed.clear();
+          s.players.forEach(p => { p.role = undefined; p.alive = true; p.vote = null; p.hasVoted = false; p.wolfPick = null; p.seerPeeks = []; p.witchSaveLeft = true; p.witchKillLeft = true; p.witchActedNight = 0; p.guardianLastTarget = null; });
           this.broadcast();
         }
         break;
@@ -474,6 +551,23 @@ export class HostEngine {
     } else if (p.isHost) {
       const next = s.players.find(x => x.connected && x.id !== playerId);
       if (next) s.players.forEach(x => { x.isHost = x.id === next.id; });
+    }
+    // A disconnect must not stall the game on the departed player: every
+    // quorum / step that was waiting on them is re-checked at once.
+    // (The transport's host migration covers the dead host itself;
+    // this is the engine-side remainder: the step's actor is gone.)
+    if (s.phase === 'roleReveal') {
+      const pool = s.players.filter(x => x.connected);
+      if (pool.filter(x => s.revealReady.includes(x.id)).length >= Math.max(1, pool.length - 1)) { this.clear(); this.startNight(); return; }
+    } else if (s.phase === 'night' && s.nightStep) {
+      // A departed wolf who never picked counts as passed (safe default:
+      // no kill from them); a pick they already made still stands.
+      if (s.nightStep === 'wolves' && p.alive && p.role === 'wolf' && !p.wolfPick) this.wolfPassed.add(p.id);
+      if (this.stepActorGone()) { this.clear(); this.advanceNightStep(); return; }
+      if (s.nightStep === 'wolves') { const before = s.nightStep; this.maybeAdvance('wolves'); if (s.nightStep !== before || s.phase !== 'night') return; }
+    } else if (s.phase === 'day') {
+      const pool = s.players.filter(x => x.connected && x.alive);
+      if (pool.length && pool.every(x => s.dayReady.includes(x.id))) { this.startVoting(); return; }
     }
     if (s.phase === 'voting' && s.players.filter(x => x.connected && x.alive).every(x => x.hasVoted) && s.players.some(x => x.connected && x.alive)) this.finishVoting();
     else this.broadcast();

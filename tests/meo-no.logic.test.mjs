@@ -22,9 +22,9 @@ const mk = (hands, config) => {
   return s;
 };
 
-t('limits 2-5, 30s turns, 5s nope window', () => {
+t('limits 2-5, 30s turns, 8s nope window', () => {
   assert.equal(MIN_PLAYERS, 2); assert.equal(MAX_PLAYERS, 5);
-  assert.equal(TURN_MS, 30000); assert.equal(NOPE_MS, 5000);
+  assert.equal(TURN_MS, 30000); assert.equal(NOPE_MS, 8000);
 });
 
 t('deck is 50 cards before EKs (6 defuse, 4x6 actions, 20 cats)', () => {
@@ -387,6 +387,7 @@ t('pair: two matching cats steal one random card from the target', () => {
   assert.equal(s.players[1].hand.length, 1);
   assert.equal(s.discard.length, 2);
   assert.equal(s.feed[s.feed.length - 1].kind, 'steal');
+  assert.equal(s.feed[s.feed.length - 1].cardKind, 'skip'); // L13: the stolen card is named
 });
 
 t('pair: mismatched variants, same card twice, non-cats rejected', () => {
@@ -411,4 +412,78 @@ t('pair: self-target, empty-handed target, wrong turn rejected', () => {
   assert.equal(playPair(s, s.players[0], 'a1', 'a2', 'p2'), false);
   assert.equal(playPair(s, s.players[1], 'a1', 'a2', 'p0'), false);
   assert.equal(s.players[0].hand.length, 2);
+});
+
+t('deal rotates the starter by round and clears winner/feed/chat (L17)', () => {
+  const s = createGame('X');
+  for (let i = 0; i < 4; i++) s.players.push(mkPlayer('p' + i, []));
+  s.phase = 'playing';
+  deal(s, rng);
+  assert.equal(s.turn, 'p0'); // round 1: the host starts
+  // Simulate a finished round, then deal round 2.
+  s.winner = 'p0';
+  s.feed.push({ ts: 1, actorId: 'p0', kind: 'win' });
+  s.chat.push({ fromId: 'p0', fromName: 'p0', text: 'hi', ts: 1 });
+  s.round = 2;
+  deal(s, rng);
+  assert.equal(s.turn, 'p1'); // round 2: the next seat starts
+  assert.equal(s.winner, null);
+  assert.deepEqual(s.chat, []);
+  assert.equal(s.feed.length, 1); // only the fresh 'start' event
+  assert.equal(s.feed[0].kind, 'start');
+  s.round = 3;
+  deal(s, rng);
+  assert.equal(s.turn, 'p2');
+});
+
+t('peek bumps peekSeq per Peek — identical top 3 still re-opens (M11)', () => {
+  const s = mk([[C('pk1', 'peek'), C('pk2', 'peek')]], { nopeEnabled: false });
+  assert.equal(playCard(s, s.players[0], 'pk1'), true);
+  assert.equal(s.peekSeq, 1);
+  const first = privateState(s, s.players[0]).peekCards.map(c => c.id).join(',');
+  assert.equal(playCard(s, s.players[0], 'pk2'), true);
+  assert.equal(s.peekSeq, 2);
+  const second = privateState(s, s.players[0]).peekCards.map(c => c.id).join(',');
+  assert.equal(first, second); // same top 3 cards...
+  assert.equal(publicState(s).peekSeq, 2); // ...but the sequence moved, so the UI re-opens
+});
+
+t('favor to an empty-handed target is rejected — the card stays (L14)', () => {
+  const s = mk([
+    [C('fv', 'favor')],
+    [],
+  ], { nopeEnabled: false });
+  assert.equal(playCard(s, s.players[0], 'fv', 'p1'), false);
+  assert.equal(s.players[0].hand.length, 1); // Favor not eaten
+  assert.equal(s.pendingFavor, null);
+});
+
+t('eliminate crowns the connected survivor, never a disconnected player (H1/H4)', () => {
+  const s = mk([
+    [C('c1', 'cat', 'tabby')],
+    [C('c2', 'cat', 'black')],
+    [C('c3', 'cat', 'white')],
+  ]);
+  s.players[1].connected = false; // Mít left but is still "alive"
+  s.deck = [{ id: 'ek-0', kind: 'exploding' }];
+  drawCard(s, s.players[0], rng); // p0 explodes
+  assert.equal(s.phase, 'results');
+  assert.equal(s.winner, 'p2'); // the connected survivor — not the absent p1
+  assert.equal(s.players[1].alive, true); // disconnect alone did not kill them
+});
+
+t('advanceTurn passes from the departed seat, not back to player #1 (H2)', () => {
+  const s = mk([
+    [C('c1', 'cat', 'tabby')],
+    [C('c2', 'cat', 'black')],
+    [C('c3', 'cat', 'white')],
+    [C('c4', 'cat', 'tabby')],
+  ]);
+  s.turn = 'p1';
+  s.players[1].connected = false; // Mít's seat is empty
+  advanceTurn(s);
+  assert.equal(s.turn, 'p2'); // Bơ, sitting after Mít — not p0
+  // ...and the normal path is unchanged: from p2 the turn goes to p3.
+  advanceTurn(s);
+  assert.equal(s.turn, 'p3');
 });

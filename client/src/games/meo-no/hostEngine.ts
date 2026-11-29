@@ -11,7 +11,7 @@
 import {
   GameState, Player, createGame, deal, publicState, privateState,
   playCard, playPair, playNope, passNope, canResolveNopeEarly, resolvePendingAction, drawCard, defuse, reinsert,
-  giveFavorCard, autoTurn, autoResolvePending, advanceTurn, addBot, removeBot,
+  giveFavorCard, autoTurn, autoResolvePending, advanceTurn, addBot, removeBot, checkRoundEnd,
   MIN_PLAYERS, MAX_PLAYERS, TURN_MS, NOPE_MS, DECISION_MS,
 } from '../../../../games/meo-no/logic';
 import { botChooseAction, botShouldNope, botReinsertPos, botFavorGiveCardId } from '../../../../games/meo-no/bots';
@@ -49,6 +49,12 @@ export class HostEngine {
   /** A bot's Nope appetite, decided ONCE per pending action: re-rolling
    *  on every broadcast would turn "~15%" into "almost surely". */
   private botNopeDecided = new Map<string, boolean>();
+  /** Turn-clock time frozen while a Nope window is open (L15): the
+   *  victim keeps the time they had left when the window opened, and
+   *  gets it back when the window closes. Paired with the turn player
+   *  it belongs to — a Skip/Attack that moves the turn discards it. */
+  private pausedTurnMs: number | null = null;
+  private pausedTurnFor: string | null = null;
   constructor(code: string, private hooks: EngineHooks) { this.state = createGame(code); }
   private later(ms: number, fn: () => void) { this.timers.push(setTimeout(fn, ms)); }
   private clear() { this.timers.forEach(clearTimeout); this.timers = []; }
@@ -107,7 +113,7 @@ export class HostEngine {
         if (want === undefined) { want = botShouldNope(s, b); this.botNopeDecided.set(decidedKey, want); }
         if (want) this.scheduleBot(`nope:${s.pendingAction.cardId}:${s.pendingAction.nopes.length}:${b.id}`, this.botDelay(1000, 1500), () => this.botNope(b));
         // A bot that won't block passes quickly (0.7–1.2s) so the window
-        // closes early instead of idling out its 5s.
+        // closes early instead of idling out its 8s.
         else this.scheduleBot(`pass:${s.pendingAction.cardId}:${s.pendingAction.nopes.length}:${b.id}`, this.botDelay(700, 500), () => this.botPass(b));
       }
       return;
@@ -178,15 +184,22 @@ export class HostEngine {
   private sync() {
     // Nope early-resolve (v48): when everyone who could still block has
     // passed (or nobody can block), the window closes at once instead of
-    // running out its 5s — the dead wait Hải Anh reported.
+    // running out its 8s — the dead wait Hải Anh reported.
     if (this.state.pendingAction && canResolveNopeEarly(this.state)) resolvePendingAction(this.state);
     this.armTimers(); this.broadcast();
   }
   private armTimers() {
     this.clear();
     const s = this.state;
-    if (s.phase !== 'playing') { this.decisionEndsAt = null; return; }
+    if (s.phase !== 'playing') { this.decisionEndsAt = null; this.pausedTurnMs = null; this.pausedTurnFor = null; return; }
     if (s.pendingAction) {
+      // L15: freeze the turn clock while the Nope window is open — a
+      // long chain must not eat the victim's turn. Stashed once per
+      // window; a fresh window re-stashes the (restored) remainder.
+      if (s.config.timerEnabled && s.turnEndsAt && this.pausedTurnMs === null) {
+        this.pausedTurnMs = Math.max(0, s.turnEndsAt - Date.now());
+        this.pausedTurnFor = s.turn;
+      }
       const ms = Math.max(0, s.pendingAction.endsAt - Date.now());
       this.later(ms, () => {
         if (this.state.phase !== 'playing' || !this.state.pendingAction) return;
@@ -196,6 +209,12 @@ export class HostEngine {
       return; // the Nope window owns the clock until it closes
     }
     if (s.pendingExplode || s.pendingReinsert || s.pendingFavor) {
+      // Same freeze for defuse / reinsert / Favor decision windows:
+      // a slow decision must not eat the decider's remaining turn time.
+      if (s.config.timerEnabled && s.turnEndsAt && this.pausedTurnMs === null) {
+        this.pausedTurnMs = Math.max(0, s.turnEndsAt - Date.now());
+        this.pausedTurnFor = s.turn;
+      }
       if (!this.decisionEndsAt) this.decisionEndsAt = Date.now() + DECISION_MS;
       const ms = Math.max(0, this.decisionEndsAt - Date.now());
       this.later(ms, () => {
@@ -205,6 +224,15 @@ export class HostEngine {
         this.sync();
       });
       return;
+    }
+    // No window open: hand the turn player back the time they had left
+    // — unless the turn moved on (Skip/Attack), in which case the new
+    // turn player already has a fresh clock from advanceTurn.
+    if (this.pausedTurnMs !== null) {
+      if (s.config.timerEnabled && s.turn && s.turn === this.pausedTurnFor) {
+        s.turnEndsAt = Date.now() + this.pausedTurnMs;
+      }
+      this.pausedTurnMs = null; this.pausedTurnFor = null;
     }
     this.decisionEndsAt = null;
     if (s.config.timerEnabled && s.turnEndsAt) {
@@ -225,6 +253,11 @@ export class HostEngine {
   startRound() {
     this.clear();
     this.decisionEndsAt = null;
+    this.pausedTurnMs = null; this.pausedTurnFor = null;
+    // L16: per-round bot state must not leak into the next round —
+    // turnCount restarts at 1 in deal(), so a stale botActionTurn would
+    // make every bot skip its one action on the matching turnCount.
+    this.botPending.clear(); this.botActionTurn.clear(); this.botNopeDecided.clear();
     const s = this.state;
     s.phase = 'playing';
     deal(s);
@@ -340,7 +373,15 @@ export class HostEngine {
         this.decisionEndsAt = null;
         autoResolvePending(s);
       }
-      if (s.turn === playerId) advanceTurn(s);
+      // H3: a Nope window owned by the departed player resolves at once.
+      // Leaving it open would advance the turn a second time when it
+      // expired — the next player would lose their whole turn.
+      if (s.pendingAction && s.pendingAction.actorId === playerId) resolvePendingAction(s);
+      // H1/H4: with at most one player still at the table the round is
+      // over — the sole contender wins, and a disconnected player can
+      // never be crowned. Otherwise the turn passes from the departed
+      // seat (advanceTurn scans from there, H2).
+      if (!checkRoundEnd(s) && s.turn === playerId) advanceTurn(s);
     }
     this.sync();
   }

@@ -115,6 +115,9 @@ function startRound(room: Room) {
   clearTimers(room);
   assignRolesAndDice(s);
   s.phase = 'roleReveal';
+  // The reveal countdown pill reads this (host path sets it in startRound
+  // too); match the server's own fallback deadline, not the host's 30s.
+  s.revealEndsAt = Date.now() + Number(process.env.CT_REVEAL_MS || 45000);
   broadcast(room);
   // Night normally starts when EVERY player pressed "I'm ready" on their role
   // card (or host forces beginNight); this is only a long fallback.
@@ -122,6 +125,27 @@ function startRound(room: Room) {
 }
 
 const lastChat = new Map<string, number>();
+/** Chat spam guard, server path (CT L9): messages <400ms apart are QUEUED,
+ *  not dropped — one per 400ms, re-checked against the phase guard at
+ *  delivery (mirrors the host path). */
+const chatQueue = new Map<string, { room: Room; playerId: string; text: string }[]>();
+const chatDraining = new Set<string>();
+function drainChat(playerId: string) {
+  const q = chatQueue.get(playerId);
+  if (!q || !q.length) { chatDraining.delete(playerId); return; }
+  const item = q[0];
+  const room = rooms.get(roomKey(item.room.game, item.room.state.roomCode));
+  const player = room?.state.players.find(p => p.id === playerId);
+  const okPhase = !!room && room.state.phase !== 'voting' && room.state.phase !== 'roleReveal';
+  if (room && player && player.connected && okPhase) {
+    room.state.chat.push({ fromId: playerId, fromName: player.name, text: item.text, ts: Date.now() });
+    broadcast(room);
+    lastChat.set(playerId, Date.now());
+  }
+  q.shift(); // delivered, or dropped because the player/room/phase is gone
+  if (q.length) setTimeout(() => drainChat(playerId), 400);
+  else chatDraining.delete(playerId);
+}
 function cleanName(n: unknown): string {
   return String(n ?? 'Mouse').replace(/[<>]/g, '').trim().slice(0, 20) || 'Mouse';
 }
@@ -251,10 +275,16 @@ io.on('connection', (socket: Socket) => {
   socket.on('chat', ({ text }: { text: string }) => {
     if (!guard() || room!.state.phase === 'voting' || room!.state.phase === 'roleReveal') return;
     const now = Date.now();
-    if (now - (lastChat.get(player!.id) ?? 0) < 400) return; // spam guard
-    lastChat.set(player!.id, now);
     const clean = String(text ?? '').replace(/[<>]/g, '').trim().slice(0, 300);
     if (!clean) return;
+    if (now - (lastChat.get(player!.id) ?? 0) < 400) {
+      const q = chatQueue.get(player!.id) ?? [];
+      if (q.length < 10) q.push({ room: room!, playerId: player!.id, text: clean });
+      chatQueue.set(player!.id, q);
+      if (!chatDraining.has(player!.id)) { chatDraining.add(player!.id); setTimeout(() => drainChat(player!.id), 400); }
+      return;
+    }
+    lastChat.set(player!.id, now);
     room!.state.chat.push({ fromId: player!.id, fromName: player!.name, text: clean, ts: now });
     broadcast(room!);
   });

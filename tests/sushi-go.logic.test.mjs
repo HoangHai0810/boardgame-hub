@@ -4,6 +4,7 @@ import {
   createGame, buildDeck, dealCount, startGame, startRound,
   pickCards, autoPick, resolvePickPhase, scoreMaki, scoreRound, scorePuddings, scoreTableau,
   passDirection, unusedWasabi, hasChopsticks, publicState, privateState,
+  advanceAfterRoundEnd,
   MIN_PLAYERS, MAX_PLAYERS, ROUNDS, DEFAULT_CONFIG,
 } from '../games/sushi-go/logic.mjs';
 
@@ -331,25 +332,54 @@ t('full 3-round game: scores accumulate, winner by points then puddings', () => 
   s.players = [mkPlayer('p0', []), mkPlayer('p1', [])];
   startGame(s, rng);
   assert.equal(s.round, 1);
-  const playRound = (expectPhase) => {
+  const playRound = (expectPhase, advance = true) => {
     while (s.phase === 'playing') {
       for (const p of s.players) {
         if (!s.picks[p.id]) pickCards(s, p, [p.hand[0].id], false);
       }
     }
     assert.equal(s.phase, expectPhase);
-    if (s.round < 3) { s.round++; startRound(s, rng); }
+    if (expectPhase === 'roundEnd' && advance) assert.equal(advanceAfterRoundEnd(s, rng), true);
   };
   playRound('roundEnd');
   assert.equal(s.roundScores.length, 1);
   playRound('roundEnd');
   assert.equal(s.roundScores.length, 2);
-  playRound('results');
+  playRound('roundEnd', false);
   assert.equal(s.roundScores.length, 3);
+  // Round 3 shows its breakdown first (v57 M4): results only after the
+  // host advances from it — winners/puddings are not decided yet.
+  assert.equal(s.phase, 'roundEnd');
+  assert.equal(s.winners, null);
+  assert.deepEqual(s.puddingScores, {});
+  assert.equal(advanceAfterRoundEnd(s, rng), true);
+  assert.equal(s.phase, 'results');
   assert.ok(s.winners && s.winners.length >= 1);
   // Winner has the top score.
   const top = Math.max(...s.players.map(p => p.score));
   for (const id of s.winners) assert.equal(s.players.find(p => p.id === id).score, top);
+});
+
+t('advanceAfterRoundEnd: deals the next round, finishes after round 3, ignores other phases', () => {
+  const s = createGame('ABCDE');
+  s.players = [mkPlayer('p0', []), mkPlayer('p1', [])];
+  // Not at a round end → ignored.
+  assert.equal(advanceAfterRoundEnd(s, rng), false);
+  assert.equal(s.phase, 'lobby');
+  // Round 1 end → round 2 is dealt.
+  startGame(s, rng);
+  s.phase = 'roundEnd'; s.round = 1;
+  assert.equal(advanceAfterRoundEnd(s, rng), true);
+  assert.equal(s.round, 2);
+  assert.equal(s.phase, 'playing');
+  assert.equal(s.players[0].hand.length, 10);
+  // Round 3 end → results, with pudding scores and winners decided.
+  s.phase = 'roundEnd'; s.round = 3;
+  s.players[0].score = 5; s.players[1].score = 5;
+  assert.equal(advanceAfterRoundEnd(s, rng), true);
+  assert.equal(s.phase, 'results');
+  assert.ok(s.winners && s.winners.length >= 1);
+  assert.equal(advanceAfterRoundEnd(s, rng), false); // already finished
 });
 
 t('winner tie-break: equal points → most puddings wins; still tied → shared', () => {
@@ -364,7 +394,11 @@ t('winner tie-break: equal points → most puddings wins; still tied → shared'
   s.players[1].puddings = [C('pd3', 'pudding')];
   pickCards(s, s.players[0], ['a1'], false);
   pickCards(s, s.players[1], ['b1'], false);
-  // Final cards auto-place → round 3 scored → results.
+  // Final cards auto-place → round 3 scored → breakdown first (M4).
+  assert.equal(s.phase, 'roundEnd');
+  assert.equal(s.roundScores.length, 1);
+  assert.equal(s.winners, null);
+  assert.equal(advanceAfterRoundEnd(s), true);
   assert.equal(s.phase, 'results');
   assert.deepEqual(s.winners, ['p0']); // 15-15 on points, 2-1 on puddings
   // Shared win when puddings tie too.
@@ -378,6 +412,8 @@ t('winner tie-break: equal points → most puddings wins; still tied → shared'
   s2.players[1].puddings = [C('pd3', 'pudding')];
   pickCards(s2, s2.players[0], ['a1'], false);
   pickCards(s2, s2.players[1], ['b1'], false);
+  assert.equal(s2.phase, 'roundEnd');
+  assert.equal(advanceAfterRoundEnd(s2), true);
   assert.equal(s2.phase, 'results');
   assert.deepEqual([...s2.winners].sort(), ['p0', 'p1']);
 });

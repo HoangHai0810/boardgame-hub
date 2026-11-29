@@ -10,7 +10,7 @@
 // without knowing Sushi Go from Uno, Ma Sói or Cheese Thief.
 import {
   GameState, Player, createGame, startGame, startRound, publicState, privateState,
-  pickCards, autoPick, maybeResolve, MIN_PLAYERS, MAX_PLAYERS,
+  pickCards, autoPick, maybeResolve, advanceAfterRoundEnd, MIN_PLAYERS, MAX_PLAYERS,
 } from '../../../../games/sushi-go/logic';
 import type { Config } from '../../../../games/sushi-go/logic';
 
@@ -58,6 +58,30 @@ export class HostEngine {
   addPlayer(id: string, name: string, isHost: boolean, avatar?: string): Player {
     let p = this.state.players.find(x => x.id === id);
     if (p) { p.connected = true; if (avatar) p.avatar = avatar; return p; }
+    if (this.state.phase !== 'lobby') {
+      // Closed-tab rejoin (H1): the tab's client id lives in
+      // sessionStorage, so a fresh tab gets a NEW id and can never match
+      // the seat by id. Adopt the single disconnected seat with this
+      // exact name instead — hand, tableau, puddings and score survive.
+      // A name that matches no vacant seat is NOT a player: say so
+      // (GAME_STARTED) instead of silently adding a card-less seat
+      // mid-draft. The transports ignore this return value; the guest
+      // sees the error, not a seat.
+      const seats = this.state.players.filter(x => !x.connected && x.name === cleanName(name));
+      if (seats.length === 1) {
+        p = seats[0];
+        const oldId = p.id;
+        p.id = id;
+        p.connected = true;
+        if (avatar) p.avatar = avatar;
+        // A pick recorded under the stale id (picked, then the tab
+        // closed before the turn resolved) still counts.
+        if (this.state.picks[oldId]) { this.state.picks[id] = this.state.picks[oldId]; delete this.state.picks[oldId]; }
+        return p;
+      }
+      this.hooks.sendError?.(id, 'GAME_STARTED');
+      return { id, name: cleanName(name), isHost: false, connected: false, hand: [], tableau: [], dipped: [], puddings: [], score: 0, wins: 0, avatar };
+    }
     p = { id, name: cleanName(name), isHost, connected: true, hand: [], tableau: [], dipped: [], puddings: [], score: 0, wins: 0, avatar };
     this.state.players.push(p); return p;
   }
@@ -99,9 +123,9 @@ export class HostEngine {
       }
       case 'nextRound': {
         if (!player.isHost) return;
-        if (s.phase !== 'roundEnd' || s.round >= 3) return;
-        s.round++;
-        this.startRound();
+        // After round 3 this finishes the game (puddings + winners) from
+        // the round-3 breakdown instead of dealing a round 4 (M4).
+        if (advanceAfterRoundEnd(s)) this.sync();
         break;
       }
       case 'pickCards': {
@@ -154,8 +178,19 @@ export class HostEngine {
   }
   canAcceptJoin(playerId: string): 'ok' | 'started' | 'full' {
     if (this.state.players.some(p => p.id === playerId)) return 'ok';
-    if (this.state.phase !== 'lobby') return 'started';
-    if (this.state.players.length >= MAX_PLAYERS) return 'full';
-    return 'ok';
+    if (this.state.phase === 'lobby') {
+      if (this.state.players.length >= MAX_PLAYERS) return 'full';
+      return 'ok';
+    }
+    // Mid-game (H1): a closed tab returns with a NEW client id, so the
+    // id check above can never match a returning player. Open the gate
+    // ONLY while a seat is actually vacant-disconnected — addPlayer then
+    // adopts that seat by exact name, and a stranger whose name matches
+    // no vacant seat still gets GAME_STARTED there. With nobody
+    // disconnected, a fresh joiner is rejected exactly as before.
+    if (this.state.phase === 'playing' || this.state.phase === 'roundEnd') {
+      return this.state.players.some(p => !p.connected) ? 'ok' : 'started';
+    }
+    return 'started';
   }
 }

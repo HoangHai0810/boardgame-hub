@@ -4,7 +4,7 @@ import { strict as assert } from 'node:assert';
 import {
   createGame, buildDeck, startGame, declareAction, respond, respondBlockWindow,
   respondBlock, chooseLose, chooseExchange, resolveAction, autoStep, markPassed,
-  legalActions, publicState, privateState,
+  advanceTurn, legalActions, publicState, privateState,
   CHAR_COUNT, CHARS, MIN_PLAYERS, MAX_PLAYERS, COUP_COST, ASSASSIN_COST,
 } from '../games/coup/logic.mjs';
 
@@ -589,6 +589,60 @@ t('stats: a blocked bluff is not counted as survived', () => {
   allPass(s); // nobody challenges the block: it stands, action fails
   assert.equal(s.stats.p0.bluffs, 0);
   assert.equal(s.stats.p0.actions, 1);
+});
+
+t('H1: turn player eliminated on their own turn → next seat clockwise, not seat #1', () => {
+  const s = mk();
+  setTurn(s, 'p2');
+  give(s, 'p2', ['duke']); // 1 influence, no Assassin — the claim is a bluff
+  setCoins(s, 'p2', 5);
+  assert.equal(declareAction(s, s.players[2], 'assassinate', 'p3', rng), true);
+  assert.equal(respond(s, s.players[0], 'challenge', undefined, rng), true);
+  assert.equal(s.players[2].eliminated, true);
+  assert.equal(s.turn, 'p3'); // the old findIndex -1 → idx 0 jumped to p0
+});
+
+t('H1: disconnected turn player → next seat clockwise, not seat #1', () => {
+  const s = mk();
+  s.turn = 'p2'; s.pending = null;
+  s.players[2].connected = false;
+  advanceTurn(s);
+  assert.equal(s.turn, 'p3'); // the old findIndex -1 → idx 0 jumped to p0
+  // Normal advance still steps clockwise from a living holder.
+  s.players[2].connected = true;
+  s.turn = 'p1';
+  advanceTurn(s);
+  assert.equal(s.turn, 'p2');
+});
+
+t('L8: exchange with exactly 1 card in the court draws 1 and resolves', () => {
+  const s = mk();
+  give(s, 'p0', ['ambassador', 'captain']);
+  s.court = [{ id: 'duke-9', kind: 'duke' }]; // exactly 1 card left
+  assert.equal(declare(s, 'exchange'), true);
+  allPass(s);
+  assert.equal(s.pending.stage, 'exchange');
+  assert.equal(s.pending.keepCount, 2);
+  assert.equal(s.pending.drawnCount, 1);
+  assert.equal(s.players[0].hand.length, 3);
+  const keep = s.players[0].hand.slice(0, 2).map(c => c.id);
+  assert.equal(chooseExchange(s, s.players[0], keep, rng), true);
+  assert.equal(s.players[0].hand.length, 2);
+  assert.equal(s.court.length, 1); // the 1 returned card
+  assert.equal(s.turn, 'p1');
+});
+
+t('L8: exchange with a 1-card court auto-resolves on timeout instead of deadlocking', () => {
+  const s = mk();
+  give(s, 'p0', ['ambassador', 'captain']);
+  s.court = [{ id: 'duke-9', kind: 'duke' }];
+  assert.equal(declare(s, 'exchange'), true);
+  allPass(s);
+  assert.equal(s.pending.stage, 'exchange');
+  autoStep(s, rng); // the old code's chooseExchange returned false forever here
+  assert.equal(s.pending, null);
+  assert.equal(s.players[0].hand.length, 2);
+  assert.equal(s.turn, 'p1');
 });
 
 t('round increments on each new game in the session', () => {

@@ -208,7 +208,7 @@ export class HostEngine {
         break;
       }
       case 'playAgain':
-        if (player.isHost && s.phase === 'results') {
+        if (player.isHost && (s.phase === 'results' || s.phase === 'roundEnd')) {
           s.round = 1; s.phase = 'lobby'; s.turn = null; s.turnEndsAt = null;
           s.sessionWinner = null; s.roundWinners = []; s.roundResult = null;
           s.players.forEach(p => { p.hand = []; p.discardPile = []; p.tokens = 0; p.roundWins = 0; p.protected = false; p.inRound = true; });

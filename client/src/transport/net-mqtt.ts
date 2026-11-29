@@ -25,9 +25,8 @@
 import mqtt, { MqttClient } from 'mqtt';
 import { engineFor, EngineLike } from './engines';
 import { generateKeys, deriveAesKey, encryptJson, decryptJson, KeySet } from './crypto';
-import { makeRoomCode } from './util';
+import { makeRoomCode, getClientId, getStoredClientId, setStoredClientId, rememberRoomPlayer, recallRoomPlayers } from './util';
 import type { Net, Handlers } from './net';
-import { getClientId } from './util';
 import { brokerOrder, connectMqttSequential, connectMqttParallel, connectMqttRacePreferred } from './brokers';
 import { myAvatarId } from '../platform/art';
 import type { EngineHooks } from '../games/cheese-thief/hostEngine';
@@ -46,7 +45,7 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
   const topic = (code: string, part: string) => `ct1/${gameId}/${code}/${part}`;
   let client: MqttClient | null = null;
   let engine: EngineLike | null = null;
-  let myId = getClientId();
+  let myId = getStoredClientId() ?? ''; // resolved per room in startHost/startClient (Sushi H1)
   let roomCode = '';
   let isHost = false;
   let myKeys: KeySet | null = null;
@@ -74,9 +73,10 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
   let myEscrowKeyB64 = '';
   const pubKeys = new Map<string, JsonWebKey>();
   let lastPub: any | null = null;
-  let lastStateAt = 0;
-  let lastSnapAt = 0;
-  let lastSnapPhase = '';
+  // Snapshot bookkeeping (Sushi H2): the last engine state we preserved.
+  let lastSnapStateJson = '';
+  let snapInFlight = false;
+  let snapDirty = false;
   let hostSince = 0;
   let starting = false; // a create/join walk is already in flight
   let attemptSeq = 0; // bumped by every create/join AND by cancelConnect
@@ -87,15 +87,40 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
   let migrating = false;
   let failoverBusy = false;
   let left = false;
+  // Guest intents tapped while no host is serving (Coup M5): queued here
+  // and replayed once a host is back, never silently dropped.
+  let pendingIntents: Array<{ action: string; extra: object; key: string }> = [];
+  // In-flight rejoin-probe clients (ended on cancel/leave like raceClients).
+  let probeClients: MqttClient[] = [];
 
   const fireJoinedOnce = (isH: boolean) => {
     if (!joinedFired) { joinedFired = true; starting = false; h.onJoined(roomCode, myId, isH); }
   };
   const notifyError = (m: string) => {
     starting = false;
+    pendingIntents = []; // the session is over; queued taps die with it
     if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
     h.onError(m);
   };
+
+  // Guest intents tapped while no host is serving (Coup M5) queue here
+  // instead of publishing into the void, and replay once a host is back.
+  // The game is frozen while hostless, so a replayed tap applies to the
+  // same state it was tapped against, and the engine still validates it.
+  // Exact duplicates collapse to one; the queue is bounded and dies with
+  // the session (leave/cancel/error).
+  function hostDown() { return !engine && (candidacy || migrating || !client || !client.connected); }
+  function queueIntent(action: string, extra: object) {
+    const key = JSON.stringify([action, extra]);
+    if (pendingIntents.some((q) => q.key === key)) return;
+    pendingIntents.push({ action, extra, key });
+    if (pendingIntents.length > 20) pendingIntents.shift();
+  }
+  function flushIntents() {
+    if (!pendingIntents.length) return;
+    const queued = pendingIntents; pendingIntents = [];
+    for (const q of queued) intent(q.action, q.extra);
+  }
 
   /* ----- connection lifecycle: surface status + broker failover ----- */
   function watchLifecycle(c: MqttClient) {
@@ -139,7 +164,7 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
       sendPub: (pub) => {
         h.onState(pub); // host's own UI
         client?.publish(topic(roomCode, 'pub'), JSON.stringify({ type: 'state', data: pub }), { retain: true, qos: 1 });
-        void maybeSnapshot(pub);
+        void maybeSnapshot();
       },
       sendPriv: (pid, priv) => {
         // Every private snapshot carries the room escrow key: it is what
@@ -158,16 +183,98 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
     };
   }
 
-  async function maybeSnapshot(pub: any) {
+  // Snapshot the engine state for host migration (v28). The old code
+  // throttled to one snapshot per 2.5s within a phase — so a turn that
+  // resolved just after a snapshot was REWOUND when the host died (Sushi
+  // H2: the successor restored the pre-resolution state). A broadcast
+  // whose engine state differs from the last snapshot ALWAYS snapshots,
+  // throttle or not; identical re-broadcasts still skip (nothing new to
+  // preserve). Snapshots in flight serialize so a newer state can never
+  // be overwritten by an older encryption finishing later.
+  async function maybeSnapshot() {
     if (!engine || !roomKey) return;
-    const now = Date.now();
-    if (now - lastSnapAt < 2500 && pub.phase === lastSnapPhase) return;
-    lastSnapAt = now; lastSnapPhase = pub.phase;
+    let stateJson: string;
+    try { stateJson = JSON.stringify(engine.state); } catch { return; }
+    if (stateJson === lastSnapStateJson) return;
+    lastSnapStateJson = stateJson;
+    if (snapInFlight) { snapDirty = true; return; }
+    snapInFlight = true;
     try {
-      const data = JSON.stringify({ v: 1, state: engine.state, pubKeys: Object.fromEntries(pubKeys), savedAt: now });
-      const enc = await encryptJson(roomKey, { type: 'snapshot', data });
-      client?.publish(topic(roomCode, 'snap'), JSON.stringify(enc), { retain: true, qos: 1 });
-    } catch { /* escrow is best-effort */ }
+      for (;;) {
+        snapDirty = false;
+        try {
+          const data = JSON.stringify({ v: 1, state: engine.state, pubKeys: Object.fromEntries(pubKeys), savedAt: Date.now() });
+          const enc = await encryptJson(roomKey, { type: 'snapshot', data });
+          client?.publish(topic(roomCode, 'snap'), JSON.stringify(enc), { retain: true, qos: 1 });
+        } catch { /* escrow is best-effort */ }
+        if (!snapDirty) break;
+      }
+    } finally { snapInFlight = false; }
+  }
+
+  /** Resolve this tab's player id for the room being entered (Sushi H1).
+   *  A tab that already has an id keeps it. A FRESH tab (no session id)
+   *  reuses an id this browser remembered for this room+name — but ONLY
+   *  after the room's own retained state proves that seat is free
+   *  (disconnected or gone). A live seat means another tab of mine is
+   *  still in the room, so the fresh tab takes a new id instead — the
+   *  two-tabs-same-room case keeps working. Returns false if the attempt
+   *  was cancelled while the probe was running. */
+  async function resolveMyId(att: number): Promise<boolean> {
+    const stored = getStoredClientId();
+    if (stored) { myId = stored; rememberRoomPlayer(gameId, roomCode, myName, myId); return true; }
+    const cands = recallRoomPlayers(gameId, roomCode, myName);
+    if (!cands.length) { myId = getClientId(); rememberRoomPlayer(gameId, roomCode, myName, myId); return true; }
+    const reuse = await probeReuseCandidates(cands);
+    if (att !== attemptSeq || left) return false;
+    if (reuse) { myId = reuse; setStoredClientId(reuse); }
+    else myId = getClientId();
+    rememberRoomPlayer(gameId, roomCode, myName, myId);
+    return true;
+  }
+
+  /** Read the room's retained public state from the bus and decide
+   *  whether a remembered player id is safe to reuse: the first
+   *  candidate whose seat is disconnected (or absent from the room)
+   *  wins. Returns null when every remembered seat is live in another
+   *  tab — or when no state answers at all (unproven means do NOT reuse:
+   *  a live seat must never be stolen on a guess). Probe-only clients
+   *  carry no will, so ending them has no side effects. */
+  function probeReuseCandidates(cands: string[]): Promise<string | null> {
+    return new Promise((resolve) => {
+      let done = false;
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      const finish = (id: string | null) => {
+        if (done) return; done = true;
+        if (timer) clearTimeout(timer);
+        for (const c of probeClients) { try { c.removeAllListeners(); c.end(true); } catch { /* noop */ } }
+        probeClients = [];
+        resolve(id);
+      };
+      timer = setTimeout(() => finish(null), 1500);
+      const onState = (data: any) => {
+        const players = Array.isArray(data?.players) ? data.players : [];
+        for (const id of cands) {
+          const seat = players.find((p: any) => p.id === id);
+          if (!seat || seat.connected === false) { finish(id); return; }
+        }
+        finish(null);
+      };
+      const factory = () => ({
+        opts: { clientId: 'ct-p-' + Math.random().toString(36).slice(2, 9), reconnectPeriod: 0 } as mqtt.IClientOptions,
+        tag: 0,
+      });
+      void connectMqttParallel(order, factory, (c) => {
+        if (done) { try { c.end(true); } catch { /* noop */ } return; }
+        probeClients.push(c);
+        c.subscribe(topic(roomCode, 'pub'), { qos: 1 });
+        c.on('message', (_t, payload) => {
+          if (done) return;
+          let msg: any; try { msg = JSON.parse(payload.toString()); } catch { return; }
+          if (msg?.type === 'state' && msg.data) onState(msg.data);
+        });
+      }).then(() => { if (!done) finish(null); });
+    });
   }
 
   /* ---------- HOST ---------- */
@@ -220,6 +327,8 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
   async function startHost(name: string, att: number) {
     roomCode = makeRoomCode(); isHost = true; joinedFired = false; left = false;
     myName = name;
+    order = brokerOrder(roomCode);
+    if (!await resolveMyId(att)) return; // cancelled while resolving the id
     h.onStatus('STATUS_CREATING');
     myKeys = await generateKeys();
     const rawKey = crypto.getRandomValues(new Uint8Array(32));
@@ -232,7 +341,6 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
     makeExtra = () => ({ clientId: 'ct-h-' + myId + '-' + Math.random().toString(36).slice(2, 7),
       will: { topic: topic(roomCode, 'pub'), payload: JSON.stringify({ type: 'hostGone' }), retain: true, qos: 1 } as any });
     bindCurrent = () => { if (client) bindHost(client); };
-    order = brokerOrder(roomCode);
     // HOST RACE (v40.2): connect to every broker in parallel, preferring
     // the first in the room's order — a dead first broker costs ~1.5s
     // instead of ~16s of sequential walking, and the common case still
@@ -273,13 +381,18 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
       if (t === topic(roomCode, 'snap')) { latestSnap = msg; return; }
       if (t === topic(roomCode, 'pub')) {
         if (msg.type === 'state') {
-          lastPub = msg.data; lastStateAt = Date.now();
+          lastPub = msg.data;
           candidacy = false; // a host is serving again
           h.onState(msg.data);
+          // A state here means a host is serving (a dead host's will
+          // overwrites the retained state with hostGone, so this is
+          // never the dead host's): replay taps queued while hostless.
+          flushIntents();
         } else if (msg.type === 'migrated') {
           sendJoin(); // rekey my private channel against the successor host
+          flushIntents(); // the successor is serving now
         } else if (msg.type === 'hostGone') {
-          onHostGone(packet);
+          onHostGone();
         }
         return;
       }
@@ -308,11 +421,21 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
   }
 
   /* ---------- host migration (guest side) ---------- */
-  function onHostGone(packet: any) {
+  function onHostGone() {
     if (candidacy || migrating || engine || left) return;
-    // A RETAINED copy redelivered on resubscribe while a live host is
-    // serving is stale news, not a death.
-    if (packet?.retain && Date.now() - lastStateAt < 8000) return;
+    // NOTE (Coup M5): the old guard here ignored a RETAINED hostGone
+    // received within 8s of the last state. That can only be "stale" in
+    // the brief window where a successor is elected but has not yet
+    // published its first state — and there candidacy self-cancels the
+    // moment the successor's state/claim arrives. But a live will and a
+    // graceful leave BOTH arrive with retain set on a resubscribe
+    // (verified against aedes: live delivery retain=false, resubscribe
+    // delivery retain=true), so the guard also swallowed genuine deaths
+    // whenever the guest's own connection flapped: no migration, no
+    // banner, buttons left enabled over a dead host and taps silently
+    // lost. Any hostGone means no host has published a state since the
+    // death (a live host's retained states overwrite it), so treat it
+    // as a death.
     if (!lastPub || !myEscrowKeyB64) { notifyError('HOST_GONE'); return; }
     beginCandidacy();
   }
@@ -362,8 +485,15 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
       eng.state = state;
       eng.state.players.forEach((p: any) => {
         if (p.id === myId) { p.isHost = true; p.connected = true; }
-        else if (p.id === oldHostId) { p.isHost = false; p.connected = false; }
+        else if (p.id === oldHostId) { p.isHost = false; }
       });
+      // Spyfall H1: the old host's departure must run the engine's real
+      // disconnect path — it reassigns the asker, cancels accusations
+      // and final votes aimed at them, and drops them from reveal-ready.
+      // The old code only flipped flags, so a dead asker held the table
+      // forever. (isHost was cleared above so disconnect() cannot hand
+      // the host role to someone else; I am already the host.)
+      if (oldHostId && oldHostId !== myId) eng.disconnect(oldHostId);
       engine = eng; isHost = true; hostSince = Date.now();
       pubKeys.clear();
       Object.entries(snap.pubKeys || {}).forEach(([pid, jwk]) => pubKeys.set(pid, jwk as JsonWebKey));
@@ -388,6 +518,7 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
       candidacy = false;
       h.onPromoted?.();
       engine.broadcast();
+      flushIntents(); // my own taps queued while hostless apply locally now
       client.publish(topic(roomCode, 'pub'), JSON.stringify({ type: 'migrated', by: myId }), { qos: 1 });
     } catch {
       notifyError('HOST_GONE');
@@ -409,6 +540,8 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
   async function startClient(code: string, name: string, att: number) {
     roomCode = code.toUpperCase().trim(); isHost = false; joinedFired = false; left = false;
     myName = name;
+    order = brokerOrder(roomCode);
+    if (!await resolveMyId(att)) return; // cancelled during the rejoin probe
     h.onStatus('STATUS_CONNECTING:' + roomCode);
     myKeys = await generateKeys();
     makeExtra = () => {
@@ -417,7 +550,6 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
         will: { topic: topic(roomCode, 'in'), payload: JSON.stringify({ type: 'intent', playerId: myId, action: '__gone', conn: willConn }), qos: 1 } as any };
     };
     bindCurrent = () => { if (client) bindGuest(client); };
-    order = brokerOrder(roomCode);
     // JOIN RACE (v40 — "bấm phát vào luôn"): connect to every broker in
     // the room's order in parallel and send the join on each one as soon
     // as it connects. Only the broker the host is on can answer 'joined'
@@ -502,6 +634,11 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
     if (engine) {
       const me = engine.state.players.find((p: any) => p.id === myId);
       if (me) engine.handle(me, { action, ...extra });
+    } else if (hostDown()) {
+      // No host is serving (migrating, or my own link is down): the
+      // publish would land on a broker nobody listens to. Queue it and
+      // replay when a host is back — never silently swallow a tap.
+      queueIntent(action, extra);
     } else {
       client?.publish(topic(roomCode, 'in'), JSON.stringify({ type: 'intent', playerId: myId, action, ...extra }), { qos: 1 });
     }
@@ -534,6 +671,9 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
       // drop its clients too, or they linger connected with live wills.
       for (const c of raceClients) { try { c.end(true); } catch { /* noop */ } }
       raceClients = [];
+      for (const c of probeClients) { try { c.end(true); } catch { /* noop */ } }
+      probeClients = [];
+      pendingIntents = [];
       // A client may already be connected (guest waiting on the host's
       // 'joined' reply): drop it. We never got a player slot, so the
       // leave-will's __gone names a player the host never added — a no-op.
@@ -555,9 +695,23 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
     setDiscussion: (ms) => intent('setDiscussion', { ms }),
     leave() {
       left = true;
+      // CT H3: a leave (or kick — the app calls leave() on KICKED) must
+      // fully reset the join guards, or create/join silently no-ops
+      // afterwards and the player can only come back via a reload.
+      joinedFired = false; starting = false; pendingIntents = [];
+      // No session state may leak into the next room: a stale lastPub
+      // would rank a dead room's players for candidacy, and a stale
+      // escrow key would let onHostGone migrate a room we never joined.
+      lastPub = null; myEscrowKeyB64 = ''; candidacy = false;
+      latestSnap = null; claimsSeen.clear();
+      roomKey = null; roomKeyB64 = ''; hostAes.clear(); pubKeys.clear(); playerConn.clear();
+      hostPubJwk = null; aesKey = null; hostSince = 0;
+      if (claimTimer) { clearTimeout(claimTimer); claimTimer = null; }
       if (failoverTimer) { clearTimeout(failoverTimer); failoverTimer = null; }
       for (const c of raceClients) { try { c.end(true); } catch { /* noop */ } }
       raceClients = [];
+      for (const c of probeClients) { try { c.end(true); } catch { /* noop */ } }
+      probeClients = [];
       try {
         if (engine) {
           client?.publish(topic(roomCode, 'pub'), JSON.stringify({ type: 'hostGone' }), { retain: true, qos: 1 });

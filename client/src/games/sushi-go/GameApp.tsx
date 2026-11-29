@@ -188,7 +188,7 @@ function SushiCard({ kind, name, ability, size = 'md', dipped = false }: {
       <span className="flex items-center gap-1 px-1.5 pt-1 pb-0.5">
         <span className="flex-none w-[18px] h-[18px] rounded-full bg-white/25 border border-white/60 flex items-center justify-center overflow-hidden"><SushiArt kind={kind} size={14} /></span>
         <span className={`disp font-extrabold text-white uppercase tracking-wide truncate ${nameCls}`}>{name}</span>
-        {dipped && <span className="flex-none ml-auto bg-[#0E9F6E] text-white text-[10px] font-extrabold rounded-full px-1.5 py-px border border-white/70">×3</span>}
+        {dipped && <span className="flex-none ml-auto bg-[#0E7C6B] text-white text-[10px] font-extrabold rounded-full px-1.5 py-px border border-white/70">×3</span>}
       </span>
       <span className={`flex items-center justify-center mx-1.5 rounded-lg overflow-hidden border-2 border-white/70 bg-[#FFFBef] ${artH}`}>
         <SushiArt kind={kind} size={size === 'lg' ? 76 : size === 'sm' ? 44 : size === 'grid' ? 50 : 56} />
@@ -239,7 +239,7 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
 }
 
 function Confetti() {
-  const colors = ['#FFB020', '#D63A2F', '#0E9F6E', '#2E7CD6', '#7C4DBD', '#FFFBef'];
+  const colors = ['#F5B02E', '#C23B32', '#0E7C6B', '#2E7CD6', '#7C4DBD', '#FFFBef'];
   const pieces = Array.from({ length: 24 }, (_, i) => ({
     left: (i * 41) % 100, delay: (i % 7) * 0.35, dur: 2.6 + (i % 5) * 0.5,
     color: colors[i % colors.length], rotate: (i * 53) % 360, w: 8 + (i % 3) * 3,
@@ -281,7 +281,6 @@ export default function SushiGoApp() {
   const [seenChat, setSeenChat] = useState(0);
   const unreadChat = Math.max(0, (pub?.chat.length ?? 0) - seenChat);
   useEffect(() => { setSeenChat(pub?.chat.length ?? 0); }, [pub?.phase]);
-  const recordedRounds = useRef<Set<string>>(new Set());
   const netRef = useRef<Net | null>(null);
   const toggleGuard = useRef(0);
   const voiceRef = useRef<VoiceHandle | null>(null);
@@ -319,6 +318,12 @@ export default function SushiGoApp() {
           setStatus('');
           if (m === 'HOST_GONE') { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } }
           if (m === 'KICKED') { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } }
+          // A GAME_STARTED rejection can also arrive AFTER 'joined' (the
+          // host lets a mid-game rejoin through the gate, then finds the
+          // name matches no vacant seat): drop back to the landing
+          // screen with the error instead of sitting in a room with no
+          // seat and no way to play.
+          if (m === 'GAME_STARTED') { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } }
           const map: Record<string, string> = {
             ROOM_FULL: d.errRoomFull, GAME_STARTED: d.errGameStarted, ROOM_NOT_FOUND: d.errRoomNotFound,
             HOST_GONE: d.errHostGone, KICKED: d.kickedMsg, HOST_DISCONNECTED: d.errHostDisconnected,
@@ -329,7 +334,7 @@ export default function SushiGoApp() {
           else if (m === 'NET_LOST') setConnLost(true);
           else if (m === 'NET_OK') setConnLost(false);
           else setError(map[m] || d.errFailed);
-          if (m === 'HOST_GONE' || m === 'KICKED') { setJoined(null); setPub(null); setPriv(null); }
+          if (m === 'HOST_GONE' || m === 'KICKED' || m === 'GAME_STARTED') { setJoined(null); setPub(null); setPriv(null); }
         },
         onStatus: (m) => {
           if (!m) { setStatus(''); return; }
@@ -360,13 +365,19 @@ export default function SushiGoApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Record the round in my personal session record (once per round).
+  // Record one game in my personal session record (once per game).
   const prevPub = useRef<{ phase?: string; round?: number } | null>(null);
+  const recordedGames = useRef<Set<string>>(new Set());
+  // Game counter for this tab: every game ends at round 3, so the key
+  // must count games, not rounds — roomCode+round alone can only ever
+  // record the first game in a room (L6).
+  const gameSession = useRef(0);
   useEffect(() => {
     if (!pub || !joined) return;
-    const key = pub.roomCode + ':' + pub.round;
-    if (prevPub.current?.phase === 'playing' && pub.phase === 'results' && !recordedRounds.current.has(key)) {
-      recordedRounds.current.add(key);
+    if (pub.phase === 'playing' && pub.round === 1 && prevPub.current && (prevPub.current.phase === 'lobby' || prevPub.current.phase === 'results')) gameSession.current++;
+    const key = pub.roomCode + ':g' + gameSession.current;
+    if (prevPub.current?.phase === 'playing' && pub.phase === 'results' && !recordedGames.current.has(key)) {
+      recordedGames.current.add(key);
       const won = (pub.winners ?? []).includes(joined.playerId);
       setMyRecord(r => ({ w: r.w + (won ? 1 : 0), l: r.l + (won ? 0 : 1) }));
     }
@@ -480,6 +491,17 @@ export default function SushiGoApp() {
   const selectedCards = myHand.filter(c => selected.includes(c.id));
   const selectedCard = selectedCards[0] ?? null;
   const lastRoundScore = pub?.roundScores.length ? pub.roundScores[pub.roundScores.length - 1] : null;
+  /** Maki footnote inputs (L5): a tied first place scores 6 split
+   *  (3/2/1 each — nobody holds a 6), so it must not be read as second
+   *  place; a tied second scores 3 split (1 each), not a sole 3. */
+  const makiPts = (id: string) => lastRoundScore?.per[id]?.maki ?? 0;
+  const makiFirstNames = pub ? pub.players.filter(p => makiPts(p.id) === 6).map(p => p.name).join(', ') : '';
+  const makiTiedPlayers = pub && !makiFirstNames ? pub.players.filter(p => makiPts(p.id) > 0) : [];
+  const makiTiedNames = makiTiedPlayers.map(p => p.name).join(', ');
+  const makiTiedPts = makiTiedPlayers.length ? makiPts(makiTiedPlayers[0].id) : 0;
+  const makiSecondPlayers = pub && makiFirstNames ? pub.players.filter(p => { const m = makiPts(p.id); return m > 0 && m < 6; }) : [];
+  const makiSecondNames = makiSecondPlayers.map(p => p.name).join(', ');
+  const makiSecondPts = makiSecondPlayers.length ? makiPts(makiSecondPlayers[0].id) : 0;
   const rankings = pub ? [...pub.players].sort((a, b) => b.score - a.score) : [];
   /** Unused wasabi on my tableau (a wasabi is used once a nigiri dips). */
   const unusedWasabiCount = me ? me.tableau.filter(c => c.kind === 'wasabi').length - me.dipped.length : 0;
@@ -513,7 +535,7 @@ export default function SushiGoApp() {
     <button className="lg:hidden w-full text-left bg-[#432019] border-2 border-[#7A3A2C] rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
       <span className="font-bold text-sm text-[#D8CDB4] shrink-0">💬 {lastChat.fromName}: </span>
       <span className="font-bold text-sm truncate flex-1 text-[#FFF3CF]">{chatPreview(d, lastChat.text, SUSHI_REACTIONS)}</span>
-      {unreadChat > 0 && <span className="flex-none bg-[#D63A2F] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
+      {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
     </button>
   );
 
@@ -880,14 +902,11 @@ export default function SushiGoApp() {
                   );
                 })}
               </div>
-              <p className="font-bold text-sm text-[#D8CDB4] leading-snug mt-3">{d.makiFoot(
-                pub.players.filter(p => (lastRoundScore.per[p.id]?.maki ?? 0) === 6).map(p => p.name).join(', '),
-                pub.players.filter(p => (lastRoundScore.per[p.id]?.maki ?? 0) === 3).map(p => p.name).join(', '),
-              )}</p>
+              <p className="font-bold text-sm text-[#D8CDB4] leading-snug mt-3">{d.makiFoot(makiFirstNames, makiSecondNames, makiSecondPts, makiTiedNames, makiTiedPts)}</p>
               {joined.isHost ? (
-                <button data-testid="next-round-btn" className={`${BTN} btn-amber w-full mt-3`} onClick={() => getNet().nightAction('nextRound')}>{d.nextRound(pub.round + 1)}</button>
+                <button data-testid="next-round-btn" className={`${BTN} btn-amber w-full mt-3`} onClick={() => getNet().nightAction('nextRound')}>{pub.round >= 3 ? d.seeResults : d.nextRound(pub.round + 1)}</button>
               ) : (
-                <p className="text-center font-bold text-[#D8CDB4] mt-3">{d.waitingHostNext}</p>
+                <p className="text-center font-bold text-[#D8CDB4] mt-3">{pub.round >= 3 ? d.waitingHostResults : d.waitingHostNext}</p>
               )}
             </div>
             {chatPreviewBar}
@@ -899,25 +918,25 @@ export default function SushiGoApp() {
             <Confetti />
             <div className="relative max-w-md lg:max-w-2xl mx-auto text-center">
               <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.finalResults}</p>
-              <div className="flex justify-center mt-2"><IcoCrown size={36} /></div>
-              <div className="flex justify-center mt-1"><span className="rounded-full ring-4 ring-[#F5B02E]"><PlayerAvatar avatarId={pub.players.find(x => (pub.winners ?? []).includes(x.id))?.avatar} size={56} fallback={<CatAvatar seed={pub.winners?.[0] ?? 'w'} size={56} />} /></span></div>
-              <h2 className="disp font-extrabold text-3xl mt-1 text-[#FFF3CF]">
+              <div className="flex justify-center mt-1"><IcoCrown size={28} /></div>
+              <div className="flex justify-center mt-1"><span className="rounded-full ring-4 ring-[#F5B02E]"><PlayerAvatar avatarId={pub.players.find(x => (pub.winners ?? []).includes(x.id))?.avatar} size={40} fallback={<CatAvatar seed={pub.winners?.[0] ?? 'w'} size={40} />} /></span></div>
+              <h2 className="disp font-extrabold text-2xl lg:text-3xl mt-0.5 text-[#FFF3CF]">
                 {(pub.winners ?? []).map(playerName).join(' · ')} {d.winner}
               </h2>
-              <p className="text-[#D8CDB4] font-bold mt-0.5">{(pub.winners ?? []).length > 1 ? d.sharedWin : d.winnerSub}</p>
+              <p className="text-[#D8CDB4] font-bold text-sm lg:text-base mt-0.5">{(pub.winners ?? []).length > 1 ? d.sharedWin : d.winnerSub}</p>
               {(pub.winners ?? []).length > 1 && (
-                <p className="inline-block mt-2 rounded-full border-2 border-[#7A3A2C] bg-[#432019] px-3 py-1 font-bold text-sm text-[#FFF3CF]">{d.tieBreak}</p>
+                <p className="inline-block mt-1.5 rounded-full border-2 border-[#7A3A2C] bg-[#432019] px-3 py-1 font-bold text-sm text-[#FFF3CF]">{d.tieBreak}</p>
               )}
               <div className="lg:grid lg:grid-cols-[1fr_300px] lg:gap-4 lg:text-left">
-                <div className="mt-2 space-y-1.5 text-left">
+                <div className="mt-1.5 space-y-1 text-left">
                   {rankings.map((p, i) => {
                     const pud = pub.puddingScores[p.id] ?? 0;
                     const pudMax = Math.max(0, ...pub.players.map(x => pub.puddingScores[x.id] ?? 0));
                     const pudNote = pud > 0 ? d.pudMost : pud < 0 ? d.pudLeast : (pudMax > 0 && p.puddingCount > 0 ? d.pudMid : '');
                     return (
-                      <div key={p.id} className={`flex items-center gap-3 rounded-2xl px-3 py-1.5 border-2 ${i === 0 ? 'bg-[#432019] border-[#F5B02E]' : 'bg-[#432019] border-[#7A3A2C]'} text-[#FFF3CF]`}>
-                        <span className="disp font-extrabold text-xl w-6 text-center flex-none text-[#F5B02E]">{i + 1}</span>
-                        <PlayerAvatar avatarId={p.avatar} size={36} fallback={<CatAvatar seed={p.id} size={36} />} />
+                      <div key={p.id} className={`flex items-center gap-2 rounded-2xl px-2.5 py-1 border-2 ${i === 0 ? 'bg-[#432019] border-[#F5B02E]' : 'bg-[#432019] border-[#7A3A2C]'} text-[#FFF3CF]`}>
+                        <span className="disp font-extrabold text-lg w-5 text-center flex-none text-[#F5B02E]">{i + 1}</span>
+                        <PlayerAvatar avatarId={p.avatar} size={28} fallback={<CatAvatar seed={p.id} size={28} />} />
                         <span className="flex-1 min-w-0">
                           <span className="block font-extrabold truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
                           <span className="block font-bold text-sm text-[#D8CDB4]">
@@ -929,20 +948,20 @@ export default function SushiGoApp() {
                     );
                   })}
                 </div>
-                <div className={`${PANEL_CLS} !rounded-[28px] p-3 mt-2 text-left text-[#FFF3CF]`}>
-                  <div className="disp font-extrabold text-lg">{d.standings}</div>
-                  <div className="mt-1.5 space-y-1">
+                <div className={`${PANEL_CLS} !rounded-[28px] p-2.5 lg:p-3 mt-1.5 text-left text-[#FFF3CF]`}>
+                  <div className="disp font-extrabold text-base lg:text-lg">{d.standings}</div>
+                  <div className="mt-1 grid grid-cols-2 lg:grid-cols-1 gap-x-3 gap-y-0.5">
                     {[...pub.players].sort((a, b) => b.wins - a.wins).map(p => (
-                      <div key={p.id} className="flex items-center gap-2 font-bold">
+                      <div key={p.id} className="flex items-center gap-2 font-bold text-sm">
                         <span className="flex-1 truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
                         <span>🏆 {p.wins}</span>
                       </div>
                     ))}
                   </div>
-                  <div className="mt-2 bg-[#2B1512] border-2 border-[#7A3A2C] rounded-2xl px-3 py-1.5 font-bold text-sm text-[#FFF3CF]">
+                  <div className="mt-1.5 bg-[#2B1512] border-2 border-[#7A3A2C] rounded-2xl px-2.5 py-1 font-bold text-sm text-[#FFF3CF]">
                     📊 {d.recordTitle}: {d.recordLine(myRecord.w, myRecord.l)}
                   </div>
-                  <div className="flex gap-2 mt-3">
+                  <div className="flex gap-2 mt-2">
                     <button className={`${BTN} btn-amber flex-1 !py-2.5`} onClick={doShare}>📋 {shareCopied ? d.copied : d.shareResults}</button>
                   </div>
                   {joined.isHost ? (
@@ -951,10 +970,23 @@ export default function SushiGoApp() {
                       <button className={`${BTN} bg-[#2B1512] border-2 border-[#7A3A2C] text-[#FFF3CF] flex-1 !py-2.5`} onClick={() => getNet().playAgain()}>{d.backLobby}</button>
                     </div>
                   ) : (
-                    <p className="text-center font-bold text-[#D8CDB4] mt-4">{d.waiting}</p>
+                    <p className="text-center font-bold text-[#D8CDB4] mt-2">{d.waiting}</p>
                   )}
                 </div>
               </div>
+              {/* Chat entry point on results (L7): the table keeps talking
+               *  after the game — opens the same chat sheet as elsewhere.
+               *  Always rendered, even with no messages yet (the preview
+               *  bar only exists once someone has chatted). */}
+              <button data-testid="results-chat-btn" className="w-full text-left bg-[#432019] border-2 border-[#7A3A2C] rounded-2xl px-3 py-2.5 mt-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
+                <span className="font-bold text-sm text-[#D8CDB4] shrink-0">💬 {lastChat ? lastChat.fromName : d.chatTitle}</span>
+                {lastChat ? (
+                  <span className="font-bold text-sm truncate flex-1 text-[#FFF3CF]">{chatPreview(d, lastChat.text, SUSHI_REACTIONS)}</span>
+                ) : (
+                  <span className="font-bold text-sm truncate flex-1 text-[#FFF3CF]">{d.chatPh}</span>
+                )}
+                {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
+              </button>
             </div>
           </div>
         )}

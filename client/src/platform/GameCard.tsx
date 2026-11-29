@@ -19,13 +19,13 @@ export function KindGlyph({ kind, size = 14 }: { kind: string; size?: number }) 
   if (kind === 'peek') return (<svg {...common}><path d="M8 50 Q50 8 92 50 Q50 92 8 50 Z" fill="none" stroke={ink} strokeWidth={sw + 1} strokeLinejoin="round" /><circle cx="50" cy="50" r="18" fill={ink} /><circle cx="50" cy="50" r="7" fill="#0891B2" /></svg>);
   if (kind === 'attack') return (<svg {...common}><path d="M56 6 L18 56 H42 L38 94 L78 40 H52 Z" fill={ink} strokeLinejoin="round" /></svg>);
   if (kind === 'favor') return (<svg {...common}><rect x="18" y="38" width="64" height="48" rx="6" fill="none" stroke={ink} strokeWidth={sw + 1} /><path d="M18 52 H82 M50 38 V86" stroke={ink} strokeWidth={sw + 1} /><path d="M50 38 Q30 12 20 26 Q16 40 50 38 Q70 12 80 26 Q84 40 50 38" fill="none" stroke={ink} strokeWidth={sw} strokeLinecap="round" /></svg>);
-  if (kind === 'exploding') return (<svg {...common}><circle cx="48" cy="58" r="32" fill={ink} /><path d="M66 34 Q78 18 88 14" fill="none" stroke={ink} strokeWidth={sw} strokeLinecap="round" /><circle cx="89" cy="13" r="6" fill="#FFB020" stroke={ink} strokeWidth="3" /><path d="M36 52 l10 10 M46 52 l-10 10" stroke="#2B2016" strokeWidth="4" strokeLinecap="round" /><path d="M38 74 q10 6 20 0" stroke="#2B2016" strokeWidth="4" fill="none" strokeLinecap="round" /></svg>);
+  if (kind === 'exploding') return (<svg {...common}><circle cx="48" cy="58" r="32" fill={ink} /><path d="M66 34 Q78 18 88 14" fill="none" stroke={ink} strokeWidth={sw} strokeLinecap="round" /><circle cx="89" cy="13" r="6" fill="#F5B02E" stroke={ink} strokeWidth="3" /><path d="M36 52 l10 10 M46 52 l-10 10" stroke="#2B2016" strokeWidth="4" strokeLinecap="round" /><path d="M38 74 q10 6 20 0" stroke="#2B2016" strokeWidth="4" fill="none" strokeLinecap="round" /></svg>);
   return (<svg {...common}><path d="M24 42 L16 12 L46 24 Z" fill={ink} stroke="#2B2016" strokeWidth="3" strokeLinejoin="round" /><path d="M76 42 L84 12 L54 24 Z" fill={ink} stroke="#2B2016" strokeWidth="3" strokeLinejoin="round" /><circle cx="50" cy="56" r="33" fill={ink} stroke="#2B2016" strokeWidth="3" /><circle cx="38" cy="52" r="4.5" fill="#2B2016" /><circle cx="62" cy="52" r="4.5" fill="#2B2016" /><path d="M45 66 h10 l-5 6 Z" fill="#F2728C" stroke="#2B2016" strokeWidth="1.6" strokeLinejoin="round" /></svg>);
 }
 
 export const MEO_CARD_COLORS: Record<string, string> = {
-  defuse: '#0E9F6E', nope: '#7C4DBD', skip: '#2E7CD6', shuffle: '#0E7490',
-  peek: '#6D28D9', attack: '#E4572E', favor: '#DB2777', cat: '#8A7B63', exploding: '#2B2016',
+  defuse: 'linear-gradient(165deg,#10B981,#065F46)', nope: 'linear-gradient(165deg,#8B5CF6,#4C1D95)', skip: 'linear-gradient(165deg,#3B82F6,#1E3A8A)', shuffle: 'linear-gradient(165deg,#6B7280,#374151)',
+  peek: 'linear-gradient(165deg,#22B8D8,#0E5A76)', attack: 'linear-gradient(165deg,#FB923C,#B83C0B)', favor: 'linear-gradient(165deg,#F472B6,#9D174D)', cat: 'linear-gradient(165deg,#E69A3B,#8A4B0F)', exploding: 'linear-gradient(165deg,#4B5563,#0B0F19)',
 };
 
 /** Curved fan hand (Claude design v47, shared by Mèo Nổ + Uno): cards
@@ -99,13 +99,23 @@ export function MeoCard({ kind, name, ability, size = 'md', tint }: {
   );
 }
 
-/** A secret role card (Chuột Phô Mai / Ma Sói reveal), same card language. */
+/** A secret role card (Chuột Phô Mai / Ma Sói reveal), same card language.
+ *  Design gradients (Ma Sói "Các lá vai" board, 165deg) + the design's
+ *  white gloss sheen (115deg, .34) over the whole card. Roles without a
+ *  design gradient fall back to the passed flat color + gloss. */
+const ROLE_GRADIENTS: Record<string, string> = {
+  wolf: 'linear-gradient(165deg,#B91C1C,#3B0A0A)',
+  villager: 'linear-gradient(165deg,#22A55A,#14532D)',
+  seer: 'linear-gradient(165deg,#8B5CF6,#312E81)',
+  hunter: 'linear-gradient(165deg,#84CC16,#3F6212)',
+};
 export function RoleCard({ color, title, sub, artKey, ability, size = 'md' }: {
   color: string; title: string; sub: string; artKey: string; ability: string; size?: 'md' | 'lg';
 }) {
   const w = size === 'lg' ? 'w-[240px]' : 'w-[200px]';
+  const bg = ROLE_GRADIENTS[artKey] ?? color;
   return (
-    <span className={`relative inline-flex flex-none flex-col overflow-hidden rounded-2xl border-4 border-white ${w}`} style={{ background: color, boxShadow: CARD_SHADOW }}>
+    <span className={`relative inline-flex flex-none flex-col overflow-hidden rounded-2xl border-4 border-white ${w}`} style={{ background: bg, boxShadow: CARD_SHADOW }}>
       <span className="flex items-center gap-2 px-3 pt-2.5 pb-1.5">
         <span className="flex-none w-8 h-8 rounded-full bg-white/25 border-2 border-white/70 flex items-center justify-center text-white text-lg">◉</span>
         <span className="min-w-0">
@@ -118,6 +128,7 @@ export function RoleCard({ color, title, sub, artKey, ability, size = 'md' }: {
       </span>
       <span className="block mx-2.5 mt-2 mb-1 rounded-xl bg-[#FFFBef] text-[#2B2016] font-bold text-center text-[13px] leading-snug px-2.5 py-2">{ability}</span>
       <span className="block text-right pr-3 pb-1.5 text-[11px] font-extrabold text-white/75 uppercase tracking-wide" style={{ transform: 'rotate(180deg)', transformOrigin: 'center' }}>{title}</span>
+      <span className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(115deg, rgba(255,255,255,.34), rgba(255,255,255,0) 55%)' }} />
     </span>
   );
 }
@@ -148,12 +159,12 @@ export function NoticeBanner({ text, ackLabel, onAck, tone = 'amber' }: {
   text: string; ackLabel: string; onAck: () => void; tone?: 'amber' | 'red';
 }) {
   const box = tone === 'red'
-    ? 'bg-[#2B1214] border-[#D63A2F] text-[#FCA5A5]'
-    : 'bg-[#FFF3CF] border-[#FFB020] text-[#2B2016]';
+    ? 'bg-[#2B1214] border-[#C23B32] text-[#FCA5A5]'
+    : 'bg-[#FFF3CF] border-[#F5B02E] text-[#2B2016]';
   return (
     <div className={`mt-2 border-2 rounded-2xl px-3 py-2 flex items-center gap-2 ${box}`} role="alert">
       <span className="font-bold text-sm flex-1 leading-snug">⚡ {text}</span>
-      <button className="disp flex-none px-3 py-2 min-h-[44px] rounded-xl font-extrabold bg-[#FFB020] text-[#2B2016] border-2 border-[#2B2016] push text-sm" onClick={onAck}>{ackLabel}</button>
+      <button className="disp flex-none px-3 py-2 min-h-[44px] rounded-xl font-extrabold bg-[#F5B02E] text-[#2B2016] border-2 border-[#2B2016] push text-sm" onClick={onAck}>{ackLabel}</button>
     </div>
   );
 }

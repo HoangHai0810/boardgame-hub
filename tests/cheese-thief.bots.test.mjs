@@ -202,6 +202,28 @@ t('bot fallmouse votes someone else (it cannot vote itself anyway)', () => {
   assert.ok(v && v !== 'p5');
 });
 
+/* ---------- M6 (v57): Fall Mouse must NOT score a village win ---------- */
+
+t('M6: thief caught — only plain Sleepyheads score, Fall Mouse gets nothing', () => {
+  const s = mkFixed(['thief', 'sleepyhead', 'sleepyhead', 'sleepyhead', 'sleepyhead', 'fallmouse'], [1, 2, 3, 4, 5, 6]);
+  s.phase = 'voting';
+  // Everyone votes the thief (p0) except the thief, who votes p1.
+  for (const p of s.players) assert.equal(castVote(s, p, p.id === 'p0' ? 'p1' : 'p0'), true);
+  const tally = resolveVotes(s);
+  assert.equal(tally.caught, true);
+  assert.equal(s.winner, 'sleepyheads');
+  assert.deepEqual(s.players.map(p => p.wins), [0, 1, 1, 1, 1, 0], 'fallmouse p5 must not share the village win');
+});
+
+t('M6: fallmouse top-voted still wins ALONE (unchanged)', () => {
+  const s = mkFixed(['thief', 'sleepyhead', 'sleepyhead', 'sleepyhead', 'sleepyhead', 'fallmouse'], [1, 2, 3, 4, 5, 6]);
+  s.phase = 'voting';
+  for (const p of s.players) assert.equal(castVote(s, p, p.id === 'p5' ? 'p0' : 'p5'), true);
+  resolveVotes(s);
+  assert.equal(s.winner, 'fallmouse');
+  assert.deepEqual(s.players.map(p => p.wins), [0, 0, 0, 0, 0, 1]);
+});
+
 /* ---------- full-round simulation: night + day + vote, driven by bot brains ---------- */
 
 /** Drive one whole round through the validated logic only (no wall clock):
@@ -344,6 +366,26 @@ try {
   n++;
 } catch (e) {
   console.log('FAIL engine: 1 human + 3 bots start, bots ready, night begins, bots get no private state', e.message);
+  process.exitCode = 1;
+  n++;
+}
+
+/* ---------- L9 (v57): rapid chat is queued, never silently dropped ---------- */
+try {
+  const eng2 = new HostEngine('CHAT', { sendPub: () => {}, sendPriv: () => {} });
+  const host2 = eng2.addPlayer('h1', 'Human', true);
+  assert.equal(eng2.state.phase, 'lobby');
+  eng2.handle(host2, { action: 'chat', text: 'one' });
+  eng2.handle(host2, { action: 'chat', text: 'two' });
+  eng2.handle(host2, { action: 'chat', text: 'three' });
+  assert.equal(eng2.state.chat.length, 1, 'first message must land immediately');
+  await sleep(1000); // queued messages flush one per 400ms
+  assert.deepEqual(eng2.state.chat.map(m => m.text), ['one', 'two', 'three'], 'rapid messages must arrive in order, none dropped');
+  eng2.dispose();
+  console.log('PASS engine L9: 3 chats <400ms apart all delivered in order');
+  n++;
+} catch (e) {
+  console.log('FAIL engine L9: 3 chats <400ms apart all delivered in order', e.message);
   process.exitCode = 1;
   n++;
 }

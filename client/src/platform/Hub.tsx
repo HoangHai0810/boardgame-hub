@@ -27,7 +27,7 @@ function UnoIcon({ size = 44 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
       <rect x="14" y="22" width="52" height="68" rx="10" fill="none" stroke="#B9BCE0" strokeWidth="6" transform="rotate(-8 40 56)" />
-      <rect x="36" y="14" width="52" height="68" rx="10" fill="#FFB020" stroke="#2B2016" strokeWidth="3" transform="rotate(8 62 48)" />
+      <rect x="36" y="14" width="52" height="68" rx="10" fill="#F5B02E" stroke="#2B2016" strokeWidth="3" transform="rotate(8 62 48)" />
       <text x="62" y="62" textAnchor="middle" fontSize="30" fontWeight="800" fill="#2B2016" transform="rotate(8 62 48)">7</text>
     </svg>
   );
@@ -58,7 +58,7 @@ function CoupIcon({ size = 44 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
       <path d="M16 66 L24 30 L38 50 L50 24 L62 50 L76 30 L84 66 Z" fill="#C99327" stroke="#2B2016" strokeWidth="3" strokeLinejoin="round" />
       <rect x="16" y="66" width="68" height="12" rx="4" fill="#C99327" stroke="#2B2016" strokeWidth="3" />
-      <circle cx="50" cy="72" r="4" fill="#D63A2F" stroke="#2B2016" strokeWidth="2" />
+      <circle cx="50" cy="72" r="4" fill="#C23B32" stroke="#2B2016" strokeWidth="2" />
     </svg>
   );
 }
@@ -84,8 +84,8 @@ function UnoBanner() {
   );
   return (
     <span className="inline-flex items-center">
-      {card('#D63A2F', '7', 'rotate-[-10deg]', '')}
-      {card('#FFB020', '+2', 'rotate-[10deg] translate-y-1', '-ml-2')}
+      {card('#C23B32', '7', 'rotate-[-10deg]', '')}
+      {card('#F5B02E', '+2', 'rotate-[10deg] translate-y-1', '-ml-2')}
     </span>
   );
 }
@@ -99,7 +99,7 @@ export default function Hub() {
   const live = [
     {
       id: 'cheese-thief', name: d.cheeseName, tag: d.cheeseTag, tagWide: d.cheeseTagWide,
-      color: '#FFB020', min: 4, max: 8, minsMobile: 10, minsWide: 10,
+      color: '#F5B02E', min: 4, max: 8, minsMobile: 10, minsWide: 10,
       hubArt: HUB_ART.cheese,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><MouseAvatar seed="hub-thief" size={48} state="thief" /></span>,
       bannerIcon: <CheeseWedge size={72} />,
@@ -107,7 +107,7 @@ export default function Hub() {
     },
     {
       id: 'ma-soi', name: d.wolfName, tag: d.wolfTag, tagWide: d.wolfTagWide,
-      color: '#D63A2F', min: 6, max: 12, minsMobile: 20, minsWide: 20,
+      color: '#C23B32', min: 6, max: 12, minsMobile: 20, minsWide: 20,
       hubArt: HUB_ART.wolf,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#E8E8E8] border-2 border-[#2B2016] flex-none"><WolfAvatar seed="hub-wolf" size={48} state="wolf" /></span>,
       bannerIcon: <WolfAvatar seed="hub-wolf" size={72} state="wolf" />,
@@ -117,7 +117,7 @@ export default function Hub() {
       id: 'uno', name: d.unoName, tag: d.unoTag, tagWide: d.unoTag,
       color: '#2E7CD6', min: 2, max: 10, minsMobile: 15, minsWide: 15,
       hubArt: HUB_ART.uno,
-      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#14142B] border-2 border-[#2B2016] flex-none"><UnoIcon size={44} /></span>,
+      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#15122B] border-2 border-[#2B2016] flex-none"><UnoIcon size={44} /></span>,
       bannerIcon: <UnoBanner />,
       bannerArt: undefined,
     },
@@ -133,7 +133,7 @@ export default function Hub() {
       id: 'gian-diep', name: d.spyName, tag: d.spyTag, tagWide: d.spyTagWide,
       color: '#7C4DBD', min: 3, max: 8, minsMobile: 60, minsWide: 60,
       hubArt: HUB_ART.spy,
-      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#14142B] border-2 border-[#2B2016] flex-none"><SpyIcon size={44} /></span>,
+      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#15122B] border-2 border-[#2B2016] flex-none"><SpyIcon size={44} /></span>,
       bannerIcon: <SpyIcon size={72} />,
       bannerArt: undefined,
     },
@@ -164,7 +164,7 @@ export default function Hub() {
   ];
   const soon: { name: string; tag: string; min: number; max: number; mins: number; icon: React.ReactNode }[] = [];
   return (
-    <div className="min-h-dvh bg-[#14142B] p-3 sm:p-4">
+    <div className="min-h-dvh bg-[#15122B] p-3 sm:p-4">
       <div className="max-w-3xl lg:max-w-6xl mx-auto">
         <div className="flex items-center gap-2.5 pt-1">
           <span className="lg:hidden"><CheeseWedge size={34} /></span>
@@ -175,13 +175,13 @@ export default function Hub() {
             <span className="font-extrabold text-sm text-[#FFF3CF] max-w-[150px] truncate">{myName || d.pickAvatar}</span>
           </button>
           <span className="inline-flex rounded-full overflow-hidden border-2 border-[#3D3D63] text-sm font-black">
-            <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#FFB020] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => setL('vi')}>VI</button>
-            <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#FFB020] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => setL('en')}>EN</button>
+            <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => setL('vi')}>VI</button>
+            <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => setL('en')}>EN</button>
           </span>
         </div>
 
         <div className="mt-2 lg:mt-6">
-          <p className="disp text-[#FFB020] font-extrabold tracking-[0.22em] text-[11px] sm:text-sm">{d.hubKicker}</p>
+          <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px] sm:text-sm">{d.hubKicker}</p>
           <h1 className="disp text-[#FFF3CF] font-extrabold text-[32px] sm:text-5xl lg:text-6xl leading-[1.05] mt-1">{d.hubTitle}</h1>
           <p className="text-[#B9BCE0] font-bold mt-2 max-w-xl leading-snug text-sm sm:text-base">
             <span className="lg:hidden">{d.hubSub}</span>
@@ -215,7 +215,7 @@ export default function Hub() {
                   <span className={CHIP_OUTLINE}>{d.minutes(g.minsMobile)}</span>
                   <span className={CHIP_OUTLINE}>🎧 {d.hasVoice}</span>
                 </div>
-                <span className="disp lg:hidden block text-center px-3 py-2 rounded-2xl font-extrabold hard push bg-[#FFB020] text-[#2B2016] text-base mt-2.5">▶ {d.playNow}</span>
+                <span className="disp lg:hidden block text-center px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-base mt-2.5">▶ {d.playNow}</span>
                 <p className="hidden lg:block mt-auto pt-4 font-bold text-[#2B2016]">{d.players(g.min, g.max)} · {d.minutesPlain(g.minsWide)}</p>
               </div>
             </a>
@@ -225,7 +225,7 @@ export default function Hub() {
             <div key={c.name} className="bg-[#1D1D38] border-2 border-[#3D3D63] rounded-[28px] p-3 sm:p-5 flex flex-col opacity-95 anim-enter" style={{ animationDelay: `${(live.length + ci) * 70}ms` }}>
               <div className="flex items-start justify-between gap-2">
                 {c.icon}
-                <span className="lg:hidden inline-block border-2 border-[#FFB020] text-[#FFB020] text-[10px] font-black rounded-full px-2 py-px whitespace-nowrap">{d.comingSoon}</span>
+                <span className="lg:hidden inline-block border-2 border-[#F5B02E] text-[#F5B02E] text-[10px] font-black rounded-full px-2 py-px whitespace-nowrap">{d.comingSoon}</span>
                 <span className="hidden lg:inline-block bg-[#2B2B4A] text-[#B9BCE0] text-[11px] font-black rounded-full px-2.5 py-1 whitespace-nowrap">{d.comingSoon}</span>
               </div>
               <div className="disp text-lg lg:text-2xl font-extrabold text-[#FFF3CF] leading-tight mt-2">{c.name}</div>

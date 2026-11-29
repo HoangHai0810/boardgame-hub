@@ -45,9 +45,10 @@ export function botPair(s: GameState, bot: Player): { cardId: string; cardId2: s
   return null;
 }
 
-/** A bot's Favor target: a random living opponent (never itself). */
+/** A bot's Favor target: a random living opponent who still holds cards
+ *  (L14 — Favoring a 0-card player would eat the card for nothing). */
 export function botFavorTarget(s: GameState, bot: Player, rng: () => number = Math.random): string | null {
-  const opts = s.players.filter(p => p.id !== bot.id && p.alive);
+  const opts = s.players.filter(p => p.id !== bot.id && p.alive && p.hand.length > 0);
   return pick(opts, rng)?.id ?? null;
 }
 

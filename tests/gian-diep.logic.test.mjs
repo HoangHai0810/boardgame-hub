@@ -110,6 +110,80 @@ t('roundResult reveals each local role (spy has none)', () => {
   }
 });
 
+t('dealRound clears the feed so no stale ask carries into the next round (M4)', () => {
+  const s = mk(4);
+  askTarget(s, s.players[0], 'p2', 'Chỗ này đông người không?');
+  assert.equal(s.feed.some(e => e.kind === 'ask'), true);
+  const spy = s.players.find(p => p.id === s.spyId);
+  spyGuess(s, spy, (s.locationIdx + 1) % LOCATIONS.length);
+  assert.equal(s.phase, 'roundEnd');
+  nextRound(s, rng);
+  assert.equal(s.phase, 'roleReveal');
+  assert.equal(s.feed.some(e => e.kind === 'ask'), false);
+  assert.equal(s.feed.length, 1); // only the new round's 'start' event
+  assert.equal(s.feed[0].kind, 'start');
+});
+
+t('dealRound arms the reveal deadline once; startQuestioning clears it (M7)', () => {
+  const s = createGame('ABCDE');
+  for (let i = 0; i < 4; i++) s.players.push(mkPlayer('p' + i));
+  const before = Date.now();
+  dealRound(s, rng);
+  assert.ok(s.revealEndsAt !== null && s.revealEndsAt >= before + 29000 && s.revealEndsAt <= Date.now() + 30000);
+  startQuestioning(s);
+  assert.equal(s.revealEndsAt, null);
+  assert.equal(s.phase, 'questioning');
+});
+
+t('autoAsk reassigns the ask when the current asker is disconnected (H1)', () => {
+  const s = mk(4);
+  // Simulate a host migration restoring a state whose asker is dead.
+  s.players[0].connected = false;
+  assert.equal(s.currentAskerId, 'p0');
+  autoAsk(s, () => 0.5);
+  assert.notEqual(s.currentAskerId, 'p0');
+  assert.ok(s.players.find(p => p.id === s.currentAskerId)?.connected);
+  assert.ok(s.askEndsAt !== null && s.askEndsAt > Date.now());
+  // A missing asker (not in the roster at all) is reassigned too.
+  const s2 = mk(4);
+  s2.currentAskerId = 'ghost';
+  autoAsk(s2, () => 0.5);
+  assert.ok(s2.players.some(p => p.id === s2.currentAskerId));
+});
+
+t('endRound pays nothing to disconnected players (M8)', () => {
+  const s = mk(4);
+  const spy = s.players.find(p => p.id === s.spyId);
+  const local = s.players.find(p => p.id !== spy.id);
+  local.connected = false;
+  assert.equal(spyGuess(s, spy, (s.locationIdx + 1) % LOCATIONS.length), true);
+  assert.equal(s.roundResult?.reason, 'spy-guess-wrong');
+  assert.equal(s.roundResult?.points[local.id] ?? 0, 0);
+  assert.equal(local.score, 0);
+  assert.equal(local.roundWins, 0);
+  for (const p of s.players) if (p.id !== spy.id && p.connected) assert.equal(s.roundResult?.points[p.id], 1);
+
+  const s2 = mk(4);
+  const spy2 = s2.spyId;
+  s2.players.find(p => p.id === spy2).connected = false;
+  startFinalPhase(s2);
+  for (let i = 0; i < 4; i++) finalPick(s2, s2.players[i], null);
+  assert.equal(s2.roundResult?.reason, 'timeout-spy-wins');
+  assert.equal(s2.roundResult?.points[spy2] ?? 0, 0);
+  assert.equal(s2.players.find(p => p.id === spy2).roundWins, 0);
+});
+
+t('public accusation carries the no count (M3)', () => {
+  const s = mk(4);
+  accuse(s, s.players[0], 'p1');
+  voteAccuse(s, s.players[0], true);
+  voteAccuse(s, s.players[2], false);
+  const pub = publicState(s);
+  assert.equal(pub.accusation.yes, 1);
+  assert.equal(pub.accusation.no, 1);
+  assert.deepEqual(pub.accusation.voted.sort(), ['p0', 'p2']);
+});
+
 t('autoAsk picks a random other player (never self)', () => {
   const s = mk(4);
   autoAsk(s, () => 0.99);

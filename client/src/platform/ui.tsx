@@ -34,20 +34,20 @@ export function TopBar({ d, lang, muted, onToggleMuted, onHelp, onToggleLang, vo
         {voice && (voice.speaker === 'off'
           ? <button title={d.voiceListen} className={chipCls} onClick={voice.onSpeaker}><IcoHeadphones /></button>
           : voice.speaker === 'busy'
-            ? <button title={d.voiceListen} className={`${chipCls} !bg-[#FFB020] !text-[#2B2016] anim-pulse-soft`} onClick={voice.onSpeaker}><IcoHeadphones /></button>
+            ? <button title={d.voiceListen} className={`${chipCls} !bg-[#F5B02E] !text-[#2B2016] anim-pulse-soft`} onClick={voice.onSpeaker}><IcoHeadphones /></button>
             : <>
-              <button title={d.voiceLeave} className={`${chipCls} !bg-[#0E9F6E] !text-white`} onClick={voice.onSpeaker}><IcoHeadphones /></button>
+              <button title={d.voiceLeave} className={`${chipCls} !bg-[#0E7C6B] !text-white`} onClick={voice.onSpeaker}><IcoHeadphones /></button>
               {voice.mic === 'off'
                 ? <button title={d.voiceMicOn} className={chipCls} onClick={voice.onMic}><IcoMic /></button>
                 : voice.mic === 'busy'
-                  ? <button title={d.voiceMicOn} className={`${chipCls} !bg-[#FFB020] !text-[#2B2016] anim-pulse-soft`} onClick={voice.onMic}><IcoMic /></button>
-                  : <button title={voice.muted ? d.voiceUnmute : d.voiceMute} className={`${chipCls} relative ${voice.muted ? '!bg-[#D63A2F] !text-white' : '!bg-[#0E9F6E] !text-white'}`} onClick={voice.onMic}><IcoMic />{voice.muted && <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-white text-[#D63A2F] text-[11px] leading-none font-extrabold flex items-center justify-center border-2 border-[#D63A2F]">✕</span>}</button>}
+                  ? <button title={d.voiceMicOn} className={`${chipCls} !bg-[#F5B02E] !text-[#2B2016] anim-pulse-soft`} onClick={voice.onMic}><IcoMic /></button>
+                  : <button title={voice.muted ? d.voiceUnmute : d.voiceMute} className={`${chipCls} relative ${voice.muted ? '!bg-[#C23B32] !text-white' : '!bg-[#0E7C6B] !text-white'}`} onClick={voice.onMic}><IcoMic />{voice.muted && <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-white text-[#C23B32] text-[11px] leading-none font-extrabold flex items-center justify-center border-2 border-[#C23B32]">✕</span>}</button>}
             </>)}
         <button aria-label="sound" className={chipCls} onClick={onToggleMuted}><IcoSpeaker muted={muted} /></button>
         <button title={d.help} className={`${chipCls} disp font-extrabold`} onClick={onHelp}>?</button>
         <div className={`hidden min-[420px]:flex rounded-xl overflow-hidden ${tone === 'navy' ? 'border-2 border-[#3D3D63]' : 'hard-xs !shadow-none border-2'}`} role="group" aria-label="language">
-          <button className={`disp px-3 py-2.5 min-h-[44px] font-extrabold text-sm leading-none ${lang === 'vi' ? 'bg-[#FFB020] text-[#2B2016]' : tone === 'navy' ? 'bg-[#23233F] text-[#B9BCE0]' : 'bg-[#FFFBef] text-[#8A7B63]'}`} onClick={() => lang !== 'vi' && onToggleLang()}>VI</button>
-          <button className={`disp px-3 py-2.5 min-h-[44px] font-extrabold text-sm leading-none ${lang === 'en' ? 'bg-[#FFB020] text-[#2B2016]' : tone === 'navy' ? 'bg-[#23233F] text-[#B9BCE0]' : 'bg-[#FFFBef] text-[#8A7B63]'}`} onClick={() => lang !== 'en' && onToggleLang()}>EN</button>
+          <button className={`disp px-3 py-2.5 min-h-[44px] font-extrabold text-sm leading-none ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : tone === 'navy' ? 'bg-[#23233F] text-[#B9BCE0]' : 'bg-[#FFFBef] text-[#8A7B63]'}`} onClick={() => lang !== 'vi' && onToggleLang()}>VI</button>
+          <button className={`disp px-3 py-2.5 min-h-[44px] font-extrabold text-sm leading-none ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : tone === 'navy' ? 'bg-[#23233F] text-[#B9BCE0]' : 'bg-[#FFFBef] text-[#8A7B63]'}`} onClick={() => lang !== 'en' && onToggleLang()}>EN</button>
         </div>
         <button title={lang === 'vi' ? 'English' : 'Tiếng Việt'} className={`${chipCls} min-[420px]:hidden disp font-extrabold text-sm`} onClick={onToggleLang}>{lang === 'vi' ? 'EN' : 'VI'}</button>
       </div>

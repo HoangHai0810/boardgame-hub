@@ -514,7 +514,12 @@ export function autoTurn(s: GameState, rng: () => number = Math.random): void {
   if (s.pendingAction) { autoResolvePending(s, rng); return; }
   const legal = legalPlays(s, me);
   if (!legal.length) { advanceTurn(s); return; }
-  const card = legal[Math.floor(rng() * legal.length)];
+  // The turn timer must never suicide the player: never auto-play the
+  // Princess (discarding it knocks you out). With a 2-card hand another
+  // legal card always remains; only a lone Princess falls back to it.
+  const safe = legal.filter(c => c.kind !== 'princess');
+  const pool = safe.length ? safe : legal;
+  const card = pool[Math.floor(rng() * pool.length)];
   playCard(s, me, card.id, rng);
   if (s.pendingAction) autoResolvePending(s, rng);
 }
@@ -533,7 +538,15 @@ function autoResolvePending(s: GameState, rng: () => number = Math.random): void
   }
   const targets = validTargets(s, actor, pending.type);
   if (!targets.length) { s.pendingAction = null; endTurn(s, rng); return; }
-  const target = targets[Math.floor(rng() * targets.length)];
+  // Same timer-suicide guard for a Prince: never auto-target yourself
+  // while you hold the Princess (it would discard her and knock you
+  // out) when another target exists. A lone self-target is forced.
+  let pool = targets;
+  if (pending.type === 'prince' && actor.hand.some(c => c.kind === 'princess')) {
+    const others = targets.filter(p => p.id !== actor.id);
+    if (others.length) pool = others;
+  }
+  const target = pool[Math.floor(rng() * pool.length)];
   const guess = pending.type === 'guard'
     ? GUESSABLE[Math.floor(rng() * GUESSABLE.length)]
     : undefined;
@@ -558,6 +571,9 @@ export function publicState(s: GameState) {
     roundResult: s.roundResult,
     tokensToWin: s.tokensToWin,
     sessionWinner: s.sessionWinner,
+    /** The actual first player next round (random tied winner, not
+     *  roundWinners[0]) — the UI must print this one. */
+    nextFirstPlayerId: s.nextFirstPlayerId,
     chat: s.chat,
     players: s.players.map(p => ({
       id: p.id, name: p.name, avatar: p.avatar ?? null, isHost: p.isHost, connected: p.connected, isBot: !!p.isBot,

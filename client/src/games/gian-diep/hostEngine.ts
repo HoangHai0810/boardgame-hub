@@ -14,7 +14,7 @@ import {
   spyGuess, startFinalPhase, finalPick, finalVote, resolveFinalVote,
   maybeResolveFinalVote, cancelFinalVote, advanceFinal, nextRound,
   publicState, privateState, connectedPlayers, addBot, removeBot,
-  MIN_PLAYERS, MAX_PLAYERS, REVEAL_MS,
+  MIN_PLAYERS, MAX_PLAYERS, REVEAL_MS, ASK_MS,
 } from '../../../../games/gian-diep/logic';
 import type { Config } from '../../../../games/gian-diep/logic';
 import {
@@ -209,7 +209,11 @@ export class HostEngine {
     this.clear();
     const s = this.state;
     if (s.phase === 'roleReveal') {
-      this.later(REVEAL_MS, () => {
+      // The fallback fires once per deal at the deadline dealRound
+      // armed (M7): re-arming with the remaining time, never a fresh
+      // 30s, so a late ready cannot push the fallback back.
+      const ms = Math.max(0, (s.revealEndsAt ?? Date.now() + REVEAL_MS) - Date.now());
+      this.later(ms, () => {
         if (this.state.phase !== 'roleReveal') return;
         startQuestioning(this.state);
         this.sync();
@@ -281,9 +285,42 @@ export class HostEngine {
   }
   /** Re-arm the phase timers of a RESTORED state (host migration): the
    *  deadlines live in the state itself, so the successor engine simply
-   *  re-schedules whatever the dead host had pending. */
+   *  re-schedules whatever the dead host had pending. The restore path
+   *  never calls disconnect() for the dead host (H1), so a restored
+   *  state can still name a dead player as asker / suspect / accuser:
+   *  clear those stalls here before arming, or the ask chain sits on
+   *  the dead player until the round clock runs out. */
   resumeTimers() {
-    if (this.state.phase === 'roleReveal' || this.state.phase === 'questioning') this.armTimers();
+    const s = this.state;
+    if (s.phase === 'roleReveal') {
+      s.revealReady = s.revealReady.filter(id => s.players.some(p => p.id === id && p.connected));
+      const pool = connectedPlayers(s);
+      if (s.revealReady.length >= Math.max(1, pool.length - 1)) startQuestioning(s);
+    } else if (s.phase === 'questioning') {
+      for (const p of [...s.players]) if (!p.connected) this.clearQuestioningStall(p.id);
+    }
+    if (s.phase === 'roleReveal' || s.phase === 'questioning') this.armTimers();
+  }
+  /** A player who drops mid-questioning must never hold the table: a
+   *  dead suspect drops the vote, a dead final-phase accuser is
+   *  skipped, a dead asker hands the question to someone connected. */
+  private clearQuestioningStall(playerId: string) {
+    const s = this.state;
+    if (s.phase !== 'questioning') return;
+    if (s.accusation?.suspectId === playerId) cancelAccusation(s);
+    else maybeResolveAccusation(s);
+    if (s.finalVote?.suspectId === playerId) cancelFinalVote(s);
+    else maybeResolveFinalVote(s);
+    if (s.phase === 'questioning' && s.finalPhase && s.finalOrder[s.finalIdx] === playerId && !s.finalVote) {
+      advanceFinal(s);
+    }
+    if (s.phase === 'questioning' && !s.finalPhase && !s.accusation && s.currentAskerId === playerId) {
+      const others = connectedPlayers(s);
+      if (others.length) {
+        s.currentAskerId = others[Math.floor(Math.random() * others.length)].id;
+        s.askEndsAt = Date.now() + ASK_MS;
+      }
+    }
   }
   /** Stop a superseded engine (its room migrated to a successor host). */
   dispose() { this.clear(); this.botTimers.forEach(clearTimeout); this.botTimers = []; this.botPending.clear(); }
@@ -386,7 +423,7 @@ export class HostEngine {
         break;
       }
       case 'playAgain':
-        if (player.isHost && s.phase === 'results') {
+        if (player.isHost && (s.phase === 'results' || s.phase === 'roundEnd')) {
           s.round = 1;
           s.players.forEach(p => { p.score = 0; p.roundWins = 0; });
           s.dealerId = null;
@@ -400,7 +437,7 @@ export class HostEngine {
   disconnect(playerId: string) {
     const s = this.state; const p = s.players.find(x => x.id === playerId); if (!p) return;
     p.connected = false;
-    if (s.phase === 'lobby' || s.phase === 'results') {
+    if (s.phase === 'lobby' || s.phase === 'roundEnd' || s.phase === 'results') {
       s.players = s.players.filter(x => x.id !== playerId);
       if (s.players.length && !s.players.some(x => x.isHost)) s.players[0].isHost = true;
     } else if (p.isHost) {
@@ -413,20 +450,7 @@ export class HostEngine {
       const pool = connectedPlayers(s);
       if (s.revealReady.length >= Math.max(1, pool.length - 1)) startQuestioning(s);
     } else if (s.phase === 'questioning') {
-      if (s.accusation?.suspectId === playerId) cancelAccusation(s);
-      else maybeResolveAccusation(s);
-      if (s.finalVote?.suspectId === playerId) cancelFinalVote(s);
-      else maybeResolveFinalVote(s);
-      if (s.phase === 'questioning' && s.finalPhase && s.finalOrder[s.finalIdx] === playerId && !s.finalVote) {
-        advanceFinal(s);
-      }
-      if (s.phase === 'questioning' && !s.finalPhase && !s.accusation && s.currentAskerId === playerId) {
-        const others = connectedPlayers(s);
-        if (others.length) {
-          s.currentAskerId = others[Math.floor(Math.random() * others.length)].id;
-          s.askEndsAt = Date.now() + 30000;
-        }
-      }
+      this.clearQuestioningStall(playerId);
     }
     this.sync();
   }

@@ -16,14 +16,14 @@ button, a { touch-action: manipulation; }
 .push { transition: transform .06s ease, box-shadow .06s ease; }
 .push:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .inp { background: #FFFBef; border: 2.5px solid var(--ink); border-radius: 16px; color: var(--ink); }
-.inp:focus { outline: 3px solid #FFB020; outline-offset: 1px; }
+.inp:focus { outline: 3px solid #F5B02E; outline-offset: 1px; }
 .inp::placeholder { color: #A89880; }
-.btn-amber { background: #FFB020; color: var(--ink); }
-.btn-amber:hover { background: #FFBA38; }
-.btn-dark { background: #33241A; color: #FFF3CF; }
-.btn-dark:hover { background: #42301F; }
-.btn-green { background: #0E9F6E; color: #fff; }
-.btn-green:hover { background: #0B8A5E; }
+.btn-amber { background: #F5B02E; color: var(--ink); }
+.btn-amber:hover { background: #F9C65C; }
+.btn-dark { background: #2B2016; color: #FFF3CF; }
+.btn-dark:hover { background: #453323; }
+.btn-green { background: #0E7C6B; color: #fff; }
+.btn-green:hover { background: #0A6B59; }
 .btn-blue { background: #2E7CD6; color: #fff; }
 .btn-blue:hover { background: #2570C4; }
 .card-cream { background: #FFFBef; border: 2.5px solid var(--ink); border-radius: 24px; box-shadow: 0 5px 0 var(--ink); }
@@ -36,8 +36,12 @@ button, a { touch-action: manipulation; }
 @keyframes floaty { 0%,100%{ transform: translateY(0) rotate(-3deg)} 50%{ transform: translateY(-14px) rotate(3deg)} }
 @keyframes twinkle { 0%,100%{ opacity:.25 } 50%{ opacity:.9 } }
 @keyframes fall { 0%{ transform: translateY(-6vh) rotate(0deg); opacity:1 } 100%{ transform: translateY(105vh) rotate(340deg); opacity:.7 } }
-@keyframes glowPulse { 0%,100%{ box-shadow: 0 0 0 0 rgba(251,191,36,.55)} 50%{ box-shadow: 0 0 26px 6px rgba(251,191,36,.55)} }
+@keyframes glowPulse { 0%,100%{ box-shadow: 0 0 0 0 rgba(245,176,46,.55)} 50%{ box-shadow: 0 0 26px 6px rgba(245,176,46,.55)} }
 @keyframes slideUp { 0%{ transform: translateY(14px); opacity:0 } 100%{ transform: translateY(0); opacity:1 } }
+/** Award pop: the +1 token/trophy on round-end + results visibly pops in
+ *  (scale + rise) instead of sitting as static text (Hải Anh 2026-11-29). */
+@keyframes awardPop { 0%{ transform: scale(.4) translateY(10px); opacity:0 } 55%{ transform: scale(1.28) translateY(-2px); opacity:1 } 100%{ transform: scale(1) translateY(0); opacity:1 } }
+.anim-award-pop { animation: awardPop .55s cubic-bezier(.2,1.4,.4,1) both; }
 @keyframes cardFall { 0%{ transform: translateY(-46px) rotate(-10deg); opacity:0 } 60%{ transform: translateY(4px) rotate(2deg); opacity:1 } 100%{ transform: translateY(0) rotate(0deg); opacity:1 } }
 @keyframes pileShake { 0%,100%{ transform: translateX(0) rotate(0deg)} 20%{ transform: translateX(-4px) rotate(-3deg)} 40%{ transform: translateX(4px) rotate(3deg)} 60%{ transform: translateX(-3px) rotate(-2deg)} 80%{ transform: translateX(3px) rotate(2deg)} }
 @keyframes cardFlip { 0%{ transform: rotateY(90deg) scale(.85); opacity:0 } 100%{ transform: rotateY(0deg) scale(1); opacity:1 } }

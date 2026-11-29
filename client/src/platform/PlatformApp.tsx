@@ -11,7 +11,7 @@ export default function PlatformApp() {
   if (!game?.component) return <Hub />;
   const Game = game.component;
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-[#14142B] flex items-center justify-center"><p className="text-[#FFF3CF] font-extrabold text-xl">Đang tải game…</p></div>}>
+    <Suspense fallback={<div className="min-h-dvh bg-[#15122B] flex items-center justify-center"><p className="text-[#FFF3CF] font-extrabold text-xl">Đang tải game…</p></div>}>
       <Game />
     </Suspense>
   );
