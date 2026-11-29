@@ -207,9 +207,12 @@ export function RoleIcon({ role, size = 96 }: { role: Role; size?: number }) {
  *  in front of it, and the village rooftops with lit windows along the
  *  bottom of the navy hero. */
 export function MoonVillage({ width = 390 }: { width?: number }) {
-  const h = Math.round(width * 0.52);
+  // v58: the art scales up on laptop (width 600) — the SVG fills its
+  // container (width:100%, capped at `width`) and scales uniformly from
+  // the fixed 390×203 viewBox, so moon, wolf and village all grow
+  // together and the phone render stays exactly 390×203.
   return (
-    <svg width={width} height={h} viewBox={`0 0 390 ${h}`} className="block mx-auto" aria-hidden>
+    <svg width={width} height={203} viewBox="0 0 390 203" className="block mx-auto w-full h-auto" style={{ maxWidth: width }} aria-hidden>
       <circle cx="195" cy="86" r="72" fill="#FFF3CF" />
       <circle cx="168" cy="62" r="11" fill="#EFE0B4" />
       <circle cx="214" cy="96" r="14" fill="#EFE0B4" />

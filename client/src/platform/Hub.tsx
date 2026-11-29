@@ -1,10 +1,11 @@
 // Sảnh Board Game — the platform front door. One card per game in the
 // registry; live games open, the rest are visible placeholders so the
 // platform direction is obvious before the next game lands.
-// v35 redesign (mockup "Sảnh · Chọn game"): navy page, left-aligned hero,
-// cream live cards with a color band (thin strip on mobile, tall banner on
-// laptop — the whole card is the link, the amber button is the mobile
-// affordance), dark coming-soon cards. Laptop: all 4 cards in one row.
+// v58 compact hub (Hải Anh: minimal text, one screen, no scroll): header is
+// ONE row (logo + avatar/lang, no kicker/hero/subtitle); laptop banners
+// 120px; phone is compact 2-column tiles (art + name + players·minutes —
+// no long tag, no "Chơi ngay" button). NO "ĐANG MỞ" / "ĐANG CHƠI ĐƯỢC"
+// pills (repeated identical labels, removed by order 2026-11-28).
 import { useState } from 'react';
 import { t, Lang } from './i18n';
 import { CheeseWedge, MouseAvatar, WolfAvatar, CatAvatar } from './avatars';
@@ -19,7 +20,6 @@ function playUrl(id: string) {
 }
 
 const CHIP_DARK = 'inline-block bg-[#23233F] text-[#B9BCE0] text-xs font-bold rounded-full px-2.5 py-1 border border-[#3D3D63]';
-const CHIP_OUTLINE = 'inline-block border-2 border-[#2B2016] text-[#2B2016] text-xs font-bold rounded-full px-2.5 py-1';
 
 /** Uno = two overlapping cards; Spy = an eye. Flat lavender line icons for
  *  the dark coming-soon cards. */
@@ -114,7 +114,7 @@ export default function Hub() {
       bannerArt: ROLE_ART.wolf,
     },
     {
-      id: 'uno', name: d.unoName, tag: d.unoTag, tagWide: d.unoTag,
+      id: 'uno', name: d.unoName, tag: d.unoTag, tagWide: d.unoTagWide,
       color: '#2E7CD6', min: 2, max: 10, minsMobile: 15, minsWide: 15,
       hubArt: HUB_ART.uno,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#15122B] border-2 border-[#2B2016] flex-none"><UnoIcon size={44} /></span>,
@@ -166,57 +166,38 @@ export default function Hub() {
   return (
     <div className="min-h-dvh bg-[#15122B] p-3 sm:p-4">
       <div className="max-w-3xl lg:max-w-6xl mx-auto">
-        <div className="flex items-center gap-2.5 pt-1">
-          <span className="lg:hidden"><CheeseWedge size={34} /></span>
-          <span className="disp text-[#FFF3CF] font-extrabold text-2xl leading-none">Sảnh Board Game</span>
+        {/* v58: ONE header row only — logo + avatar/lang. No kicker, no
+            hero title, no subtitle (Hải Anh: too many words at the top).
+            Avatar button is icon-only below sm: the wide "Chọn avatar của
+            bạn" pill used to push the VI/EN toggle off-screen on 390px
+            (toggle right edge 441px in v57). Title stays on one line. */}
+        <div className="flex items-center gap-2 sm:gap-2.5 pt-1">
+          <span className="flex-none"><CheeseWedge size={30} /></span>
+          <span className="disp min-w-0 truncate whitespace-nowrap text-[#FFF3CF] font-extrabold text-xl sm:text-2xl leading-none">Sảnh Board Game</span>
           <span className="flex-1" />
-          <button className="flex items-center gap-2 rounded-full bg-[#23233F] border-2 border-[#3D3D63] pl-1 pr-3 py-1 push" onClick={() => setShowAvatar(true)} title={d.pickAvatar}>
+          <button className="flex flex-none items-center rounded-full bg-[#23233F] border-2 border-[#3D3D63] p-1 sm:gap-2 sm:pl-1 sm:pr-3 sm:py-1 push" onClick={() => setShowAvatar(true)} title={d.pickAvatar} aria-label={d.pickAvatar}>
             <MyAvatar size={32} />
-            <span className="font-extrabold text-sm text-[#FFF3CF] max-w-[150px] truncate">{myName || d.pickAvatar}</span>
+            <span className="hidden sm:inline font-extrabold text-sm text-[#FFF3CF] max-w-[150px] truncate">{myName || d.pickAvatar}</span>
           </button>
-          <span className="inline-flex rounded-full overflow-hidden border-2 border-[#3D3D63] text-sm font-black">
+          <span className="inline-flex flex-none rounded-full overflow-hidden border-2 border-[#3D3D63] text-sm font-black">
             <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => setL('vi')}>VI</button>
             <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => setL('en')}>EN</button>
           </span>
         </div>
 
-        <div className="mt-2 lg:mt-6">
-          <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px] sm:text-sm">{d.hubKicker}</p>
-          <h1 className="disp text-[#FFF3CF] font-extrabold text-[32px] sm:text-5xl lg:text-6xl leading-[1.05] mt-1">{d.hubTitle}</h1>
-          <p className="text-[#B9BCE0] font-bold mt-2 max-w-xl leading-snug text-sm sm:text-base">
-            <span className="lg:hidden">{d.hubSub}</span>
-            <span className="hidden lg:inline">{d.hubSubWide}</span>
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mt-4 sm:mt-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:gap-4 mt-3 lg:mt-4">
           {live.map((g, gi) => (
-            <a key={g.id} href={playUrl(g.id)} className="col-span-2 lg:col-span-1 card-cream !rounded-[28px] overflow-hidden flex flex-col no-underline anim-enter lift" style={{ animationDelay: `${gi * 70}ms` }}>
-              {/* mobile: thin color strip; laptop: tall banner with art/icon + pill */}
-              <div className="h-2.5 lg:hidden flex-none" style={{ background: g.color }} />
-              <div className="hidden lg:flex relative items-center px-5 h-[180px] flex-none overflow-hidden" style={{ background: g.color }}>
+            <a key={g.id} href={playUrl(g.id)} className="card-cream !rounded-[28px] overflow-hidden flex flex-col no-underline anim-enter lift" style={{ animationDelay: `${gi * 70}ms` }}>
+              {/* Compact tile: one art banner (84px phone / 120px laptop) +
+                  name + players·minutes. No long tag or "Chơi ngay" button
+                  on phone — that layout measured 2427px tall in v57. */}
+              <div className="relative h-[84px] lg:h-[120px] flex-none overflow-hidden">
                 <img src={g.hubArt} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
               </div>
-              <div className="p-3 sm:p-5 flex flex-col flex-1">
-                <div className="flex items-center gap-3 lg:hidden">
-                  <img src={g.hubArt} alt="" className="w-24 h-24 rounded-2xl object-cover flex-none border-2 border-[#2B2016]" draggable={false} />
-                  <div className="min-w-0">
-                    <div className="disp text-xl font-extrabold text-[#2B2016] leading-tight">{g.name}</div>
-                  </div>
-                </div>
-                <div className="hidden lg:block disp text-2xl font-extrabold text-[#2B2016] leading-tight">{g.name}</div>
-                <p className="font-bold text-[#5C4B33] text-[15px] leading-snug mt-2 lg:mt-3">
-                  <span className="lg:hidden">{g.tag}</span>
-                  <span className="hidden lg:inline">{g.tagWide}</span>
-                </p>
-                {/* mobile: outline chips + amber button; laptop: meta line at the bottom */}
-                <div className="flex flex-wrap gap-1.5 mt-2 lg:hidden">
-                  <span className={CHIP_OUTLINE}>{d.players(g.min, g.max)}</span>
-                  <span className={CHIP_OUTLINE}>{d.minutes(g.minsMobile)}</span>
-                  <span className={CHIP_OUTLINE}>🎧 {d.hasVoice}</span>
-                </div>
-                <span className="disp lg:hidden block text-center px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-base mt-2.5">▶ {d.playNow}</span>
-                <p className="hidden lg:block mt-auto pt-4 font-bold text-[#2B2016]">{d.players(g.min, g.max)} · {d.minutesPlain(g.minsWide)}</p>
+              <div className="p-2.5 lg:p-4 flex flex-col flex-1">
+                <div className="disp text-[15px] lg:text-2xl font-extrabold text-[#2B2016] leading-tight line-clamp-2 min-h-[38px] lg:min-h-0">{g.name}</div>
+                <p className="hidden lg:block font-bold text-[#5C4B33] text-[15px] leading-snug mt-2 line-clamp-2">{g.tagWide}</p>
+                <p className="mt-1 lg:mt-auto lg:pt-3 font-bold text-[#2B2016] text-xs lg:text-[15px] whitespace-nowrap overflow-hidden text-ellipsis">{d.players(g.min, g.max)} · {d.minutesPlain(g.minsWide)}</p>
               </div>
             </a>
           ))}

@@ -35,7 +35,7 @@ function TimerPill({ endsAt, dark = false }: { endsAt: number | null | undefined
 const BTN = 'disp px-5 py-3 rounded-2xl font-extrabold hard push disabled:opacity-40';
 const CARD = 'card-cream p-4 sm:p-5';
 
-const ROLE_EMOJI: Record<Role, string> = { wolf: '🐺', villager: '🧑', seer: '🔮', guardian: '🛡️', witch: '🧪', hunter: '🏹' };
+const ROLE_EMOJI: Record<Role, string> = { wolf: '🐺', villager: '🏠', seer: '🔮', guardian: '🛡️', witch: '🧪', hunter: '🏹' };
 const roleLabel = (d: any, role?: Role | null) => role ? d[role] : '';
 const roleColor = (role?: Role | null) =>
   role === 'wolf' ? 'text-[#C23B32]'
@@ -45,14 +45,35 @@ const roleColor = (role?: Role | null) =>
   : role === 'hunter' ? 'text-[#B45309]'
   : 'text-[#5C4B33]';
 
-function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
+function HelpModal({ d, onClose, playerCount = 8, overrides = {} }: { d: any; onClose: () => void; playerCount?: number; overrides?: Partial<RoleConfig> }) {
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className={`${CARD} max-w-lg w-full max-h-[85vh] overflow-auto`} onClick={e => e.stopPropagation()}>
+      {/* C1: card-cream sets no text colour, so on navy in-game screens
+       *  this modal inherited light text on the cream card — unreadable.
+       *  Force the dark ink for the whole modal. */}
+      <div className={`${CARD} max-w-lg w-full max-h-[85vh] overflow-auto text-[#2B2016]`} onClick={e => e.stopPropagation()}>
         <h2 className="text-2xl font-extrabold mb-3">🐺 {d.how}</h2>
         <ol className="space-y-2 text-left text-[15px] leading-snug">
           {d.tutorial.map((s: string, i: number) => <li key={i}>{s}</li>)}
         </ol>
+        {/* D6 — "Các lá vai trong làng": the role deck lives here as a
+         *  section, not a new route. Counts follow the current table
+         *  size (landing: the 8-player table). */}
+        <h3 className="disp font-extrabold text-lg mt-5 mb-2">🃏 {d.roleDeckTitle} ({playerCount})</h3>
+        <div className="space-y-2">
+          {roleTable(playerCount, overrides).map(x => (
+            <div key={x.role} className="flex items-start gap-2.5 bg-white rounded-2xl px-3 py-2 hard-xs">
+              <span className="flex-none mt-0.5"><RoleIcon role={x.role} size={44} /></span>
+              <span className="min-w-0">
+                <span className="flex items-baseline gap-2 flex-wrap">
+                  <span className={`font-extrabold ${roleColor(x.role)}`}>{ROLE_EMOJI[x.role]} {roleLabel(d, x.role)}</span>
+                  <span className="font-extrabold text-sm bg-[#FFF3CF] border-2 border-[#E5DCC0] rounded-full px-2 py-0.5">×{x.count}</span>
+                </span>
+                <span className="block font-bold text-sm text-[#5C4B33] leading-snug mt-0.5">{d[x.role + 'Desc' as keyof typeof d] as string}</span>
+              </span>
+            </div>
+          ))}
+        </div>
         <button className={`${BTN} btn-amber w-full mt-4`} onClick={onClose}>OK 👍</button>
       </div>
     </div>
@@ -321,14 +342,14 @@ export default function MaSoiApp() {
     pickable?: (p: any) => boolean; onPick?: (id: string) => void; selectedId?: string | null;
   }) {
     const players = pub?.players ?? [];
-    const cols = variant === 'vote' ? 'grid-cols-3 lg:grid-cols-4'
+    const cols = variant === 'vote' ? 'grid-cols-2 lg:grid-cols-4'
       : variant === 'results' ? 'grid-cols-2 lg:grid-cols-3'
       : variant === 'lobby' ? 'grid-cols-4'
       : variant === 'pick' ? 'grid-cols-4 lg:grid-cols-5'
       : 'grid-cols-4 lg:grid-cols-5';
     const emptySlots = variant === 'lobby' ? Math.max(0, 12 - players.length) : 0;
     return (
-      <div className={`grid ${cols} ${variant === 'pick' ? 'gap-1.5 my-2' : variant === 'lobby' ? 'gap-2 my-2' : 'gap-2 my-3'}`}>
+      <div className={`grid ${cols} ${variant === 'pick' ? 'gap-1.5 my-2' : variant === 'lobby' ? 'gap-1.5 my-1' : variant === 'vote' ? 'gap-1 my-1.5' : 'gap-2 my-3'}`}>
         {players.map((p, pi) => {
           const canPick = onPick && pickable ? pickable(p) : false;
           const dead = !p.alive;
@@ -339,7 +360,7 @@ export default function MaSoiApp() {
           const selected = selectedId === p.id;
           // Compact avatars so 12-player grids fit one phone screen:
           // lobby 36 / night pick 44 / day-vote 48 (vote card below).
-          const avSize = variant === 'lobby' ? 36 : variant === 'pick' ? 44 : 52;
+          const avSize = variant === 'lobby' ? 30 : variant === 'pick' ? 44 : 52;
           if (variant === 'results') {
             const bg = p.role === 'wolf' ? 'bg-[#FBE3E0]' : dead ? 'bg-[#E5E5E5]' : 'bg-[#FFFBef]';
             return (
@@ -354,14 +375,18 @@ export default function MaSoiApp() {
           }
           if (variant === 'vote') {
             const voted = !dead && p.hasVoted;
+            // H3 (2-col grid): 6 rows at 12p only fit with compact cards —
+            // small avatars above 8 players, one-line status always.
+            const compact = players.length > 8;
+            const vAv = compact ? 30 : 44;
             return (
               <button key={p.id} disabled={!canPick}
                 onClick={() => onPick?.(p.id)}
-                className={`relative rounded-[20px] p-2 text-center hard-sm ${dead ? 'bg-[#EFEFEF] opacity-70' : voted ? 'bg-[#FFFBef]' : isMe ? 'bg-[#EFE7D3]' : 'bg-white'} ${canPick ? 'hover:scale-[1.03] transition cursor-pointer' : 'cursor-default'}`}>
+                className={`relative rounded-[20px] ${compact ? 'p-1' : 'p-1.5'} text-center hard-sm ${dead ? 'bg-[#EFEFEF] opacity-70' : voted ? 'bg-[#FFFBef]' : isMe ? 'bg-[#EFE7D3]' : 'bg-white'} ${canPick ? 'hover:scale-[1.03] transition cursor-pointer' : 'cursor-default'}`}>
                 {voted && <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#0E7C6B] text-white disp font-extrabold text-sm flex items-center justify-center border-2 border-[#2B2016] anim-badge-pop">✓</span>}
-                <span className="mx-auto block w-fit"><PlayerAvatar avatarId={p.avatar} size={48} fallback={isWolfCard ? <WolfAvatar seed={p.id} size={48} state="wolf" /> : <MouseAvatar seed={p.id} size={48} state={dead ? 'dead' : 'awake'} />} /></span>
-                <span className={`block font-extrabold truncate text-base mt-1 ${dead ? 'line-through text-gray-500' : 'text-[#2B2016]'}`}>{p.name}{isMe ? ` (${d.you})` : ''}</span>
-                <span className="block text-sm font-bold text-[#8A7B63] mt-0.5">
+                <span className="mx-auto block w-fit"><PlayerAvatar avatarId={p.avatar} size={vAv} fallback={isWolfCard ? <WolfAvatar seed={p.id} size={vAv} state="wolf" /> : <MouseAvatar seed={p.id} size={vAv} state={dead ? 'dead' : 'awake'} />} /></span>
+                <span className={`block font-extrabold truncate ${compact ? 'text-sm' : 'text-[15px]'} leading-tight mt-0.5 ${dead ? 'line-through text-gray-500' : 'text-[#2B2016]'}`}>{p.name}{isMe ? ` (${d.you})` : ''}</span>
+                <span className={`block font-bold text-[#8A7B63] whitespace-nowrap overflow-hidden text-ellipsis leading-tight ${compact ? 'text-[11px]' : 'text-xs'}`}>
                   {dead ? '' : p.hasVoted ? d.votedAlready : isMe ? d.cantSelfVote : d.thinking}
                 </span>
               </button>
@@ -372,7 +397,7 @@ export default function MaSoiApp() {
             // kick / remove-bot ✕ lives inside the card, and a disabled
             // <button> swallows clicks on its children (B1: kick was dead).
             return (
-              <div key={p.id} className={`relative rounded-2xl text-[#2B2016] p-1 text-center hard-xs ${dead ? 'bg-[#D8D8D8]' : isMe ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white'}`}>
+              <div key={p.id} className={`relative rounded-2xl text-[#2B2016] p-0.5 text-center hard-xs ${dead ? 'bg-[#D8D8D8]' : isMe ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white'}`}>
                 {speakingIds.has(p.id) && <span className="absolute -bottom-2 -left-2 bg-green-500 text-white text-xs rounded-full px-1.5 py-0.5 shadow anim-pulse-soft">🎙️</span>}
                 <span className="mx-auto block w-fit">
                   <PlayerAvatar avatarId={p.avatar} size={avSize} fallback={isWolfCard ? <WolfAvatar seed={p.id} size={avSize} state={dead ? 'dead' : 'wolf'} /> : <MouseAvatar seed={p.id} size={avSize} state={dead ? 'dead' : phase === 'night' ? 'asleep' : 'awake'} />} />
@@ -402,7 +427,7 @@ export default function MaSoiApp() {
           );
         })}
         {Array.from({ length: emptySlots }).map((_, i) => (
-          <div key={'empty-' + i} className="rounded-2xl border-2 border-dashed border-[#C9BFA5] p-2 text-center text-[#8A7B63] font-bold text-xs flex items-center justify-center min-h-[76px]">{lang === 'vi' ? 'Đang chờ…' : 'Waiting…'}</div>
+          <div key={'empty-' + i} className="rounded-2xl border-2 border-dashed border-[#C9BFA5] p-2 text-center text-[#8A7B63] font-bold text-xs flex items-center justify-center min-h-[64px]">{lang === 'vi' ? 'Đang chờ…' : 'Waiting…'}</div>
         ))}
       </div>
     );
@@ -429,8 +454,8 @@ export default function MaSoiApp() {
   /* ---------- landing (mockup "Ma Sói 1": moon + village hero, cream form) ---------- */
   if (!joined) {
     return (
-      <div className="min-h-dvh bg-[#15122B] text-[#2B2016]">
-        <div className="max-w-md lg:max-w-5xl mx-auto">
+      <div className="min-h-dvh bg-[#15122B] text-[#2B2016] flex flex-col">
+        <div className="max-w-md lg:max-w-5xl mx-auto w-full flex-1 flex flex-col">
           <div className="flex items-center gap-2 px-3 pt-3">
             <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#23233F] border-2 border-[#3D3D63] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
@@ -440,16 +465,20 @@ export default function MaSoiApp() {
               <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
             </span>
           </div>
-          <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-center lg:px-6">
+          {/* v58: the landing fills the viewport — the grid stretches and
+           *  the cream form grows to the bottom edge on phones (L1), while
+           *  laptop centres the whole hero instead of leaving ~364px of
+           *  dead navy below the content. No "Vào bàn nào!" heading (D1). */}
+          <div className="flex-1 flex flex-col lg:grid lg:grid-cols-[1.15fr_1fr] lg:gap-8 lg:items-center lg:px-6">
             <div>
           <div className="text-center px-4 pt-4">
             <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
             <h1 className="disp text-[#FFF3CF] font-extrabold text-5xl leading-none mt-2">{d.title}</h1>
             <p className="text-[#B9BCE0] font-bold mt-2 leading-snug">{d.subtitle}</p>
           </div>
-          <MoonVillage width={390} />
+          <MoonVillage width={600} />
             </div>
-          <div className="bg-[#FFF3CF] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 -mt-1 lg:mt-0">
+          <div className="bg-[#FFF3CF] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 -mt-1 lg:mt-0 flex-1 lg:flex-none">
             <label className="disp font-extrabold text-sm">{d.name}</label>
             <input className="inp w-full px-4 py-3 font-bold mt-1" placeholder="VD: An"
               value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
@@ -484,7 +513,7 @@ export default function MaSoiApp() {
   }
 
   const secretBar = priv?.myRole && phase !== 'lobby' && (
-    <div className="bg-[#23233F] border-2 border-[#3D3D63] rounded-2xl px-3 py-2 mb-2">
+    <div className="bg-[#23233F] border-2 border-[#3D3D63] rounded-2xl px-3 py-1 mb-1">
       <div className="flex items-center gap-2 flex-wrap">
         <span className="disp font-extrabold text-[#F5B02E] text-sm tracking-wide">BÍ MẬT</span>
         <span className="font-extrabold text-[#FFF3CF]">{d.roleWord}: <span className={priv.myRole === 'wolf' ? 'text-[#FF8A80]' : 'text-[#F5B02E]'}>{roleLabel(d, priv.myRole)}</span></span>
@@ -529,7 +558,7 @@ export default function MaSoiApp() {
     const set = (patch: Partial<RoleConfig>) => { if (!allowTap()) return; getNet().nightAction('setRoles', undefined, { overrides: patch }); };
     const pillStyle = (on: boolean, color: string) => on ? { background: color, color: '#FFF3CF' } : { background: '#FFFBef', color: '#2B2016' };
     return (
-      <div className="mt-2 rounded-2xl border-2 border-dashed border-[#C9BFA5] p-1.5 text-[#2B2016]">
+      <div className="mt-1.5 rounded-2xl border-2 border-dashed border-[#C9BFA5] p-1 text-[#2B2016]">
         {collapsible ? (
           <button className="disp font-extrabold text-sm w-full text-left flex items-center justify-between" onClick={onToggle}>
             <span>⚙️ {d.rolesSettings}</span><span>{open ? '▾' : '▸'}</span>
@@ -542,35 +571,39 @@ export default function MaSoiApp() {
             {roleTable(n, o).map(x => (<span key={x.role} className="inline-block bg-[#FFF3CF] border-2 border-[#E5DCC0] rounded-full px-2 py-0.5 font-extrabold text-xs text-[#2B2016]">{roleLabel(d, x.role)} ×{x.count}</span>))}
           </div>
         )}
-        {(!collapsible || open) && (<>
-        <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+        {(!collapsible || open) && (
+        <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
           <span className="font-extrabold text-sm">🐺 {d.wolvesCount}:</span>
           {[2, 3].map(v => (
             <button key={v} disabled={v === 3 && !canSet({ wolves: 3 })}
               onClick={() => set({ wolves: v as 2 | 3 })}
-              className={`disp px-3.5 py-2.5 min-h-[44px] rounded-full font-extrabold text-sm push ${eff.wolves === v ? 'bg-[#C23B32] text-white hard-xs' : 'bg-white hard-xs'} disabled:opacity-30`}>
+              className={`disp px-3.5 py-2 min-h-[40px] rounded-full font-extrabold text-sm push ${eff.wolves === v ? 'bg-[#C23B32] text-white hard-xs' : 'bg-white hard-xs'} disabled:opacity-30`}>
               {v}
             </button>
           ))}
           <button disabled={!eff.witch && !canSet({ witch: true })} onClick={() => set({ witch: !eff.witch })}
-            className="disp px-3.5 py-2.5 min-h-[44px] rounded-full font-extrabold text-sm push hard-xs border-2 border-[#2B2016] disabled:opacity-30"
+            className="disp px-3.5 py-2 min-h-[40px] rounded-full font-extrabold text-sm push hard-xs border-2 border-[#2B2016] disabled:opacity-30"
             style={pillStyle(eff.witch, '#7C4DBD')}>🧪 {d.witch}</button>
           <button disabled={!eff.hunter && !canSet({ hunter: true })} onClick={() => set({ hunter: !eff.hunter })}
-            className="disp px-3.5 py-2.5 min-h-[44px] rounded-full font-extrabold text-sm push hard-xs border-2 border-[#2B2016] disabled:opacity-30"
+            className="disp px-3.5 py-2 min-h-[40px] rounded-full font-extrabold text-sm push hard-xs border-2 border-[#2B2016] disabled:opacity-30"
             style={pillStyle(eff.hunter, '#B45309')}>🏹 {d.hunter}</button>
         </div>
+        )}
+        {/* M4: the discussion-time selector is ALWAYS visible on phones —
+         *  it used to hide inside the collapsed role settings, so hosts
+         *  never found it (and non-hosts never saw it at all). Compact
+         *  pills so the always-visible row costs only ~42px. */}
         {showDiscussion && (
-          <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+          <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
             <span className="font-extrabold text-sm">{d.discussionTime}:</span>
             {[60000, 120000, 180000].map(ms => (
               <button key={ms} onClick={() => { if (allowTap()) getNet().setDiscussion(ms); }}
-                className={`disp px-3.5 py-2.5 min-h-[44px] rounded-full font-extrabold text-sm push ${pub!.discussionMs === ms ? 'bg-[#2B2016] text-[#FFF3CF] hard-xs' : 'bg-white hard-xs'}`}>
+                className={`disp px-3 py-1.5 min-h-[36px] rounded-full font-extrabold text-sm push ${pub!.discussionMs === ms ? 'bg-[#2B2016] text-[#FFF3CF] hard-xs' : 'bg-white hard-xs'}`}>
                 {ms / 60000}:00
               </button>
             ))}
           </div>
         )}
-        </>)}
       </div>
     );
   }
@@ -639,20 +672,23 @@ export default function MaSoiApp() {
 
   return (
     <div className={`min-h-dvh ${tone === 'navy' ? 'bg-[#15122B] text-[#FFF3CF]' : 'bg-[#FFF3CF] text-[#2B2016]'} transition-colors duration-1000`}>
-      <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-3">
+      {/* D5: TopBar stays (voice controls live there) but the top area is
+       *  compacted — tighter container padding and an icon-only back link.
+       *  (TopBar's own 44px chips live in platform/ui.tsx, not this file.) */}
+      <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-2">
         <TopBar logo={<span className="text-2xl">🐺</span>} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
-        {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
-        {secretBar}
+        {phase !== 'lobby' && (<button aria-label={d.backToHub} title={d.backToHub} className="disp font-extrabold text-[#F5B02E] text-xl leading-none mb-1 px-1" onClick={() => { location.href = location.pathname; }}>‹</button>)}
+        {phase !== 'roleReveal' && secretBar}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
         {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">🔄 {d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border-2 border-red-400 rounded-2xl px-3 py-2 mb-2 font-bold text-red-700 text-center">{error}</div><RetryDefaultButton d={d} /></>}
 
         {phase === 'lobby' && (
           <div>
-            <div className="flex items-center gap-3 mb-2">
-              <button className="w-11 h-11 flex-none rounded-2xl bg-[#FFFBef] hard-xs push font-extrabold text-xl text-[#2B2016]" onClick={() => { location.href = location.pathname; }}>‹</button>
+            <div className="flex items-center gap-3 mb-1.5">
+              <button className="w-10 h-10 flex-none rounded-2xl bg-[#FFFBef] hard-xs push font-extrabold text-xl text-[#2B2016]" onClick={() => { location.href = location.pathname; }}>‹</button>
               <div className="min-w-0">
-                <h2 className="disp font-extrabold text-2xl leading-none">🐺 {d.title} · {d.lobby}</h2>
+                <h2 className="disp font-extrabold text-xl sm:text-2xl leading-none">🐺 {d.title} · {d.lobby}</h2>
                 <p className="font-bold text-[#8A7B63] text-sm mt-1">{d.waiting}</p>
               </div>
               <span className="flex-1" />
@@ -664,33 +700,33 @@ export default function MaSoiApp() {
               </div>
             </div>
             {/* room code bar: dark navy, tiles + copy link (mobile only; desktop uses bare tiles above) */}
-            <div className="bg-[#15122B] rounded-[20px] px-4 py-1.5 flex items-center gap-3 hard lg:hidden">
+            <div className="bg-[#15122B] rounded-[20px] px-4 py-1 flex items-center gap-3 hard lg:hidden">
               <div className="min-w-0">
                 <div className="disp text-[#F5B02E] font-extrabold text-[11px] tracking-[0.18em]">{d.roomCode}</div>
                 <div className="flex gap-1.5 mt-1" data-testid="room-code">
                   {pub!.roomCode.split('').map((c, i) => (
-                    <span key={i} className="w-7 h-8 sm:w-9 sm:h-10 rounded-lg bg-[#FFFBef] text-[#2B2016] font-extrabold text-lg sm:text-xl flex items-center justify-center">{c}</span>
+                    <span key={i} className="w-7 h-7 sm:w-9 sm:h-10 rounded-lg bg-[#FFFBef] text-[#2B2016] font-extrabold text-lg sm:text-xl flex items-center justify-center">{c}</span>
                   ))}
                 </div>
               </div>
               <span className="flex-1" />
               <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=ma-soi&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? `✅ ${d.copied}` : `🔗 ${d.copyLink}`}</button>
             </div>
-            <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4 mt-3">
+            <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4 mt-2">
               <div className="lg:card-cream lg:p-5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="disp font-extrabold text-xl">{d.players}</h3>
+                  <h3 className="disp font-extrabold text-lg">{d.players}</h3>
                   <span className="font-bold text-[#8A7B63] text-sm">{connected}/12 · {d.needAtLeast(MIN_PLAYERS)}</span>
                 </div>
                 <PlayerGrid variant="lobby" />
                 {joined.isHost && <p className="font-bold text-[#8A7B63] text-sm hidden lg:block">{d.kickHint}</p>}
                 {joined.isHost && pub!.players.length < MAX_PLAYERS && (
-                  <div className="mt-2">
-                    <button className={`${BTN} btn-dark w-full`} disabled={botAdding} onClick={() => { setBotAdding(true); getNet().nightAction('addBot'); }}>🤖 {d.addBot}</button>
-                    <p className="font-bold text-[#8A7B63] text-sm text-center mt-1.5">{d.botHint}</p>
+                  <div className="mt-1.5">
+                    <button className={`${BTN} btn-dark w-full !py-2.5`} disabled={botAdding} onClick={() => { setBotAdding(true); getNet().nightAction('addBot'); }}>🤖 {d.addBot}</button>
+                    <p className="font-bold text-[#8A7B63] text-xs text-center mt-1">{d.botHint}</p>
                   </div>
                 )}
-                <div className="mt-2 lg:hidden">
+                <div className="mt-1.5 lg:hidden">
                   <RoleSettings showSummary showDiscussion collapsible open={roleSettingsOpen} onToggle={() => setRoleSettingsOpen(o => !o)} />
                   {!joined.isHost && (
                     <div className="mt-2">
@@ -700,11 +736,13 @@ export default function MaSoiApp() {
                           <span key={t.role} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold text-white" style={{ background: t.role === 'villager' ? '#E8DCC0' : ROLE_STRONG[t.role], color: t.role === 'villager' ? '#2B2016' : '#FFF3CF' }}>{ROLE_EMOJI[t.role]} {roleLabel(d, t.role)} ×{t.count}</span>
                         ))}
                       </div>
+                      {/* M4: non-hosts see the discussion time too (read-only). */}
+                      <p className="font-bold text-[#8A7B63] text-sm mt-1.5">{d.discussionTime}: <span className="text-[#2B2016]">{(pub!.discussionMs / 60000)}:00</span></p>
                     </div>
                   )}
                 </div>
               </div>
-              <div className="mt-3 lg:mt-0">
+              <div className="mt-2 lg:mt-0">
                 <div className="hidden lg:block lg:card-cream lg:p-5">
                   <div className="disp font-extrabold text-xl">{d.rolesPreview(connected)}</div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
@@ -729,14 +767,14 @@ export default function MaSoiApp() {
                 </div>
                 {joined.isHost ? (
                   <>
-                    <button className={`${BTN} btn-amber w-full mt-3`} disabled={connected < MIN_PLAYERS}
+                    <button className={`${BTN} btn-amber w-full mt-2 !py-2.5`} disabled={connected < MIN_PLAYERS}
                       onClick={() => { setError(''); getNet().startGame(); }}>▶ {d.start}</button>
-                    {connected < MIN_PLAYERS && <p className="hidden lg:block text-center font-bold text-red-600 text-sm mt-2">{d.need6}</p>}
+                    {connected < MIN_PLAYERS && <p className="text-center font-bold text-red-600 text-sm mt-2">{d.need6}</p>}
                   </>
                 ) : (
                   <p className="text-center font-bold text-[#8A7B63] mt-4">{d.waiting}</p>
                 )}
-                <button className={`${BTN} bg-[#FFFBef] text-[#C23B32] w-full mt-2`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>🚪 {d.leave}</button>
+                <button className={`${BTN} bg-[#FFFBef] text-[#C23B32] w-full mt-1.5 !py-2.5`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>🚪 {d.leave}</button>
               </div>
             </div>
             {chatPreviewBar}
@@ -770,7 +808,7 @@ export default function MaSoiApp() {
               ))}
               <span className="text-[#B9BCE0] font-bold text-sm ml-2">{d.readyOf(pub!.revealReady.length, connected)}</span>
             </div>
-            {joined.isHost && <button className="disp font-extrabold text-sm text-[#F5B02E] mt-2 py-2 px-3 push rounded-full bg-[#23233F] border-2 border-[#3D3D63]" onClick={() => getNet().beginNight()}>{d.forceNight}</button>}
+            {joined.isHost && <button className="disp font-extrabold text-sm text-[#F5B02E] mt-2 underline" onClick={() => getNet().beginNight()}>{d.forceNight}</button>}
           </div>
         )}
 
@@ -819,16 +857,21 @@ export default function MaSoiApp() {
                     )}
                     <PlayerGrid variant="pick"
                       pickable={p => p.alive && p.id !== joined.playerId && !priv!.wolfTeam.some(w => w.id === p.id)}
-                      onPick={id => { setNightPick(id); doNight('wolfPick', id); }}
+                      onPick={id => {
+                        // v58: tap = confirm — no "Chốt lựa chọn" button.
+                        // The pick locks at once (engine wolfConfirm), so a
+                        // tap can no longer be changed afterwards; the
+                        // step still advances on every wolf's pick/pass
+                        // via maybeAdvance, exactly as before.
+                        if (priv!.wolfConfirmed) return;
+                        setNightPick(id); doNight('wolfPick', id); doNight('wolfConfirm');
+                      }}
                       selectedId={nightPick ?? priv!.wolfPick}
                     />
                     <div className="text-center font-bold text-[#FFF3CF] text-sm mb-2">
                       {priv!.wolfPick ? <>Bạn đã chọn <span className="text-[#FF8A80]">{playerName(priv!.wolfPick)}</span></> : d.wolfWaiting}
                     </div>
-                    <div className="flex flex-col gap-2">
-                      <button className="disp w-full px-4 py-2.5 rounded-2xl font-extrabold hard push bg-[#C23B32] text-white disabled:opacity-40" disabled={!priv!.wolfPick || priv!.wolfConfirmed} onClick={() => getNet().nightAction('wolfConfirm')}>{priv!.wolfConfirmed ? d.pickLocked : d.confirmPick}</button>
-                      <button className="disp w-full px-4 py-2.5 rounded-2xl font-extrabold hard push bg-transparent text-[#B9BCE0] border-2 border-[#3D3D63] disabled:opacity-40" disabled={priv!.wolfConfirmed} onClick={() => { setNightPick(null); doNight('wolfPass'); }}>{d.passNoKill}</button>
-                    </div>
+                    <button className="disp w-full px-4 py-2.5 rounded-2xl font-extrabold hard push bg-transparent text-[#B9BCE0] border-2 border-[#3D3D63] disabled:opacity-40" disabled={priv!.wolfConfirmed} onClick={() => { setNightPick(null); doNight('wolfPass'); }}>{d.passNoKill}</button>
                     <p className="text-center text-[#B9BCE0] font-bold text-xs mt-2">{d.wolfTimeoutNote}</p>
                   </div>
                 ) : pub!.nightStep === 'seer' && amSeer ? (
@@ -986,32 +1029,32 @@ export default function MaSoiApp() {
         {phase === 'voting' && (
           <div className="max-w-3xl mx-auto">
             <div className="flex items-center gap-3 mb-2">
-              <span className="w-12 h-12 flex-none rounded-full bg-[#C23B32] hard-xs flex items-center justify-center overflow-hidden">
-                <WolfAvatar seed="vote-icon" size={44} state="wolf" />
+              <span className="w-10 h-10 flex-none rounded-full bg-[#C23B32] hard-xs flex items-center justify-center overflow-hidden">
+                <WolfAvatar seed="vote-icon" size={36} state="wolf" />
               </span>
               <div className="min-w-0 flex-1">
-                <h2 className="disp font-extrabold text-2xl leading-none">{d.voting}</h2>
+                <h2 className="disp font-extrabold text-xl sm:text-2xl leading-none">{d.voting}</h2>
                 <p className="font-bold text-[#8A7B63] text-xs sm:text-sm mt-1">{d.votedCount(pub!.players.filter(p => p.alive && p.hasVoted).length, pub!.players.filter(p => p.alive).length)}</p>
               </div>
               <TimerPill endsAt={pub!.voteEndsAt} />
             </div>
             <p className="font-bold text-[#8A7B63] text-xs mt-1">{d.voteTimeout}</p>
             {amDead ? (
-              <div className={`${CARD}`}>
+              <div className="card-cream p-2.5 sm:p-3">
                 <p className="text-center font-extrabold text-lg">💀 {d.deadSpectate}</p>
                 <PlayerGrid variant="vote" />
               </div>
             ) : (
-              <div className={`${CARD}`}>
-                <p className="font-bold text-[#8A7B63]">{d.voteHint}</p>
+              <div className="card-cream p-2.5 sm:p-3">
+                <p className="font-bold text-[#8A7B63] text-xs">{d.voteHint}</p>
                 <PlayerGrid variant="vote"
                   pickable={p => p.alive && p.id !== joined.playerId}
                   onPick={id => doVote(id)}
                 />
-                {((me?.hasVoted && priv?.myVote) || optVote) && <p className="text-center font-extrabold text-[#0E7C6B]">{d.votedFor(playerName(priv?.myVote || optVote))}</p>}
+                {((me?.hasVoted && priv?.myVote) || optVote) && <p className="text-center font-extrabold text-[#0E7C6B] text-xs mt-1.5">{d.votedFor(playerName(priv?.myVote || optVote))}</p>}
               </div>
             )}
-            <p className="text-center font-bold text-[#8A7B63] text-sm mt-2">{d.voteFoot}</p>
+            <p className="text-center font-bold text-[#8A7B63] text-xs mt-2">{d.voteFoot}</p>
           </div>
         )}
 
@@ -1050,7 +1093,7 @@ export default function MaSoiApp() {
                     {shareCopied ? '✓ ' + d.copied : '📣 ' + d.shareResults}
                   </button>
                   {joined.isHost ? (
-                    <button className="disp flex-1 px-3 py-2.5 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] whitespace-nowrap" onClick={() => getNet().playAgain()}>{d.backLobby}</button>
+                    <button className="disp flex-1 px-3 py-2.5 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] whitespace-nowrap" onClick={() => getNet().playAgain()}>{d.playAgain}</button>
                   ) : (
                     <p className="flex-1 text-center font-bold text-[#B9BCE0] self-center text-[13px] leading-tight">{d.waiting}</p>
                   )}
@@ -1062,7 +1105,7 @@ export default function MaSoiApp() {
         )}
       </div>
       {chatSheet && pub && <ChatSheet open={chatSheet} onClose={() => setChatSheet(false)} chat={pub.chat} myId={joined.playerId} d={d} onChat={onChat} reactions={WOLF_REACTIONS} readOnly={!!amDead && phase === 'day'} />}
-      {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
+      {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} playerCount={pub?.players.length ?? 8} overrides={pub?.roleOverrides ?? {}} />}
     </div>
   );
 }

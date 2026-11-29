@@ -4,7 +4,7 @@ import { Pub, Priv } from './hostEngine';
 import { t, Lang } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
-import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
+import { TopBar, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
 import { CatAvatar } from '../../platform/avatars';
 import { PlayerAvatar } from '../../platform/GameCard';
 import { MIN_PLAYERS, MAX_PLAYERS } from '../../../../games/sushi-go/logic';
@@ -157,6 +157,23 @@ function cardLabel(d: any, card: Card): string {
     : card.kind === 'egg' ? d.cardEgg : card.kind === 'pudding' ? d.cardPudding
     : card.kind === 'wasabi' ? d.cardWasabi : d.cardChopsticks;
 }
+/** Short name printed ON the card face (design v58: "Cá hồi", "Mực",
+ *  "Trứng", "Maki" — the full "Salmon Nigiri" never fits an 86px card). */
+function cardShort(d: any, card: Card): string {
+  return card.kind === 'tempura' ? d.shortTempura : card.kind === 'sashimi' ? d.shortSashimi
+    : card.kind === 'dumpling' ? d.shortDumpling
+    : (card.kind === 'maki1' || card.kind === 'maki2' || card.kind === 'maki3') ? d.shortMaki
+    : card.kind === 'salmon' ? d.shortSalmon : card.kind === 'squid' ? d.shortSquid
+    : card.kind === 'egg' ? d.shortEgg : card.kind === 'pudding' ? d.shortPudding
+    : card.kind === 'wasabi' ? d.shortWasabi : d.shortChopsticks;
+}
+/** Circled point/icon badge on the card face (design v58): nigiri points,
+ *  maki icon count, wasabi x3. */
+function cardBadge(kind: Kind): string | null {
+  return kind === 'salmon' ? '2' : kind === 'squid' ? '3' : kind === 'egg' ? '1'
+    : kind === 'maki1' ? '1' : kind === 'maki2' ? '2' : kind === 'maki3' ? '3'
+    : kind === 'wasabi' ? '×3' : null;
+}
 function cardAbility(d: any, card: Card): string {
   return card.kind === 'tempura' ? d.abTempura : card.kind === 'sashimi' ? d.abSashimi
     : card.kind === 'dumpling' ? d.abDumpling : card.kind === 'maki1' ? d.abMaki1
@@ -177,27 +194,47 @@ function cardHint(d: any, card: Card): string {
 const ALL_KINDS: Kind[] = ['tempura', 'sashimi', 'dumpling', 'maki1', 'maki2', 'maki3', 'salmon', 'squid', 'egg', 'pudding', 'wasabi', 'chopsticks'];
 /** A Sushi Go! card in the real-card style (MeoCard's shape, SVG art). */
 function SushiCard({ kind, name, ability, size = 'md', dipped = false }: {
-  kind: Kind; name: string; ability: string; size?: 'sm' | 'md' | 'lg' | 'grid'; dipped?: boolean;
+  kind: Kind; name: string; ability: string; size?: 'sm' | 'md' | 'lg' | 'grid' | 'xl'; dipped?: boolean;
 }) {
-  const w = size === 'lg' ? 'w-[118px]' : size === 'sm' ? 'w-[72px]' : size === 'grid' ? 'w-[86px]' : 'w-[100px]';
-  const artH = size === 'lg' ? 'h-[92px]' : size === 'sm' ? 'h-[58px]' : size === 'grid' ? 'h-[64px]' : 'h-[72px]';
-  const nameCls = size === 'sm' || size === 'grid' ? 'text-[10px]' : 'text-[11px]';
-  const abCls = size === 'sm' ? 'text-[9px] leading-[1.15]' : size === 'grid' ? 'text-[9px] leading-[1.15]' : 'text-[10px] leading-[1.25]';
+  const w = size === 'lg' ? 'w-[118px]' : size === 'xl' ? 'w-[140px]' : size === 'sm' ? 'w-[72px]' : size === 'grid' ? 'w-[86px]' : 'w-[100px]';
+  const artH = size === 'lg' ? 'h-[92px]' : size === 'xl' ? 'h-[108px]' : size === 'sm' ? 'h-[58px]' : size === 'grid' ? 'h-[64px]' : 'h-[72px]';
+  const nameCls = size === 'lg' || size === 'xl' ? 'text-[11px]' : 'text-[9px]';
+  const showMiniIcon = size !== 'sm' && size !== 'grid';
+  const abCls = size === 'sm' ? 'text-[9px] leading-[1.15]' : size === 'grid' ? 'text-[8px] leading-[1.2]' : 'text-[10px] leading-[1.25]';
+  const badge = cardBadge(kind);
+  const badgeCls = size === 'sm' ? 'w-4 h-4 text-[9px]' : 'w-5 h-5 text-[10px]';
   return (
     <span className={`relative inline-flex flex-none flex-col overflow-hidden rounded-xl border-[3px] border-[#2B2016] ${w}`} style={{ background: cardGradient(kind), boxShadow: CARD_SHADOW }}>
       <span className="flex items-center gap-1 px-1.5 pt-1 pb-0.5">
-        <span className="flex-none w-[18px] h-[18px] rounded-full bg-white/25 border border-white/60 flex items-center justify-center overflow-hidden"><SushiArt kind={kind} size={14} /></span>
-        <span className={`disp font-extrabold text-white uppercase tracking-wide truncate ${nameCls}`}>{name}</span>
+        {showMiniIcon && <span className="flex-none w-[18px] h-[18px] rounded-full bg-white/25 border border-white/60 flex items-center justify-center overflow-hidden"><SushiArt kind={kind} size={14} /></span>}
+        <span className={`disp font-extrabold text-white truncate ${nameCls}`}>{name}</span>
         {dipped && <span className="flex-none ml-auto bg-[#0E7C6B] text-white text-[10px] font-extrabold rounded-full px-1.5 py-px border border-white/70">×3</span>}
       </span>
-      <span className={`flex items-center justify-center mx-1.5 rounded-lg overflow-hidden border-2 border-white/70 bg-[#FFFBef] ${artH}`}>
-        <SushiArt kind={kind} size={size === 'lg' ? 76 : size === 'sm' ? 44 : size === 'grid' ? 50 : 56} />
+      <span className={`relative flex items-center justify-center mx-1.5 rounded-lg overflow-hidden border-2 border-white/70 bg-[#FFFBef] ${artH}`}>
+        {badge && <span className={`absolute left-1 top-1 z-10 rounded-full bg-white border-2 border-[#2B2016] text-[#2B2016] font-extrabold flex items-center justify-center ${badgeCls}`}>{badge}</span>}
+        <SushiArt kind={kind} size={size === 'lg' ? 76 : size === 'xl' ? 88 : size === 'sm' ? 44 : size === 'grid' ? 50 : 56} />
       </span>
       <span className={`mx-1.5 mt-1 mb-1 rounded-md bg-[#FFFBef] text-[#2B2016] font-bold text-center px-1 py-0.5 line-clamp-2 ${abCls}`}>{ability}</span>
-      {size !== 'sm' && size !== 'grid' && (
-        <span className="block text-right pr-1.5 pb-0.5 text-[9px] font-extrabold text-white/75 uppercase tracking-wide" style={{ transform: 'rotate(180deg)', transformOrigin: 'center' }}>{name}</span>
-      )}
     </span>
+  );
+}
+/** The 5-card fan from the design (landing / lobby + round-end art panels). */
+function CardFan({ d, size = 'md', overlap = '-space-x-6' }: { d: any; size?: 'md' | 'lg'; overlap?: string }) {
+  const cards: { kind: Kind; rot: string }[] = [
+    { kind: 'tempura', rot: 'rotate-[-12deg] translate-y-1' },
+    { kind: 'salmon', rot: 'rotate-[-6deg]' },
+    { kind: 'wasabi', rot: 'z-10' },
+    { kind: 'pudding', rot: 'rotate-[6deg]' },
+    { kind: 'maki3', rot: 'rotate-[12deg] translate-y-1' },
+  ];
+  return (
+    <div className={`flex justify-center items-end ${overlap}`}>
+      {cards.map(c => (
+        <span key={c.kind} className={c.rot}>
+          <SushiCard kind={c.kind} name={cardShort(d, { id: '', kind: c.kind } as Card)} ability={cardHint(d, { id: '', kind: c.kind } as Card)} size={size} />
+        </span>
+      ))}
+    </div>
   );
 }
 /** Group a tableau by kind for the compact rows (keeps the dipped flag
@@ -214,17 +251,18 @@ function groupTableau(tableau: Card[], dipped: string[]) {
 function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className={`${PANEL_CLS} max-w-lg w-full max-h-[85vh] overflow-auto text-[#FFF3CF] p-4 sm:p-5`} onClick={e => e.stopPropagation()}>
-        <h2 className="text-2xl font-extrabold mb-1">{d.how}</h2>
+      <div className={`${PANEL_CLS} relative max-w-lg w-full max-h-[85vh] overflow-auto text-[#FFF3CF] p-4 sm:p-5`} onClick={e => e.stopPropagation()}>
+        <button className="absolute right-3 top-3 w-9 h-9 rounded-full bg-[#2B1512] border-2 border-[#7A3A2C] text-[#FFF3CF] font-extrabold text-lg push" onClick={onClose} aria-label="Close">✕</button>
+        <h2 className="text-2xl font-extrabold mb-1 pr-10">{d.how}</h2>
         <p className="font-bold text-sm text-[#D8CDB4] mb-3">{d.howSub}</p>
-        <ol className="space-y-2 text-left text-[15px] leading-snug">
+        <ol className="space-y-2 text-left text-[15px] leading-snug list-decimal pl-5 marker:font-extrabold marker:text-[#F5B02E]">
           {d.tutorial.map((s: string, i: number) => <li key={i}>{s}</li>)}
         </ol>
         <h3 className="disp font-extrabold text-xl mt-5 mb-2">{d.cardGuide}</h3>
         <div className="space-y-2">
           {ALL_KINDS.map(k => (
             <div key={k} className="flex items-center gap-3 bg-[#2B1512] rounded-2xl border-2 border-[#7A3A2C] p-2">
-              <SushiCard kind={k} name={cardLabel(d, { id: '', kind: k } as Card)} ability={cardAbility(d, { id: '', kind: k } as Card)} size="sm" />
+              <SushiCard kind={k} name={cardShort(d, { id: '', kind: k } as Card)} ability={cardAbility(d, { id: '', kind: k } as Card)} size="sm" />
               <span className="min-w-0">
                 <span className="block disp font-extrabold">{cardLabel(d, { id: '', kind: k } as Card)}</span>
                 <span className="block font-bold text-sm text-[#D8CDB4] leading-snug">{cardAbility(d, { id: '', kind: k } as Card)}</span>
@@ -273,8 +311,6 @@ export default function SushiGoApp() {
   const [muted, setMuted] = useState(() => localStorage.getItem('ct_muted') === '1');
   const [showHelp, setShowHelp] = useState(false);
   const [chatSheet, setChatSheet] = useState(false);
-  const [myRecord, setMyRecord] = useState<{ w: number; l: number }>({ w: 0, l: 0 });
-  const [shareCopied, setShareCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [useChop, setUseChop] = useState(false);
@@ -365,24 +401,12 @@ export default function SushiGoApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Record one game in my personal session record (once per game).
-  const prevPub = useRef<{ phase?: string; round?: number } | null>(null);
-  const recordedGames = useRef<Set<string>>(new Set());
-  // Game counter for this tab: every game ends at round 3, so the key
-  // must count games, not rounds — roomCode+round alone can only ever
-  // record the first game in a room (L6).
-  const gameSession = useRef(0);
+  // Win/lose jingle once when the results screen appears.
+  const prevPhase = useRef<string | null>(null);
   useEffect(() => {
     if (!pub || !joined) return;
-    if (pub.phase === 'playing' && pub.round === 1 && prevPub.current && (prevPub.current.phase === 'lobby' || prevPub.current.phase === 'results')) gameSession.current++;
-    const key = pub.roomCode + ':g' + gameSession.current;
-    if (prevPub.current?.phase === 'playing' && pub.phase === 'results' && !recordedGames.current.has(key)) {
-      recordedGames.current.add(key);
-      const won = (pub.winners ?? []).includes(joined.playerId);
-      setMyRecord(r => ({ w: r.w + (won ? 1 : 0), l: r.l + (won ? 0 : 1) }));
-    }
-    if (pub.phase === 'results') sfx((pub.winners ?? []).includes(joined.playerId) ? 'win' : 'lose', muted);
-    prevPub.current = { phase: pub.phase, round: pub.round };
+    if (pub.phase === 'results' && prevPhase.current !== 'results') sfx((pub.winners ?? []).includes(joined.playerId) ? 'win' : 'lose', muted);
+    prevPhase.current = pub.phase;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pub]);
 
@@ -514,23 +538,6 @@ export default function SushiGoApp() {
       : `${cardLabel(d, selectedCard)} — ${cardAbility(d, selectedCard)}`)
     : (useChop && chopAvailable ? d.pickPromptChop : d.pickPrompt);
 
-  const shareText = () => {
-    const lines = [`🍣 ${d.title} — ${(pub?.winners ?? []).map(playerName).join(', ')} ${d.winner}`];
-    if (myRecord.w + myRecord.l > 0) lines.push('📊 ' + d.recordTitle + ': ' + d.recordLine(myRecord.w, myRecord.l));
-    return lines.join('\n');
-  };
-  const doShare = async () => {
-    try { await navigator.clipboard.writeText(shareText()); setShareCopied(true); setTimeout(() => setShareCopied(false), 2000); } catch { /* ignore */ }
-  };
-
-  const chatAside = pub && phase === 'playing' && (
-    <aside className="flex flex-col min-h-0 flex-1">
-      <div className={`${PANEL_CLS} p-3 flex flex-col flex-1 min-h-0 text-[#FFF3CF]`}>
-        <div className="disp font-extrabold text-lg mb-2">💬 {d.chatTitle}</div>
-        <ChatPanel chat={pub.chat} myId={joined?.playerId ?? ''} d={d} height="flex" onChat={onChat} reactions={SUSHI_REACTIONS} />
-      </div>
-    </aside>
-  );
   const chatPreviewBar = pub && lastChat && (
     <button className="lg:hidden w-full text-left bg-[#432019] border-2 border-[#7A3A2C] rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
       <span className="font-bold text-sm text-[#D8CDB4] shrink-0">💬 {lastChat.fromName}: </span>
@@ -543,7 +550,7 @@ export default function SushiGoApp() {
   if (!joined) {
     return (
       <div className="min-h-dvh text-[#FFF3CF]" style={{ background: `radial-gradient(ellipse 90% 45% at 50% 0%, #5C1E0E 0%, ${BG} 65%)` }}>
-        <div className="max-w-md lg:max-w-5xl mx-auto">
+        <div className="max-w-md lg:max-w-5xl mx-auto lg:min-h-dvh lg:flex lg:flex-col">
           <div className="flex items-center gap-2 px-3 pt-3">
             <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#432019] border-2 border-[#7A3A2C] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
@@ -552,23 +559,21 @@ export default function SushiGoApp() {
               <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#432019] text-[#D8CDB4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
               <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#432019] text-[#D8CDB4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
             </span>
+            <button className="hidden lg:block disp font-extrabold text-sm bg-[#432019] border-2 border-[#7A3A2C] rounded-full px-3 py-2.5 push" onClick={() => setShowHelp(true)}>{d.how}</button>
           </div>
-          <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-center lg:px-6">
-            <div>
+          <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-stretch lg:px-6 lg:flex-1 lg:min-h-0">
+            <div className="lg:flex lg:flex-col lg:min-h-0">
               <div className="text-center px-4 pt-6">
                 <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
                 <h1 className="disp text-[#FFF3CF] font-extrabold text-5xl leading-none mt-2">{d.title}</h1>
                 <p className="text-[#F4EFFF] font-bold mt-2 leading-snug">{d.subtitle}</p>
               </div>
-              <div className="flex justify-center items-end mt-5 -space-x-10">
-                <span className="rotate-[-12deg] translate-y-1"><SushiCard kind="tempura" name={d.cardTempura} ability={cardHint(d, { id: '', kind: 'tempura' } as Card)} size="md" /></span>
-                <span className="rotate-[-6deg]"><SushiCard kind="salmon" name={d.cardSalmon} ability={cardHint(d, { id: '', kind: 'salmon' } as Card)} size="md" /></span>
-                <span className="z-10"><SushiCard kind="wasabi" name={d.cardWasabi} ability={cardHint(d, { id: '', kind: 'wasabi' } as Card)} size="md" /></span>
-                <span className="rotate-[6deg]"><SushiCard kind="pudding" name={d.cardPudding} ability={cardHint(d, { id: '', kind: 'pudding' } as Card)} size="md" /></span>
-                <span className="rotate-[12deg] translate-y-1"><SushiCard kind="maki3" name={d.cardMaki3} ability={cardHint(d, { id: '', kind: 'maki3' } as Card)} size="md" /></span>
+              <div className="mt-5 overflow-hidden lg:mt-auto lg:pt-8 lg:h-[132px]">
+                <div className="lg:hidden"><CardFan d={d} size="md" /></div>
+                <div className="hidden lg:block"><CardFan d={d} size="lg" overlap="-space-x-6" /></div>
               </div>
             </div>
-            <div className="bg-[#432019] border-2 border-[#7A3A2C] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 mt-5 lg:mt-0">
+            <div className="bg-[#432019] border-2 border-[#7A3A2C] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 mt-5 lg:mt-0 lg:self-center">
               <label className="disp font-extrabold text-sm text-[#FFF3CF]">{d.name}</label>
               <input className={INP_DARK} placeholder="VD: An"
                 value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
@@ -593,6 +598,7 @@ export default function SushiGoApp() {
               <p className="text-center mt-4">
                 <button className="font-bold text-sm text-[#FFF3CF] underline" onClick={() => setShowHelp(true)}>{d.howLink}</button>
               </p>
+              <p className="hidden lg:block text-center mt-3 font-bold text-sm text-[#D8CDB4]">{d.landingFoot} · {d.footRounds}</p>
             </div>
           </div>
           {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
@@ -604,115 +610,122 @@ export default function SushiGoApp() {
   return (
     <div className="min-h-dvh bg-[#2B1512] text-[#FFF3CF] transition-colors duration-1000">
       <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-3">
-        <TopBar logo={<SushiArt kind="salmon" size={28} />} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone="navy" />
+{phase !== 'lobby' && (        <TopBar logo={<SushiArt kind="salmon" size={28} />} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone="navy" />)}
         {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
         {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">🔄 {d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border-2 border-red-400 rounded-2xl px-3 py-2 mb-2 font-bold text-red-700 text-center">{error}</div><RetryDefaultButton d={d} /></>}
 
         {phase === 'lobby' && (
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <button className="w-11 h-11 flex-none rounded-2xl bg-[#432019] border-2 border-[#7A3A2C] push font-extrabold text-xl text-[#FFF3CF]" onClick={() => { location.href = location.pathname; }}>‹</button>
-              <div className="min-w-0">
-                <h2 className="disp font-extrabold text-xl leading-none text-[#FFF3CF]">{d.lobby}</h2>
-                <p className="font-bold text-[#D8CDB4] text-sm mt-0.5">{d.lobbySub(MIN_PLAYERS, MAX_PLAYERS)}</p>
+          <div className="lg:grid lg:grid-cols-[440px_1fr] lg:gap-6 lg:min-h-[calc(100dvh-24px)]">
+            {/* Laptop art panel (H4): full-height left column, design v58 */}
+            <div className="hidden lg:flex flex-col rounded-[28px] border-2 border-[#7A3A2C] p-6 relative overflow-hidden" style={{ background: `radial-gradient(ellipse 90% 45% at 50% 0%, #5C1E0E 0%, ${BG} 65%)` }}>
+              <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px] text-center">{d.kicker}</p>
+              <h2 className="disp text-[#FFF3CF] font-extrabold text-5xl leading-none mt-2 text-center">{d.title}</h2>
+              <p className="text-[#F4EFFF] font-bold mt-2 leading-snug text-center">{d.subtitle}</p>
+              <div className="mt-auto pt-8 h-[132px] overflow-hidden">
+                <CardFan d={d} size="md" />
               </div>
-              <span className="flex-1" />
-              <span className="hidden sm:block font-bold text-[#D8CDB4] text-sm">{connected}/{MAX_PLAYERS}</span>
             </div>
-            <div className={`${PANEL_CLS} px-4 py-2 flex items-center gap-3 hard`}>
-              <div className="min-w-0">
-                <div className="disp text-[#F5B02E] font-extrabold text-[11px] tracking-[0.18em]">{d.roomCode}</div>
-                <div className="flex gap-1.5 mt-1" data-testid="room-code">
-                  {pub!.roomCode.split('').map((c, i) => (
-                    <span key={i} className="w-8 h-8 sm:w-9 sm:h-10 rounded-lg bg-[#FFFBef] text-[#2B2016] font-extrabold text-xl flex items-center justify-center">{c}</span>
-                  ))}
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 mb-2">
+                <button className="w-11 h-11 flex-none rounded-2xl bg-[#432019] border-2 border-[#7A3A2C] push font-extrabold text-xl text-[#FFF3CF]" onClick={() => { location.href = location.pathname; }}>‹</button>
+                <div className="min-w-0">
+                  <h2 className="disp font-extrabold text-xl leading-none text-[#FFF3CF]">{d.lobby}</h2>
+                  <p className="font-bold text-[#D8CDB4] text-sm mt-0.5">{d.lobbySub(MIN_PLAYERS, MAX_PLAYERS)}</p>
                 </div>
+                <span className="flex-1" />
+                <button title={muted ? '🔕' : '🔊'} className="w-9 h-9 flex-none push rounded-full bg-[#432019] border-2 border-[#7A3A2C] text-base flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
+                <button className="w-9 h-9 flex-none rounded-full bg-[#432019] border-2 border-[#7A3A2C] text-[#FFF3CF] font-extrabold text-lg push" onClick={() => setShowHelp(true)} title={d.cardGuide}>?</button>
+                <span className="hidden sm:block font-bold text-[#D8CDB4] text-sm">{connected}/{MAX_PLAYERS}</span>
               </div>
-              <span className="flex-1" />
-              <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=sushi-go&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? `✅ ${d.copied}` : `🔗 ${d.copyLink}`}</button>
-            </div>
+              <div className={`${PANEL_CLS} px-4 py-1.5 flex items-center gap-3 hard`}>
+                <div className="min-w-0">
+                  <div className="disp text-[#F5B02E] font-extrabold text-[11px] tracking-[0.18em]">{d.roomCode}</div>
+                  <div className="flex gap-1 mt-0.5" data-testid="room-code">
+                    {pub!.roomCode.split('').map((c, i) => (
+                      <span key={i} className="w-7 h-7 sm:w-8 sm:h-9 rounded-lg bg-[#FFFBef] text-[#2B2016] font-extrabold text-lg flex items-center justify-center">{c}</span>
+                    ))}
+                  </div>
+                </div>
+                <span className="flex-1" />
+                <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=sushi-go&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? `✅ ${d.copied}` : `🔗 ${d.copyLink}`}</button>
+              </div>
 
-            <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4 mt-3">
-              <div className={`${PANEL_CLS} p-3 text-[#FFF3CF]`}>
-                <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="disp font-extrabold text-xl">{d.players}</h3>
-                  <span className="font-bold text-[#D8CDB4] text-sm">{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
+              <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-4 mt-2">
+                <div className={`${PANEL_CLS} p-2.5 text-[#FFF3CF]`}>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="disp font-extrabold text-xl">{d.players}</h3>
+                    <span className="font-bold text-[#D8CDB4] text-sm">{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
+                  </div>
+                  <div className="space-y-1.5 my-2">
+                    {pub!.players.map(p => (
+                      <div key={p.id} className={`flex items-center gap-2.5 rounded-2xl px-2.5 py-1.5 border-2 ${p.id === joined.playerId ? 'bg-[#2B1512] border-[#F5B02E]' : 'bg-[#2B1512] border-[#7A3A2C]'}`}>
+                        <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={36} fallback={<CatAvatar seed={p.id} size={36} />} /></span>
+                        <span className="flex-1 min-w-0 font-bold truncate text-sm text-[#FFF3CF]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{!p.connected && <span className="text-[#FF8A80]"> • {d.offline}</span>}</span>
+                        {p.isHost && <span className="flex-none bg-[#F5B02E] text-[#2B2016] text-xs font-extrabold leading-tight rounded-full px-2 py-0.5">{d.host}</span>}
+                        {joined.isHost && p.id !== joined.playerId && (
+                          <button title={d.kick} aria-label={d.kick}
+                            onClick={() => { getNet().kick(p.id); }}
+                            className="flex-none w-8 h-8 rounded-full bg-[#7F1D1D] text-[#FF8A80] font-extrabold push">✖</button>)}
+                      </div>
+                    ))}
+                  </div>
+                  <button className={`${BTN} bg-[#2B1512] text-[#FF8A80] border-2 border-[#7A3A2C] w-full !py-2`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
                 </div>
-                <div className="grid grid-cols-4 lg:grid-cols-5 gap-2 my-3">
-                  {pub!.players.map(p => (
-                    <div key={p.id} className={`rounded-2xl p-1.5 text-center border-2 ${p.id === joined.playerId ? 'bg-[#2B1512] border-[#F5B02E]' : 'bg-[#2B1512] border-[#7A3A2C]'}`}>
-                      <span className="mx-auto block w-fit"><PlayerAvatar avatarId={p.avatar} size={40} fallback={<CatAvatar seed={p.id} size={40} />} /></span>
-                      <span className="block font-bold truncate text-sm mt-0.5 text-[#FFF3CF]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                      {p.isHost && <span className="inline-block bg-[#F5B02E] text-[#2B2016] text-xs font-extrabold leading-tight rounded-full px-2 py-0.5 mt-1">{d.host}</span>}
-                      {!p.connected && <span className="text-[#FF8A80] text-xs font-bold"> • {d.offline}</span>}
-                      {joined.isHost && p.id !== joined.playerId && (
-                        <span role="button" title={d.kick}
-                          onClick={() => { getNet().kick(p.id); }}
-                          className="inline-block text-xs bg-[#7F1D1D] text-[#FF8A80] font-bold rounded-full px-2 py-0.5 mt-1 cursor-pointer">✖ {d.kick}</span>)}
+
+                {/* Rule options — host only; bare labels, no long subtitles (B-05) */}
+                <div className={`${PANEL_CLS} p-2.5 mt-2 lg:mt-0 text-[#FFF3CF]`}>
+                  <h3 className="disp font-extrabold text-xl">{d.rulesTitle}{!joined.isHost && <span className="text-sm font-bold text-[#D8CDB4]"> ({d.hostOnlyShort})</span>}</h3>
+                  <div className="mt-2 space-y-2">
+                    <div>
+                      <div className="font-extrabold leading-tight">{d.rulePickSeconds}</div>
+                      <div className="flex gap-2 mt-1.5">
+                        {([20, 30, 45, 0] as const).map(sec => (
+                          <button key={sec} data-testid={`pick-seconds-${sec}`} aria-pressed={pub!.config.pickSeconds === sec}
+                            disabled={!joined.isHost}
+                            onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { pickSeconds: sec } }); }}
+                            className={`disp flex-1 py-2 rounded-2xl font-extrabold hard push disabled:opacity-70 ${pub!.config.pickSeconds === sec ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#2B1512] text-[#FFF3CF] border-2 border-[#7A3A2C]'}`}>{sec === 0 ? d.pickFree : `${sec}s`}</button>
+                        ))}
+                      </div>
                     </div>
-                  ))}
-                  {MAX_PLAYERS - pub!.players.length > 0 && (
-                    <div className="rounded-2xl border-2 border-dashed border-[#7A3A2C] px-3 py-1.5 text-center text-[#D8CDB4] font-bold text-xs hidden lg:block">{lang === 'vi' ? `Còn ${MAX_PLAYERS - pub!.players.length} chỗ trống` : `${MAX_PLAYERS - pub!.players.length} seats left`}</div>
+                    <div className="flex items-center gap-3">
+                      <div className="flex-1 min-w-0 font-extrabold leading-tight">{d.rulePassRight}</div>
+                      <button
+                        data-testid="toggle-passRightRound2"
+                        disabled={!joined.isHost}
+                        aria-pressed={pub!.config.passRightRound2}
+                        onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { passRightRound2: !pub!.config.passRightRound2 } }); }}
+                        className="flex-none min-w-[44px] min-h-[44px] px-1 flex items-center justify-center disabled:opacity-70">
+                        <span className={`w-12 h-7 rounded-full border-2 border-[#2B2016] relative transition-colors block ${pub!.config.passRightRound2 ? 'bg-[#22C55E]' : 'bg-[#7A3A2C]'}`}>
+                          <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white border-2 border-[#2B2016] transition-all ${pub!.config.passRightRound2 ? 'left-6' : 'left-0.5'}`} />
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                  {joined.isHost ? (
+                    <>
+                      <div className="flex gap-2 mt-2">
+                        <button className={`${BTN} btn-amber flex-1`} disabled={connected < MIN_PLAYERS}
+                          onClick={() => { setError(''); getNet().startGame(); }}>{d.start}</button>
+                        <button className="hidden lg:block disp px-4 py-3 rounded-2xl font-extrabold hard push bg-[#2B1512] border-2 border-[#7A3A2C] text-[#FFF3CF]" onClick={() => setShowHelp(true)}>{d.how}</button>
+                      </div>
+                      {connected < MIN_PLAYERS && <p className="text-center font-bold text-[#FF8A80] text-xs mt-2">{d.need2}</p>}
+                      {connected >= MIN_PLAYERS && <p className="text-center font-bold text-[#D8CDB4] text-xs mt-2 hidden sm:block">{d.stillNeed(MAX_PLAYERS - connected)}</p>}
+                    </>
+                  ) : (
+                    <p className="text-center font-bold text-[#D8CDB4] mt-2">{d.waiting}</p>
                   )}
                 </div>
-                {joined.isHost && <p className="font-bold text-[#D8CDB4] text-sm hidden lg:block">{d.kickHint}</p>}
-                <button className={`${BTN} bg-[#2B1512] text-[#FF8A80] border-2 border-[#7A3A2C] w-full mt-2`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
               </div>
-
-              {/* Rule options — host only */}
-              <div className={`${PANEL_CLS} p-3 mt-3 lg:mt-0 text-[#FFF3CF]`}>
-                <h3 className="disp font-extrabold text-xl">{d.rulesTitle}{!joined.isHost && <span className="text-sm font-bold text-[#D8CDB4]"> ({d.hostOnlyShort})</span>}</h3>
-                <div className="mt-3 space-y-3">
-                  <div>
-                    <div className="font-extrabold leading-tight">{d.rulePickSeconds}</div>
-                    <div className="font-bold text-sm text-[#D8CDB4] leading-snug">{d.rulePickSecondsSub}</div>
-                    <div className="flex gap-2 mt-2">
-                      {([20, 30, 45, 0] as const).map(sec => (
-                        <button key={sec} data-testid={`pick-seconds-${sec}`} aria-pressed={pub!.config.pickSeconds === sec}
-                          disabled={!joined.isHost}
-                          onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { pickSeconds: sec } }); }}
-                          className={`disp flex-1 py-2.5 rounded-2xl font-extrabold hard push disabled:opacity-70 ${pub!.config.pickSeconds === sec ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#2B1512] text-[#FFF3CF] border-2 border-[#7A3A2C]'}`}>{sec === 0 ? d.pickFree : `${sec}s`}</button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <div className="flex-1 min-w-0">
-                      <div className="font-extrabold leading-tight">{d.rulePassRight}</div>
-                      <div className="font-bold text-sm text-[#D8CDB4] leading-snug">{d.rulePassRightSub}</div>
-                    </div>
-                    <button
-                      data-testid="toggle-passRightRound2"
-                      disabled={!joined.isHost}
-                      aria-pressed={pub!.config.passRightRound2}
-                      onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { passRightRound2: !pub!.config.passRightRound2 } }); }}
-                      className="flex-none min-w-[44px] min-h-[44px] px-1 flex items-center justify-center disabled:opacity-70">
-                      <span className={`w-12 h-7 rounded-full border-2 border-[#2B2016] relative transition-colors block ${pub!.config.passRightRound2 ? 'bg-[#22C55E]' : 'bg-[#7A3A2C]'}`}>
-                        <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white border-2 border-[#2B2016] transition-all ${pub!.config.passRightRound2 ? 'left-6' : 'left-0.5'}`} />
-                      </span>
-                    </button>
-                  </div>
-                </div>
-                {joined.isHost ? (
-                  <>
-                    <button className={`${BTN} btn-amber w-full mt-3`} disabled={connected < MIN_PLAYERS}
-                      onClick={() => { setError(''); getNet().startGame(); }}>{d.start}</button>
-                    {connected < MIN_PLAYERS && <p className="text-center font-bold text-[#FF8A80] text-xs mt-2">{d.need2}</p>}
-                    {connected >= MIN_PLAYERS && <p className="text-center font-bold text-[#D8CDB4] text-xs mt-2 hidden sm:block">{d.stillNeed(MAX_PLAYERS - connected)}</p>}
-                  </>
-                ) : (
-                  <p className="text-center font-bold text-[#D8CDB4] mt-3">{d.waiting}</p>
-                )}
-              </div>
+              {chatPreviewBar}
             </div>
-            {chatPreviewBar}
           </div>
         )}
 
         {phase === 'playing' && pub && (
-          <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4">
-            <div className="min-w-0">
+          <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4 lg:min-h-[calc(100dvh-118px)]">
+            <div className="min-w-0 lg:flex lg:flex-col lg:min-h-0">
               {/* header: round + direction + pick timer (score lives on the tableau line) */}
               <div className="flex items-center gap-2">
                 <h2 className="disp font-extrabold text-2xl leading-none text-[#FFF3CF]">
@@ -721,6 +734,7 @@ export default function SushiGoApp() {
                 <span className="font-extrabold text-[#D8CDB4] text-sm whitespace-nowrap">{pub.passDirection === 'left' ? d.passLeft : d.passRight}</span>
                 <TimerPill endsAt={pub.pickEndsAt} />
               </div>
+              {(() => { const n = pub.players.filter(p => !pub.picksMade.includes(p.id)).length; return n > 0 ? <p className="hidden lg:block font-bold text-sm text-[#D8CDB4] mt-1">{d.stillPicking(n)}</p> : null; })()}
 
               {/* opponents: avatar, score, tableau chips, picked state */}
               <div className="flex gap-2 overflow-x-auto pb-1 mt-2">
@@ -782,13 +796,13 @@ export default function SushiGoApp() {
               </div>
 
               {/* pick status / hand */}
-              <div className="mt-2">
+              <div className="mt-2 lg:mt-auto">
                 {iPicked ? (
                   <div data-testid="picked-state" className={`${PANEL_CLS} px-3 py-3 text-center`}>
                     <div className="flex justify-center gap-2">
                       {myPick.cardIds.map(id => {
                         const c = myHand.find(x => x.id === id);
-                        return c ? <SushiCard key={id} kind={c.kind} name={cardLabel(d, c)} ability={cardHint(d, c)} size="lg" /> : null;
+                        return c ? <SushiCard key={id} kind={c.kind} name={cardShort(d, c)} ability={cardHint(d, c)} size="xl" /> : null;
                       })}
                     </div>
                     <div className="disp font-extrabold text-[#FFF3CF] text-xl mt-2">{d.pickedCards(myPick.cardIds.map(id => { const c = myHand.find(x => x.id === id); return c ? cardLabel(d, c) : ''; }).filter(Boolean).join(', '))}</div>
@@ -802,7 +816,8 @@ export default function SushiGoApp() {
                         );
                       })}
                     </div>
-                    {(() => { const next = pub.players.find(p => !pub.picksMade.includes(p.id)); return next ? <div className="font-bold text-sm text-[#D8CDB4] mt-2">{d.pickingNow(next.name)}</div> : null; })()}
+                    {(() => { const rest = pub.players.filter(p => !pub.picksMade.includes(p.id)); return rest.length > 0 ? <div className="font-bold text-sm text-[#D8CDB4] mt-2">{d.stillPicking(rest.length)} — {d.pickingNow(rest[0].name)}</div> : null; })()}
+                    <div className="font-bold text-sm text-[#D8CDB4] mt-1">{d.waitExplain}</div>
                   </div>
                 ) : (
                   <>
@@ -814,8 +829,9 @@ export default function SushiGoApp() {
                       <button className="flex-none w-9 h-9 rounded-full bg-[#F5B02E] text-[#2B2016] font-extrabold text-lg border-2 border-[#2B2016] push" onClick={() => setShowHelp(true)} title={d.cardGuide}>?</button>
                     </div>
                     {useChop && chopAvailable && (
-                      <div className="bg-[#432019] border-2 border-[#F5B02E] rounded-2xl px-3 py-2 mt-2 font-bold text-[13px] text-[#FFF3CF] leading-snug">
-                        {d.chopInfo(selected.length)}
+                      <div className="bg-[#432019] border-2 border-[#F5B02E] rounded-2xl px-3 py-2 mt-2 font-bold text-[13px] text-[#FFF3CF] leading-snug flex items-center gap-2">
+                        <span className="flex-none w-9 h-9 rounded-lg overflow-hidden border-2 border-white/70 flex items-center justify-center" style={{ background: cardGradient('chopsticks') }}><SushiArt kind="chopsticks" size={30} /></span>
+                        <span>{d.chopInfo(selected.length)}</span>
                       </div>
                     )}
                     <div className="grid grid-cols-4 lg:grid-cols-7 gap-2 mt-2">
@@ -825,13 +841,13 @@ export default function SushiGoApp() {
                           <button key={c.id} data-testid="hand-card" data-card-id={c.id} data-kind={c.kind}
                             onClick={() => onCardTap(c)}
                             className={`rounded-xl touch-none cursor-pointer justify-self-center ${isSelected ? 'ring-4 ring-[#F5B02E]' : ''}`}>
-                            <SushiCard kind={c.kind} name={cardLabel(d, c)} ability={cardHint(d, c)} size="grid" dipped={me?.dipped.includes(c.id)} />
+                            <SushiCard kind={c.kind} name={cardShort(d, c)} ability={cardHint(d, c)} size="grid" dipped={me?.dipped.includes(c.id)} />
                           </button>
                         );
                       })}
                       {myHand.length === 0 && <p className="font-bold text-[#D8CDB4] py-6 col-span-4">…</p>}
                     </div>
-                    <div className="flex gap-2 mt-2">
+                    <div className="flex gap-2 mt-2 lg:hidden">
                       <button data-testid="confirm-pick-btn" className={`${BTN} btn-amber flex-1 ${confirmReady ? 'anim-turn-glow' : ''}`} disabled={!confirmReady} onClick={doConfirmPick}>
                         {maxSelect === 2 ? d.confirmPick2 : d.confirmPick}
                       </button>
@@ -843,15 +859,15 @@ export default function SushiGoApp() {
                       )}
                     </div>
                     {useChop && chopAvailable && (
-                      <button className="w-full mt-2 font-bold text-sm text-[#D8CDB4] underline" onClick={toggleChop}>{d.cancelChop}</button>
+                      <button className="w-full mt-2 font-bold text-sm text-[#D8CDB4] underline lg:hidden" onClick={toggleChop}>{d.cancelChop}</button>
                     )}
                   </>
                 )}
               </div>
               {chatPreviewBar}
             </div>
-            {/* laptop right column: selected card (design) above chat */}
-            <div className="hidden lg:flex flex-col gap-4 min-h-0">
+            {/* laptop right column: selected card + confirm/chop (design); chat opens as a sheet */}
+            <div className="hidden lg:flex flex-col gap-3 min-h-0">
               <div className={`${PANEL_CLS} p-3 text-[#FFF3CF]`}>
                 <div className="disp font-extrabold text-lg mb-2">{iPicked ? d.pickedTitle : d.selectedCardTitle}</div>
                 {(() => {
@@ -862,123 +878,26 @@ export default function SushiGoApp() {
                   return (
                     <>
                       <div className="flex justify-center gap-2">
-                        {panelCards.map(c => <SushiCard key={c.id} kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size="lg" />)}
+                        {panelCards.map(c => <SushiCard key={c.id} kind={c.kind} name={cardShort(d, c)} ability={cardAbility(d, c)} size="lg" />)}
                       </div>
                       <p className="font-bold text-[13px] leading-snug mt-2">{iPicked ? d.pickedCards(panelCards.map(c => cardLabel(d, c)).join(', ')) : selectedHint}</p>
                     </>
                   );
                 })()}
               </div>
-              {chatAside}
-            </div>
-          </div>
-        )}
-
-        {phase === 'roundEnd' && pub && lastRoundScore && (
-          <div className="max-w-md lg:max-w-2xl mx-auto">
-            <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs text-center">{d.roundOver(pub.round).toUpperCase()}</p>
-            <h2 className="disp font-extrabold text-3xl mt-1 text-center text-[#FFF3CF]">{d.roundScoreTitle}</h2>
-            <div className={`${PANEL_CLS} !rounded-[28px] p-3 mt-3 text-[#FFF3CF]`}>
-              <div className="space-y-1.5">
-                {[...pub.players].sort((a, b) => (lastRoundScore.per[b.id]?.total ?? 0) - (lastRoundScore.per[a.id]?.total ?? 0)).map(p => {
-                  const b = lastRoundScore.per[p.id];
-                  if (!b) return null;
-                  const parts: [string, number][] = [['Tempura', b.tempura], ['Sashimi', b.sashimi], ['Maki', b.maki], ['Nigiri', b.nigiri], ['Dumpling', b.dumpling]];
-                  const chips = parts.filter(([, v]) => v > 0);
-                  return (
-                    <div key={p.id} className={`rounded-2xl px-3 py-2 border-2 ${p.id === joined.playerId ? 'bg-[#2B1512] border-[#F5B02E]' : 'bg-[#2B1512] border-[#7A3A2C]'}`}>
-                      <div className="flex items-baseline gap-2">
-                        <span className="font-extrabold truncate flex-1">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                        <span className="disp font-extrabold text-xl text-[#F5B02E]">+{b.total}</span>
-                        <span className="font-bold text-sm text-[#D8CDB4]">{d.totalScore}: {p.score}</span>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5 mt-1.5">
-                        {chips.map(([label, v]) => (
-                          <span key={label} className="inline-flex items-center rounded-full bg-[#432019] border border-[#7A3A2C] px-2 py-0.5 text-xs font-extrabold text-[#FFF3CF]">{label} +{v}</span>
-                        ))}
-                        <span className="inline-flex items-center rounded-full bg-[#432019] border border-[#7A3A2C] px-2 py-0.5 text-xs font-extrabold text-[#D8CDB4]">{d.puddingKept(p.puddingCount)}</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="font-bold text-sm text-[#D8CDB4] leading-snug mt-3">{d.makiFoot(makiFirstNames, makiSecondNames, makiSecondPts, makiTiedNames, makiTiedPts)}</p>
-              {joined.isHost ? (
-                <button data-testid="next-round-btn" className={`${BTN} btn-amber w-full mt-3`} onClick={() => getNet().nightAction('nextRound')}>{pub.round >= 3 ? d.seeResults : d.nextRound(pub.round + 1)}</button>
-              ) : (
-                <p className="text-center font-bold text-[#D8CDB4] mt-3">{pub.round >= 3 ? d.waitingHostResults : d.waitingHostNext}</p>
+              <button data-testid="confirm-pick-btn-lg" className={`${BTN} btn-amber w-full ${confirmReady ? 'anim-turn-glow' : ''}`} disabled={!confirmReady} onClick={doConfirmPick}>
+                {maxSelect === 2 ? d.confirmPick2 : d.confirmPick}
+              </button>
+              {chopAvailable && (
+                <button data-testid="chopsticks-toggle-lg" aria-pressed={useChop} onClick={toggleChop}
+                  className={`disp px-5 py-3 rounded-2xl font-extrabold hard push ${useChop ? 'bg-[#0E7C6B] text-white' : 'bg-[#432019] border-2 border-[#7A3A2C] text-[#FFF3CF]'}`}>
+                  {d.useChopsticks}{useChop ? ' ✓' : ''}
+                </button>
               )}
-            </div>
-            {chatPreviewBar}
-          </div>
-        )}
-
-        {phase === 'results' && pub && (
-          <div className="relative">
-            <Confetti />
-            <div className="relative max-w-md lg:max-w-2xl mx-auto text-center">
-              <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.finalResults}</p>
-              <div className="flex justify-center mt-1"><IcoCrown size={28} /></div>
-              <div className="flex justify-center mt-1"><span className="rounded-full ring-4 ring-[#F5B02E]"><PlayerAvatar avatarId={pub.players.find(x => (pub.winners ?? []).includes(x.id))?.avatar} size={40} fallback={<CatAvatar seed={pub.winners?.[0] ?? 'w'} size={40} />} /></span></div>
-              <h2 className="disp font-extrabold text-2xl lg:text-3xl mt-0.5 text-[#FFF3CF]">
-                {(pub.winners ?? []).map(playerName).join(' · ')} {d.winner}
-              </h2>
-              <p className="text-[#D8CDB4] font-bold text-sm lg:text-base mt-0.5">{(pub.winners ?? []).length > 1 ? d.sharedWin : d.winnerSub}</p>
-              {(pub.winners ?? []).length > 1 && (
-                <p className="inline-block mt-1.5 rounded-full border-2 border-[#7A3A2C] bg-[#432019] px-3 py-1 font-bold text-sm text-[#FFF3CF]">{d.tieBreak}</p>
+              {useChop && chopAvailable && (
+                <button className="w-full font-bold text-sm text-[#D8CDB4] underline" onClick={toggleChop}>{d.cancelChop}</button>
               )}
-              <div className="lg:grid lg:grid-cols-[1fr_300px] lg:gap-4 lg:text-left">
-                <div className="mt-1.5 space-y-1 text-left">
-                  {rankings.map((p, i) => {
-                    const pud = pub.puddingScores[p.id] ?? 0;
-                    const pudMax = Math.max(0, ...pub.players.map(x => pub.puddingScores[x.id] ?? 0));
-                    const pudNote = pud > 0 ? d.pudMost : pud < 0 ? d.pudLeast : (pudMax > 0 && p.puddingCount > 0 ? d.pudMid : '');
-                    return (
-                      <div key={p.id} className={`flex items-center gap-2 rounded-2xl px-2.5 py-1 border-2 ${i === 0 ? 'bg-[#432019] border-[#F5B02E]' : 'bg-[#432019] border-[#7A3A2C]'} text-[#FFF3CF]`}>
-                        <span className="disp font-extrabold text-lg w-5 text-center flex-none text-[#F5B02E]">{i + 1}</span>
-                        <PlayerAvatar avatarId={p.avatar} size={28} fallback={<CatAvatar seed={p.id} size={28} />} />
-                        <span className="flex-1 min-w-0">
-                          <span className="block font-extrabold truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                          <span className="block font-bold text-sm text-[#D8CDB4]">
-                            {d.scoreNow(p.score)} · {d.puddingCount(p.puddingCount)}
-                            {pudNote && <span className={pud > 0 ? ' text-[#22C55E]' : pud < 0 ? ' text-[#FF8A80]' : ''}> · {pudNote}</span>}
-                          </span>
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className={`${PANEL_CLS} !rounded-[28px] p-2.5 lg:p-3 mt-1.5 text-left text-[#FFF3CF]`}>
-                  <div className="disp font-extrabold text-base lg:text-lg">{d.standings}</div>
-                  <div className="mt-1 grid grid-cols-2 lg:grid-cols-1 gap-x-3 gap-y-0.5">
-                    {[...pub.players].sort((a, b) => b.wins - a.wins).map(p => (
-                      <div key={p.id} className="flex items-center gap-2 font-bold text-sm">
-                        <span className="flex-1 truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                        <span>🏆 {p.wins}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-1.5 bg-[#2B1512] border-2 border-[#7A3A2C] rounded-2xl px-2.5 py-1 font-bold text-sm text-[#FFF3CF]">
-                    📊 {d.recordTitle}: {d.recordLine(myRecord.w, myRecord.l)}
-                  </div>
-                  <div className="flex gap-2 mt-2">
-                    <button className={`${BTN} btn-amber flex-1 !py-2.5`} onClick={doShare}>📋 {shareCopied ? d.copied : d.shareResults}</button>
-                  </div>
-                  {joined.isHost ? (
-                    <div className="flex gap-2 mt-2">
-                      <button className={`${BTN} btn-amber flex-1 !py-2.5`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
-                      <button className={`${BTN} bg-[#2B1512] border-2 border-[#7A3A2C] text-[#FFF3CF] flex-1 !py-2.5`} onClick={() => getNet().playAgain()}>{d.backLobby}</button>
-                    </div>
-                  ) : (
-                    <p className="text-center font-bold text-[#D8CDB4] mt-2">{d.waiting}</p>
-                  )}
-                </div>
-              </div>
-              {/* Chat entry point on results (L7): the table keeps talking
-               *  after the game — opens the same chat sheet as elsewhere.
-               *  Always rendered, even with no messages yet (the preview
-               *  bar only exists once someone has chatted). */}
-              <button data-testid="results-chat-btn" className="w-full text-left bg-[#432019] border-2 border-[#7A3A2C] rounded-2xl px-3 py-2.5 mt-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
+              <button className="w-full text-left bg-[#432019] border-2 border-[#7A3A2C] rounded-2xl px-3 py-2.5 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
                 <span className="font-bold text-sm text-[#D8CDB4] shrink-0">💬 {lastChat ? lastChat.fromName : d.chatTitle}</span>
                 {lastChat ? (
                   <span className="font-bold text-sm truncate flex-1 text-[#FFF3CF]">{chatPreview(d, lastChat.text, SUSHI_REACTIONS)}</span>
@@ -987,6 +906,112 @@ export default function SushiGoApp() {
                 )}
                 {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
               </button>
+            </div>
+          </div>
+        )}
+
+        {phase === 'roundEnd' && pub && lastRoundScore && (
+          <div className="max-w-md lg:max-w-6xl mx-auto lg:grid lg:grid-cols-[440px_1fr] lg:gap-6">
+            {/* Laptop art panel (H5) */}
+            <div className="hidden lg:flex flex-col rounded-[28px] border-2 border-[#7A3A2C] p-6 relative overflow-hidden" style={{ background: `radial-gradient(ellipse 90% 45% at 50% 0%, #5C1E0E 0%, ${BG} 65%)` }}>
+              <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px] text-center">{d.roundOver(pub.round).toUpperCase()}</p>
+              <h2 className="disp text-[#FFF3CF] font-extrabold text-4xl leading-tight mt-2 text-center">{d.roundEndPanelTitle}</h2>
+              <p className="text-[#F4EFFF] font-bold mt-2 leading-snug text-center">{d.roundEndPanelSub}</p>
+              <div className="mt-auto pt-8 h-[132px] overflow-hidden">
+                <CardFan d={d} size="md" />
+              </div>
+            </div>
+            <div className="min-w-0 flex flex-col lg:min-h-[calc(100dvh-120px)]">
+              <h2 className="disp font-extrabold text-2xl leading-none text-[#FFF3CF]">{d.roundOver(pub.round)}</h2>
+              <p className="font-bold text-sm text-[#D8CDB4] mt-1">{d.roundScored}</p>
+              <div className={`${PANEL_CLS} !rounded-[28px] p-3 mt-3 text-[#FFF3CF] flex-1 flex flex-col`}>
+                <div className="space-y-1.5">
+                  {[...pub.players].sort((a, b) => (lastRoundScore.per[b.id]?.total ?? 0) - (lastRoundScore.per[a.id]?.total ?? 0)).map(p => {
+                    const b = lastRoundScore.per[p.id];
+                    if (!b) return null;
+                    const parts: [string, number][] = [['Tempura', b.tempura], ['Sashimi', b.sashimi], ['Maki', b.maki], ['Nigiri', b.nigiri], ['Dumpling', b.dumpling]];
+                    const chips = parts.filter(([, v]) => v > 0);
+                    return (
+                      <div key={p.id} className={`rounded-2xl px-3 py-2 border-2 ${p.id === joined.playerId ? 'bg-[#2B1512] border-[#F5B02E]' : 'bg-[#2B1512] border-[#7A3A2C]'}`}>
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={36} fallback={<CatAvatar seed={p.id} size={36} />} /></span>
+                          <span className="flex-1 min-w-0">
+                            <span className="block font-extrabold truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
+                            <span className="block font-bold text-xs text-[#D8CDB4]">{d.puddingKept(p.puddingCount)}</span>
+                          </span>
+                          <span className="text-right flex-none">
+                            <span className="block disp font-extrabold text-2xl text-[#F5B02E] leading-none">+{b.total}</span>
+                            <span className="block font-extrabold text-[10px] tracking-wide text-[#D8CDB4]">{d.thisRound}</span>
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5 mt-1.5">
+                          {chips.map(([label, v]) => (
+                            <span key={label} className="inline-flex items-center rounded-full bg-[#432019] border border-[#7A3A2C] px-2 py-0.5 text-xs font-extrabold text-[#FFF3CF]">{label} +{v}</span>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="font-bold text-sm text-[#D8CDB4] leading-snug mt-3">{d.makiFoot(makiFirstNames, makiSecondNames, makiSecondPts, makiTiedNames, makiTiedPts)}</p>
+                <div className="mt-auto pt-3">
+                  {joined.isHost ? (
+                    <button data-testid="next-round-btn" className={`${BTN} btn-amber w-full`} onClick={() => getNet().nightAction('nextRound')}>{pub.round >= 3 ? d.seeResults : d.nextRound(pub.round + 1)}</button>
+                  ) : (
+                    <p className="text-center font-bold text-[#D8CDB4]">{pub.round >= 3 ? d.waitingHostResults : d.waitingHostNext}</p>
+                  )}
+                </div>
+              </div>
+              {chatPreviewBar}
+            </div>
+          </div>
+        )}
+
+        {phase === 'results' && pub && (
+          <div className="relative">
+            <Confetti />
+            <div className="relative max-w-md lg:max-w-5xl mx-auto lg:grid lg:grid-cols-[1fr_1.25fr] lg:gap-8 lg:items-center lg:min-h-[calc(100dvh-120px)]">
+              <div className="text-center">
+                <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.finalResults}</p>
+                <div className="flex justify-center mt-2"><IcoCrown size={56} /></div>
+                <div className="flex justify-center mt-1"><span className="rounded-full ring-4 ring-[#F5B02E]"><PlayerAvatar avatarId={pub.players.find(x => (pub.winners ?? []).includes(x.id))?.avatar} size={104} fallback={<CatAvatar seed={pub.winners?.[0] ?? 'w'} size={104} />} /></span></div>
+                <h2 className="disp font-extrabold text-2xl lg:text-3xl mt-2 text-[#FFF3CF]">
+                  {(pub.winners ?? []).map(playerName).join(' · ')} {d.winner}
+                </h2>
+                <p className="text-[#D8CDB4] font-bold text-sm lg:text-base mt-0.5">{(pub.winners ?? []).length > 1 ? d.sharedWin : d.winnerSub}</p>
+                <p className="inline-block mt-2 rounded-full border-2 border-[#7A3A2C] bg-[#432019] px-3 py-1 font-bold text-sm text-[#FFF3CF]">{d.tieBreak}</p>
+              </div>
+              <div className="mt-4 lg:mt-0 text-left">
+                <div className="space-y-1.5">
+                  {rankings.map((p, i) => {
+                    const pud = pub.puddingScores[p.id] ?? 0;
+                    const pudMax = Math.max(0, ...pub.players.map(x => pub.puddingScores[x.id] ?? 0));
+                    const pudNote = pud > 0 ? d.puddingBonus(pud) : pud < 0 ? d.puddingPenalty(pud) : (pudMax > 0 && p.puddingCount > 0 ? d.pudMid : '');
+                    return (
+                      <div key={p.id} className={`flex items-center gap-2.5 rounded-2xl px-3 py-2 border-2 ${i === 0 ? 'bg-[#432019] border-[#F5B02E]' : 'bg-[#432019] border-[#7A3A2C]'} text-[#FFF3CF]`}>
+                        <span className="disp font-extrabold text-lg w-5 text-center flex-none text-[#F5B02E]">{i + 1}</span>
+                        <PlayerAvatar avatarId={p.avatar} size={32} fallback={<CatAvatar seed={p.id} size={32} />} />
+                        <span className="flex-1 min-w-0">
+                          <span className="block font-extrabold truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
+                          <span className="block font-bold text-[13px] text-[#D8CDB4] truncate">
+                            {d.puddingN(p.puddingCount)}
+                            {pudNote && <span className={pud > 0 ? ' text-[#22C55E]' : pud < 0 ? ' text-[#FF8A80]' : ''}> · {pudNote}</span>}
+                          </span>
+                        </span>
+                        <span className="disp font-extrabold text-2xl flex-none text-[#FFF3CF]">{p.score}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+                {joined.isHost ? (
+                  <div className="flex gap-2 mt-3">
+                    <button className={`${BTN} btn-amber flex-1`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
+                    <button className={`${BTN} bg-[#2B1512] border-2 border-[#7A3A2C] text-[#FFF3CF] flex-1`} onClick={() => getNet().playAgain()}>{d.backLobby}</button>
+                  </div>
+                ) : (
+                  <p className="text-center font-bold text-[#D8CDB4] mt-3">{d.waiting}</p>
+                )}
+              </div>
             </div>
           </div>
         )}

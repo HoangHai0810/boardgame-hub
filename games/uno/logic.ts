@@ -592,6 +592,10 @@ export function publicState(s: GameState) {
     players: s.players.map(p => ({
       id: p.id, name: p.name, avatar: p.avatar ?? null, isHost: p.isHost, connected: p.connected, isBot: !!p.isBot,
       handCount: p.hand.length, wins: p.wins, points: p.points,
+      /** Display-only: points the cards left in this hand are worth
+       *  (sum of cardPoints). The results screen shows it as
+       *  "Còn N lá · X điểm". NOT a score — no rule reads it. */
+      handPoints: p.hand.reduce((a, c) => a + cardPoints(c), 0),
     })),
   };
 }

@@ -19,11 +19,11 @@
 // the chain restarts its 8s window each time — an odd number of Nopes
 // cancels the action. Cat cards have no standalone effect in v1.
 export type Kind = 'exploding' | 'defuse' | 'nope' | 'skip' | 'shuffle' | 'peek' | 'attack' | 'favor' | 'cat';
-export type CatVariant = 'tabby' | 'siamese' | 'calico' | 'black' | 'white';
+export type CatVariant = 'tacocat' | 'rainbow' | 'cattermelon' | 'bikini' | 'potato';
 export type Phase = 'lobby' | 'playing' | 'results';
 export type ActionKind = 'skip' | 'shuffle' | 'peek' | 'attack' | 'favor';
 
-export const CAT_VARIANTS: CatVariant[] = ['tabby', 'siamese', 'calico', 'black', 'white'];
+export const CAT_VARIANTS: CatVariant[] = ['tacocat', 'rainbow', 'cattermelon', 'bikini', 'potato'];
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 5;
 export const TURN_MS = 30000;

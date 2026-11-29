@@ -67,7 +67,7 @@ const CARD = 'card-cream p-4 sm:p-5';
  *  table is deleted — only `peek` was ever used, the rest conflicted
  *  with platform MEO_CARD_COLORS). */
 const PEEK_COLOR = '#0891B2';
-const CAT_TINT: Record<string, string> = { tabby: '#F8CD9E', siamese: '#F5EED3', calico: '#F7BDD6', black: '#6B7280', white: '#FFF3CF', hero: '#F7DC6F' };
+const CAT_TINT: Record<string, string> = { tacocat: '#F8CD9E', rainbow: '#F7BDD6', cattermelon: '#BFE3B4', bikini: '#D8B4FE', potato: '#D9B380', hero: '#F7DC6F' };
 function CardIcon({ kind, variant, size = 30 }: { kind: Kind; variant?: string; size?: number }) {
   const ink = '#FFFBef';
   const sw = 5;
@@ -95,8 +95,11 @@ function CardIcon({ kind, variant, size = 30 }: { kind: Kind; variant?: string; 
   if (kind === 'exploding') return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden><circle cx="48" cy="58" r="32" fill={ink} /><path d="M66 34 Q78 18 88 14" fill="none" stroke={ink} strokeWidth={sw} strokeLinecap="round" /><circle cx="89" cy="13" r="6" fill="#F5B02E" stroke={ink} strokeWidth="3" /><path d="M36 52 l10 10 M46 52 l-10 10" stroke="#2B2016" strokeWidth="4" strokeLinecap="round" /><path d="M38 74 q10 6 20 0" stroke="#2B2016" strokeWidth="4" fill="none" strokeLinecap="round" /></svg>
   );
-  // cat — a small face tinted by variant
-  const tint = CAT_TINT[variant ?? 'tabby'] ?? '#F8CD9E';
+  // cat — a small face tinted by variant, with the variant's initial
+  // as a badge so the five variants read apart even at small sizes
+  const tint = CAT_TINT[variant ?? 'tacocat'] ?? '#F8CD9E';
+  const variantInitial = variant && variant !== 'hero' ? variant[0].toUpperCase() : null;
+  const variantBadge = variant && variant !== 'hero' ? ({ tacocat: '#B45309', rainbow: '#DB2777', cattermelon: '#15803D', bikini: '#7C4DBD', potato: '#8A7B63' } as Record<string, string>)[variant] ?? '#B45309' : null;
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
       <path d="M24 42 L16 12 L46 24 Z" fill={tint} stroke="#2B2016" strokeWidth="3" strokeLinejoin="round" />
@@ -104,6 +107,7 @@ function CardIcon({ kind, variant, size = 30 }: { kind: Kind; variant?: string; 
       <circle cx="50" cy="56" r="33" fill={tint} stroke="#2B2016" strokeWidth="3" />
       <circle cx="38" cy="52" r="4.5" fill="#2B2016" /><circle cx="62" cy="52" r="4.5" fill="#2B2016" />
       <path d="M45 66 h10 l-5 6 Z" fill="#F2728C" stroke="#2B2016" strokeWidth="1.6" strokeLinejoin="round" />
+      {variantInitial && variantBadge && (<g><circle cx="82" cy="82" r="13" fill={variantBadge} stroke="#2B2016" strokeWidth="2.5" /><text x="82" y="87" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FFFBEF">{variantInitial}</text></g>)}
     </svg>
   );
 }
@@ -112,12 +116,12 @@ function cardLabel(d: any, card: Card): string {
     : card.kind === 'skip' ? d.cardSkip : card.kind === 'shuffle' ? d.cardShuffle
     : card.kind === 'peek' ? d.cardPeek : card.kind === 'attack' ? d.cardAttack
     : card.kind === 'favor' ? d.cardFavor
-    : card.kind === 'cat' ? (card.variant && d.catVariant ? `${d.cardCat} · ${d.catVariant[card.variant]}` : d.cardCat) : d.cardEK;
+    : card.kind === 'cat' ? (card.variant && d.catVariant ? d.catVariant[card.variant] : d.cardCat) : d.cardEK;
 }
 /** One background colour per cat variant, so a matching pair reads at a
  *  glance in the fan (the art is the same for all five variants). */
 const CAT_VARIANT_COLORS: Record<string, string> = {
-  tabby: '#B45309', siamese: '#7C4DBD', calico: '#C23B32', black: '#3D3D63', white: '#8A7B63',
+  tacocat: '#B45309', rainbow: '#DB2777', cattermelon: '#15803D', bikini: '#7C4DBD', potato: '#8A7B63',
 };
 function cardAbility(d: any, card: Card): string {
   return card.kind === 'defuse' ? d.abDefuse : card.kind === 'nope' ? d.abNope
@@ -141,23 +145,27 @@ function DeckBack({ count, shake }: { count: number; shake: boolean }) {
 /** Landing art (design MN1): the exploding-kitten 3D art. */
 function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className={`${CARD} max-w-lg w-full max-h-[85vh] overflow-auto`} onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-black/60 z-[70] flex items-center justify-center p-4" onClick={onClose}>
+      <div className={`${CARD} max-w-lg w-full max-h-[85vh] overflow-auto text-[#2B2016]`} onClick={e => e.stopPropagation()}>
         <h2 className="text-2xl font-extrabold mb-3">💣 {d.how}</h2>
         <ol className="space-y-2 text-left text-[15px] leading-snug">
           {d.tutorial.map((s: string, i: number) => <li key={i}>{s}</li>)}
         </ol>
         <h3 className="disp font-extrabold text-xl mt-5 mb-2">🃏 {d.cardGuide}</h3>
         <div className="space-y-2">
-          {ALL_KINDS.map(k => (
+          {ALL_KINDS.map(k => {
+            const guideCard = { id: '', kind: k, variant: k === 'cat' ? 'tacocat' as const : undefined } as Card;
+            return (
             <div key={k} className="flex items-center gap-3 bg-white rounded-2xl border-2 border-[#E5DCC0] p-2">
-              <MeoCard kind={k} name={cardLabel(d, { id: '', kind: k } as Card)} ability={cardAbility(d, { id: '', kind: k } as Card)} size="sm" />
+              <MeoCard kind={k} name={cardLabel(d, guideCard)} ability={cardAbility(d, guideCard)} size="sm" variant={guideCard.variant} tint={guideCard.variant ? CAT_VARIANT_COLORS[guideCard.variant] : undefined} />
               <span className="min-w-0">
-                <span className="block disp font-extrabold">{cardLabel(d, { id: '', kind: k } as Card)}</span>
-                <span className="block font-bold text-sm text-[#5C4B33] leading-snug">{cardAbility(d, { id: '', kind: k } as Card)}</span>
+                <span className="block disp font-extrabold">{cardLabel(d, guideCard)}</span>
+                <span className="block font-bold text-sm text-[#5C4B33] leading-snug">{cardAbility(d, guideCard)}</span>
+                {k === 'cat' && <span className="block font-bold text-xs text-[#8A7B63] leading-snug mt-0.5">{Object.values(d.catVariant).join(' · ')}</span>}
               </span>
             </div>
-          ))}
+            );
+          })}
         </div>
         <button className={`${BTN} btn-amber w-full mt-4`} onClick={onClose}>OK 👍</button>
       </div>
@@ -226,10 +234,6 @@ export default function MeoNoApp() {
   const [favorGiveId, setFavorGiveId] = useState<string | null>(null);
   const [showPeek, setShowPeek] = useState(false);
   const [showEliminated, setShowEliminated] = useState(false);
-  // Preview of the elimination scene, opened from the defuse modal's
-  // secondary button (design MN5) — the player is still alive, so the
-  // scene's own "I exploded" trigger does not fire for it.
-  const [elimPreview, setElimPreview] = useState(false);
   const [dismissedNope, setDismissedNope] = useState('');
   const [ackAttack, setAckAttack] = useState('');
   const [seenChat, setSeenChat] = useState(0);
@@ -488,10 +492,14 @@ export default function MeoNoApp() {
     getNet().nightAction('playPair', undefined, { cardId: pairPick.c1.id, cardId2: pairPick.c2.id, targetId });
     setPairPick(null); setPairSel([]); setSelectedCardId(null);
   };
-  /** Tap a fan card: action cards select/deselect as before; cats build a
-   *  pair — a second tap on the same variant opens the steal picker. */
+  /** Tap a fan card: a NOPE card is playable off-turn while a Nope
+   *  window is open; otherwise a tap always selects the card to view its
+   *  detail (the hand is never greyed/disabled off-turn). On my turn,
+   *  action cards select/deselect as before; cats build a pair — a second
+   *  tap on the same variant opens the steal picker. */
   const onCardTap = (c: Card) => {
-    if (!myTurn || busy) return;
+    if (c.kind === 'nope' && pendingNope && iCanNope) { doNope(); return; }
+    if (!myTurn || busy) { setPairSel([]); setSelectedCardId(selectedCardId === c.id ? null : c.id); return; }
     if (c.kind === 'cat') {
       if (pairSel.includes(c.id)) { setPairSel(pairSel.filter(id => id !== c.id)); setSelectedCardId(null); return; }
       if (pairSel.length === 1) {
@@ -570,14 +578,6 @@ export default function MeoNoApp() {
   const iCanNope = !!pendingNope && iHoldNope && me?.alive
     && (pendingNope.nopes === 0 ? pendingNope.actorId !== joined?.playerId : pendingNope.lastNoper !== joined?.playerId)
     && dismissedNope !== nopeKey;
-  const showNopeSheet = !!pendingNope && iCanNope;
-  // Nope header (design MN4): the played card is shown big above the
-  // sheet. Favor aimed at me gets the target wording; any other card (or
-  // a Favor aimed elsewhere) gets its own name + ability text.
-  const nopeActorName = pendingNope ? playerName(pendingNope.actorId) : '';
-  const nopeFavorTarget = !!pendingNope && pendingNope.kind === 'favor' && pendingNope.targetId === joined?.playerId;
-  const nopeTitle = pendingNope ? (nopeFavorTarget ? d.nopeFavorTitle : cardLabel(d, { id: '', kind: pendingNope.kind } as Card)) : '';
-  const nopeExplain = pendingNope ? (nopeFavorTarget ? d.nopeFavorExplain(nopeActorName) : cardAbility(d, { id: '', kind: pendingNope.kind } as Card)) : '';
   // The Nope drain bar ticks at 1s — the countdown shows whole seconds,
   // so 250ms only bought 4×/second full re-renders during the window.
   // M12: tick immediately when the window opens — nopeNow is otherwise
@@ -612,7 +612,7 @@ export default function MeoNoApp() {
 
   const chatAside = pub && phase === 'playing' && (
     <aside className="hidden lg:flex flex-col min-h-0">
-      <div className="card-cream p-3 flex flex-col flex-1 min-h-0">
+      <div className="card-cream p-3 flex flex-col flex-1 min-h-0 text-[#2B2016]">
         <div className="disp font-extrabold text-lg mb-2">💬 {d.chatTitle}</div>
         <ChatPanel chat={pub.chat} myId={joined?.playerId ?? ''} d={d} height="flex" onChat={onChat} reactions={MEO_REACTIONS} />
       </div>
@@ -640,17 +640,26 @@ export default function MeoNoApp() {
               <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
             </span>
           </div>
-          <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-center lg:px-6">
-            <div>
+          <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-stretch lg:px-6">
+            <div className="lg:flex lg:flex-col">
           <div className="text-center px-4 pt-6">
             <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
             <h1 className="disp text-[#FFF3CF] font-extrabold text-5xl leading-none mt-2">{d.title}</h1>
             <p className="text-[#B9BCE0] font-bold mt-2 leading-snug">{d.subtitle}</p>
           </div>
-          <div className="flex justify-center items-end mt-5 -space-x-3">
+          <div className="flex justify-center items-end mt-5 -space-x-3 lg:hidden">
             <span className="rotate-[-12deg] translate-y-1"><MeoCard kind="nope" name={d.cardNope} ability={d.abNope} size="lg" /></span>
             <span className="z-10"><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size="lg" /></span>
             <span className="rotate-[12deg] translate-y-1"><MeoCard kind="defuse" name={d.cardDefuse} ability={d.abDefuse} size="lg" /></span>
+          </div>
+          {/* Laptop: the design's 5-card fan, bottom-anchored so the left
+           *  column fills the viewport instead of ending mid-screen (H-4). */}
+          <div className="hidden lg:flex justify-center items-end mt-auto -space-x-2 pt-8 pb-2">
+            <span className="rotate-[-14deg] translate-y-2"><MeoCard kind="nope" name={d.cardNope} ability={d.abNope} size="md" /></span>
+            <span className="rotate-[-7deg]"><MeoCard kind="skip" name={d.cardSkip} ability={d.abSkip} size="md" /></span>
+            <span className="z-10 -translate-y-2"><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size="md" /></span>
+            <span className="rotate-[7deg]"><MeoCard kind="defuse" name={d.cardDefuse} ability={d.abDefuse} size="md" /></span>
+            <span className="rotate-[14deg] translate-y-2"><MeoCard kind="attack" name={d.cardAttack} ability={d.abAttack} size="md" /></span>
           </div>
             </div>
           <div className="bg-[#FFF3CF] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 mt-5 lg:mt-0">
@@ -659,7 +668,6 @@ export default function MeoNoApp() {
               value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
             {!joinMode && (<button className={`${BTN} btn-amber w-full mt-3`} disabled={!name.trim() || !!status}
               onClick={() => { setError(''); getNet().createRoom(name.trim()); }}>{d.create}</button>)}
-            {!name.trim() && <p className="text-center font-bold text-[#8A7B63] text-sm mt-2">{d.nameFirst}</p>}
             {!joinMode && (<div className="flex items-center gap-3 mt-4 mb-3">
               <span className="flex-1 border-t-2 border-[#E5DCC0]" />
               <span className="disp font-extrabold text-xs text-[#8A7B63] tracking-wide">{d.orJoinFriend}</span>
@@ -697,7 +705,7 @@ export default function MeoNoApp() {
     <div className={`min-h-dvh ${tone === 'navy' ? 'bg-[#15122B] text-[#FFF3CF]' : 'bg-[#FFF3CF] text-[#2B2016]'} transition-colors duration-1000`}>
       <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-2 sm:py-3">
         <TopBar logo={<span className="text-2xl">💣</span>} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
-        {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-1" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
+        {phase === 'results' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-1" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
         {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">🔄 {d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border-2 border-red-400 rounded-2xl px-3 py-2 mb-2 font-bold text-red-700 text-center">{error}</div><RetryDefaultButton d={d} /></>}
@@ -708,7 +716,6 @@ export default function MeoNoApp() {
               <button className="w-11 h-11 flex-none rounded-2xl bg-[#FFFBef] hard-xs push font-extrabold text-xl text-[#2B2016]" onClick={() => { location.href = location.pathname; }}>‹</button>
               <div className="min-w-0">
                 <h2 className="disp font-extrabold text-xl leading-none">💣 {d.title} · {d.lobby}</h2>
-                <p className="font-bold text-[#8A7B63] text-sm mt-0.5">{d.waiting}</p>
               </div>
               <span className="flex-1" />
               {/* M10: chat entry that does not depend on an existing message —
@@ -737,7 +744,7 @@ export default function MeoNoApp() {
                   <h3 className="disp font-extrabold text-xl">{d.players}</h3>
                   <span className="font-bold text-[#8A7B63] text-sm">{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
                 </div>
-                <div className="grid grid-cols-5 gap-1.5 my-2">
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 my-2">
                   {pub!.players.map(p => (
                     <div key={p.id} className={`rounded-2xl p-1 text-center hard-xs ${p.id === joined.playerId ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white'}`}>
                       <span className="mx-auto block w-fit"><PlayerAvatar avatarId={p.avatar} size={36} fallback={<CatAvatar seed={p.id} size={36} />} /></span>
@@ -752,7 +759,7 @@ export default function MeoNoApp() {
                     </div>
                   ))}
                   {MAX_PLAYERS - pub!.players.length > 0 && (
-                    <div className="rounded-2xl border-2 border-dashed border-[#C9BFA5] px-3 py-1.5 text-center text-[#8A7B63] font-bold text-xs hidden lg:block">{lang === 'vi' ? `Còn ${MAX_PLAYERS - pub!.players.length} chỗ trống` : `${MAX_PLAYERS - pub!.players.length} seats left`}</div>
+                    <div className="rounded-2xl border-2 border-dashed border-[#C9BFA5] px-3 py-1.5 text-center text-[#8A7B63] font-bold text-xs">{lang === 'vi' ? `Còn ${MAX_PLAYERS - pub!.players.length} chỗ trống` : `${MAX_PLAYERS - pub!.players.length} seats left`}</div>
                   )}
                 </div>
                 {joined.isHost && <p className="font-bold text-[#8A7B63] text-sm hidden lg:block">{d.kickHint}</p>}
@@ -797,7 +804,7 @@ export default function MeoNoApp() {
                     <button className={`${BTN} btn-amber w-full mt-2`} disabled={connected < MIN_PLAYERS}
                       onClick={() => { setError(''); getNet().startGame(); }}>▶ {d.start}</button>
                     {connected < MIN_PLAYERS && <p className="text-center font-bold text-red-600 text-xs mt-1">{d.need2}</p>}
-                    {connected >= MIN_PLAYERS && <p className="text-center font-bold text-[#8A7B63] text-xs mt-2 hidden sm:block">{d.stillNeed(MAX_PLAYERS - connected)}</p>}
+                    {connected >= MIN_PLAYERS && <p className="text-center font-bold text-[#8A7B63] text-xs mt-2">{d.stillNeed(MAX_PLAYERS - connected)}</p>}
                   </>
                 ) : (
                   <p className="text-center font-bold text-[#8A7B63] mt-3">{d.waiting}</p>
@@ -813,6 +820,7 @@ export default function MeoNoApp() {
             <div className="min-w-0">
               {/* header: turn + attack debt + timer */}
               <div className="flex items-center gap-2 flex-wrap">
+                <button className="disp font-extrabold text-[#F5B02E] text-sm flex-none" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
                 <h2 className={`disp font-extrabold text-2xl leading-none ${myTurn ? 'animate-pulse' : ''}`}>
                   {myTurn ? d.yourTurn : d.turnOf(turnPlayer?.name ?? '')}
                 </h2>
@@ -833,26 +841,32 @@ export default function MeoNoApp() {
               )}
 
               {/* opponents (design MN3) */}
-              <div className="flex gap-2 overflow-x-auto pb-1 mt-1">
+              <div className="flex gap-1.5 mt-1">
                 {others.map(p => (
-                  <div key={p.id} data-testid="opponent" data-player-id={p.id} className={`relative flex-none flex items-center gap-2 rounded-2xl px-2.5 py-1.5 hard-xs ${pub.turn === p.id ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white'} ${!p.alive ? 'opacity-60' : ''}`}>
-                    <span className="absolute -top-2 -right-2 z-10 w-6 h-6 rounded-full bg-[#F5B02E] text-[#2B2016] border-2 border-[#2B2016] disp font-extrabold text-[13px] leading-none flex items-center justify-center">{p.handCount ?? '?'}</span>
+                  <div key={p.id} data-testid="opponent" data-player-id={p.id} className={`relative flex-1 min-w-0 flex items-center gap-1.5 rounded-2xl px-2 py-1.5 hard-xs ${pub.turn === p.id ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white'} ${!p.alive ? 'opacity-60' : ''}`}>
+                    <span className="absolute -top-2 -right-1 z-10 w-6 h-6 rounded-full bg-[#F5B02E] text-[#2B2016] border-2 border-[#2B2016] disp font-extrabold text-[13px] leading-none flex items-center justify-center">{p.handCount ?? '?'}</span>
                     <span className="relative flex-none">
-                      <PlayerAvatar avatarId={p.avatar} size={40} fallback={<CatAvatar seed={p.id} size={40} state={p.alive ? 'awake' : 'dead'} />} />
+                      <PlayerAvatar avatarId={p.avatar} size={32} fallback={<CatAvatar seed={p.id} size={32} state={p.alive ? 'awake' : 'dead'} />} />
                       {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white text-[10px] rounded-full px-1 shadow">🎙️</span>}
                     </span>
                     <span className="min-w-0">
-                      <span className={`block font-extrabold text-sm truncate text-[#2B2016] max-w-[84px] ${!p.alive ? 'line-through' : ''}`}>{p.isBot ? '🤖 ' : ''}{p.name}{!p.connected ? ` (${d.offline})` : ''}</span>
+                      <span className={`block font-extrabold text-[13px] truncate text-[#2B2016] ${!p.alive ? 'line-through' : ''}`}>{p.isBot ? '🤖 ' : ''}{p.name}{!p.connected ? ` (${d.offline})` : ''}</span>
                     </span>
                   </div>
                 ))}
               </div>
 
-              {/* Nope window banner (when I cannot / do not nope) */}
-              {pendingNope && !showNopeSheet && (
-                <div className="mt-2 bg-[#EDE9FE] border-2 border-[#7C4DBD] rounded-2xl px-3 py-2 flex items-center gap-2">
-                  <span className="font-bold text-sm flex-1 text-[#4C1D95]">{dismissedNope === nopeKey ? d.nopeDismissed : !iHoldNope ? <>{d.nopeWaitOnly} · {pendingNope.passed}/{pendingNope.passNeeded} ✓</> : <>{d.nopePlayedBy(playerName(pendingNope.actorId))} — {d.nopeSecondsLeft(nopeSecs ?? 0)}</>}</span>
-                  <span className="w-full max-w-[120px] h-2 bg-white rounded-full overflow-hidden border border-[#7C4DBD]"><span className="block h-full bg-[#7C4DBD]" style={{ width: `${Math.max(0, Math.min(100, ((nopeSecs ?? 0) / (NOPE_MS / 1000)) * 100))}%` }} /></span>
+              {/* Nope window — slim NON-modal banner (v58: the popup sheet
+               *  is gone). One line + countdown bar + a small "Bỏ qua" that
+               *  ends the window early once everyone who could block has
+               *  passed. A NOPE in hand glows and is tappable off-turn. */}
+              {pendingNope && (
+                <div className="mt-2 bg-[#EDE9FE] border-2 border-[#7C4DBD] rounded-2xl px-3 py-1.5 flex items-center gap-2">
+                  <span className="font-bold text-sm flex-1 text-[#4C1D95] leading-snug">{dismissedNope === nopeKey ? d.nopeDismissed : iCanNope ? <>{d.nopeBannerTap} · {d.nopeSecondsLeft(nopeSecs ?? 0)}</> : !iHoldNope ? <>{d.nopeWaitOnly} · {pendingNope.passed}/{pendingNope.passNeeded} ✓</> : <>{d.nopePlayedBy(playerName(pendingNope.actorId))} — {d.nopeSecondsLeft(nopeSecs ?? 0)}</>}</span>
+                  <span className="w-full max-w-[90px] h-2 bg-white rounded-full overflow-hidden border border-[#7C4DBD] flex-none"><span className="block h-full bg-[#7C4DBD]" style={{ width: `${Math.max(0, Math.min(100, ((nopeSecs ?? 0) / (NOPE_MS / 1000)) * 100))}%` }} /></span>
+                  {dismissedNope !== nopeKey && me?.alive && (
+                    <button data-testid="nope-pass-btn" className="disp flex-none px-2.5 py-1.5 min-h-[36px] rounded-xl font-extrabold bg-[#7C4DBD] text-white text-xs push" onClick={() => { getNet().nightAction('passNope'); setDismissedNope(nopeKey); }}>{d.nopeSkip}</button>
+                  )}
                 </div>
               )}
               {/* Favor waiting banner */}
@@ -870,14 +884,12 @@ export default function MeoNoApp() {
               {/* table: draw pile + last played + danger meter */}
               <div className={`mt-2 rounded-[28px] border-[3px] border-[#2B2016] hard p-2 ${myTurn ? 'anim-turn-glow' : ''}`} style={{ background: '#15122B' }}>
                 <div className="flex items-start justify-center gap-4 sm:gap-8">
-                  <button data-testid="draw-pile" disabled={!canDraw} onClick={doDraw} className={`text-center disabled:opacity-60 ${myTurn && canDraw ? 'anim-turn-glow rounded-2xl' : ''}`}>
+                  <button data-testid="draw-pile" disabled={!canDraw} onClick={doDraw} className={`text-center disabled:opacity-60 ${myTurn && canDraw ? 'anim-turn-glow rounded-2xl' : ''}`} title={d.drawPile}>
                     <DeckBack count={pub.deckCount} shake={pileShake} />
-                    <span className="block font-extrabold text-[#FFF3CF] text-sm mt-1.5">{d.drawPile}</span>
-                    <span className="block font-bold text-[#B9BCE0] text-xs mt-0.5">{canDraw ? d.drawCardBtn : ''}</span>
                   </button>
                   <div className="text-center">
                     {pub.topCard ? (
-                      <span key={pub.topCard.id} className="inline-block anim-card-fall"><MeoCard kind={pub.topCard.kind} name={cardLabel(d, pub.topCard)} ability={cardAbility(d, pub.topCard)} size="md" /></span>
+                      <span key={pub.topCard.id} className="inline-block anim-card-fall"><MeoCard kind={pub.topCard.kind} name={cardLabel(d, pub.topCard)} ability={cardAbility(d, pub.topCard)} size="md" variant={pub.topCard.variant} tint={pub.topCard.kind === 'cat' && pub.topCard.variant ? CAT_VARIANT_COLORS[pub.topCard.variant] : undefined} /></span>
                     ) : (
                       <span className="inline-flex items-center justify-center w-[88px] h-[124px] rounded-xl border-[3px] border-dashed border-[#8A8AB0] bg-[#23233F] text-[#FFF3CF] font-extrabold">?</span>
                     )}
@@ -908,7 +920,7 @@ export default function MeoNoApp() {
                       <span className="font-bold text-[13px] flex-1 text-[#FFF3CF] leading-snug"><span className="disp font-extrabold">{cardLabel(d, selectedCard)}</span> — {cardAbility(d, selectedCard)}</span>
                     </>
                   ) : (
-                    <span className="font-bold text-[13px] flex-1 text-[#EDEDF7] leading-snug">{d.tapCardHint}</span>
+                    <span className="font-bold text-[13px] flex-1 text-[#EDEDF7] leading-snug">{d.yourHand} · {myHand.length} {d.cards}</span>
                   )}
                   <button className="flex-none w-11 h-11 rounded-full bg-[#F5B02E] text-[#2B2016] font-extrabold text-lg border-2 border-[#2B2016] push" onClick={() => setShowHelp(true)} title={d.cardGuide}>?</button>
                 </div>
@@ -925,21 +937,25 @@ export default function MeoNoApp() {
                       // A cat with a matching partner in hand is playable as half of a pair.
                       const pairMatch = c.kind === 'cat' && myHand.some(x => x.id !== c.id && x.kind === 'cat' && x.variant === c.variant);
                       const enabled = playable || (myTurn && !busy && pairMatch);
-                      const hovered = hoverCardId === c.id && !selected && enabled;
+                      // A NOPE is playable off-turn while its window is open.
+                      const nopeGlow = c.kind === 'nope' && !!pendingNope && iCanNope;
+                      const hovered = hoverCardId === c.id && !selected;
                       const L = fan[hi];
                       const dragDy = drag?.id === c.id ? drag.dy : 0;
                       const ty = (selected ? -20 : hovered ? -24 : L.ty) + dragDy;
                       const rot = selected || hovered || dragDy !== 0 ? 0 : L.rot;
                       const sc = selected || hovered ? 1.06 : 1;
-                      const z = dragDy !== 0 ? 90 : selected ? 60 : hovered ? 80 : L.z;
+                      // C4: no fan card may render above an open modal (z-50) —
+                      // selected/hover stay below 50; only an active drag pops over.
+                      const z = dragDy !== 0 ? 90 : selected ? 40 : hovered ? 35 : L.z;
                       return (
                         <span key={c.id} className="flex-none" style={{ marginLeft: L.ml, transform: `translateY(${ty}px) rotate(${rot}deg) scale(${sc})`, transformOrigin: '50% 130%', zIndex: z, position: 'relative', transition: dragDy !== 0 ? 'none' : 'transform .25s cubic-bezier(.2,.8,.2,1)' }}>
-                        <button data-testid="hand-card" data-card-id={c.id} data-kind={c.kind} data-variant={c.variant ?? ''} disabled={!enabled}
+                        <button data-testid="hand-card" data-card-id={c.id} data-kind={c.kind} data-variant={c.variant ?? ''} data-nope-glow={nopeGlow ? '1' : undefined}
                           onMouseEnter={() => setHoverCardId(c.id)} onMouseLeave={() => setHoverCardId(null)}
                           onPointerDown={e => onCardPointerDown(e, c)} onPointerMove={e => onCardPointerMove(e, c)} onPointerUp={e => onCardPointerUp(e, c)} onPointerCancel={onCardPointerCancel}
                           onClick={() => { if (dragged.current) { dragged.current = false; return; } onCardTap(c); }}
-                          className={`flex-none rounded-xl touch-none ${enabled ? 'cursor-pointer' : 'opacity-45 cursor-default'} ${selected && enabled ? 'ring-4 ring-[#F5B02E]' : ''}`}>
-                          <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size={fanCfg.size} tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} />
+                          className={`flex-none rounded-xl touch-none cursor-pointer ${nopeGlow ? 'anim-turn-glow ring-4 ring-[#A78BFA]' : ''} ${selected ? 'ring-4 ring-[#F5B02E]' : ''}`}>
+                          <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size={fanCfg.size} variant={c.variant} tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} />
                         </button>
                         </span>
                       );
@@ -963,9 +979,18 @@ export default function MeoNoApp() {
 
         {/* Explosion burst + played-card spotlight (non-blocking) */}
         {phase === 'playing' && boom && (
-          <div className="fixed inset-0 z-40 flex items-center justify-center pointer-events-none" data-testid="boom-overlay">
-            <div className="text-center anim-pop px-8 py-6 rounded-full" style={{ background: 'radial-gradient(circle, rgba(194,59,50,0.55), transparent 70%)' }}>
-              <div className="text-7xl leading-none">💥</div>
+          <div className="fixed inset-0 z-[45] flex items-center justify-center pointer-events-none overflow-hidden anim-ek-shake" data-testid="boom-overlay">
+            {/* Fire embers rising off the blast (existing `fall` keyframe, reversed by rotation) */}
+            {Array.from({ length: 14 }, (_, i) => (
+              <span key={i} className="absolute rounded-full" style={{
+                left: `${6 + ((i * 67) % 88)}%`, top: `${58 + ((i * 37) % 30)}%`,
+                width: 6 + (i % 3) * 4, height: 6 + (i % 3) * 4,
+                background: ['#F5B02E', '#FB923C', '#C23B32', '#FDE68A'][i % 4],
+                animation: `fall ${1.1 + (i % 4) * 0.3}s linear ${i * 0.06}s both`,
+              }} />
+            ))}
+            <div className="relative text-center anim-pop px-8 py-6 rounded-full" style={{ background: 'radial-gradient(circle, rgba(194,59,50,0.65), transparent 70%)' }}>
+              <div className="text-8xl leading-none">💥</div>
               <div className="disp font-extrabold text-3xl text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.5)] mt-2">{boom.name} {d.exploded}</div>
             </div>
           </div>
@@ -977,7 +1002,7 @@ export default function MeoNoApp() {
         )}
         {phase === 'playing' && spot && (
           <div className="fixed inset-0 z-40 flex items-center justify-center pointer-events-none" data-testid="spot-overlay">
-            <span className="anim-pop inline-block"><MeoCard kind={spot.card.kind} name={cardLabel(d, spot.card)} ability={cardAbility(d, spot.card)} size="lg" tint={spot.card.kind === 'cat' && spot.card.variant ? CAT_VARIANT_COLORS[spot.card.variant] : undefined} /></span>
+            <span className="anim-pop inline-block"><MeoCard kind={spot.card.kind} name={cardLabel(d, spot.card)} ability={cardAbility(d, spot.card)} size="lg" variant={spot.card.variant} tint={spot.card.kind === 'cat' && spot.card.variant ? CAT_VARIANT_COLORS[spot.card.variant] : undefined} /></span>
           </div>
         )}
 
@@ -990,7 +1015,7 @@ export default function MeoNoApp() {
               <h2 className="disp font-extrabold text-2xl sm:text-3xl mt-1">{pub.winner ? <>{playerName(pub.winner)} {d.winner}</> : d.noWinner}</h2>
               {pub.winner && <p className="text-[#B9BCE0] font-bold mt-0.5">{playerName(pub.winner)} {d.winnerSub}</p>}
               <div className="lg:grid lg:grid-cols-[1fr_300px] lg:gap-4 lg:text-left">
-                <div className="mt-1 space-y-1 text-left">
+                <div className="mt-1 space-y-0.5 sm:space-y-1 text-left">
                   {rankings.map((p, i) => (
                     <div key={p.id} className={`flex items-center gap-3 rounded-2xl px-3 py-1 hard-sm ${i === 0 ? 'bg-[#F5B02E]' : 'bg-[#FFFBef]'} text-[#2B2016]`}>
                       <span className="disp font-extrabold text-xl w-6 text-center flex-none">{i + 1}</span>
@@ -1002,7 +1027,7 @@ export default function MeoNoApp() {
                     </div>
                   ))}
                 </div>
-                <div className="card-cream !rounded-[28px] p-2 sm:p-3 mt-1.5 text-left text-[#2B2016]">
+                <div className="card-cream !rounded-[28px] p-2 sm:p-3 mt-1 sm:mt-1.5 text-left text-[#2B2016]">
                   <div className="disp font-extrabold text-lg">{d.standings}</div>
                   <div className="mt-1 space-y-1">
                     {[...pub.players].sort((a, b) => b.wins - a.wins).map(p => (
@@ -1024,13 +1049,13 @@ export default function MeoNoApp() {
                         {/* M5: with 1 player left the button was dead — the
                          * engine needs 2 connected players to start. Disable
                          * it with the reason, like the lobby start button. */}
-                        <button className={`${BTN} btn-green flex-1 !py-2.5`} disabled={connected < MIN_PLAYERS} onClick={() => getNet().startGame()}>▶ {d.playAgain}</button>
+                        <button className={`${BTN} btn-amber flex-1 !py-2.5`} disabled={connected < MIN_PLAYERS} onClick={() => getNet().startGame()}>▶ {d.playAgain}</button>
                         <button className={`${BTN} bg-[#FFFBef] text-[#2B2016] flex-1 !py-2.5`} onClick={() => getNet().playAgain()}>{d.backLobby}</button>
                       </div>
                       {connected < MIN_PLAYERS && <p className="text-center font-bold text-red-600 text-xs mt-1">{d.need2}</p>}
                     </>
                   ) : (
-                    <p className="text-center font-bold text-[#B9BCE0] mt-4">{d.waiting}</p>
+                    <p className="text-center font-bold text-[#B9BCE0] mt-2 sm:mt-4">{d.waiting}</p>
                   )}
                 </div>
               </div>
@@ -1038,41 +1063,10 @@ export default function MeoNoApp() {
           </div>
         )}
 
-        {/* Nope window (design MN4): played card big + title + explanation
-         *  above the sheet; the sheet keeps its purple KHÔNG!, "Để nó qua",
-         *  countdown bar and nopeChain line. No log line: the Diễn biến log
-         *  stays removed per Hải Anh, so the design's "lưu trong Nhật ký"
-         *  footer is NOT copied. */}
-        {showNopeSheet && pendingNope && (
-          <div className="fixed inset-0 z-50 flex flex-col items-center justify-end p-3 overflow-y-auto" style={{ background: 'linear-gradient(to top, rgba(20,20,43,0.97) 25%, rgba(20,20,43,0.88))' }}>
-            <div className="w-full max-w-md text-center text-[#FFF3CF] shrink-0">
-              <p className="disp text-[#F5B02E] font-extrabold tracking-[0.18em] text-[11px]">{d.nopePlayedBy(nopeActorName).toUpperCase()}</p>
-              <h2 className="disp font-extrabold text-3xl mt-1 leading-tight">{nopeTitle}</h2>
-              <p className="font-bold text-sm text-[#B9BCE0] mt-1 leading-snug">{nopeExplain}</p>
-              <div className="flex justify-center mt-3">
-                <MeoCard kind={pendingNope.kind} name={cardLabel(d, { id: '', kind: pendingNope.kind } as Card)} ability={cardAbility(d, { id: '', kind: pendingNope.kind } as Card)} size="lg" />
-              </div>
-            </div>
-            <div className="w-full max-w-md bg-[#23233F] border-[3px] border-[#2B2016] rounded-[24px] p-4 hard anim-slide-up text-[#FFF3CF] mt-3 shrink-0">
-              <div className="flex items-baseline justify-between">
-                <span className="disp font-extrabold text-lg">{d.nopeTitle}</span>
-                <span className="font-extrabold text-[#F5B02E]">{d.nopeSecondsLeft(nopeSecs ?? 0)}</span>
-              </div>
-              <div className="h-2 bg-[#15122B] rounded-full overflow-hidden mt-1 border border-[#3D3D63]">
-                <span className="block h-full bg-[#F5B02E] transition-all" style={{ width: `${Math.max(0, Math.min(100, ((nopeSecs ?? 0) / (NOPE_MS / 1000)) * 100))}%` }} />
-              </div>
-              <p className="font-bold text-sm text-[#B9BCE0] mt-2">{d.nopeYouHave(myHand.filter(c => c.kind === 'nope').length)}</p>
-              <p className="font-bold text-xs text-[#8A8AB0] mt-1">{d.nopeChain}</p>
-              <button data-testid="nope-btn" className={`${BTN} w-full mt-3 !bg-[#7C4DBD] !text-white`} onClick={doNope}>⊘ {d.nopeBtn}</button>
-              <button data-testid="nope-pass-btn" className={`${BTN} w-full mt-2 bg-[#FFFBef] !text-[#2B2016]`} onClick={() => { getNet().nightAction('passNope'); setDismissedNope(nopeKey); }}>{d.nopePass}</button>
-            </div>
-          </div>
-        )}
-
         {/* Favor target picker */}
         {favorPick && (
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setFavorPick(null)}>
-            <div className={`${CARD} max-w-xs w-full text-center`} onClick={e => e.stopPropagation()}>
+            <div className={`${CARD} max-w-xs w-full text-center text-[#2B2016]`} onClick={e => e.stopPropagation()}>
               <div className="disp font-extrabold text-xl">{d.favorPickTarget}</div>
               <div className="flex justify-center mt-3"><MeoCard kind={favorPick.kind} name={cardLabel(d, favorPick)} ability={cardAbility(d, favorPick)} size="lg" /></div>
               <div className="space-y-2 mt-4">
@@ -1090,11 +1084,11 @@ export default function MeoNoApp() {
         {/* Pair-steal target picker: two matching cats steal a random card */}
         {pairPick && (
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setPairPick(null)}>
-            <div className={`${CARD} max-w-xs w-full text-center`} onClick={e => e.stopPropagation()}>
+            <div className={`${CARD} max-w-xs w-full text-center text-[#2B2016]`} onClick={e => e.stopPropagation()}>
               <div className="disp font-extrabold text-xl">{d.pairTitle}</div>
               <div className="flex justify-center gap-2 mt-3">
-                <MeoCard kind="cat" name={cardLabel(d, pairPick.c1)} ability={cardAbility(d, pairPick.c1)} size="lg" tint={pairPick.c1.variant ? CAT_VARIANT_COLORS[pairPick.c1.variant] : undefined} />
-                <MeoCard kind="cat" name={cardLabel(d, pairPick.c2)} ability={cardAbility(d, pairPick.c2)} size="lg" tint={pairPick.c2.variant ? CAT_VARIANT_COLORS[pairPick.c2.variant] : undefined} />
+                <MeoCard kind="cat" name={cardLabel(d, pairPick.c1)} ability={cardAbility(d, pairPick.c1)} size="lg" variant={pairPick.c1.variant} tint={pairPick.c1.variant ? CAT_VARIANT_COLORS[pairPick.c1.variant] : undefined} />
+                <MeoCard kind="cat" name={cardLabel(d, pairPick.c2)} ability={cardAbility(d, pairPick.c2)} size="lg" variant={pairPick.c2.variant} tint={pairPick.c2.variant ? CAT_VARIANT_COLORS[pairPick.c2.variant] : undefined} />
               </div>
               <div className="space-y-2 mt-4">
                 {others.filter(p => p.alive && (p.handCount ?? 1) > 0).map(p => (
@@ -1111,14 +1105,14 @@ export default function MeoNoApp() {
         {/* Favor give: I must hand over a card (design MN4 target side) */}
         {pub?.pendingFavor && favorTarget?.id === joined.playerId && (
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-            <div className={`${CARD} max-w-lg w-full text-center max-h-[88vh] overflow-auto`}>
+            <div className={`${CARD} max-w-lg w-full text-center max-h-[88vh] overflow-auto text-[#2B2016]`}>
               <div className="disp font-extrabold text-xl">{d.favorGiveTitle(favorFrom?.name ?? '')}</div>
               <p className="font-bold text-sm text-[#5C4B33] mt-1">{d.favorGiveSub}</p>
               <div className="flex flex-wrap justify-center gap-2 mt-4">
                 {myHand.map(c => (
                   <button key={c.id} data-testid="favor-give-card" data-card-id={c.id} onClick={() => setFavorGiveId(c.id)}
                     className={`rounded-xl transition ${favorGiveId === c.id ? 'ring-4 ring-[#F5B02E] -translate-y-1' : 'hover:-translate-y-1'}`}>
-                    <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size="md" tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} />
+                    <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size="md" variant={c.variant} tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} />
                   </button>
                 ))}
               </div>
@@ -1133,11 +1127,10 @@ export default function MeoNoApp() {
             <div className="w-full max-w-md text-center text-[#FFF3CF]">
               <p className="disp text-[#F87171] font-extrabold tracking-[0.22em] text-xs">{lang === 'vi' ? 'BẠN VỪA BỐC ĐƯỢC' : 'YOU JUST DREW'}</p>
               <h2 className="disp font-extrabold text-4xl mt-1 anim-ek-shake">{d.youDrewEK}</h2>
-              <div className="flex justify-center mt-4"><span className="anim-card-fall inline-block"><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size="lg" /></span></div>
+              <div className="flex justify-center mt-4"><span className="anim-card-fall anim-elim-flash inline-block"><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size="lg" /></span></div>
               <p className="font-bold mt-4 leading-snug">{d.ekNoDefuse}</p>
               <p className="font-bold text-sm text-[#B9BCE0] mt-1">{d.ekDefuseHint}</p>
               <button data-testid="defuse-btn" className={`${BTN} btn-green w-full mt-4 !text-xl`} onClick={doDefuse}>🛡️ {d.defuseBtn}</button>
-              <button className="disp w-full mt-2 px-5 py-2.5 rounded-2xl font-extrabold push" style={{ background: 'transparent', border: '2px solid #5A2A28', color: '#FFB3AD' }} onClick={() => setElimPreview(true)}>{d.viewElimination}</button>
             </div>
           </div>
         )}
@@ -1159,7 +1152,7 @@ export default function MeoNoApp() {
                     <span className="flex-none w-9 h-9 rounded-xl bg-[#7C4DBD] text-white disp font-extrabold flex items-center justify-center border-2 border-[#2B2016]">{o.pos}</span>
                     <span className="min-w-0">
                       <span className="block font-extrabold leading-tight">{o.label === 'Trên cùng' ? d.reinsertTop : o.label === 'Lá thứ 2' ? d.reinsert2 : o.label === 'Lá thứ 3' ? d.reinsert3 : o.label === 'Giữa chồng' ? d.reinsertMid : d.reinsertBottom}</span>
-                      <span className="block font-bold text-xs text-[#B9BCE0]">{o.label === 'Trên cùng' ? d.reinsertTopSub : o.label === 'Lá thứ 2' ? d.reinsert2Sub : o.label === 'Giữa chồng' ? d.reinsertMidSub : o.label === 'Dưới đáy' ? d.reinsertBottomSub : ''}</span>
+                      <span className="block font-bold text-xs text-[#B9BCE0]">{o.label === 'Trên cùng' ? d.reinsertTopSub : o.label === 'Lá thứ 2' ? d.reinsert2Sub : o.label === 'Lá thứ 3' ? d.reinsert3Sub : o.label === 'Giữa chồng' ? d.reinsertMidSub : o.label === 'Dưới đáy' ? d.reinsertBottomSub : ''}</span>
                     </span>
                   </button>
                 ))}
@@ -1179,7 +1172,7 @@ export default function MeoNoApp() {
               <div className="flex justify-center gap-2 mt-5">
                 {priv.peekCards.map((c, i) => (
                   <div key={c.id + '-' + i} className="anim-card-flip" style={{ animationDelay: `${i * 0.15}s` }}>
-                    <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size="lg" />
+                    <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size="lg" variant={c.variant} tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} />
                     <div className="mt-2">
                       <span className={`disp font-extrabold text-xs rounded-full px-2 py-0.5 ${c.kind === 'exploding' ? 'bg-[#C23B32] text-white' : 'bg-[#23233F] text-[#B9BCE0] border border-[#3D3D63]'}`}>{d.peekCardN(i + 1)}{c.kind === 'exploding' ? ` · ${d.peekDanger}` : ''}</span>
                     </div>
@@ -1196,15 +1189,24 @@ export default function MeoNoApp() {
           </div>
         )}
 
-        {/* Elimination scene (design MN5, no-defuse side) — also opened as a
-         *  preview from the defuse modal's secondary button. */}
-        {(elimPreview || (showEliminated && me && !me.alive)) && phase === 'playing' && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'radial-gradient(circle at 50% 30%, #7A1F18, #15122B 75%)' }}>
-            <div className="w-full max-w-md text-center text-[#FFF3CF]">
+        {/* Elimination scene (design MN5, no-defuse side) — plays
+         *  automatically when I explode; there is no preview button. */}
+        {(showEliminated && me && !me.alive) && phase === 'playing' && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-hidden anim-ek-shake" style={{ background: 'radial-gradient(circle at 50% 30%, #7A1F18, #15122B 75%)' }}>
+            {Array.from({ length: 12 }, (_, i) => (
+              <span key={i} className="absolute rounded-full" style={{
+                left: `${8 + ((i * 71) % 84)}%`, top: `${55 + ((i * 41) % 32)}%`,
+                width: 6 + (i % 3) * 4, height: 6 + (i % 3) * 4,
+                background: ['#F5B02E', '#FB923C', '#C23B32', '#FDE68A'][i % 4],
+                animation: `fall ${1.1 + (i % 4) * 0.3}s linear ${i * 0.06}s both`,
+              }} />
+            ))}
+            <div className="relative w-full max-w-md text-center text-[#FFF3CF]">
               <h2 className="disp font-extrabold text-4xl anim-ek-shake">{d.eliminatedTitle}</h2>
-              <div className="flex justify-center mt-4"><PlayerAvatar avatarId={pub?.players.find(x => x.id === joined.playerId)?.avatar} size={96} fallback={<CatAvatar seed={joined.playerId} size={96} state="dead" />} /></div>
+              <div className="flex justify-center mt-4"><span className="anim-card-fall anim-elim-flash inline-block"><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size="lg" /></span></div>
+              <div className="flex justify-center mt-3"><PlayerAvatar avatarId={pub?.players.find(x => x.id === joined.playerId)?.avatar} size={96} fallback={<CatAvatar seed={joined.playerId} size={96} state="dead" />} /></div>
               <p className="font-bold mt-4 leading-snug">{d.eliminatedSub}</p>
-              <button className={`${BTN} btn-amber w-full mt-5`} onClick={() => { setShowEliminated(false); setElimPreview(false); }}>{d.keepWatching}</button>
+              <button className={`${BTN} btn-amber w-full mt-5`} onClick={() => { setShowEliminated(false); }}>{d.keepWatching}</button>
             </div>
           </div>
         )}

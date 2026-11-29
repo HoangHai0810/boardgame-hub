@@ -72,26 +72,45 @@ export function fanFrameH(n: number, cardH: number, k: number) {
   return 36 + cardH + Math.min(Math.round(mid * mid * k), 11);
 }
 
+/** One background colour + one mark per cat variant (Hải Anh 2026-11-29:
+ *  Tacocat / Rainbow-Ralphing / Cattermelon / Overweight Bikini /
+ *  Hairy Potato — a pair-steal matches on the variant, so variants must
+ *  read apart at a glance). Used as the fallback when no `tint` is passed. */
+export const MEO_CAT_VARIANT_COLORS: Record<string, string> = {
+  tacocat: '#B45309', rainbow: '#DB2777', cattermelon: '#15803D', bikini: '#7C4DBD', potato: '#8A7B63',
+};
+const MEO_CAT_VARIANT_MARK: Record<string, string> = {
+  tacocat: '🌮', rainbow: '🌈', cattermelon: '🍉', bikini: '👙', potato: '🥔',
+};
+
 /** A Mèo Nổ card in the real-card style. `name`/`ability` come from i18n
- *  (card names stay English per Hải Anh's v40 decision). */
-export function MeoCard({ kind, name, ability, size = 'md', tint }: {
-  kind: string; name: string; ability: string; size?: 'sm' | 'md' | 'lg'; tint?: string;
+ *  (card names stay English per Hải Anh's v40 decision). Cat cards show
+ *  their NAME ONLY — no ability box on the card; the ability text lives
+ *  in the HelpModal card guide. */
+export function MeoCard({ kind, name, ability, size = 'md', tint, variant }: {
+  kind: string; name: string; ability: string; size?: 'sm' | 'md' | 'lg'; tint?: string; variant?: string;
 }) {
   const w = size === 'lg' ? 'w-[118px]' : size === 'sm' ? 'w-[72px]' : 'w-[100px]';
   const artH = size === 'lg' ? 'h-[92px]' : size === 'sm' ? 'h-[58px]' : 'h-[72px]';
-  const nameCls = size === 'sm' ? 'text-[10px]' : 'text-[11px]';
+  // "Exploding Kitten" (16 chars) truncated to "EXPLODING…" in the 118px
+  // lg header (H-3): let long names wrap to 2 lines instead of truncating.
+  const nameCls = size === 'sm' ? 'text-[10px]' : size === 'lg' ? 'text-[10px]' : 'text-[11px]';
   const abCls = size === 'sm' ? 'text-[9px] leading-[1.15]' : 'text-[10px] leading-[1.25]';
-  const color = tint ?? MEO_CARD_COLORS[kind] ?? '#8A7B63';
+  const color = tint ?? (kind === 'cat' && variant ? MEO_CAT_VARIANT_COLORS[variant] : undefined) ?? MEO_CARD_COLORS[kind] ?? '#8A7B63';
+  const mark = kind === 'cat' && variant ? MEO_CAT_VARIANT_MARK[variant] : null;
   return (
     <span className={`relative inline-flex flex-none flex-col overflow-hidden rounded-xl border-[3px] border-[#2B2016] ${w}`} style={{ background: color, boxShadow: CARD_SHADOW }}>
       <span className="flex items-center gap-1 px-1.5 pt-1 pb-0.5">
         <span className="flex-none w-[18px] h-[18px] rounded-full bg-white/25 border border-white/60 flex items-center justify-center"><KindGlyph kind={kind} size={12} /></span>
-        <span className={`disp font-extrabold text-white uppercase tracking-wide truncate ${nameCls}`}>{name}</span>
+        <span className={`disp font-extrabold text-white uppercase tracking-wide line-clamp-2 leading-[1.1] ${nameCls}`}>{name}</span>
       </span>
-      <span className={`block mx-1.5 rounded-lg overflow-hidden border-2 border-white/70 ${artH}`}>
+      <span className={`relative block mx-1.5 rounded-lg overflow-hidden border-2 border-white/70 ${artH}`}>
         <img src={CAT_ART[kind] ?? CAT_ART.cat} alt={name} className="w-full h-full object-cover" draggable={false} />
+        {mark && <span className="absolute bottom-0.5 left-0.5 text-base leading-none drop-shadow-[0_1px_0_rgba(0,0,0,0.6)]" aria-hidden>{mark}</span>}
       </span>
-      <span className={`mx-1.5 mt-1 mb-1 rounded-md bg-[#FFFBef] text-[#2B2016] font-bold text-center px-1 py-0.5 line-clamp-2 ${abCls}`}>{ability}</span>
+      {kind !== 'cat' && (
+        <span className={`mx-1.5 mt-1 mb-1 rounded-md bg-[#FFFBef] text-[#2B2016] font-bold text-center px-1 py-0.5 line-clamp-2 ${abCls}`}>{ability}</span>
+      )}
       {size !== 'sm' && (
         <span className="block text-right pr-1.5 pb-0.5 text-[9px] font-extrabold text-white/75 uppercase tracking-wide" style={{ transform: 'rotate(180deg)', transformOrigin: 'center' }}>{name}</span>
       )}
