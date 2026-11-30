@@ -1290,14 +1290,13 @@ export default function SaboteurApp() {
                   <p className="font-bold text-sm text-[#D8CDB4] text-center mt-1">{d.pickGoldHint}</p>
                   <div className="flex justify-center gap-2 mt-4 flex-wrap">
                     {(goldPickCards ?? []).map(g => (
-                      <button key={g.id} type="button" data-testid="gold-card" data-gold-value={g.value}
+                      <button key={g.id} type="button" data-testid="gold-card"
                         onClick={() => doPickGold(g.id)}
-                        aria-label={`${g.value} ${lang === 'vi' ? 'hạt vàng' : 'gold nuggets'}`}
-                        className="relative w-[84px] aspect-[5/7] rounded-xl border-[3px] border-[#2B2016] push flex flex-col items-center justify-center"
-                        style={{ background: 'linear-gradient(165deg, #FFD34D, #B45309)', boxShadow: '0 3px 0 rgba(43,32,22,0.9)' }}>
-                        <Nugget size={38} />
-                        <span className="disp font-extrabold text-[#2B2016] text-2xl leading-none mt-1">{g.value}</span>
-                        <span className="font-bold text-[#2B2016] text-xs">{g.value === 1 ? '1 hạt' : `${g.value} hạt`}</span>
+                        aria-label={lang === 'vi' ? 'Lá vàng úp, chạm để lấy' : 'Face-down gold card, tap to take'}
+                        className="relative w-[84px] aspect-[5/7] rounded-xl border-[3px] border-[#FFF3CF] push flex items-center justify-center"
+                        style={{ background: 'linear-gradient(165deg, #E8A83C, #8A5A1E)', boxShadow: '0 3px 0 rgba(43,32,22,0.9)' }}>
+                        <span className="absolute inset-[6px] rounded-lg border-2 border-[#FFF3CF]/50" aria-hidden />
+                        <Nugget size={34} />
                       </button>
                     ))}
                   </div>

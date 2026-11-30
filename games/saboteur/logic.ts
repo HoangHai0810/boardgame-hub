@@ -764,7 +764,11 @@ export function privateState(s: GameState, me: Player) {
     myGold: me.gold,
     myNuggets: nuggets(me),
     mySeenGoals: { ...(s.seenGoals[me.id] ?? {}) },
+    // Face-down pick (design screen 9 + official rules): the current
+    // picker sees only the remaining cards' ids — never their values.
+    // Values stay secret until the final results; picking is by id.
     goldPickCards: s.phase === 'goldPick' && goldPickCurrent(s)?.id === me.id
-      ? [...(s.goldPick?.cards ?? [])] : null,
+      ? (s.goldPick?.cards ?? []).map(c => ({ id: c.id }))
+      : null,
   };
 }

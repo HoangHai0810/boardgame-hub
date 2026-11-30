@@ -1,0 +1,73 @@
+{
+  "handFit": {
+    "scrollW": 364,
+    "clientW": 364
+  },
+  "fit-goldfound": {
+    "innerBottom": 505,
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "goldPick": {
+    "order": true
+  },
+  "goldCards": [
+    {
+      "text": "",
+      "aria": "Lá vàng úp, chạm để lấy",
+      "dataVal": null
+    },
+    {
+      "text": "",
+      "aria": "Lá vàng úp, chạm để lấy",
+      "dataVal": null
+    },
+    {
+      "text": "",
+      "aria": "Lá vàng úp, chạm để lấy",
+      "dataVal": null
+    },
+    {
+      "text": "",
+      "aria": "Lá vàng úp, chạm để lấy",
+      "dataVal": null
+    }
+  ],
+  "fit-goldpick": {
+    "innerBottom": 660,
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "roundEnd": {
+    "banner": "Thợ mỏ thắng vòng 1!",
+    "nextBtn": "Vòng 2"
+  },
+  "resultsHeadline": "Hòa nhau — cùng thắng!Nhiều hạt vàng nhất",
+  "turns": 121,
+  "picks": 7,
+  "shots": {
+    "shotMoment": true,
+    "shotPick": true,
+    "shotRoundEnd": true,
+    "reachedResults": true
+  },
+  "fit-results-phone": {
+    "innerBottom": 753,
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "fit-results-laptop": {
+    "innerBottom": 720,
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "resultsText": "Saboteur\n?\nVI\nEN\n← Sảnh game\nKẾT QUẢ CHUNG CUỘC\n\nHòa nhau — cùng thắng!\n\nNhiều hạt vàng nhất\n\n1\nBơ\n5\n2\nSóc\n5\n3\nMít\n4\n4\nHải (Bạn)\n3\n5\nGấu\n0\nChơi ván nữa\nVề Phòng Chờ"
+}

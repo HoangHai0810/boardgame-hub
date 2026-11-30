@@ -124,7 +124,7 @@ const dict = {
     peekedRock: 'Bạn đã xem: chỉ là đá.',
     // Gold pick
     pickGoldTitle: 'Chia vàng!',
-    pickGoldHint: 'Chọn 1 lá vàng để giữ — lá to nhất chưa chắc còn tới lượt sau đâu.',
+    pickGoldHint: 'Chọn 1 lá úp.',
     pickingGold: (n: string) => `${n} đang chọn vàng…`,
     waitingPick: 'Đang chờ chia vàng…',
     // Round end
@@ -285,7 +285,7 @@ const dict = {
     peekedGold: 'You peeked: there IS gold here!',
     peekedRock: 'You peeked: just rock.',
     pickGoldTitle: 'Sharing the gold!',
-    pickGoldHint: 'Pick 1 gold card to keep — the biggest one may not survive to the next pick.',
+    pickGoldHint: 'Pick 1 face-down card.',
     pickingGold: (n: string) => `${n} is picking gold…`,
     waitingPick: 'Waiting for the gold to be shared…',
     roundOver: (r: number) => `End of round ${r}`,

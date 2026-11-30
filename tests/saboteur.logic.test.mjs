@@ -352,8 +352,10 @@ t('gold found: round ends at once, miners pick counter-clockwise', () => {
   // Pick order: finder p0 first, then counter-clockwise (descending seats): p3, p2.
   assert.deepEqual(s.goldPick.order, ['p0', 'p3', 'p2']);
   assert.equal(goldPickCurrent(s).id, 'p0');
-  // Only the current picker sees the cards (with values).
-  assert.equal(privateState(s, p0).goldPickCards.length, 3);
+  // Only the current picker sees the cards — face-down (ids only, no values).
+  const seen = privateState(s, p0).goldPickCards;
+  assert.equal(seen.length, 3);
+  assert.ok(seen.every(c => typeof c.id === 'string' && !('value' in c)));
   assert.equal(privateState(s, s.players[2]).goldPickCards, null);
   assert.equal(pickGold(s, p0, 'g1', rng), true);
   assert.equal(nuggets(p0), 3);
