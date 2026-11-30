@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createNet, Net } from '../../transport/net';
 import { Pub, Priv } from './hostEngine';
 import { t, Lang } from './i18n';
+import { RollingNumber, flyTo, shake, haptic, stagger, TurnDot, prefersReducedMotion } from '../../platform/motion';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
 import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
@@ -72,29 +73,166 @@ const SHORT_LOC: Record<number, { vi: string; en: string }> = {
   6: { vi: 'Rạp phim', en: 'Cinema' },
   11: { vi: 'Phòng gym', en: 'Gym' },
 };
+/* ---- v60: inline SVG glyphs replacing emoji UI chrome (Hải Anh: emoji
+ *  as text/decoration goes; indicators are SVG/CSS, never emoji). ---- */
+/** Eye / eye-off (secret card, hold-to-hide hint). */
+function EyeIcon({ off = false, size = 16, className = '' }: { off?: boolean; size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#99F6E4" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      {off ? (
+        <>
+          <path d="M3 3l18 18" />
+          <path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c7 0 10 7 10 7a17 17 0 0 1-2.9 3.9M6.6 6.6A16.6 16.6 0 0 0 2 12s3 7 10 7a9.6 9.6 0 0 0 5.4-1.6" />
+          <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+        </>
+      ) : (
+        <>
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      )}
+    </svg>
+  );
+}
+/** Chat bubble (chat buttons / headers). */
+function ChatIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z" />
+    </svg>
+  );
+}
+/** Magnifier (spy glyph: TopBar logo, guess buttons, spy secret bar). */
+function SpyGlyph({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#F59E0B" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 5 5" />
+      <path d="M10.5 7.5v6M7.5 10.5h6" />
+    </svg>
+  );
+}
+/** Crown (host pill). */
+function CrownIcon({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="#2B2016" aria-hidden>
+      <path d="M3 8.5 6.2 11 12 4.5 17.8 11 21 8.5 19.2 17.5H4.8L3 8.5Z" />
+    </svg>
+  );
+}
+/** Clock / pause / question glyphs for the timer pills. */
+function ClockIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" />
+    </svg>
+  );
+}
+function PauseIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" />
+    </svg>
+  );
+}
+function QuestionIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="12" cy="12" r="9" /><path d="M9.5 9.2a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.2 1-1.2 1.9" /><circle cx="12" cy="17" r="0.5" fill="currentColor" />
+    </svg>
+  );
+}
+/** Speaker / speaker-muted (landing mute toggle). */
+function SoundIcon({ muted, size = 20 }: { muted: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="currentColor" stroke="none" />
+      {muted ? (
+        <path d="m15 9 6 6M21 9l-6 6" />
+      ) : (
+        <path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" />
+      )}
+    </svg>
+  );
+}
+/** Green pulsing dot: "đang nói" voice indicator (replaces the mic badge). */
+function MicDot() {
+  return <span aria-label="đang nói" className="anim-pulse-soft absolute -bottom-1 -left-1 w-3 h-3 rounded-full bg-green-500 border-2 border-[#042F2E] shadow" />;
+}
+/** Red X dot: "Không" vote (pairs with TurnDot 'done' for "Đúng"). */
+function NoDot({ size = 20 }: { size?: number }) {
+  return (
+    <span aria-label="không" className="inline-flex items-center justify-center rounded-full bg-[#DC2626] border-2 border-[#2B2016]" style={{ width: size, height: size }}>
+      <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
+    </span>
+  );
+}
+/** v60 (a): the reveal card. Starts face-down (eye-off card back); tap
+ *  flips it face-up in 3D (inner rotateY + face crossfade — the front
+ *  stays in the DOM at opacity 0, so its text is still readable by
+ *  innerText while face-down). Face-up it flips itself back down after
+ *  5s; the amber bar drains (scaleX only) while the card is showing. */
+function RevealFlipCard({ face, flipAt, onFlip, front, frontTestId, backHint }: {
+  face: 'back' | 'front'; flipAt: number; onFlip: () => void;
+  front: React.ReactNode; frontTestId?: string; backHint: string;
+}) {
+  const reduced = prefersReducedMotion();
+  const faceTrans = reduced ? 'none' : 'transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out)';
+  return (
+    <div data-testid="reveal-card" data-face={face} role="button" aria-label={backHint} onClick={onFlip}
+      className="anim-deal-in mt-4 cursor-pointer select-none" style={{ perspective: '1000px', animationDelay: stagger(1) }}>
+      <div data-testid="reveal-card-inner" className="gd-flip-inner relative"
+        style={{ transformStyle: 'preserve-3d', transform: face === 'front' ? 'rotateY(0deg)' : 'rotateY(180deg)', transition: reduced ? 'none' : 'transform var(--dur-slow) var(--ease-out)' }}>
+        {/* Front never rotates itself (only fades) — the wrapper's
+            rotateY does the flip. The back is fixed at rotateY(180deg)
+            so it reads correctly once the wrapper turns it to face the
+            viewer (a 0deg back here would mirror its text). */}
+        <div data-testid="reveal-front" className="gd-flip-face"
+          style={{ opacity: face === 'front' ? 1 : 0, transition: faceTrans }}>
+          <div {...(frontTestId ? { 'data-testid': frontTestId } : {})}>{front}</div>
+        </div>
+        <div data-testid="reveal-back" aria-hidden={face === 'front'} className="gd-flip-face absolute inset-0 rounded-[28px] border-4 border-white overflow-hidden flex flex-col items-center justify-center gap-3"
+          style={{ background: '#0F766E', transform: 'rotateY(180deg)', opacity: face === 'front' ? 0 : 1, transition: faceTrans }}>
+          <EyeIcon off size={56} />
+          <span className="disp font-extrabold text-lg text-white text-center px-4">{backHint}</span>
+        </div>
+      </div>
+      {face === 'front' && (
+        <div data-testid="reveal-timer" className="h-1.5 rounded-full bg-[#1E6F69] overflow-hidden mt-2" aria-hidden>
+          <div key={flipAt} className="gd-bar h-full w-full origin-left bg-[#F59E0B]" style={{ animation: 'gdBarDrain 5s linear both' }} />
+        </div>
+      )}
+    </div>
+  );
+}
 // The countdown ticks inside the pill (1s) instead of a 250ms clock at
 // App level re-rendering the whole screen 4×/second (A3). The digits
 // ride in their own span so a seconds-only countdown reads as exactly
 // "28s" (L12: the ask countdown must be visible as its own pill).
-function TimerPill({ endsAt, icon = '🕐' }: { endsAt: number | null | undefined; icon?: string }) {
+// v60: the round/vote clock ticks (sfx 'tick') in the last 5 seconds.
+function TimerPill({ endsAt, icon, muted = false, tick = false }: { endsAt: number | null | undefined; icon?: React.ReactNode; muted?: boolean; tick?: boolean }) {
   const [secs, setSecs] = useState<number | null>(() => (endsAt ? Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)) : null));
   useEffect(() => {
     if (!endsAt) { setSecs(null); return; }
-    const tick = () => setSecs(Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)));
-    tick();
-    const t = setInterval(tick, 1000);
+    const tickFn = () => setSecs(Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)));
+    tickFn();
+    const t = setInterval(tickFn, 1000);
     return () => clearInterval(t);
   }, [endsAt]);
+  useEffect(() => {
+    if (tick && secs !== null && secs <= 5 && secs > 0) sfx('tick', muted);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [secs]);
   if (secs === null || secs === undefined) return null;
   const label = secs >= 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : `${secs}s`;
-  return <span className="disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base bg-[#0B403D] border-2 border-[#1E6F69] text-white">{icon} <span>{label}</span></span>;
+  return <span className="disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base bg-[#0B403D] border-2 border-[#1E6F69] text-white">{icon ?? <ClockIcon />} <span>{label}</span></span>;
 }
 /** A static pill for a paused clock (the round timer during a vote). */
 function PausedPill({ msLeft }: { msLeft: number | null | undefined }) {
   if (msLeft === null || msLeft === undefined) return null;
   const secs = Math.max(0, Math.ceil(msLeft / 1000));
   const label = secs >= 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : `${secs}s`;
-  return <span className="disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base bg-[#0B403D] border-2 border-[#1E6F69] text-white">⏸ {label}</span>;
+  return <span className="disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base bg-[#0B403D] border-2 border-[#1E6F69] text-white"><PauseIcon /> {label}</span>;
 }
 
 const BTN = 'disp px-5 py-3 rounded-2xl font-extrabold hard push disabled:opacity-40';
@@ -105,11 +243,11 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div className={`${CARD} max-w-lg w-full max-h-[85vh] overflow-auto`} onClick={e => e.stopPropagation()}>
-        <h2 className="text-2xl font-extrabold mb-3">🕵️ {d.how}</h2>
+        <h2 className="text-2xl font-extrabold mb-3">{d.how}</h2>
         <ol className="space-y-2 text-left text-[15px] leading-snug">
           {d.tutorial.map((s: string, i: number) => <li key={i}>{s}</li>)}
         </ol>
-        <button className={`${BTN} btn-amber w-full mt-4`} onClick={onClose}>OK 👍</button>
+        <button className={`${BTN} btn-amber w-full mt-4`} onClick={onClose}>OK</button>
       </div>
     </div>
   );
@@ -179,7 +317,6 @@ export default function GianDiepApp() {
 
   const me = pub?.players.find(p => p.id === joined?.playerId);
   const locName = (idx: number | null) => idx === null ? '' : (LOCATIONS[idx]?.name[lang] ?? '');
-  const locIcon = (idx: number | null) => idx === null ? '' : (LOCATIONS[idx]?.icon ?? '');
   const roleName = (idx: number | null) => idx === null ? '' : (priv?.locationIdx !== null && priv?.locationIdx !== undefined && LOCATIONS[priv.locationIdx]?.roles[idx]?.[lang]) ?? '';
   const myLoc = priv?.locationIdx ?? null;
   const myRole = priv?.roleIdx ?? null;
@@ -339,7 +476,7 @@ export default function GianDiepApp() {
   const onChat = (text: string) => getNet().chat(text);
   // Chat entry point (M6): opens the chat sheet from anywhere — the
   // preview bar only exists once someone has already chatted, so the
-  // first message on phone needs its own button (see the 💬 buttons
+  // first message on phone needs its own button (see the chat buttons
   // in the secret bar, lobby header, reveal, round-end and results).
   const openChat = () => { setSeenChat(pub?.chat.length ?? 0); setChatSheet(true); };
 
@@ -362,7 +499,43 @@ export default function GianDiepApp() {
   // Location notes: locals tap to cross out eliminated locations; the spy
   // taps to pick the guess. Local-only, reset every round.
   const [crossed, setCrossed] = useState<number[]>([]);
-  useEffect(() => { setOptReady(false); setOptVote(null); setOptAsk(null); setAccuseMode(false); setAccuseConfirm(null); setShowGuess(false); setGuessPick(null); setAskText(''); setAskError(''); setCrossed([]); setSecretHidden(false); }, [phase, pub?.round]);
+  // v60 (a): reveal card starts face-down; tap flips it face-up (3D) and
+  // it flips itself back down after 5s (view-time bar drains meanwhile).
+  const [cardFace, setCardFace] = useState<'back' | 'front'>('back');
+  const [flipAt, setFlipAt] = useState(0);
+  const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flipCard = (toFront: boolean) => {
+    if (revealTimerRef.current) { clearTimeout(revealTimerRef.current); revealTimerRef.current = null; }
+    setCardFace(toFront ? 'front' : 'back');
+    sfx('flip', muted); haptic('tap', muted);
+    if (toFront) {
+      setFlipAt(Date.now());
+      revealTimerRef.current = setTimeout(() => { setCardFace('back'); sfx('flip', muted); }, 5000);
+    }
+  };
+  useEffect(() => () => { if (revealTimerRef.current) clearTimeout(revealTimerRef.current); }, []);
+  // v60 (d): spy-guess reveal — the grid lights up in sequence, then
+  // stops on the picked location before the guess is sent.
+  const [guessCycleIdx, setGuessCycleIdx] = useState<number | null>(null);
+  const [guessCycling, setGuessCycling] = useState(false);
+  const guessCycleRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const guessSendRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (guessCycleRef.current) clearInterval(guessCycleRef.current);
+    if (guessSendRef.current) clearTimeout(guessSendRef.current);
+  }, []);
+  // v60 (c): vote flight — from the tapped vote button to the suspect row.
+  const voteYesRef = useRef<HTMLButtonElement | null>(null);
+  const voteNoRef = useRef<HTMLButtonElement | null>(null);
+  const suspectRowRef = useRef<HTMLDivElement | null>(null);
+  // v60 (b): ask arc — tile refs + grid box, path computed in layout effect.
+  const tableGridRef = useRef<HTMLDivElement | null>(null);
+  const tileRefs = useRef(new Map<string, HTMLButtonElement>());
+  const [askArc, setAskArc] = useState('');
+  // v60 (c/e): round-end flash / shake targets.
+  const convictedRowRef = useRef<HTMLDivElement | null>(null);
+  const roundEndLocRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => { setOptReady(false); setOptVote(null); setOptAsk(null); setAccuseMode(false); setAccuseConfirm(null); setShowGuess(false); setGuessPick(null); setAskText(''); setAskError(''); setCrossed([]); setSecretHidden(false); setCardFace('back'); setGuessCycleIdx(null); setGuessCycling(false); if (revealTimerRef.current) { clearTimeout(revealTimerRef.current); revealTimerRef.current = null; } }, [phase, pub?.round]);
   useEffect(() => { if (priv?.myVote !== null && priv?.myVote !== undefined) setOptVote(priv.myVote); }, [priv?.myVote]);
   useEffect(() => { if (pub && !pub.accusation && !pub.finalVote) setOptVote(null); }, [pub?.accusation, pub?.finalVote]);
 
@@ -381,8 +554,17 @@ export default function GianDiepApp() {
     setAccuseConfirm(null); setAccuseMode(false);
     getNet().nightAction('accuse', undefined, { targetId });
   };
-  const doVote = (yes: boolean) => {
+  const doVote = (yes: boolean, fromEl?: HTMLButtonElement | null) => {
     setOptVote(yes);
+    sfx('play', muted); haptic('play', muted);
+    // v60 (c): the vote chip flies from the tapped button to the suspect.
+    void flyTo(fromEl, suspectRowRef.current, (
+      <span className="inline-flex items-center justify-center w-9 h-9 rounded-full border-2 border-[#021A19]" style={{ background: yes ? '#0F766E' : '#DC2626' }}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          {yes ? <path d="M4 12.5 9.5 18 20 6.5" /> : <path d="M6 6l12 12M18 6 6 18" />}
+        </svg>
+      </span>
+    ));
     if (pub?.finalVote) getNet().nightAction('finalVote', undefined, { yes });
     else getNet().nightAction('voteAccuse', undefined, { yes });
   };
@@ -390,6 +572,25 @@ export default function GianDiepApp() {
     if (guessPick === null) return;
     setShowGuess(false);
     getNet().nightAction('spyGuess', undefined, { locationIdx: guessPick });
+  };
+  // v60 (d): confirm runs the sequential light-up first, then sends.
+  const confirmGuess = () => {
+    if (guessPick === null || guessCycling) return;
+    setGuessCycling(true);
+    sfx('flip', muted);
+    let step = 0;
+    const total = 14;
+    guessCycleRef.current = setInterval(() => {
+      step += 1;
+      if (step >= total) {
+        if (guessCycleRef.current) clearInterval(guessCycleRef.current);
+        setGuessCycleIdx(guessPick);
+        sfx('play', muted); haptic('play', muted);
+        guessSendRef.current = setTimeout(() => { setGuessCycling(false); setGuessCycleIdx(null); doGuess(); }, 450);
+        return;
+      }
+      setGuessCycleIdx((guessPick + step) % LOCATIONS.length);
+    }, 90);
   };
   const doFinalPick = (targetId: string | null) => {
     setAccuseConfirm(null); setAccuseMode(false);
@@ -411,11 +612,65 @@ export default function GianDiepApp() {
   const canAccuse = !!priv?.canAccuse;
   // Who was asked last — the "ĐANG ĐƯỢC HỎI" tile in the table.
   const lastAskedId = pub ? [...pub.feed].reverse().find(e => e.kind === 'ask')?.targetId ?? null : null;
+  const lastAsk = pub ? [...pub.feed].reverse().find(e => e.kind === 'ask') : undefined;
+  // v60 (c): who was convicted this round (feed 'accuse' = the suspect
+  // whose unanimous vote ended the round) — for the flip + flash.
+  const convictedId = pub?.roundResult && (pub.roundResult.reason === 'spy-caught' || pub.roundResult.reason === 'innocent-convicted')
+    ? [...pub.feed].reverse().find(e => e.kind === 'accuse')?.targetId ?? null : null;
+  // v60 (e): the role cards deal in with a draw cue when the round is dealt.
+  useEffect(() => {
+    if (phase === 'roleReveal') { sfx('draw', muted); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+  // v60 (b): curved teal arc from asker tile to target tile on the table.
+  useLayoutEffect(() => {
+    const compute = () => {
+      if (!lastAsk?.actorId || !lastAsk?.targetId || lastAsk.actorId === lastAsk.targetId) { setAskArc(''); return; }
+      const grid = tableGridRef.current;
+      const aEl = tileRefs.current.get(lastAsk.actorId);
+      const bEl = tileRefs.current.get(lastAsk.targetId);
+      if (!grid || !aEl || !bEl) { setAskArc(''); return; }
+      const g = grid.getBoundingClientRect();
+      const ra = aEl.getBoundingClientRect();
+      const rb = bEl.getBoundingClientRect();
+      const x1 = ra.left + ra.width / 2 - g.left, y1 = ra.top + ra.height / 2 - g.top;
+      const x2 = rb.left + rb.width / 2 - g.left, y2 = rb.top + rb.height / 2 - g.top;
+      const mx = (x1 + x2) / 2, my = Math.min(y1, y2) - 34;
+      setAskArc(`M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+    };
+    compute();
+    window.addEventListener('resize', compute);
+    return () => window.removeEventListener('resize', compute);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastAsk?.actorId, lastAsk?.targetId, pub?.players.length, phase]);
+  // v60 (c/e): round-end — points chime up in player order, the convicted
+  // row shakes + elim cue, the guessed location glows (right) or greys (wrong).
+  const roundEndTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => {
+    if (phase !== 'roundEnd' || !pub?.roundResult) return;
+    const rr = pub.roundResult;
+    roundEndTimers.current.forEach(clearTimeout);
+    roundEndTimers.current = [];
+    pub.players.forEach((p, i) => {
+      if ((rr.points[p.id] ?? 0) > 0) {
+        roundEndTimers.current.push(setTimeout(() => sfx('chime-up', muted, i), 150 + i * 140));
+      }
+    });
+    if (rr.reason === 'spy-caught' || rr.reason === 'innocent-convicted') {
+      roundEndTimers.current.push(setTimeout(() => { shake(convictedRowRef.current, 'medium'); sfx('elim', muted); haptic('big', muted); }, 350));
+    } else if (rr.reason === 'spy-guess-right') {
+      roundEndTimers.current.push(setTimeout(() => { shake(roundEndLocRef.current, 'small'); sfx('coin', muted); }, 350));
+    } else if (rr.reason === 'spy-guess-wrong') {
+      roundEndTimers.current.push(setTimeout(() => sfx('error', muted), 350));
+    }
+    return () => { roundEndTimers.current.forEach(clearTimeout); roundEndTimers.current = []; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, pub?.roundResult]);
 
   const shareText = () => {
     const top = pub ? [...pub.players].sort((a, b) => (pub.config.pointsOn ? b.score - a.score : b.roundWins - a.roundWins))[0] : null;
-    const lines = [`🕵️ ${d.title} — ${top?.name ?? ''}: ${pub?.config.pointsOn ? `${top?.score ?? 0} ${d.points}` : `${top?.roundWins ?? 0} ${d.wins}`}`];
-    if (myRecord.w + myRecord.l > 0) lines.push('📊 ' + d.recordTitle + ': ' + d.recordLine(myRecord.w, myRecord.l));
+    const lines = [`${d.title} — ${top?.name ?? ''}: ${pub?.config.pointsOn ? `${top?.score ?? 0} ${d.points}` : `${top?.roundWins ?? 0} ${d.wins}`}`];
+    if (myRecord.w + myRecord.l > 0) lines.push(d.recordTitle + ': ' + d.recordLine(myRecord.w, myRecord.l));
     return lines.join('\n');
   };
   const doShare = async () => {
@@ -447,7 +702,7 @@ export default function GianDiepApp() {
       )}
       {phase === 'questioning' && (
         <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-[24px] p-4 mb-4">
-          <div className="disp font-extrabold text-lg mb-2 text-[#F0FDFA]">💬 {d.recentAsks}</div>
+          <div className="disp font-extrabold text-lg mb-2 text-[#F0FDFA] flex items-center gap-2"><ChatIcon /> {d.recentAsks}</div>
           <div className="space-y-1.5">
             {pub.feed.filter(e => e.kind === 'ask').slice(-3).reverse().map((e, i) => (
               <div key={e.ts + '-' + i} className="font-bold text-sm leading-snug text-[#F0FDFA]">
@@ -461,14 +716,14 @@ export default function GianDiepApp() {
         </div>
       )}
       <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-[24px] p-3 flex flex-col flex-1 min-h-0 mt-4">
-        <div className="disp font-extrabold text-lg mb-2 text-[#F0FDFA]">💬 {d.chatTitle}</div>
+        <div className="disp font-extrabold text-lg mb-2 text-[#F0FDFA] flex items-center gap-2"><ChatIcon /> {d.chatTitle}</div>
         <ChatPanel chat={pub.chat} myId={joined?.playerId ?? ''} d={d} height="flex" onChat={onChat} reactions={SPY_REACTIONS} />
       </div>
     </aside>
   );
   const chatPreviewBar = pub && lastChat && (
     <button className="lg:hidden w-full text-left bg-[#0B403D] border-2 border-[#1E6F69] rounded-2xl px-3 py-2 mb-1.5 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
-      <span className="font-bold text-sm text-[#99F6E4] shrink-0">💬 {lastChat.fromName}: </span>
+      <span className="font-bold text-sm text-[#99F6E4] shrink-0 flex items-center gap-1"><ChatIcon size={15} /> {lastChat.fromName}: </span>
       <span className="font-bold text-sm text-[#F0FDFA] truncate flex-1">{chatPreview(d, lastChat.text, SPY_REACTIONS)}</span>
       {unreadChat > 0 && <span className="flex-none bg-[#DC2626] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
     </button>
@@ -479,11 +734,11 @@ export default function GianDiepApp() {
     return (
       <div className="min-h-dvh bg-[#042F2E] text-[#F0FDFA]">
         <style>{`.spy-inp::placeholder{color:#5EEAD4;opacity:.55}`}</style>
-        <div className="max-w-md lg:max-w-5xl mx-auto">
+        <div className="max-w-md lg:max-w-5xl mx-auto lg:min-h-dvh lg:flex lg:flex-col lg:justify-center lg:py-4">
           <div className="flex items-center gap-2 px-3 pt-2">
             <button className="disp font-extrabold text-[#F0FDFA] text-sm bg-[#0B403D] border-2 border-[#1E6F69] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
-            <button title={muted ? '🔕' : '🔊'} className="w-11 h-11 push rounded-full bg-[#0B403D] border-2 border-[#1E6F69] text-lg flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
+            <button title={muted ? 'tắt tiếng' : 'bật tiếng'} aria-label={muted ? 'tắt tiếng' : 'bật tiếng'} className="w-11 h-11 push rounded-full bg-[#0B403D] border-2 border-[#1E6F69] text-[#F0FDFA] flex items-center justify-center" onClick={toggleMuted}><SoundIcon muted={muted} /></button>
             <span className="inline-flex rounded-full overflow-hidden border-2 border-[#1E6F69] text-sm font-black">
               <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F59E0B] text-[#2B2016]' : 'bg-[#0B403D] text-[#99F6E4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
               <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F59E0B] text-[#2B2016]' : 'bg-[#0B403D] text-[#99F6E4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
@@ -559,12 +814,21 @@ export default function GianDiepApp() {
 
   return (
     <div className="min-h-dvh bg-[#042F2E] text-[#F0FDFA] transition-colors duration-1000">
-      <style>{`.spy-inp::placeholder{color:#5EEAD4;opacity:.55}`}</style>
+      <style>{`.spy-inp::placeholder{color:#5EEAD4;opacity:.55}
+@keyframes gdBarDrain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes gdDash{to{stroke-dashoffset:0}}
+@keyframes gdFlashRed{0%{box-shadow:0 0 0 0 rgba(220,38,38,.85)}100%{box-shadow:0 0 0 18px rgba(220,38,38,0)}}
+@keyframes gdFlashGreen{0%{box-shadow:0 0 0 0 rgba(34,197,94,.85)}100%{box-shadow:0 0 0 18px rgba(34,197,94,0)}}
+.gd-flash-red{animation:gdFlashRed 1s var(--ease-out) both}
+.gd-flash-green{animation:gdFlashGreen 1s var(--ease-out) both}
+.gd-guess-right{box-shadow:0 0 0 3px #22C55E,0 0 24px rgba(34,197,94,.7)}
+.gd-guess-wrong{opacity:.55;filter:grayscale(.6)}
+@media (prefers-reduced-motion: reduce){.gd-flip-inner,.gd-flip-face{transition:none!important}.gd-bar{animation:none!important}.gd-arc-path{animation:none!important;stroke-dashoffset:0!important}.gd-flash-red,.gd-flash-green{animation:none!important}}`}</style>
       <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-3">
-        <TopBar logo={<span className="text-2xl">🕵️</span>} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
+        <TopBar logo={<span className="inline-flex items-center"><SpyGlyph size={24} /></span>} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
         {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F59E0B] text-sm mb-1" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-[#0B403D] border-2 border-[#F59E0B] rounded-2xl px-3 py-2 mb-2 font-bold text-[#FDE68A] text-center">{d.connLost}</div>}
-        {migrating && <div className="bg-[#0B403D] border-2 border-[#F59E0B] rounded-2xl px-3 py-2 mb-2 font-bold text-[#FDE68A] text-center">🔄 {d.statusMigrating}</div>}
+        {migrating && <div className="bg-[#0B403D] border-2 border-[#F59E0B] rounded-2xl px-3 py-2 mb-2 font-bold text-[#FDE68A] text-center">{d.statusMigrating}</div>}
         {error && <><div className="bg-[#7F1D1D] border-2 border-[#DC2626] rounded-2xl px-3 py-2 mb-2 font-bold text-[#FECACA] text-center">{error}</div><RetryDefaultButton d={d} /></>}
 
         {phase === 'lobby' && (
@@ -572,11 +836,11 @@ export default function GianDiepApp() {
             <div className="flex items-center gap-3 mb-1">
               <button className="w-11 h-11 flex-none rounded-2xl bg-[#0B403D] border-2 border-[#1E6F69] push font-extrabold text-xl text-[#F0FDFA]" onClick={() => { location.href = location.pathname; }}>‹</button>
               <div className="min-w-0">
-                <h2 className="disp font-extrabold text-lg leading-none whitespace-nowrap truncate">🕵️ {d.lobby}</h2>
+                <h2 className="disp font-extrabold text-lg leading-none whitespace-nowrap truncate">{d.lobby}</h2>
               </div>
               <span className="flex-1" />
-              <button onClick={openChat} aria-label={d.chatTitle} className="flex-none w-11 h-11 rounded-2xl bg-[#0B403D] border-2 border-[#1E6F69] push text-xl flex items-center justify-center">💬</button>
-              <button className="hidden lg:block flex-none font-extrabold text-sm text-[#FCA5A5]" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>🚪 {d.leave}</button>
+              <button onClick={openChat} aria-label={d.chatTitle} className="flex-none w-11 h-11 rounded-2xl bg-[#0B403D] border-2 border-[#1E6F69] push text-[#F0FDFA] flex items-center justify-center"><ChatIcon /></button>
+              <button className="hidden lg:block flex-none font-extrabold text-sm text-[#FCA5A5]" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
               <span className="hidden sm:block font-bold text-[#99F6E4] text-sm">{connected}/{MAX_PLAYERS}</span>
             </div>
             <div className="bg-[#0B403D] border-2 border-[#F59E0B] rounded-[20px] px-4 py-1.5 flex items-center gap-3">
@@ -585,7 +849,7 @@ export default function GianDiepApp() {
                 <div className="disp font-extrabold text-2xl tracking-[0.14em] text-white leading-none mt-1" data-testid="room-code">{pub!.roomCode}</div>
               </div>
               <span className="flex-1" />
-              <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F59E0B] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=gian-diep&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? `✅ ${d.copied}` : d.copyLink}</button>
+              <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F59E0B] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=gian-diep&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? d.copied : d.copyLink}</button>
             </div>
 
             <div className="lg:grid lg:grid-cols-[380px_1fr] lg:gap-4 mt-2">
@@ -608,15 +872,15 @@ export default function GianDiepApp() {
                 {/* Two columns on phone too (v58 H2): 8 players is 4 rows
                     instead of 8, so the lobby fits one phone screen. */}
                 <div className="grid grid-cols-2 gap-1.5 my-1.5">
-                  {pub!.players.map(p => (
-                    <div key={p.id} className={`flex items-center gap-2 rounded-2xl px-2 py-0.5 border-2 ${p.id === joined.playerId ? 'bg-[#F59E0B]/15 border-[#F59E0B]' : 'bg-[#042F2E] border-[#1E6F69]'}`}>
+                  {pub!.players.map((p, i) => (
+                    <div key={p.id} className={`anim-enter flex items-center gap-2 rounded-2xl px-2 py-0.5 border-2 ${p.id === joined.playerId ? 'bg-[#F59E0B]/15 border-[#F59E0B]' : 'bg-[#042F2E] border-[#1E6F69]'}`} style={{ animationDelay: stagger(i) }}>
                       <span className="relative flex-none">
                         <PlayerAvatar avatarId={p.avatar} size={28} fallback={<MouseAvatar seed={p.id} size={28} state={p.connected ? 'awake' : 'asleep'} />} />
-                        {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white text-[10px] rounded-full px-1 shadow">🎙️</span>}
+                        {speakingIds.has(p.id) && <MicDot />}
                       </span>
                       <span className="flex-1 min-w-0 font-extrabold truncate text-sm text-[#F0FDFA]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                      {p.isBot && <span className="flex-none text-[11px] font-extrabold bg-[#F0FDFA] text-[#042F2E] rounded-full px-1.5 py-0.5">🤖 {d.botTag}</span>}
-                      {p.isHost && <span title={d.host} className="flex-none text-[11px] font-extrabold bg-[#F59E0B] text-[#2B2016] rounded-full px-1.5 py-0.5">👑</span>}
+                      {p.isBot && <span className="flex-none text-[11px] font-extrabold bg-[#F0FDFA] text-[#042F2E] rounded-full px-1.5 py-0.5">{d.botTag}</span>}
+                      {p.isHost && <span title={d.host} aria-label={d.host} className="flex-none text-[11px] font-extrabold bg-[#F59E0B] text-[#2B2016] rounded-full px-1.5 py-0.5 inline-flex items-center"><CrownIcon /></span>}
                       {!p.connected && <span className="flex-none text-[#FCA5A5] text-[11px] font-bold">{d.offline}</span>}
                       {joined.isHost && p.id !== joined.playerId && (
                         <span role="button" title={p.isBot ? d.removeBot : d.kick}
@@ -627,7 +891,7 @@ export default function GianDiepApp() {
                 </div>
                 {joined.isHost && pub!.players.length < MAX_PLAYERS && (
                   <div className="mt-2">
-                    <button className={`${BTN} bg-[#0F766E] text-white w-full`} disabled={botAdding} onClick={() => { setBotAdding(true); getNet().nightAction('addBot'); }}>🤖 {d.addBot}</button>
+                    <button className={`${BTN} bg-[#0F766E] text-white w-full`} disabled={botAdding} onClick={() => { setBotAdding(true); getNet().nightAction('addBot'); }}>{d.addBot}</button>
                   </div>
                 )}
               </div>
@@ -710,10 +974,11 @@ export default function GianDiepApp() {
         {phase === 'roleReveal' && pub && (
           <div className="max-w-md lg:max-w-4xl mx-auto lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start">
             {/* v58 M1: two-column on laptop — hero panel left, card right. */}
-            <div className="text-center lg:text-left">
+            <div className="anim-deal-in text-center lg:text-left" style={{ animationDelay: stagger(0) }}>
               <p className="disp text-[#F59E0B] font-extrabold tracking-[0.22em] text-[11px]">{d.revealTitle} · {d.roundOf(pub.round, pub.config.roundsTotal)}</p>
               <h2 className="disp font-extrabold text-2xl mt-1">{d.dealerStarts(playerName(pub.dealerId))}</h2>
-              <p className="font-extrabold text-sm text-[#F59E0B] mt-1">⚠️ {d.revealSecretWarn}</p>
+              {/* v60 (a): no "đừng cho ai thấy" text line any more — the
+                  card back itself carries the eye-off icon. */}
               <div className="hidden lg:block relative rounded-[28px] overflow-hidden border-2 border-[#1E6F69] bg-[#021A19] mt-4">
                 <Sunburst />
                 <img src={SPY_ART} alt="" className="relative w-full h-[260px] object-cover" draggable={false} />
@@ -723,49 +988,57 @@ export default function GianDiepApp() {
             <div>
             {isSpy ? (
               <>
-                <div data-testid="spy-card" className="mt-4 rounded-[28px] border-4 border-white overflow-hidden anim-enter" style={{ background: '#0F766E' }}>
-                  <div className="relative p-4 pb-0">
-                    <div className="relative rounded-2xl overflow-hidden border-2 border-white/70 bg-[#0B403D]">
-                      <Sunburst />
-                      <img src={SPY_ART} alt="" className="relative w-full h-[220px] object-cover" draggable={false} />
+                <RevealFlipCard face={cardFace} flipAt={flipAt} onFlip={() => flipCard(cardFace === 'back')} frontTestId="spy-card"
+                  backHint={lang === 'vi' ? 'Thẻ úp — chạm để xem' : 'Card face down — tap to view'}
+                  front={(
+                    <div className="rounded-[28px] border-4 border-white overflow-hidden" style={{ background: '#0F766E' }}>
+                      <div className="relative p-4 pb-0">
+                        <div className="relative rounded-2xl overflow-hidden border-2 border-white/70 bg-[#0B403D]">
+                          <Sunburst />
+                          <img src={SPY_ART} alt="" className="relative w-full h-[220px] object-cover" draggable={false} />
+                        </div>
+                      </div>
+                      <div className="p-5 text-center">
+                        <p className="disp font-extrabold tracking-[0.22em] text-[11px] text-[#99F6E4]">BẠN LÀ · {d.roundOf(pub.round, pub.config.roundsTotal)}</p>
+                        <div className="disp font-extrabold text-3xl text-white mt-1">{lang === 'vi' ? 'Gián điệp' : 'The Spy'}</div>
+                        <p className="font-bold text-white text-sm leading-snug mt-2">{d.revealSpySub}</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="p-5 text-center">
-                    <p className="disp font-extrabold tracking-[0.22em] text-[11px] text-[#99F6E4]">BẠN LÀ · {d.roundOf(pub.round, pub.config.roundsTotal)}</p>
-                    <div className="disp font-extrabold text-3xl text-white mt-1">{lang === 'vi' ? 'Gián điệp' : 'The Spy'}</div>
-                    <p className="font-bold text-white text-sm leading-snug mt-2">{d.revealSpySub}</p>
-                  </div>
-                </div>
+                  )} />
                 <p className="lg:hidden font-bold text-sm text-[#99F6E4] mt-3 text-center leading-snug">{d.spyGuessTip}</p>
               </>
             ) : (
               <>
-                <div className="mt-4 rounded-[28px] border-4 border-white overflow-hidden anim-enter" style={{ animation: 'cardFlip 0.5s ease', background: '#92400E' }}>
-                  <div className="relative bg-[#F59E0B] p-4">
-                    <Sunburst amber />
-                    <div className="relative rounded-2xl overflow-hidden border-2 border-white/80">
-                      {/* v58 H3: per-location art — cloche only for Nhà hàng. */}
-                      <LocationArt idx={myLoc} size={110} className="w-full h-[190px] object-cover" />
+                <RevealFlipCard face={cardFace} flipAt={flipAt} onFlip={() => flipCard(cardFace === 'back')}
+                  backHint={lang === 'vi' ? 'Thẻ úp — chạm để xem' : 'Card face down — tap to view'}
+                  front={(
+                    <div className="rounded-[28px] border-4 border-white overflow-hidden" style={{ background: '#92400E' }}>
+                      <div className="relative bg-[#F59E0B] p-4">
+                        <Sunburst amber />
+                        <div className="relative rounded-2xl overflow-hidden border-2 border-white/80">
+                          {/* v58 H3: per-location art — cloche only for Nhà hàng. */}
+                          <LocationArt idx={myLoc} size={110} className="w-full h-[190px] object-cover" />
+                        </div>
+                      </div>
+                      <div className="p-5 text-center">
+                        <p className="disp font-extrabold tracking-[0.22em] text-[11px] text-[#FDE68A]">{d.locationLabel} · {d.roundOf(pub.round, pub.config.roundsTotal)}</p>
+                        <div className="disp font-extrabold text-3xl leading-tight text-white mt-1">{locName(myLoc)}</div>
+                        {pub.config.rolesOn && myRole !== null && (
+                          <div className="mt-3 inline-block bg-white/95 rounded-full px-4 py-1.5 font-extrabold text-sm text-[#2B2016]">{d.revealYourRole}: {roleName(myRole)}</div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  <div className="p-5 text-center">
-                    <p className="disp font-extrabold tracking-[0.22em] text-[11px] text-[#FDE68A]">{d.locationLabel} · {d.roundOf(pub.round, pub.config.roundsTotal)}</p>
-                    <div className="disp font-extrabold text-3xl leading-tight text-white mt-1">{locName(myLoc)}</div>
-                    {pub.config.rolesOn && myRole !== null && (
-                      <div className="mt-3 inline-block bg-white/95 rounded-full px-4 py-1.5 font-extrabold text-sm text-[#2B2016]">{d.revealYourRole}: {roleName(myRole)}</div>
-                    )}
-                  </div>
-                </div>
+                  )} />
                 <p className="lg:hidden font-bold text-sm text-[#99F6E4] mt-3 text-center leading-snug">{d.revealTip}</p>
               </>
             )}
             </div>
-            <div className="lg:col-span-2">
+            <div className="anim-deal-in lg:col-span-2" style={{ animationDelay: stagger(2) }}>
             <button className={`${BTN} btn-amber w-full mt-4`} data-testid="reveal-ready" disabled={optReady || pub.revealReady.includes(joined?.playerId ?? '')} onClick={doReady}>
-              {optReady || pub.revealReady.includes(joined?.playerId ?? '') ? `✅ ${d.voted}` : d.revealReady}
+              {optReady || pub.revealReady.includes(joined?.playerId ?? '') ? (<span className="inline-flex items-center gap-2"><TurnDot state="done" size={20} /> {d.voted}</span>) : d.revealReady}
             </button>
             <p className="text-center font-bold text-[#99F6E4] text-sm mt-2">
-              {d.revealWaiting(Math.max(0, connected - pub.revealReady.length))} · {d.revealTimeout} · <button onClick={openChat} className="underline font-extrabold text-[#5EEAD4]">💬 {d.chatTitle}</button>
+              {d.revealWaiting(Math.max(0, connected - pub.revealReady.length))} · {d.revealTimeout} · <button onClick={openChat} className="underline font-extrabold text-[#5EEAD4] inline-flex items-center gap-1"><ChatIcon size={14} /> {d.chatTitle}</button>
             </p>
             {chatPreviewBar}
             </div>
@@ -784,7 +1057,7 @@ export default function GianDiepApp() {
                   onPointerLeave={() => setSecretHidden(false)}
                   onPointerCancel={() => setSecretHidden(false)}
                   onContextMenu={e => e.preventDefault()}>
-                  <span className="text-xl flex-none">{secretHidden ? '🙈' : isSpy ? '🕵️' : locIcon(myLoc)}</span>
+                  <span className="flex-none inline-flex items-center">{secretHidden ? <EyeIcon off size={22} /> : isSpy ? <SpyGlyph size={22} /> : <LocIcon idx={myLoc ?? 0} size={22} />}</span>
                   {secretHidden ? (
                     <span className="font-extrabold text-[#99F6E4] text-sm leading-snug">{d.cardHidden}</span>
                   ) : isSpy ? (
@@ -794,10 +1067,10 @@ export default function GianDiepApp() {
                   )}
                   {/* v58.1: short eye hint on phone so the location name
                       itself is not truncated ("Rạp chiế…"). */}
-                  <span className="flex-none text-[#99F6E4] text-[11px] font-bold whitespace-nowrap sm:hidden">👁 {lang === 'vi' ? 'Ẩn' : 'Hide'}</span>
-                  <span className="flex-none text-[#99F6E4] text-[11px] font-bold whitespace-nowrap hidden sm:inline">👁 {d.holdToHide}</span>
+                  <span className="flex-none text-[#99F6E4] text-[11px] font-bold whitespace-nowrap sm:hidden inline-flex items-center gap-1"><EyeIcon size={13} /> {lang === 'vi' ? 'Ẩn' : 'Hide'}</span>
+                  <span className="flex-none text-[#99F6E4] text-[11px] font-bold whitespace-nowrap hidden sm:inline-flex items-center gap-1"><EyeIcon size={13} /> {d.holdToHide}</span>
                 </span>
-                <button onClick={openChat} aria-label={d.chatTitle} className="flex-none w-8 h-8 rounded-full bg-[#0F766E] text-base flex items-center justify-center push">💬</button>
+                <button onClick={openChat} aria-label={d.chatTitle} className="flex-none w-8 h-8 rounded-full bg-[#0F766E] text-[#F0FDFA] flex items-center justify-center push"><ChatIcon size={16} /></button>
                 <span className="font-bold text-[#99F6E4] text-xs whitespace-nowrap">{d.roundOf(pub.round, pub.config.roundsTotal)}</span>
               </div>
               {/* header: round clock */}
@@ -805,26 +1078,30 @@ export default function GianDiepApp() {
                 <h2 className="disp font-extrabold text-xl leading-none">
                   {pub.finalPhase ? d.finalTitle : myAskTurn ? d.askYourTurn : d.askTurn(playerName(pub.currentAskerId))}
                 </h2>
-                {pub.accusation ? <PausedPill msLeft={pub.roundRemainingMs} /> : pub.roundEndsAt ? <TimerPill endsAt={pub.roundEndsAt} /> : null}
-                {!pub.finalPhase && !pub.accusation && pub.askEndsAt ? <TimerPill endsAt={pub.askEndsAt} icon="❓" /> : null}
-                {pub.finalPickEndsAt && <TimerPill endsAt={pub.finalPickEndsAt} />}
+                {pub.accusation ? <PausedPill msLeft={pub.roundRemainingMs} /> : pub.roundEndsAt ? <TimerPill endsAt={pub.roundEndsAt} muted={muted} tick /> : null}
+                {!pub.finalPhase && !pub.accusation && pub.askEndsAt ? <TimerPill endsAt={pub.askEndsAt} icon={<QuestionIcon />} muted={muted} /> : null}
+                {pub.finalPickEndsAt && <TimerPill endsAt={pub.finalPickEndsAt} muted={muted} tick />}
               </div>
               <p className="font-bold text-[#99F6E4] text-xs mt-1">
                 {pub.finalPhase ? d.finalSub : d.roundTimerSub}
                 {myAskTurn ? ` · ${d.askAuto}` : ''}
               </p>
 
-              {/* last ask — who asked whom, and the typed question if any */}
+              {/* last ask — who asked whom, and the typed question if any.
+                  v60 (b): the new question slides in (anim-enter, keyed by
+                  ts) with a small teal arc between the two avatars. */}
               {(() => {
-                const lastAsk = [...pub.feed].reverse().find(e => e.kind === 'ask');
                 if (!lastAsk) return null;
                 const nm = (id?: string | null) => (id === joined?.playerId ? d.you : playerName(id));
                 const asker = pub.players.find(p => p.id === lastAsk.actorId);
                 const target = pub.players.find(p => p.id === lastAsk.targetId);
                 return (
-                  <div className="mt-1.5 bg-[#0B403D] border-2 border-[#1E6F69] rounded-2xl px-3 py-1.5 flex items-center gap-2">
+                  <div key={lastAsk.ts} data-testid="last-ask" className="anim-enter mt-1.5 bg-[#0B403D] border-2 border-[#1E6F69] rounded-2xl px-3 py-1.5 flex items-center gap-2">
                     <PlayerAvatar avatarId={asker?.avatar} size={28} fallback={<MouseAvatar seed={lastAsk.actorId} size={28} state="awake" />} />
-                    <span className="font-extrabold text-sm text-[#F0FDFA]">→</span>
+                    <svg width="26" height="18" viewBox="0 0 26 18" fill="none" aria-hidden className="flex-none">
+                      <path d="M2 15 Q13 1 22 13" stroke="#5EEAD4" strokeWidth="2" strokeLinecap="round" />
+                      <path d="M22 13 17.5 11.5 M22 13 19 8.5" stroke="#5EEAD4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
                     <PlayerAvatar avatarId={target?.avatar} size={28} fallback={<MouseAvatar seed={lastAsk.targetId ?? ''} size={28} state="awake" />} />
                     <span className="font-bold text-sm text-[#F0FDFA] leading-snug">{d.feedAsk(nm(lastAsk.actorId), nm(lastAsk.targetId))}{lastAsk.text ? <span className="text-[#99F6E4]">: “{lastAsk.text}”</span> : ''}</span>
                   </div>
@@ -837,24 +1114,36 @@ export default function GianDiepApp() {
                   placeholder={d.askQuestionPh} className="inp spy-inp w-full px-4 py-2 font-bold mt-1.5" style={DARK_INPUT} />
               )}
 
-              {/* final-phase rotation */}
+              {/* final-phase rotation — v60 (f): the current accuser
+                  carries the TurnDot; the "←" text and the "Đến lượt bạn"
+                  line are gone (the dot + Bỏ qua button carry it). */}
               {pub.finalPhase && (
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {pub.finalOrder.map((id, i) => (
-                    <span key={id} className={`font-extrabold text-xs rounded-full px-2.5 py-1.5 border-2 ${i === pub.finalIdx ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : i < pub.finalIdx ? 'bg-[#134E4A] border-[#134E4A] text-[#99F6E4] line-through' : 'bg-[#0B403D] border-[#1E6F69] text-[#F0FDFA]'}`}>
-                      {i + 1}. {playerName(id)}{i === pub.finalIdx ? ' ←' : ''}
+                    <span key={id} className={`inline-flex items-center gap-1.5 font-extrabold text-xs rounded-full px-2.5 py-1.5 border-2 ${i === pub.finalIdx ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : i < pub.finalIdx ? 'bg-[#134E4A] border-[#134E4A] text-[#99F6E4] line-through' : 'bg-[#0B403D] border-[#1E6F69] text-[#F0FDFA]'}`}>
+                      {i === pub.finalIdx && <TurnDot state="turn" size={16} label={d.finalTurnOf(playerName(id))} />}
+                      {i + 1}. {playerName(id)}
                     </span>
                   ))}
                 </div>
-              )}
-              {finalMyTurn && (
-                <p className="font-extrabold text-[#FCA5A5] text-sm mt-2">{d.finalYourTurn}</p>
               )}
 
               {/* player table — tap to ask / accuse. Compact tiles (M9):
                   8 players is two rows on a phone, so avatars shrink and
                   the points line only shows from sm up. */}
-              <div className="grid grid-cols-4 lg:flex gap-2 mt-2">
+              <div ref={tableGridRef} className="relative grid grid-cols-4 lg:flex gap-2 mt-2">
+                {/* v60 (b): animated teal arc from the asker tile to the
+                    target tile (recomputed from tile positions). */}
+                {askArc && (
+                  <svg data-testid="ask-arc" aria-hidden className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-visible">
+                    <defs>
+                      <marker id="gd-arc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                        <path d="M0 0L10 5L0 10z" fill="#5EEAD4" />
+                      </marker>
+                    </defs>
+                    <path key={askArc} d={askArc} fill="none" stroke="#5EEAD4" strokeWidth="2.5" strokeLinecap="round" markerEnd="url(#gd-arc-arrow)" className="gd-arc-path" pathLength={100} style={{ strokeDasharray: 100, strokeDashoffset: 100, animation: 'gdDash var(--dur-slow) var(--ease-out) forwards' }} />
+                  </svg>
+                )}
                 {pub.players.map(p => {
                   const isAsker = pub.currentAskerId === p.id && !pub.finalPhase;
                   const isTarget = !pub.finalPhase && lastAskedId !== null && lastAskedId === p.id && !isAsker;
@@ -863,16 +1152,22 @@ export default function GianDiepApp() {
                   const clickable = (myAskTurn && p.id !== joined?.playerId) || ((accuseMode || finalMyTurn) && p.id !== joined?.playerId);
                   return (
                     <button key={p.id} data-testid="ask-player" data-player-id={p.id} disabled={!clickable}
+                      ref={el => { if (el) tileRefs.current.set(p.id, el); else tileRefs.current.delete(p.id); }}
                       onClick={() => onPlayerTap(p)}
                       className={`rounded-2xl p-1.5 text-center border-2 push lg:flex-1 ${isTarget ? 'bg-[#92400E] border-[#F59E0B]' : isAsker ? 'bg-[#0B403D] border-[#5EEAD4]' : isMe ? 'bg-[#F59E0B]/15 border-[#F59E0B]' : 'bg-[#0B403D] border-[#1E6F69]'} ${tapped ? 'ring-4 ring-[#5EEAD4]' : clickable ? 'ring-2 ring-[#5EEAD4]/60' : ''} ${!p.connected ? 'opacity-60' : ''}`}>
                       <span className="mx-auto block w-fit relative">
                         <PlayerAvatar avatarId={p.avatar} size={40} fallback={<MouseAvatar seed={p.id} size={40} state={p.connected ? 'awake' : 'asleep'} />} />
-                        {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white text-[10px] rounded-full px-1 shadow">🎙️</span>}
+                        {speakingIds.has(p.id) && <MicDot />}
+                        {/* v60 (f): turn is a TurnDot on the asker tile, not
+                            the "ĐANG HỎI" text; the target gets a small teal
+                            arrow instead of the "ĐANG ĐƯỢC HỎI" text. */}
+                        {isAsker && <span className="absolute -top-2 -right-2 z-10"><TurnDot state="turn" size={22} label={d.askingLabel} /></span>}
+                        {isTarget && <span className="absolute -top-2 -right-2 z-10" aria-label={d.askedLabel}>
+                          <svg width="20" height="14" viewBox="0 0 20 14" fill="none" aria-hidden><path d="M10 13 2 2h16L10 13Z" fill="#5EEAD4" stroke="#2B2016" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+                        </span>}
                       </span>
                       <span className="block font-bold truncate text-xs mt-0.5 text-[#F0FDFA]">{p.name}{isMe ? ` (${d.you})` : ''}</span>
-                      {isAsker && <span className="block text-[#5EEAD4] text-[11px] font-extrabold">{d.askingLabel}</span>}
-                      {isTarget && <span className="block text-[#F59E0B] text-[11px] font-extrabold">{d.askedLabel}</span>}
-                      {pub.accusedOnce.includes(p.id) && <span className="block text-[#99F6E4] text-[11px] font-bold">⚠️ {lang === 'vi' ? 'đã tố cáo' : 'accused'}</span>}
+                      {pub.accusedOnce.includes(p.id) && <span className="block text-[#99F6E4] text-[11px] font-bold">{lang === 'vi' ? 'đã tố cáo' : 'accused'}</span>}
                       {pub.config.pointsOn && <span className="hidden sm:block font-bold text-xs text-[#99F6E4]">{p.score} {d.points}</span>}
                     </button>
                   );
@@ -888,18 +1183,18 @@ export default function GianDiepApp() {
                 {!pub.finalPhase && !isSpy && (
                   <button className={`${BTN} bg-[#DC2626] text-white w-full`} data-testid="accuse-btn" disabled={!canAccuse || !!pub.accusation || !!pub.finalVote}
                     onClick={() => setAccuseMode(m => !m)}>
-                    {canAccuse ? `⚠️ ${d.accuseBtnFull}` : `⚠️ ${d.accuseBtnFull} · ${d.accusedOut}`}
+                    {canAccuse ? d.accuseBtnFull : `${d.accuseBtnFull} · ${d.accusedOut}`}
                   </button>
                 )}
                 {!pub.finalPhase && isSpy && (
                   <>
                     <button className={`${BTN_OUTLINE} flex-1`} data-testid="accuse-btn" disabled={!canAccuse || !!pub.accusation || !!pub.finalVote}
                       onClick={() => setAccuseMode(m => !m)}>
-                      {canAccuse ? `⚠️ ${d.accuseBtn}` : `⚠️ ${d.accuseBtn} · ${d.accusedOut}`}
+                      {canAccuse ? d.accuseBtn : `${d.accuseBtn} · ${d.accusedOut}`}
                     </button>
                     <button className={`${BTN} btn-amber flex-1`} data-testid="guess-btn" disabled={!priv?.canGuess}
                       onClick={() => setShowGuess(true)}>
-                      🕵️ {d.guessBtn}
+                      <span className="inline-flex items-center gap-1.5 justify-center"><SpyGlyph size={18} /> {d.guessBtn}</span>
                     </button>
                   </>
                 )}
@@ -911,7 +1206,7 @@ export default function GianDiepApp() {
                 {pub.finalPhase && isSpy && (
                   <button className={`${BTN} btn-amber flex-1`} data-testid="guess-btn" disabled={!priv?.canGuess}
                     onClick={() => setShowGuess(true)}>
-                    🕵️ {d.guessBtn}
+                    <span className="inline-flex items-center gap-1.5 justify-center"><SpyGlyph size={18} /> {d.guessBtn}</span>
                   </button>
                 )}
               </div>
@@ -929,13 +1224,15 @@ export default function GianDiepApp() {
                     {LOCATIONS.map((l, i) => {
                       const isCrossed = crossed.includes(i);
                       const isPicked = isSpy && guessPick === i;
+                      const isCycling = guessCycleIdx === i;
                       return (
-                        <button key={i} data-testid={isSpy ? 'spy-loc-pick' : 'loc-note'}
+                        <button key={i} data-testid={isSpy ? 'spy-loc-pick' : 'loc-note'} data-cycling={isCycling ? 'true' : undefined}
                           onClick={() => {
-                            if (isSpy) setGuessPick(isPicked ? null : i);
-                            else setCrossed(c => isCrossed ? c.filter(x => x !== i) : [...c, i]);
+                            if (isSpy) { setGuessPick(isPicked ? null : i); sfx('play', muted); haptic('tap', muted); }
+                            else { setCrossed(c => isCrossed ? c.filter(x => x !== i) : [...c, i]); sfx('pop', muted); }
                           }}
-                          className={`relative rounded-xl border-2 px-1.5 py-1.5 font-extrabold text-xs leading-tight push overflow-hidden ${isPicked ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : isCrossed ? 'bg-[#042F2E] border-[#1E6F69] text-[#99F6E4]/50' : 'bg-[#0B403D] border-[#1E6F69] text-[#F0FDFA]'}`}>
+                          className={`anim-enter relative rounded-xl border-2 px-1.5 py-1.5 font-extrabold text-xs leading-tight push overflow-hidden ${isCycling ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016] anim-pulse-soft' : isPicked ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : isCrossed ? 'bg-[#042F2E] border-[#1E6F69] text-[#99F6E4]/50' : 'bg-[#0B403D] border-[#1E6F69] text-[#F0FDFA]'}`}
+                          style={{ animationDelay: stagger(i) }}>
                           <span className="flex flex-col items-center gap-1">
                             <LocIcon idx={i} size={20} dark={isPicked} />
                             <span>{SHORT_LOC[i]?.[lang] ?? l.name[lang]}</span>
@@ -987,7 +1284,7 @@ export default function GianDiepApp() {
               </div>
             </div>
             <div className="mt-3 lg:mt-0">
-              <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-[20px] p-2 flex items-center gap-3">
+              <div ref={roundEndLocRef} data-testid="roundend-location" className={`bg-[#0B403D] border-2 border-[#1E6F69] rounded-[20px] p-2 flex items-center gap-3 ${pub.roundResult.reason === 'spy-guess-right' ? 'gd-guess-right' : pub.roundResult.reason === 'spy-guess-wrong' ? 'gd-guess-wrong' : ''}`}>
                 <LocationArt idx={pub.roundResult.locationIdx} size={34} className="w-[52px] h-[40px] rounded-xl border-2 border-[#1E6F69] flex-none" />
                 <div className="min-w-0">
                   <div className="disp font-extrabold text-[11px] tracking-[0.18em] text-[#99F6E4]">{d.locationLabel}</div>
@@ -1007,18 +1304,27 @@ export default function GianDiepApp() {
                   const roleIdx = pub.roundResult!.roles?.[p.id];
                   const rrRole = roleIdx !== undefined && roleIdx !== null ? (LOCATIONS[pub.roundResult!.locationIdx]?.roles[roleIdx]?.[lang] ?? '') : '';
                   const isAccuser = p.id === pub.roundResult!.accuserId && (pub.roundResult!.reason === 'spy-caught' || pub.roundResult!.reason === 'innocent-convicted');
+                  // v60 (c): the convicted player flips in and flashes —
+                  // red when the convicted player IS the spy, green when
+                  // an innocent local was convicted (Coup convention).
+                  const isConvicted = convictedId !== null && p.id === convictedId;
+                  const flashCls = isConvicted ? (isSpyRow ? 'gd-flash-red' : 'gd-flash-green') : '';
                   return (
-                    <div key={p.id} className={`flex items-start gap-1.5 rounded-2xl px-2 py-1.5 border-2 ${isSpyRow ? 'bg-[#F59E0B]/15 border-[#F59E0B]' : 'bg-[#0B403D] border-[#1E6F69]'}`}>
+                    <div key={p.id} data-testid="roundend-row" data-convicted={isConvicted ? 'true' : undefined}
+                      ref={isConvicted ? convictedRowRef : undefined}
+                      className={`flex items-start gap-1.5 rounded-2xl px-2 py-1.5 border-2 ${flashCls} ${isSpyRow ? 'bg-[#F59E0B]/15 border-[#F59E0B]' : 'bg-[#0B403D] border-[#1E6F69]'}`}>
+                      <span className={`flex-1 min-w-0 flex items-start gap-1.5 ${isConvicted ? 'anim-card-flip' : ''}`}>
                       <span className="flex-none mt-0.5">
                         <PlayerAvatar avatarId={p.avatar} size={28} fallback={<MouseAvatar seed={p.id} size={28} state="awake" />} />
                       </span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline gap-1">
                           <div className="flex-1 min-w-0 font-extrabold text-[13px] leading-tight text-[#F0FDFA] break-words">{p.name}{p.id === joined?.playerId ? ` (${d.you})` : ''}</div>
-                          <span className="disp font-extrabold text-sm text-[#F59E0B] flex-none whitespace-nowrap">{pub.config.pointsOn ? (pts > 0 ? d.pointsEarned(pts) : '—') : `${p.roundWins} ${d.wins}`}</span>
+                          <span className="disp font-extrabold text-sm text-[#F59E0B] flex-none whitespace-nowrap">{pub.config.pointsOn ? (pts > 0 ? <RollingNumber value={pts} ms={450} format={n => d.pointsEarned(n)} /> : '—') : `${p.roundWins} ${d.wins}`}</span>
                         </div>
                         <div className="font-bold text-[11px] leading-[1.3] text-[#99F6E4] break-words">{isSpyRow ? d.spyBadge : rrRole}{isAccuser ? ` · ${d.accuserTag}` : ''}</div>
                       </div>
+                      </span>
                     </div>
                   );
                 })}
@@ -1036,10 +1342,10 @@ export default function GianDiepApp() {
                   </>
                 ) : (
                   <button className={`${BTN_OUTLINE} flex-1`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>
-                    🚪 {d.leave}
+                    {d.leave}
                   </button>
                 )}
-                <button className={`${BTN_OUTLINE} flex-none px-3`} onClick={openChat} aria-label={d.chatTitle}>💬</button>
+                <button className={`${BTN_OUTLINE} flex-none px-3 text-[#F0FDFA] flex items-center justify-center`} onClick={openChat} aria-label={d.chatTitle}><ChatIcon /></button>
               </div>
               {!joined.isHost && <p className="text-center font-bold text-[#99F6E4] mt-3">{d.waiting}</p>}
             </div>
@@ -1064,24 +1370,27 @@ export default function GianDiepApp() {
               <div className="space-y-1">
                 {rankings.map((p, i) => (
                   <div key={p.id} className={`flex items-center justify-between font-bold ${i === 0 ? 'text-lg' : 'text-sm'}`}>
-                    <span>{i === 0 ? '🥇 ' : i === 1 ? '🥈 ' : i === 2 ? '🥉 ' : `${i + 1}. `}{p.name}{p.id === joined?.playerId ? ` (${d.you})` : ''}</span>
-                    <span>{pub.config.pointsOn ? `${p.score} ${d.points}` : `${p.roundWins} ${d.wins}`}</span>
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span className="flex-none w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-extrabold" style={{ background: i === 0 ? '#F59E0B' : i === 1 ? '#CBD5E1' : i === 2 ? '#B45309' : '#1E6F69', color: i <= 2 ? '#2B2016' : '#F0FDFA' }}>{i + 1}</span>
+                      <span className="truncate">{p.name}{p.id === joined?.playerId ? ` (${d.you})` : ''}</span>
+                    </span>
+                    <span>{pub.config.pointsOn ? (<><RollingNumber value={p.score} ms={450} /> {d.points}</>) : `${p.roundWins} ${d.wins}`}</span>
                   </div>
                 ))}
               </div>
-              {(myRecord.w + myRecord.l) > 0 && <p className="font-bold text-[#99F6E4] text-sm mt-3">📊 {d.recordTitle}: {d.recordLine(myRecord.w, myRecord.l)}</p>}
+              {(myRecord.w + myRecord.l) > 0 && <p className="font-bold text-[#99F6E4] text-sm mt-3">{d.recordTitle}: {d.recordLine(myRecord.w, myRecord.l)}</p>}
             </div>
             <div className="flex gap-2 mt-3">
               <button className={`${BTN} btn-amber flex-1`} data-testid="play-again" disabled={!joined.isHost} onClick={() => getNet().nightAction('playAgain')}>
-                🔄 {d.playAgain}
+                {d.playAgain}
               </button>
               <button className={`${BTN_OUTLINE} flex-1`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>
-                🚪 {d.leave}
+                {d.leave}
               </button>
             </div>
             <div className="flex items-center justify-center gap-4 mt-2">
-              <button className="disp font-extrabold text-[#F59E0B] text-sm" onClick={doShare}>{shareCopied ? `✅ ${d.copied}` : `📣 ${d.shareResults}`}</button>
-              <button className="disp font-extrabold text-[#5EEAD4] text-sm" onClick={openChat}>💬 {d.chatTitle}</button>
+              <button className="disp font-extrabold text-[#F59E0B] text-sm" onClick={doShare}>{shareCopied ? d.copied : d.shareResults}</button>
+              <button className="disp font-extrabold text-[#5EEAD4] text-sm inline-flex items-center gap-1" onClick={openChat}><ChatIcon size={14} /> {d.chatTitle}</button>
             </div>
             {chatPreviewBar}
           </div>
@@ -1110,7 +1419,7 @@ export default function GianDiepApp() {
                 <h3 className="disp font-extrabold text-2xl text-[#F0FDFA]">{lang === 'vi' ? 'Bỏ phiếu' : 'Vote'}</h3>
                 <p className="font-bold text-[#99F6E4] text-sm">{d.accuseTitle(playerName(pub!.accusation?.accuserId), playerName(voteOpen.suspectId))}</p>
               </div>
-              <TimerPill endsAt={voteOpen.endsAt} />
+              <TimerPill endsAt={voteOpen.endsAt} muted={muted} tick />
             </div>
             {(() => {
               const voters = pub!.players.filter(p => p.connected && p.id !== voteOpen.suspectId);
@@ -1122,14 +1431,14 @@ export default function GianDiepApp() {
               return (
                 <>
                   <div className="mt-2 bg-[#0B403D] border-2 border-[#F59E0B] rounded-2xl px-3 py-2 font-bold text-sm text-[#99F6E4]">
-                    {noCount > 0 ? d.voteBlocked(noCount) : (<>{d.voteUnanimous} {playerName(voteOpen.suspectId)} {d.voteSuspect}, {d.needMoreVotes(needed)}.</>)}
+                    {noCount > 0 ? d.voteBlocked(noCount) : (<>{d.voteUnanimous} {playerName(voteOpen.suspectId)} {d.voteSuspect}, {d.needMorePre} <RollingNumber value={needed} ms={450} /> {needed === 1 ? d.needMorePostOne : d.needMorePost}.</>)}
                   </div>
                   <div className="mt-2 space-y-1 flex-1">
                     {pub!.players.filter(p => p.id === voteOpen.suspectId).map(p => (
-                      <div key={p.id} className="flex items-center gap-2 rounded-2xl px-3 py-1 bg-[#92400E] border-2 border-[#F59E0B]">
+                      <div key={p.id} ref={suspectRowRef} className="flex items-center gap-2 rounded-2xl px-3 py-1 bg-[#92400E] border-2 border-[#F59E0B]">
                         <PlayerAvatar avatarId={p.avatar} size={28} fallback={<MouseAvatar seed={p.id} size={28} state="awake" />} />
                         <span className="font-extrabold text-sm flex-1 text-white">{p.name}</span>
-                        <span className="font-bold text-xs text-white">⚠️ {d.voteSuspect}</span>
+                        <span className="font-bold text-xs text-white">{d.voteSuspect}</span>
                       </div>
                     ))}
                     {voters.map(p => {
@@ -1140,11 +1449,11 @@ export default function GianDiepApp() {
                           <PlayerAvatar avatarId={p.avatar} size={28} fallback={<MouseAvatar seed={p.id} size={28} state="awake" />} />
                           <span className="font-extrabold text-sm flex-1 text-[#F0FDFA]">{p.name}{isMe ? ` (${d.you})` : ''}{pub!.accusation?.accuserId === p.id ? ` · ${d.accuserTag}` : ''}</span>
                           {isMe && myVote !== null ? (
-                            <span className={`font-extrabold text-xs ${myVote ? 'text-[#5EEAD4]' : 'text-[#FCA5A5]'}`}>{myVote ? `✅ ${d.voteYes}` : `❌ ${d.voteNo}`}</span>
+                            <span className={`inline-flex items-center gap-1.5 font-extrabold text-xs ${myVote ? 'text-[#5EEAD4]' : 'text-[#FCA5A5]'}`}>{myVote ? <TurnDot state="done" size={18} /> : <NoDot size={18} />} {myVote ? d.voteYes : d.voteNo}</span>
                           ) : hasVoted ? (
-                            <span className="font-extrabold text-xs text-[#5EEAD4]">✓ {d.hasVoted}</span>
+                            <span className="inline-flex items-center gap-1.5 font-extrabold text-xs text-[#5EEAD4]"><TurnDot state="done" size={18} /> {d.hasVoted}</span>
                           ) : (
-                            <span className="font-bold text-xs text-[#99F6E4]">… {d.waitingVote}</span>
+                            <span className="inline-flex items-center gap-1.5 font-bold text-xs text-[#99F6E4]"><TurnDot state="idle" size={18} /> {d.waitingVote}</span>
                           )}
                         </div>
                       );
@@ -1157,11 +1466,11 @@ export default function GianDiepApp() {
             {voteOpen.suspectId === joined?.playerId ? (
               <p className="text-center font-extrabold text-[#FCA5A5] mt-4">{lang === 'vi' ? 'Bạn đang bị tố cáo — chờ cả bàn bỏ phiếu.' : 'You are being accused — wait for the vote.'}</p>
             ) : myVote !== null ? (
-              <p className="text-center font-extrabold text-[#5EEAD4] mt-4">✅ {d.voted} — {myVote ? d.voteYes : d.voteNo}</p>
+              <p className="text-center font-extrabold text-[#5EEAD4] mt-4 inline-flex items-center gap-2 justify-center"><TurnDot state="done" size={20} /> {d.voted} — {myVote ? d.voteYes : d.voteNo}</p>
             ) : (
               <div className="grid grid-cols-2 gap-2 mt-3">
-                <button className={`${BTN} btn-amber`} data-testid="vote-yes" onClick={() => doVote(true)}>✅ {d.voteYes}</button>
-                <button className={`${BTN_OUTLINE}`} data-testid="vote-no" onClick={() => doVote(false)}>❌ {d.voteNo}</button>
+                <button ref={voteYesRef} className={`${BTN} btn-amber`} data-testid="vote-yes" onClick={(e) => doVote(true, e.currentTarget)}>{d.voteYes}</button>
+                <button ref={voteNoRef} className={`${BTN_OUTLINE}`} data-testid="vote-no" onClick={(e) => doVote(false, e.currentTarget)}>{d.voteNo}</button>
               </div>
             )}
             </div>
@@ -1178,7 +1487,7 @@ export default function GianDiepApp() {
             </p>
             <div className="grid grid-cols-2 gap-2 mt-3">
               <button className={`${BTN} btn-amber`} data-testid="accuse-confirm" onClick={() => pub!.finalPhase ? doFinalPick(accuseConfirm) : doAccuse(accuseConfirm)}>
-                ⚠️ {d.accuseBtn}
+                {d.accuseBtn}
               </button>
               <button className={`${BTN_OUTLINE}`} onClick={() => setAccuseConfirm(null)}>{lang === 'vi' ? 'Huỷ' : 'Cancel'}</button>
             </div>
@@ -1188,20 +1497,21 @@ export default function GianDiepApp() {
 
       {/* spy guess sheet */}
       {showGuess && phase === 'questioning' && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowGuess(false)}>
-          <div className={`${CARD} rounded-[28px] p-5 w-full max-w-md max-h-[85vh] overflow-auto anim-enter`} onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => { if (!guessCycling) setShowGuess(false); }}>
+          <div data-guess-cycling={guessCycling ? 'true' : undefined} className={`${CARD} rounded-[28px] p-5 w-full max-w-md max-h-[85vh] overflow-auto anim-enter`} onClick={e => e.stopPropagation()}>
             <h3 className="disp font-extrabold text-2xl text-center">{d.guessTitle}</h3>
             <p className="font-bold text-[#99F6E4] text-sm text-center mt-1">{d.guessSub}</p>
             <div className="grid grid-cols-2 gap-2 mt-3">
               {LOCATIONS.map((l, i) => (
-                <button key={i} data-testid="guess-pick" data-loc={i} onClick={() => setGuessPick(i)}
-                  className={`rounded-2xl px-3 py-2.5 font-extrabold text-left border-2 push flex items-center gap-2 ${guessPick === i ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : 'bg-[#042F2E] border-[#1E6F69] text-[#F0FDFA]'}`}>
-                  <LocIcon idx={i} size={22} dark={guessPick === i} /> {l.name[lang]}
+                <button key={i} data-testid="guess-pick" data-loc={i} data-cycling={guessCycleIdx === i ? 'true' : undefined} disabled={guessCycling} onClick={() => setGuessPick(i)}
+                  className={`anim-enter rounded-2xl px-3 py-2.5 font-extrabold text-left border-2 push flex items-center gap-2 ${guessCycleIdx === i ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016] anim-pulse-soft' : guessPick === i ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : 'bg-[#042F2E] border-[#1E6F69] text-[#F0FDFA]'}`}
+                  style={{ animationDelay: stagger(i) }}>
+                  <LocIcon idx={i} size={22} dark={guessCycleIdx === i || guessPick === i} /> {l.name[lang]}
                 </button>
               ))}
             </div>
-            <button className={`${BTN} btn-amber w-full mt-4`} data-testid="guess-confirm" disabled={guessPick === null} onClick={doGuess}>
-              🕵️ {d.guessBtn2}
+            <button className={`${BTN} btn-amber w-full mt-4`} data-testid="guess-confirm" disabled={guessPick === null || guessCycling} onClick={confirmGuess}>
+              <span className="inline-flex items-center gap-1.5 justify-center"><SpyGlyph size={18} /> {d.guessBtn2}</span>
             </button>
           </div>
         </div>

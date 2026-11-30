@@ -5,6 +5,7 @@ import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton } from '.
 import { t, Lang } from './i18n';
 import { HOUR_MS } from '../../../../games/cheese-thief/logic';
 import { sfx, ensureCtx } from '../../transport/sound';
+import { RollingNumber, flyTo, shake, haptic, stagger, TurnDot } from '../../platform/motion';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
 import { MouseAvatar, CheeseWedge } from '../../platform/avatars';
 import { ART } from '../../platform/art';
@@ -38,10 +39,6 @@ const IcoSpeaker = ({ size = 20, muted = false }: { size?: number; muted?: boole
   </svg>
 );
 
-const MICE = ['🐭', '🐹', '🐰', '🦊', '🐱', '🐶', '🐷', '🐨'];
-const mouseFor = (id: string) => MICE[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % MICE.length];
-const AVATAR_BG = ['bg-rose-100', 'bg-sky-100', 'bg-lime-100', 'bg-violet-100', 'bg-amber-100', 'bg-teal-100', 'bg-pink-100', 'bg-indigo-100'];
-const avatarBg = (id: string) => AVATAR_BG[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR_BG.length];
 
 const PIPS: Record<number, number[]> = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
 export function DiceFace({ value, size = 96 }: { value: number; size?: number }) {
@@ -72,15 +69,23 @@ export function Confetti() {
 
 // The countdown ticks inside the pill (1s) instead of a 250ms clock at
 // App level re-rendering the whole screen 4×/second (A3).
-function TimerPill({ endsAt, dark = false }: { endsAt: number | null | undefined; dark?: boolean }) {
+// v60: tick 5s cuối (sfx 'tick', cùng cờ muted với sfx khác).
+function TimerPill({ endsAt, dark = false, muted = true }: { endsAt: number | null | undefined; dark?: boolean; muted?: boolean }) {
   const [secs, setSecs] = useState<number | null>(() => (endsAt ? Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)) : null));
+  const prevSecs = useRef<number | null>(null);
   useEffect(() => {
     if (!endsAt) { setSecs(null); return; }
+    prevSecs.current = null;
     const tick = () => setSecs(Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)));
     tick();
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
   }, [endsAt]);
+  useEffect(() => {
+    if (secs === null) return;
+    if (prevSecs.current !== null && secs < prevSecs.current && secs <= 5 && secs > 0) sfx('tick', muted);
+    prevSecs.current = secs;
+  }, [secs, muted]);
   if (secs === null || secs === undefined) return null;
   const label = secs >= 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : `${secs}s`;
   return <span className={`disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base ${dark ? 'bg-[#221D45] border-2 border-[#3A3366] text-[#F5B02E]' : 'bg-[#FFFBef] hard-xs text-[#2B2016]'}`}><IcoClock size={16} /> {label}</span>;
@@ -124,58 +129,6 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
   );
 }
 
-// Module-level for the same reason as ChatPanel: a click landing while App
-// re-rendered used to hit a freshly remounted chip and die — voting felt
-// like it needed 2–3 clicks. Stable identity = one click, one vote.
-function PlayerChips({ players, myId, phase, d, roleLabel, onPick, pickable, onKick, markThiefId, markFollowerIds, iAmFollower, peeks, speakingIds, compact, winnerSide }: {
-  players: any[]; myId?: string; phase?: string; d: any;
-  roleLabel: (role?: string | null, isFollower?: boolean) => string;
-  onPick?: (id: string) => void; pickable?: (p: any) => boolean; onKick?: (id: string) => void;
-  markThiefId?: string | null; markFollowerIds?: string[]; iAmFollower?: boolean; peeks?: { targetId: string; dice: number }[];
-  speakingIds?: Set<string>; compact?: boolean;
-  /** Results only: which side won — winners get a strong team tint + 🏆,
-   *  losers go grey, so the outcome reads at a glance (Hoàng: "giao diện
-   *  mờ, không phản ánh kết quả"). */
-  winnerSide?: 'thief' | 'village' | 'fallmouse' | null;
-}) {
-  const sideOf = (p: any) => p.role === 'fallmouse' ? 'fallmouse' : (p.role === 'thief' || p.isFollower) ? 'thief' : 'village';
-  const resultCls = (p: any): string | null => {
-    if (phase !== 'results' || !winnerSide) return null;
-    if (sideOf(p) !== winnerSide) return 'bg-gray-100 ring-2 ring-gray-300 opacity-75';
-    return winnerSide === 'thief' ? 'bg-red-100 ring-4 ring-red-500'
-      : winnerSide === 'fallmouse' ? 'bg-violet-200 ring-4 ring-violet-500'
-      : 'bg-emerald-100 ring-4 ring-emerald-500';
-  };
-  const roleColor = (p: any) => sideOf(p) === 'thief' ? 'text-red-600' : sideOf(p) === 'fallmouse' ? 'text-violet-700' : (winnerSide === 'village' && phase === 'results' ? 'text-emerald-700' : 'text-gray-700');
-  return (
-    <div className={`grid grid-cols-2 sm:grid-cols-4 ${compact ? 'gap-2 my-2' : 'gap-3 my-3'}`}>
-      {players.map(p => (
-        <button key={p.id} disabled={onPick ? (pickable ? !pickable(p) : false) : !onKick}
-          onClick={() => onPick?.(p.id)}
-          className={`relative rounded-2xl ${compact ? 'p-2' : 'p-2.5'} text-center shadow ${resultCls(p) ?? (p.id === markThiefId ? 'bg-red-100 ring-4 ring-red-400' : markFollowerIds?.includes(p.id) ? 'bg-emerald-50 ring-4 ring-emerald-400' : p.id === myId ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white')} ${onPick ? 'hover:scale-105 transition cursor-pointer' : 'cursor-default'} disabled:opacity-50 disabled:hover:scale-100`}>
-          {phase === 'results' && winnerSide && sideOf(p) === winnerSide && <span className="absolute -top-2 -right-2 text-2xl anim-pop">🏆</span>}
-          {p.id === markThiefId && <span className="absolute -top-2 -left-2 text-2xl anim-pop" title={d.thief}>😈</span>}
-          {(markFollowerIds?.includes(p.id) || (p.id === myId && iAmFollower)) && <span className="absolute -top-2 -left-2 text-2xl anim-pop">🤝</span>}
-          {peeks?.some(x => x.targetId === p.id) && <span className="absolute -top-2 -right-2 bg-sky-500 text-white text-xs font-extrabold rounded-full px-2 py-0.5 shadow">🎲{peeks!.find(x => x.targetId === p.id)!.dice}</span>}
-          {speakingIds?.has(p.id) && <span className="absolute -bottom-2 -left-2 bg-green-500 text-white text-xs rounded-full px-1.5 py-0.5 shadow anim-pulse-soft">🎙️</span>}
-          <div className={`${compact ? 'w-9 h-9' : 'w-12 h-12'} anim-bob mx-auto rounded-full flex items-center justify-center ${avatarBg(p.id)} shadow-inner overflow-hidden`}><PlayerAvatar avatarId={p.avatar} size={compact ? 36 : 48} fallback={<span className={compact ? 'text-2xl' : 'text-3xl'}>{mouseFor(p.id)}</span>} /></div>
-          <div className={`font-bold truncate ${compact ? 'text-sm' : ''}`}>{p.name} {p.id === myId && <span className="text-amber-600">({d.you})</span>}{p.isBot && <span className="text-[10px] font-extrabold bg-[#221D45] text-[#F5B02E] rounded-full px-1.5 py-0.5 ml-1">🤖 {d.botTag}</span>}</div>
-          <div className="text-xs">{p.isHost && <span className="bg-purple-500 text-white rounded-full px-2 py-0.5">👑 {d.host}</span>} {!p.connected && <span className="text-red-500">• {d.offline}</span>}</div>
-          {(p.wins ?? 0) > 0 && <div className="text-xs mt-1 font-extrabold text-amber-600">🏆 ×{p.wins}</div>}
-          {onKick && p.id !== myId && (
-            <div className="mt-1">
-              <span role="button" title={d.kick}
-                onClick={(e) => { e.stopPropagation(); onKick(p.id); }}
-                className="inline-block text-xs bg-red-100 text-red-600 font-bold rounded-full px-2 py-0.5 cursor-pointer hover:bg-red-200">✖ {d.kick}</span>
-            </div>)}
-          {(phase === 'results') && <div className="text-sm mt-1 font-extrabold flex items-center justify-center gap-2"><span className={roleColor(p)}>{roleLabel(p.role, p.isFollower)}</span><DiceFace value={p.dice ?? 1} size={26} /></div>}
-          {phase === 'voting' && <div className="text-xs mt-1">{p.hasVoted ? `✅ ${d.votedStatus}` : `🤔 ${d.thinkingStatus}`}</div>}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 // Slide-up chat sheet used at night / during recruitment: chat is open
 // while "sleeping" (players asked for it — the wait shouldn't be dead
 // time), but the night scene itself must stay one-screen, so the chat
@@ -198,7 +151,7 @@ function FlyCheese({ x0, y0, dx, dy, onDone }: { x0: number; y0: number; dx: num
         <div key={i} className="pointer-events-none absolute z-40" style={{
           left: x0, top: y0,
           transform: moved ? `translate(${dx}px, ${dy}px) scale(${0.62 + (2 - i) * 0.14})` : 'translate(0px, 0px) scale(1)',
-          transition: `transform 0.9s cubic-bezier(0.3, 0.6, 0.4, 1) ${i * 75}ms`,
+          transition: `transform 0.9s var(--ease-out) ${i * 75}ms`,
           opacity: 1 - i * 0.3,
           filter: i === 0 ? 'drop-shadow(0 0 16px rgba(245,176,46,0.95)) drop-shadow(0 8px 10px rgba(0,0,0,0.4))' : undefined,
         }}>
@@ -377,6 +330,21 @@ export default function App() {
     }
     sfxPrev.current = { phase: pub.phase, hour: pub.currentHour, acted: priv?.hasActedThisHour, myVote: priv?.myVote, chatLen: pub.chat.length, init: true };
   }, [pub, priv, muted, joined]);
+  // v60: trộm bị bắt = khoảnh khắc "chết" của Chuột Phô Mai — công bố ở
+  // màn kết quả bằng hiệu ứng đổ + xám trên hàng của trộm.
+  useEffect(() => {
+    if (!pub || pub.phase !== 'results' || pub.winner !== 'sleepyheads') return;
+    setCaughtAnim(true);
+    sfx('elim', muted);
+    if (priv?.role === 'thief') haptic('big', muted);
+    const row = document.getElementById(`result-row-${pub.thiefId}`);
+    if (row) shake(row, 'medium');
+    const t = setTimeout(() => setCaughtAnim(false), 1600);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pub?.phase, pub?.winner]);
+  // v60: rời màn kết quả thì tắt hiệu ứng trộm bị bắt (tránh rò sang ván sau).
+  useEffect(() => { if (pub?.phase !== 'results') setCaughtAnim(false); }, [pub?.phase]);
   const me = useMemo(() => pub?.players.find(p => p.id === joined?.playerId), [pub, joined]);
   const isHost = joined?.isHost || me?.isHost;
   const phase = pub?.phase;
@@ -386,6 +354,9 @@ export default function App() {
   const nightBoxRef = useRef<HTMLDivElement>(null);
   const [fly, setFly] = useState<{ key: string; x0: number; y0: number; dx: number; dy: number } | null>(null);
   const [flyHit, setFlyHit] = useState<string | null>(null);
+  // v60 — công bố trộm bị bắt ở kết quả (chỉ khi làng thắng): hàng của trộm
+  // đổ + xám (.anim-dead-fall), rung vừa, sfx elim, haptic big nếu mình là trộm.
+  const [caughtAnim, setCaughtAnim] = useState(false);
   const flyKeyRef = useRef('');
   const [chatSheet, setChatSheet] = useState(false);
   const [connLost, setConnLost] = useState(false);
@@ -586,7 +557,7 @@ export default function App() {
             Chips now wrap fully visible — no internal scroller. */}
         <div className="flex flex-wrap gap-1 justify-center">
           {scored.map((p, si) => (
-            <span key={p.id} className="inline-flex items-center gap-1 bg-white hard-xs rounded-full pl-0.5 pr-1.5 py-px text-[11px] font-bold anim-slide-up" style={{ animationDelay: `${si * 70}ms` }}><PlayerAvatar avatarId={p.avatar} size={16} fallback={<MouseAvatar seed={p.id} size={16} />} /> {p.name} {((p as any).wins === top) && <IcoCrown size={11} />} ×{(p as any).wins}</span>))}
+            <span key={p.id} className="inline-flex items-center gap-1 bg-white hard-xs rounded-full pl-0.5 pr-1.5 py-px text-[11px] font-bold anim-slide-up" style={{ animationDelay: stagger(si) }}><PlayerAvatar avatarId={p.avatar} size={16} fallback={<MouseAvatar seed={p.id} size={16} />} /> {p.name} {((p as any).wins === top) && <IcoCrown size={11} />} ×<RollingNumber value={(p as any).wins ?? 0} ms={450} /></span>))}
         </div>
       </div>
     );
@@ -647,7 +618,7 @@ export default function App() {
               </div>
               )}
             </div>
-            <div className="bg-[#FFF3CF] px-5 py-4 lg:py-5 lg:pt-[84px] text-left">
+            <div className="bg-[#FFF3CF] px-5 py-4 lg:py-5 lg:flex lg:flex-col lg:justify-center text-left">
               {!joinMode && (
                 <div className="hidden lg:block mb-4">
                   <h2 className="disp text-[28px] font-extrabold text-[#2B2016] leading-tight">{d.landingTitle}</h2>
@@ -715,7 +686,7 @@ export default function App() {
 
   if (!pub) return (
     <div className="min-h-screen bg-[#15122B] text-white flex flex-col items-center justify-center gap-5 p-6 text-center">
-      <div className="text-2xl font-bold">⏳ {status ? localizeMsg(status) : d.connecting}</div>
+      <div className="text-2xl font-bold">{status ? localizeMsg(status) : d.connecting}</div>
       <button className="bg-white hard-xs push rounded-full px-5 py-2 font-extrabold text-[#C23B32]"
         onClick={() => { try { sessionStorage.removeItem('ct_guest_session:cheese-thief'); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}>{d.cancelConnect}</button>
     </div>
@@ -771,7 +742,7 @@ export default function App() {
   ) : null;
 
   return (
-    <div className={`h-dvh ${bg} p-2 sm:p-4 transition-colors duration-1000 flex flex-col overflow-hidden relative`}>
+    <div data-phase={phase} className={`h-dvh ${bg} p-2 sm:p-4 transition-colors duration-[800ms] flex flex-col overflow-hidden relative`}>
       <div className="max-w-3xl lg:max-w-6xl w-full mx-auto flex flex-col flex-1 min-h-0">
         <div className="flex flex-col lg:flex-row lg:gap-5 flex-1 min-h-0">
         <div className="flex flex-col flex-1 min-h-0">
@@ -826,8 +797,8 @@ export default function App() {
               <span className="text-[13px] font-bold text-[#8A7B63]">{d.playersCount(pub.players.length, 8)}</span>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
-              {pub.players.map(p => (
-                <div key={p.id} className={`relative flex items-center gap-2 rounded-2xl px-2.5 py-1.5 hard-sm ${p.id === joined.playerId ? 'bg-[#FFE9B8]' : 'bg-[#FFFBef]'}`}>
+              {pub.players.map((p, li) => (
+                <div key={p.id} style={{ animationDelay: stagger(li) }} className={`anim-slide-up relative flex items-center gap-2 rounded-2xl px-2.5 py-1.5 hard-sm ${p.id === joined.playerId ? 'bg-[#FFE9B8]' : 'bg-[#FFFBef]'}`}>
                   <PlayerAvatar avatarId={p.avatar} size={36} fallback={<MouseAvatar seed={p.id} size={36} halo="#FFF3CF" state={p.connected ? 'awake' : 'asleep'} />} />
                   <div className="min-w-0 flex-1">
                     <div className="font-extrabold text-[15px] text-[#2B2016] leading-tight flex items-center gap-1"><span className="truncate min-w-0">{p.name} {p.isHost && <span className="text-[#F5B02E] inline-flex align-[-2px]"><IcoCrown size={14} /></span>}</span>{(p as any).isBot && <span className="text-[10px] font-extrabold bg-[#221D45] text-[#F5B02E] rounded-full px-1.5 py-0.5 flex-none">{d.botTag}</span>}</div>
@@ -842,7 +813,7 @@ export default function App() {
                 </div>
               ))}
               {Array.from({ length: Math.max(0, 8 - pub.players.length) }).map((_, i) => (
-                <div key={'slot' + i} className="rounded-2xl border-[2.5px] border-dashed border-[#D8C69A] flex items-center justify-center py-2 text-[#B3A284] font-bold text-sm">{d.waitingSlot}</div>
+                <div key={'slot' + i} style={{ animationDelay: stagger(pub.players.length + i) }} className="anim-slide-up rounded-2xl border-[2.5px] border-dashed border-[#D8C69A] flex items-center justify-center py-2 text-[#B3A284] font-bold text-sm">{d.waitingSlot}</div>
               ))}
             </div>
             {isHost && pub.players.length > 1 && <p className="text-xs font-bold text-[#8A7B63] italic mt-1">{d.kickHint}</p>}
@@ -893,7 +864,7 @@ export default function App() {
                 no published deadline, so the pill hides and the note alone
                 warns. */}
             <div className="flex items-center justify-center gap-2 mt-2">
-              <TimerPill dark endsAt={(pub as any).revealEndsAt} />
+              <TimerPill dark endsAt={(pub as any).revealEndsAt} muted={muted} />
               <span className="font-bold text-[#CFC8F5] text-sm">{d.revealAuto}</span>
             </div>
             <div className="max-w-md sm:max-w-2xl w-full mx-auto mt-4 px-2 text-center anim-card-flip">
@@ -921,7 +892,7 @@ export default function App() {
                 : <button className={`${BTN} btn-amber w-full text-xl !py-3.5`} onClick={() => { setOptReady(true); pendingRef.current.ready = true; getNet().ready(); }}><span className="inline-flex items-center gap-2 justify-center"><IcoCheck size={20} /> {d.imReady}</span></button>}
               <div className="flex items-center justify-center gap-1.5 mt-3">
                 {pub.players.filter(p => p.connected).map(p => (
-                  <span key={p.id} className={`w-3 h-3 rounded-full border-2 ${pub.revealReady?.includes(p.id) ? 'bg-[#F5B02E] border-[#F5B02E]' : 'bg-transparent border-[#3A3366]'}`} />
+                  <TurnDot key={p.id} state={pub.revealReady?.includes(p.id) ? 'done' : 'idle'} size={18} label={pub.revealReady?.includes(p.id) ? d.imReady : d.readyOf(pub.revealReady?.length ?? 0, pub.players.filter(x => x.connected).length)} />
                 ))}
                 <span className="ml-2 font-bold text-[#CFC8F5] text-sm">{d.readyOf(pub.revealReady?.length ?? 0, pub.players.filter(p => p.connected).length)}</span>
               </div>
@@ -937,10 +908,10 @@ export default function App() {
             {fly && <FlyCheese key={fly.key} x0={fly.x0} y0={fly.y0} dx={fly.dx} dy={fly.dy} onDone={() => setFly(null)} />}
             <div className="flex items-start gap-2 relative z-10">
               <div className="flex-1 min-w-0">
-                <h2 className="disp text-[26px] font-extrabold text-[#FFF3CF] leading-none flex items-center gap-2"><IcoMoon size={24} /> {d.night}</h2>
+                <h2 className="disp text-[26px] font-extrabold text-[#FFF3CF] leading-none flex items-center gap-2"><span key={`ct-night-${pub.round}`} className="anim-phase-orb inline-flex"><IcoMoon size={24} /></span> {d.night}</h2>
                 <p className="text-[#CFC8F5] font-bold text-sm mt-1">{d.hourOf(pub.currentHour ?? 1)}</p>
               </div>
-              <TimerPill dark endsAt={pub.hourEndsAt} />
+              <TimerPill dark endsAt={pub.hourEndsAt} muted={muted} />
               <button className="relative lg:hidden bg-[#221D45] border-2 border-[#3A3366] text-white rounded-xl w-11 h-11 push flex-none items-center justify-center flex" title={d.chatTitle ?? 'Chat'}
                 onClick={() => setChatSheet(true)}><IcoChat size={18} />{pub.chat.length > chatSeen && <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-[#C23B32] rounded-full border-2 border-[#15122B]" />}</button>
             </div>
@@ -975,12 +946,12 @@ export default function App() {
               </div>
             </div>
             <div className="grid grid-cols-4 gap-1.5 mt-2.5 relative z-10 max-w-md lg:max-w-2xl w-full mx-auto">
-              {pub.players.map(p => {
+              {pub.players.map((p, ni) => {
                 const isMe = p.id === joined.playerId;
                 const awakeNow = isMe ? !!priv.awake : priv.fellowWakers.includes(p.id);
                 const knownThief = priv.knownThiefId === p.id || priv.witnessedThiefId === p.id;
                 return (
-                <div key={p.id} id={`pcard-${p.id}`} className={`rounded-2xl border-2 p-1.5 text-center relative transition-all duration-300 ${isMe && priv.awake ? 'bg-[#F5B02E] border-[#2B2016] shadow-[0_3px_0_#2B2016] text-[#2B2016]' : awakeNow ? 'bg-[#2E7CD6] border-[#9CC3F5] text-white' : 'bg-[#221D45] border-[#3A3366] text-[#CFC8F5]'} ${flyHit === p.id ? 'ring-4 ring-[#F5B02E] scale-[1.07] z-10' : ''}`}>
+                <div key={p.id} id={`pcard-${p.id}`} style={{ animationDelay: stagger(ni) }} className={`anim-slide-up rounded-2xl border-2 p-1.5 text-center relative transition-all duration-300 ${isMe && priv.awake ? 'bg-[#F5B02E] border-[#2B2016] shadow-[0_3px_0_#2B2016] text-[#2B2016]' : awakeNow ? 'bg-[#2E7CD6] border-[#9CC3F5] text-white' : 'bg-[#221D45] border-[#3A3366] text-[#CFC8F5]'} ${flyHit === p.id ? 'ring-4 ring-[#F5B02E] scale-[1.07] z-10' : ''}`}>
                   <PlayerAvatar avatarId={p.avatar} size={40} fallback={<MouseAvatar seed={p.id} size={40} state={awakeNow ? (knownThief ? 'thief' : 'awake') : 'asleep'} />} />
                   {!awakeNow && <span className="absolute top-1 right-2 text-[#B6AEDD] font-black text-sm">z</span>}
                   <div className="font-extrabold truncate text-xs leading-tight">{p.name}{isMe ? ` (${d.you})` : ''}</div>
@@ -1007,10 +978,10 @@ export default function App() {
             <div className="stars" /><div className="stars2" />
             <div className="flex items-start gap-2 relative z-10 max-w-xl w-full mx-auto">
               <div className="flex-1 min-w-0">
-                <h2 className="disp text-[26px] font-extrabold text-[#FFF3CF] leading-tight">{d.recruitTitle}</h2>
+                <h2 className="disp text-[26px] font-extrabold text-[#FFF3CF] leading-tight"><span key={`ct-recruit-${pub.round}`} className="anim-phase-orb mr-2 inline-flex align-[-4px]"><IcoMoon size={24} /></span>{d.recruitTitle}</h2>
                 {priv.role === 'thief' && <p className="text-[#CFC8F5] font-bold text-sm mt-0.5">{d.recruitSub}</p>}
               </div>
-              <TimerPill dark endsAt={pub.recruitEndsAt} />
+              <TimerPill dark endsAt={pub.recruitEndsAt} muted={muted} />
             </div>
             {priv.role === 'thief' && priv.followerCandidates ? (
               <div className="card-cream anim-pop max-w-xl w-full mx-auto mt-4 relative z-10 px-4 py-4">
@@ -1024,8 +995,8 @@ export default function App() {
                 {/* Design v54: laptop shows candidates as a 3-col card grid,
                     mobile keeps the row list. */}
                 <div className="mt-3 grid grid-cols-1 lg:grid-cols-3 gap-2">
-                  {priv.followerCandidates.map(id => (
-                    <div key={id} className="flex lg:flex-col lg:text-center items-center gap-2.5 bg-white rounded-2xl hard-sm px-3 py-2 lg:py-3">
+                  {priv.followerCandidates.map((id, ci) => (
+                    <div key={id} style={{ animationDelay: stagger(ci) }} className="anim-slide-up flex lg:flex-col lg:text-center items-center gap-2.5 bg-white rounded-2xl hard-sm px-3 py-2 lg:py-3">
                       <PlayerAvatar avatarId={pub.players.find(x => x.id === id)?.avatar} size={40} fallback={<MouseAvatar seed={id} size={40} halo="#FFF3CF" />} />
                       <span className="flex-1 font-extrabold text-[#2B2016] truncate">{nameOf(id)}</span>
                       <button className={`${BTN} btn-green !px-4 !py-1.5 text-sm flex-none`} onClick={() => getNet().nightAction('chooseFollower', id)}>+ {d.inviteBtn}</button>
@@ -1056,12 +1027,12 @@ export default function App() {
         {phase === 'day' && (
           <div className="anim-pop flex flex-col flex-1 min-h-0">
             <div className="flex items-center gap-2.5">
-              <span className="w-11 h-11 rounded-full bg-[#F5B02E] border-[2.5px] border-[#2B2016] flex items-center justify-center text-[#2B2016] flex-none"><IcoSun size={24} /></span>
+              <span key={`ct-day-${pub.round}`} className="anim-phase-orb w-11 h-11 rounded-full bg-[#F5B02E] border-[2.5px] border-[#2B2016] flex items-center justify-center text-[#2B2016] flex-none"><IcoSun size={24} /></span>
               <div className="flex-1 min-w-0">
                 <h2 className="disp text-[26px] font-extrabold text-[#2B2016] leading-none">{d.dayTitle}</h2>
                 <p className="font-extrabold text-[#C23B32] text-sm mt-0.5">{d.daySub}</p>
               </div>
-              <TimerPill endsAt={pub.discussionEndsAt} />
+              <TimerPill endsAt={pub.discussionEndsAt} muted={muted} />
             </div>
             <p className="font-bold text-[#8A7B63] text-xs mt-1">{d.discussTimeout}</p>
             {priv?.isFollower && (
@@ -1069,8 +1040,8 @@ export default function App() {
             {priv?.witnessedThiefId && (
               <p className="text-center font-extrabold text-[#C23B32] mt-3">{d.sawThief(nameOf(priv.witnessedThiefId))}</p>)}
             <div className="flex lg:hidden gap-1.5 mt-3 pb-1">
-              {pub.players.map(p => (
-                <div key={p.id} className={`relative flex-1 min-w-0 rounded-2xl border-2 px-1 py-1.5 text-center ${p.id === joined.playerId ? 'bg-[#FFE9B8] border-[#2B2016] shadow-[0_2px_0_#2B2016]' : 'bg-[#FFFBef] border-[#E3D3AC]'}`}>
+              {pub.players.map((p, di) => (
+                <div key={p.id} style={{ animationDelay: stagger(di) }} className={`anim-slide-up relative flex-1 min-w-0 rounded-2xl border-2 px-1 py-1.5 text-center ${p.id === joined.playerId ? 'bg-[#FFE9B8] border-[#2B2016] shadow-[0_2px_0_#2B2016]' : 'bg-[#FFFBef] border-[#E3D3AC]'}`}>
                   <PlayerAvatar avatarId={p.avatar} size={36} fallback={<MouseAvatar seed={p.id} size={36} state={(priv?.knownThiefId === p.id || priv?.witnessedThiefId === p.id) ? 'thief' : 'awake'} />} />
                   <div className="text-[11px] font-extrabold truncate text-[#2B2016]">{p.name}</div>
                   {priv?.peeks?.some(x => x.targetId === p.id) && <span className="absolute -top-2 -right-1.5 bg-[#2E7CD6] text-white text-[11px] font-black rounded-full w-5 h-5 flex items-center justify-center border-2 border-[#2B2016] z-10">{priv.peeks.find(x => x.targetId === p.id)!.dice}</span>}
@@ -1079,8 +1050,8 @@ export default function App() {
                 </div>))}
             </div>
             <div className="hidden lg:grid grid-cols-4 gap-2.5 mt-3">
-              {pub.players.map(p => (
-                <div key={p.id} className={`relative rounded-2xl border-2 px-3 py-3 text-center ${p.id === joined.playerId ? 'bg-[#FFE9B8] border-[#2B2016] shadow-[0_3px_0_#2B2016]' : 'bg-[#FFFBef] border-[#E3D3AC]'}`}>
+              {pub.players.map((p, di) => (
+                <div key={p.id} style={{ animationDelay: stagger(di) }} className={`anim-slide-up relative rounded-2xl border-2 px-3 py-3 text-center ${p.id === joined.playerId ? 'bg-[#FFE9B8] border-[#2B2016] shadow-[0_3px_0_#2B2016]' : 'bg-[#FFFBef] border-[#E3D3AC]'}`}>
                   <PlayerAvatar avatarId={p.avatar} size={56} fallback={<MouseAvatar seed={p.id} size={56} state={(priv?.knownThiefId === p.id || priv?.witnessedThiefId === p.id) ? 'thief' : 'awake'} />} />
                   <div className="disp font-extrabold text-lg text-[#2B2016] mt-1 leading-tight">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</div>
                   {priv?.peeks?.some(x => x.targetId === p.id) && <span className="absolute -top-2.5 right-2 bg-[#2E7CD6] text-white text-xs font-extrabold rounded-full px-2.5 py-0.5 border-2 border-[#2B2016] whitespace-nowrap z-10">{d.peekPill(priv.peeks.find(x => x.targetId === p.id)!.dice)}</span>}
@@ -1106,9 +1077,9 @@ export default function App() {
               <span className="w-11 h-11 rounded-full bg-[#F5B02E] border-[2.5px] border-[#2B2016] flex items-center justify-center text-[#2B2016] flex-none"><IcoBallot size={22} /></span>
               <div className="flex-1 min-w-0">
                 <h2 className="disp text-[26px] font-extrabold text-[#2B2016] leading-none">{d.voting}</h2>
-                <p className="font-bold text-[#8A7B63] text-sm mt-0.5">{d.votedCount(pub.players.filter(p => p.connected && p.hasVoted).length, pub.players.filter(p => p.connected).length)}</p>
+                <p className="font-bold text-[#8A7B63] text-sm mt-0.5"><RollingNumber value={pub.players.filter(p => p.connected && p.hasVoted).length} ms={450} />/{pub.players.filter(p => p.connected).length} {d.votedCountSuffix}</p>
               </div>
-              <TimerPill endsAt={pub.voteEndsAt} />
+              <TimerPill endsAt={pub.voteEndsAt} muted={muted} />
             </div>
             <p className="font-bold text-[#8A7B63] text-xs mt-1">{d.voteTimeout}</p>
             <div className="bg-[#FFFBef] hard-sm rounded-2xl px-4 py-2 mt-3 font-bold text-[#5C4B33] text-sm sm:text-base">
@@ -1121,16 +1092,18 @@ export default function App() {
               // 390x844 phone, unreachable under overflow-hidden). 3 cols on
               // phone / 4 on laptop + compact cards = 3 rows, all votable.
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 mt-3">
-                {pub.players.map(p => {
+                {pub.players.map((p, vi) => {
                   const isMe = p.id === joined.playerId;
                   return (
-                  <button key={p.id} disabled={isMe}
-                    onClick={() => { setOptVote(p.id); pendingRef.current.vote = p.id; getNet().vote(p.id); }}
-                    className={`relative rounded-3xl px-2 pt-2 pb-2 sm:px-3 sm:pt-4 sm:pb-3 text-center ${isMe ? 'bg-[#FFE9B8] border-[2.5px] border-[#2B2016] shadow-[0_4px_0_#2B2016]' : 'card-cream push cursor-pointer'}`}>
+                  <button key={p.id} id={`ct-vote-card-${p.id}`} disabled={isMe}
+                    onClick={() => { void flyTo(document.getElementById(`ct-vote-card-${joined.playerId}`), document.getElementById(`ct-vote-card-${p.id}`), <span className="inline-flex w-8 h-8 rounded-full bg-[#C23B32] border-2 border-[#2B2016] items-center justify-center text-white font-extrabold">✓</span>); haptic('play', muted); setOptVote(p.id); pendingRef.current.vote = p.id; getNet().vote(p.id); }}
+                    style={{ animationDelay: stagger(vi) }}
+                    className={`anim-slide-up relative rounded-3xl px-2 pt-2 pb-2 sm:px-3 sm:pt-4 sm:pb-3 text-center ${isMe ? 'bg-[#FFE9B8] border-[2.5px] border-[#2B2016] shadow-[0_4px_0_#2B2016]' : 'card-cream push cursor-pointer'}`}>
                     <PlayerAvatar avatarId={p.avatar} size={48} fallback={<MouseAvatar seed={p.id} size={48} halo="#FFF3CF" state={(priv?.knownThiefId === p.id || priv?.witnessedThiefId === p.id) ? 'thief' : 'awake'} />} />
                     <div className="disp font-extrabold text-sm sm:text-lg text-[#2B2016] mt-1 leading-tight">{p.name}{isMe ? ` (${d.you})` : ''}</div>
-                    <div className={`text-xs sm:text-[13px] font-bold ${isMe ? 'text-[#8A7B63]' : p.hasVoted ? 'text-[#2B2016]' : 'italic text-[#8A7B63]'}`}>
-                      {isMe ? d.cantVoteSelf : p.hasVoted ? d.votedStatus : d.thinkingStatus}
+                    <div className={`text-xs sm:text-[13px] font-bold flex items-center justify-center gap-1 ${isMe ? 'text-[#8A7B63]' : p.hasVoted ? 'text-[#2B2016]' : 'italic text-[#8A7B63]'}`}>
+                      <TurnDot state={p.hasVoted ? 'done' : 'idle'} size={16} label={p.hasVoted ? d.votedStatus : d.thinkingStatus} />
+                      <span className="truncate">{isMe ? d.cantVoteSelf : p.hasVoted ? d.votedStatus : d.thinkingStatus}</span>
                     </div>
                     {priv?.peeks?.some(x => x.targetId === p.id) && <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-[#2E7CD6] text-white text-xs font-extrabold rounded-full px-2.5 py-0.5 border-2 border-[#2B2016] whitespace-nowrap z-10">{d.peekPill(priv.peeks.find(x => x.targetId === p.id)!.dice)}</span>}
                     {speakingIds.has(p.id) && <span className="absolute top-2 left-2 bg-[#0E7C6B] text-white rounded-full px-1.5 py-0.5 anim-pulse-soft inline-flex"><IcoMic size={12} /></span>}
@@ -1191,11 +1164,11 @@ export default function App() {
                   {[...pub.players].sort((a, b) => {
                     const w = (p: any) => p.id === pub.thiefId ? 0 : p.id === joined.playerId ? 1 : 2;
                     return w(a) - w(b);
-                  }).map(p => {
+                  }).map((p, ri) => {
                     const role = (p as any).role as string | undefined;
                     const votes = pub.voteCounts?.find(v => v.id === p.id)?.count ?? 0;
                     return (
-                    <div key={p.id} className={`flex items-center gap-2 rounded-2xl hard-sm px-2 py-1 sm:px-2.5 sm:py-1.5 ${role === 'thief' ? 'bg-[#FDE3E0]' : p.id === joined.playerId ? 'bg-[#FFE9B8]' : 'bg-[#FFFBef]'}`}>
+                    <div key={p.id} id={`result-row-${p.id}`} style={{ animationDelay: stagger(ri) }} className={`anim-slide-up flex items-center gap-2 rounded-2xl hard-sm px-2 py-1 sm:px-2.5 sm:py-1.5 ${p.id === pub.thiefId && caughtAnim ? 'anim-dead-fall' : ''} ${role === 'thief' ? 'bg-[#FDE3E0]' : p.id === joined.playerId ? 'bg-[#FFE9B8]' : 'bg-[#FFFBef]'}`}>
                       <PlayerAvatar avatarId={p.avatar} size={28} fallback={<MouseAvatar seed={p.id} size={28} halo="#FFFBef" state={role === 'thief' ? 'thief' : role === 'fallmouse' ? 'dead' : 'awake'} />} />
                       <div className="flex-1 min-w-0">
                         <div className="font-extrabold text-[#2B2016] truncate leading-tight text-sm sm:text-[15px]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</div>
@@ -1204,7 +1177,7 @@ export default function App() {
                         </span>
                       </div>
                       <div className="flex-none text-center w-8">
-                        <div className="disp text-base sm:text-lg font-extrabold text-[#2B2016] leading-none">{votes}</div>
+                        <div className="disp text-base sm:text-lg font-extrabold text-[#2B2016] leading-none"><RollingNumber value={votes} ms={450} /></div>
                         <div className="text-[10px] font-bold text-[#8A7B63] leading-tight">{d.votes}</div>
                       </div>
                       <span className="flex-none w-7 h-7 sm:w-8 sm:h-8 rounded-lg border-2 border-[#2B2016] bg-white flex items-center justify-center disp text-sm sm:text-base font-extrabold text-[#2B2016]">{p.dice ?? 1}</span>

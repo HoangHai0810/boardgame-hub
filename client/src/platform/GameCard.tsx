@@ -90,9 +90,11 @@ const MEO_CAT_VARIANT_MARK: Record<string, string> = {
  *  unselected fan card shows only a narrow strip, so its ability box is
  *  always cut mid-sentence by the neighbour (v58.1 complaint 1) — hide
  *  it there and show it only when the card is selected/hovered, when it
- *  pops above the fan and the box is fully readable. */
-export function MeoCard({ kind, name, ability, size = 'md', tint, variant, hideAbility = false, hideBottomName = false }: {
-  kind: string; name: string; ability: string; size?: 'sm' | 'md' | 'lg'; tint?: string; variant?: string; hideAbility?: boolean; hideBottomName?: boolean;
+ *  pops above the fan and the box is fully readable. The box allows 3
+ *  lines (v60 hotfix): the longest abilities need a 3rd line at md/sm
+ *  width, and a 2-line clamp cut Defuse mid-word on phones. */
+export function MeoCard({ kind, name, ability, size = 'md', tint, variant, hideAbility = false, hideBottomName = false, tag }: {
+  kind: string; name: string; ability: string; size?: 'sm' | 'md' | 'lg'; tint?: string; variant?: string; hideAbility?: boolean; hideBottomName?: boolean; tag?: string;
 }) {
   const w = size === 'lg' ? 'w-[118px]' : size === 'sm' ? 'w-[72px]' : 'w-[100px]';
   const artH = size === 'lg' ? 'h-[92px]' : size === 'sm' ? 'h-[58px]' : 'h-[72px]';
@@ -113,7 +115,10 @@ export function MeoCard({ kind, name, ability, size = 'md', tint, variant, hideA
         {mark && <span className="absolute bottom-0.5 left-0.5 text-base leading-none drop-shadow-[0_1px_0_rgba(0,0,0,0.6)]" aria-hidden>{mark}</span>}
       </span>
       {kind !== 'cat' && !hideAbility && (
-        <span className={`mx-1.5 mt-1 mb-1 rounded-md bg-[#FFFBef] text-[#2B2016] font-bold text-center px-1 py-0.5 line-clamp-2 ${abCls}`}>{ability}</span>
+        <span className={`mx-1.5 mt-1 mb-1 rounded-md bg-[#FFFBef] text-[#2B2016] font-bold text-center px-1 py-0.5 line-clamp-3 ${abCls}`}>{ability}</span>
+      )}
+      {kind !== 'cat' && hideAbility && tag && (
+        <span className="mx-0 mt-1 mb-1 rounded-r-md bg-[#FFFBef] text-[#2B2016] font-bold text-left pl-1 pr-1.5 py-0.5 text-[8px] leading-[1.25] whitespace-nowrap">{tag}</span>
       )}
       {size !== 'sm' && !hideBottomName && (
         <span className="block text-right pr-1.5 pb-0.5 text-[9px] font-extrabold text-white/75 uppercase tracking-wide" style={{ transform: 'rotate(180deg)', transformOrigin: 'center' }}>{name}</span>

@@ -3,6 +3,7 @@ import { createNet, Net } from '../../transport/net';
 import { Pub, Priv } from './hostEngine';
 import { t, Lang } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
+import { RollingNumber, flyTo, haptic, stagger, TurnDot } from '../../platform/motion';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
 import { TopBar, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
 import { CatAvatar } from '../../platform/avatars';
@@ -34,17 +35,62 @@ function IcoCrown({ size = 32 }: { size?: number }) {
     </svg>
   );
 }
+/** v60: emoji that acted as text/decoration are SVG icons instead
+ *  (speaker / chat bubble / link). The 🍮 pudding glyph stays: it is a
+ *  count indicator, not decoration (see report). */
+function IcoSpeaker({ muted, size = 18 }: { muted: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="currentColor" stroke="none" />
+      {muted
+        ? <><path d="M16 9.5 21 14.5 M21 9.5 16 14.5" /></>
+        : <><path d="M15.5 8.5a5 5 0 0 1 0 7 M18 6a8.5 8.5 0 0 1 0 12" /></>}
+    </svg>
+  );
+}
+function IcoChat({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z" />
+    </svg>
+  );
+}
+function IcoLink({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
+      <path d="M14 10a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
+    </svg>
+  );
+}
+/** v60: the pass-direction arrow is a moving icon, not words
+ *  (anim-arrow-l/r nudges it along the pass direction). */
+function PassArrow({ dir }: { dir: 'left' | 'right' }) {
+  return (
+    <span className={dir === 'left' ? 'anim-arrow-l' : 'anim-arrow-r'} aria-hidden>
+      <svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="#F5B02E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        {dir === 'left' ? <path d="M25 9 H3 M9 3 L3 9 L9 15" /> : <path d="M1 9 H23 M17 3 L23 9 L17 15" />}
+      </svg>
+    </span>
+  );
+}
 // The countdown ticks inside the pill (1s) instead of a 250ms clock at
-// App level re-rendering the whole screen 4×/second (A3).
-function TimerPill({ endsAt }: { endsAt: number | null | undefined }) {
+// App level re-rendering the whole screen 4×/second (A3). v60: a soft
+// tick sounds on each of the last 5 seconds.
+function TimerPill({ endsAt, muted }: { endsAt: number | null | undefined; muted: boolean }) {
   const [secs, setSecs] = useState<number | null>(() => (endsAt ? Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)) : null));
+  const lastTick = useRef<number | null>(null);
   useEffect(() => {
     if (!endsAt) { setSecs(null); return; }
-    const tick = () => setSecs(Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)));
+    const tick = () => {
+      const s = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+      setSecs(s);
+      if (s > 0 && s <= 5 && lastTick.current !== s) { lastTick.current = s; sfx('tick', muted); }
+    };
     tick();
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
-  }, [endsAt]);
+  }, [endsAt, muted]);
   if (secs === null || secs === undefined) return null;
   const label = secs >= 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : `${secs}s`;
   return <span className={`disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base bg-[#432019] border-2 border-[#F5B02E] text-[#F5B02E]`}><IcoClock size={15} /> {label}</span>;
@@ -192,15 +238,17 @@ function cardHint(d: any, card: Card): string {
 }
 /** All 12 kinds, for the card guide. */
 const ALL_KINDS: Kind[] = ['tempura', 'sashimi', 'dumpling', 'maki1', 'maki2', 'maki3', 'salmon', 'squid', 'egg', 'pudding', 'wasabi', 'chopsticks'];
-/** A Sushi Go! card in the real-card style (MeoCard's shape, SVG art). */
+/** A Sushi Go! card in the real-card style (MeoCard's shape, SVG art).
+ *  v60: names always fit (short names + no truncation at 10–11px);
+ *  the ability strip is one 11px line of ×/numbers, never wrapped. */
 function SushiCard({ kind, name, ability, size = 'md', dipped = false }: {
   kind: Kind; name: string; ability: string; size?: 'sm' | 'md' | 'lg' | 'grid' | 'xl'; dipped?: boolean;
 }) {
   const w = size === 'lg' ? 'w-[118px]' : size === 'xl' ? 'w-[140px]' : size === 'sm' ? 'w-[72px]' : size === 'grid' ? 'w-[86px]' : 'w-[100px]';
   const artH = size === 'lg' ? 'h-[92px]' : size === 'xl' ? 'h-[108px]' : size === 'sm' ? 'h-[58px]' : size === 'grid' ? 'h-[64px]' : 'h-[72px]';
-  const nameCls = size === 'lg' || size === 'xl' ? 'text-[11px]' : 'text-[9px]';
+  const nameCls = size === 'grid' ? 'text-[10px]' : size === 'sm' ? 'text-[9px]' : 'text-[11px]';
   const showMiniIcon = size !== 'sm' && size !== 'grid';
-  const abCls = size === 'sm' ? 'text-[9px] leading-[1.15]' : size === 'grid' ? 'text-[8px] leading-[1.2]' : 'text-[10px] leading-[1.25]';
+  const abCls = size === 'sm' ? 'text-[9px] leading-[1.15]' : 'text-[11px] leading-[1.2] whitespace-nowrap';
   const badge = cardBadge(kind);
   const badgeCls = size === 'sm' ? 'w-4 h-4 text-[9px]' : 'w-5 h-5 text-[10px]';
   return (
@@ -214,7 +262,27 @@ function SushiCard({ kind, name, ability, size = 'md', dipped = false }: {
         {badge && <span className={`absolute left-1 top-1 z-10 rounded-full bg-white border-2 border-[#2B2016] text-[#2B2016] font-extrabold flex items-center justify-center ${badgeCls}`}>{badge}</span>}
         <SushiArt kind={kind} size={size === 'lg' ? 76 : size === 'xl' ? 88 : size === 'sm' ? 44 : size === 'grid' ? 50 : 56} />
       </span>
-      <span className={`mx-1.5 mt-1 mb-1 rounded-md bg-[#FFFBef] text-[#2B2016] font-bold text-center px-1 py-0.5 line-clamp-2 ${abCls}`}>{ability}</span>
+      {/* v60: grid strips run edge-to-edge (mx-0.5) so the 12-char
+          11px hints ("nhất+6·nhì+3") fit without clipping. */}
+      <span className={`${size === 'grid' ? 'mx-0.5 px-0.5' : 'mx-1.5 px-1'} mt-1 mb-1 rounded-md bg-[#FFFBef] text-[#2B2016] font-bold text-center py-0.5 ${abCls} ${size === 'grid' ? '' : 'line-clamp-2'}`}>{ability}</span>
+    </span>
+  );
+}
+/** Face-down card back for the deal animation (v60): 10 backs fly in
+ *  staggered from the centre, then flip face-up. Same footprint as
+ *  the grid card so the hand never shifts when it flips. */
+function SushiCardBack({ size = 'grid' }: { size?: 'sm' | 'md' | 'lg' | 'grid' | 'xl' }) {
+  const w = size === 'lg' ? 'w-[118px]' : size === 'xl' ? 'w-[140px]' : size === 'sm' ? 'w-[72px]' : size === 'grid' ? 'w-[86px]' : 'w-[100px]';
+  const artH = size === 'lg' ? 'h-[92px]' : size === 'xl' ? 'h-[108px]' : size === 'sm' ? 'h-[58px]' : size === 'grid' ? 'h-[64px]' : 'h-[72px]';
+  return (
+    <span className={`relative inline-flex flex-none flex-col overflow-hidden rounded-xl border-[3px] border-[#2B2016] ${w}`} style={{ background: 'linear-gradient(165deg, #7A3A2C, #2B1512)', boxShadow: CARD_SHADOW }}>
+      <span className="flex items-center justify-center px-1.5 pt-1 pb-0.5">
+        <span className="disp font-extrabold text-[#F5B02E] text-[10px] tracking-wide">SUSHI GO!</span>
+      </span>
+      <span className={`relative flex items-center justify-center mx-1.5 rounded-lg overflow-hidden border-2 border-[#F5B02E]/70 bg-[#432019] ${artH}`}>
+        <span className="w-[38px] h-[38px] rounded-full bg-[#F5B02E] border-2 border-[#2B2016] flex items-center justify-center overflow-hidden"><SushiArt kind="salmon" size={30} /></span>
+      </span>
+      <span className="mx-1.5 mt-1 mb-1 rounded-md bg-[#432019] text-[#F5B02E] font-bold text-center px-1 py-0.5 text-[11px] leading-[1.2] whitespace-nowrap">• • •</span>
     </span>
   );
 }
@@ -314,6 +382,17 @@ export default function SushiGoApp() {
   const [linkCopied, setLinkCopied] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [useChop, setUseChop] = useState(false);
+  // v60: deal/flip state + fly refs. `dealt` false = hand shows backs;
+  // `flipOn` true = face-up cards replay the flip once after dealing.
+  const [dealt, setDealt] = useState(true);
+  const [flipOn, setFlipOn] = useState(false);
+  const dealKeyRef = useRef('');
+  const handCardRefs = useRef(new Map<string, HTMLButtonElement>());
+  const tableauRef = useRef<HTMLDivElement | null>(null);
+  const flyingRef = useRef(false);
+  // v60: round-end sequential reveal — how many of the 6 categories
+  // (Tempura → Sashimi → Dumpling → Maki → Nigiri → Pudding) are shown.
+  const [revealedCats, setRevealedCats] = useState(0);
   const [seenChat, setSeenChat] = useState(0);
   const unreadChat = Math.max(0, (pub?.chat.length ?? 0) - seenChat);
   useEffect(() => { setSeenChat(pub?.chat.length ?? 0); }, [pub?.phase]);
@@ -327,6 +406,9 @@ export default function SushiGoApp() {
   const autoVoiceRef = useRef('');
   const voiceOptOutRef = useRef(false);
   const phase = pub?.phase ?? 'lobby';
+  // v60: round-turn signature — a new round (turn 1) re-deals, later
+  // turns slide the passed hand in.
+  const roundTurnKey = `${pub?.round ?? 0}-${pub?.turnCount ?? 0}`;
 
   const me = pub?.players.find(p => p.id === joined?.playerId);
   const myHand = priv?.myHand ?? [];
@@ -336,6 +418,9 @@ export default function SushiGoApp() {
   const maxSelect = useChop && chopAvailable ? 2 : 1;
   const canPickNow = phase === 'playing' && !iPicked && myHand.length > 0;
   const confirmReady = canPickNow && selected.length === maxSelect;
+  /** v60: backs show while dealing — including the single render
+   *  between a new round arriving and the deal effect running. */
+  const showBacks = !dealt || (pub?.turnCount === 1 && dealKeyRef.current !== roundTurnKey);
 
   const toggleMuted = () => setMuted(m => { localStorage.setItem('ct_muted', m ? '0' : '1'); return !m; });
   useEffect(() => { if (!muted) ensureCtx(); }, [muted]);
@@ -405,10 +490,53 @@ export default function SushiGoApp() {
   const prevPhase = useRef<string | null>(null);
   useEffect(() => {
     if (!pub || !joined) return;
-    if (pub.phase === 'results' && prevPhase.current !== 'results') sfx((pub.winners ?? []).includes(joined.playerId) ? 'win' : 'lose', muted);
+    if (pub.phase === 'results' && prevPhase.current !== 'results') {
+      const won = (pub.winners ?? []).includes(joined.playerId);
+      sfx(won ? 'win' : 'lose', muted);
+      if (won) haptic('big', muted);
+      if (Object.values(pub.puddingScores).some(v => v !== 0)) {
+        const t = setTimeout(() => sfx('coin', muted), 500);
+        // cleanup via the same timeout list as the phase change
+        prevPhase.current = pub.phase;
+        return () => clearTimeout(t);
+      }
+    }
     prevPhase.current = pub.phase;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pub]);
+
+  // v60 deal: a fresh round (turn 1) deals face-down cards staggered
+  // from the centre, then flips them face-up. Later turns only slide
+  // the hand in (pass direction, CSS class on the grid, keyed below).
+  useEffect(() => {
+    if (pub?.phase !== 'playing') return;
+    if (dealKeyRef.current === roundTurnKey) return;
+    dealKeyRef.current = roundTurnKey;
+    if (pub.turnCount !== 1) return;
+    setDealt(false);
+    setFlipOn(false);
+    sfx('draw', muted);
+    const t1 = setTimeout(() => { setDealt(true); setFlipOn(true); sfx('flip', muted); }, 650);
+    const t2 = setTimeout(() => setFlipOn(false), 1400);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pub?.phase, roundTurnKey]);
+
+  // v60 round-end: reveal one category every ~300ms with a rising
+  // chime (Tempura → Sashimi → Dumpling → Maki → Nigiri → Pudding).
+  // (Reads pub.roundScores directly: lastRoundScore is declared below.)
+  const roundScoresLen = pub?.roundScores.length ?? 0;
+  useEffect(() => {
+    const rs = pub?.roundScores.length ? pub.roundScores[pub.roundScores.length - 1] : null;
+    if (phase !== 'roundEnd' || !rs) { setRevealedCats(0); return; }
+    setRevealedCats(0);
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    for (let i = 1; i <= 6; i++) {
+      timers.push(setTimeout(() => { setRevealedCats(i); sfx('chime-up', muted, i - 1); }, 300 * i));
+    }
+    return () => timers.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, roundScoresLen]);
 
   // A soft chime when a new pick turn starts (new hand arrived).
   const prevTurn = useRef<number | null>(null);
@@ -491,13 +619,28 @@ export default function SushiGoApp() {
 
   /* ---------- turn actions ---------- */
   const onCardTap = (c: Card) => {
-    if (!canPickNow) return;
+    if (!canPickNow || flyingRef.current) return;
+    haptic('tap', muted);
     if (selected.includes(c.id)) { setSelected(selected.filter(id => id !== c.id)); return; }
     if (selected.length >= maxSelect) { setSelected([...selected.slice(1 - maxSelect), c.id].slice(-maxSelect)); return; }
     setSelected([...selected, c.id]);
   };
-  const doConfirmPick = () => {
-    if (!confirmReady) return;
+  /** v60: the picked card(s) fly down to the tableau first, then the
+   *  pick is sent — the state only updates after the flight lands
+   *  (flyTo resolves at once under reduced motion). */
+  const doConfirmPick = async () => {
+    if (!confirmReady || flyingRef.current) return;
+    flyingRef.current = true;
+    haptic('play', muted);
+    sfx('play', muted);
+    try {
+      await Promise.all(selected.map(id => {
+        const card = myHand.find(c => c.id === id);
+        if (!card) return Promise.resolve();
+        return flyTo(handCardRefs.current.get(id), tableauRef.current,
+          <SushiCard kind={card.kind} name={cardShort(d, card)} ability={cardHint(d, card)} size="grid" />);
+      }));
+    } finally { flyingRef.current = false; }
     getNet().nightAction('pickCards', undefined, { cardIds: selected, useChopsticks: useChop && chopAvailable });
     setSelected([]);
   };
@@ -515,17 +658,6 @@ export default function SushiGoApp() {
   const selectedCards = myHand.filter(c => selected.includes(c.id));
   const selectedCard = selectedCards[0] ?? null;
   const lastRoundScore = pub?.roundScores.length ? pub.roundScores[pub.roundScores.length - 1] : null;
-  /** Maki footnote inputs (L5): a tied first place scores 6 split
-   *  (3/2/1 each — nobody holds a 6), so it must not be read as second
-   *  place; a tied second scores 3 split (1 each), not a sole 3. */
-  const makiPts = (id: string) => lastRoundScore?.per[id]?.maki ?? 0;
-  const makiFirstNames = pub ? pub.players.filter(p => makiPts(p.id) === 6).map(p => p.name).join(', ') : '';
-  const makiTiedPlayers = pub && !makiFirstNames ? pub.players.filter(p => makiPts(p.id) > 0) : [];
-  const makiTiedNames = makiTiedPlayers.map(p => p.name).join(', ');
-  const makiTiedPts = makiTiedPlayers.length ? makiPts(makiTiedPlayers[0].id) : 0;
-  const makiSecondPlayers = pub && makiFirstNames ? pub.players.filter(p => { const m = makiPts(p.id); return m > 0 && m < 6; }) : [];
-  const makiSecondNames = makiSecondPlayers.map(p => p.name).join(', ');
-  const makiSecondPts = makiSecondPlayers.length ? makiPts(makiSecondPlayers[0].id) : 0;
   const rankings = pub ? [...pub.players].sort((a, b) => b.score - a.score) : [];
   /** Unused wasabi on my tableau (a wasabi is used once a nigiri dips). */
   const unusedWasabiCount = me ? me.tableau.filter(c => c.kind === 'wasabi').length - me.dipped.length : 0;
@@ -540,7 +672,7 @@ export default function SushiGoApp() {
 
   const chatPreviewBar = pub && lastChat && (
     <button className="lg:hidden w-full text-left bg-[#432019] border-2 border-[#7A3A2C] rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
-      <span className="font-bold text-sm text-[#D8CDB4] shrink-0">💬 {lastChat.fromName}: </span>
+      <span className="font-bold text-sm text-[#D8CDB4] shrink-0 flex items-center gap-1"><IcoChat /> {lastChat.fromName}: </span>
       <span className="font-bold text-sm truncate flex-1 text-[#FFF3CF]">{chatPreview(d, lastChat.text, SUSHI_REACTIONS)}</span>
       {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
     </button>
@@ -550,30 +682,42 @@ export default function SushiGoApp() {
   if (!joined) {
     return (
       <div className="min-h-dvh text-[#FFF3CF]" style={{ background: `radial-gradient(ellipse 90% 45% at 50% 0%, #5C1E0E 0%, ${BG} 65%)` }}>
-        <div className="max-w-md lg:max-w-5xl mx-auto lg:min-h-dvh lg:flex lg:flex-col">
+        <div className="max-w-md lg:max-w-5xl mx-auto min-h-dvh flex flex-col">
           <div className="flex items-center gap-2 px-3 pt-3">
             <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#432019] border-2 border-[#7A3A2C] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
-            <button title={muted ? '🔕' : '🔊'} className="w-11 h-11 push rounded-full bg-[#432019] border-2 border-[#7A3A2C] text-lg flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
+            <button title={muted ? 'Tắt tiếng' : 'Bật tiếng'} aria-label={muted ? 'Tắt tiếng' : 'Bật tiếng'} className="w-11 h-11 push rounded-full bg-[#432019] border-2 border-[#7A3A2C] text-[#FFF3CF] flex items-center justify-center" onClick={toggleMuted}><IcoSpeaker muted={muted} size={20} /></button>
             <span className="inline-flex rounded-full overflow-hidden border-2 border-[#7A3A2C] text-sm font-black">
               <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#432019] text-[#D8CDB4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
               <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#432019] text-[#D8CDB4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
             </span>
             <button className="hidden lg:block disp font-extrabold text-sm bg-[#432019] border-2 border-[#7A3A2C] rounded-full px-3 py-2.5 push" onClick={() => setShowHelp(true)}>{d.how}</button>
           </div>
-          <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-stretch lg:px-6 lg:flex-1 lg:min-h-0">
-            <div className="lg:flex lg:flex-col lg:min-h-0">
-              <div className="text-center px-4 pt-6">
+          {/* v60: two-column hero fills the laptop viewport — left art
+              column (title + full card fan anchored at the bottom) and
+              a full-height right form panel with its own heading.
+              No Desktop-Sushi-Home design file exists; this follows the
+              v58 audit description (L-01/L-02). */}
+          <div className="flex flex-col justify-between lg:grid lg:grid-cols-2 lg:gap-8 lg:items-stretch lg:px-6 flex-1 lg:min-h-0">
+            <div className="flex flex-col lg:min-h-0">
+              <div className="text-center px-4 pt-8">
                 <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
                 <h1 className="disp text-[#FFF3CF] font-extrabold text-5xl leading-none mt-2">{d.title}</h1>
                 <p className="text-[#F4EFFF] font-bold mt-2 leading-snug">{d.subtitle}</p>
               </div>
-              <div className="mt-5 overflow-hidden lg:mt-auto lg:pt-8 lg:h-[132px]">
+              {/* lg:mb-3: the outer fan cards are rotated ±12°, so their
+                  corners extend ~4px past the wrap's bottom edge. */}
+              <div className="mt-8 overflow-hidden lg:mt-auto lg:pt-4 lg:mb-3 lg:h-auto lg:overflow-visible">
                 <div className="lg:hidden"><CardFan d={d} size="md" /></div>
-                <div className="hidden lg:block"><CardFan d={d} size="lg" overlap="-space-x-6" /></div>
+                {/* lg fan stays md: lg cards end ~6px past the fold (diag). */}
+                <div className="hidden lg:block"><CardFan d={d} size="md" overlap="-space-x-6" /></div>
               </div>
             </div>
-            <div className="bg-[#432019] border-2 border-[#7A3A2C] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 mt-5 lg:mt-0 lg:self-center">
+            <div className="bg-[#432019] border-2 border-[#7A3A2C] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 mt-8 lg:mt-0 lg:self-stretch lg:flex lg:flex-col lg:justify-center">
+              <div className="hidden lg:block text-center mb-3">
+                <h2 className="disp font-extrabold text-2xl text-[#FFF3CF]">{d.joinHeading}</h2>
+                <p className="font-bold text-sm text-[#D8CDB4] mt-1">{d.joinSub}</p>
+              </div>
               <label className="disp font-extrabold text-sm text-[#FFF3CF]">{d.name}</label>
               <input className={INP_DARK} placeholder="VD: An"
                 value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
@@ -598,7 +742,7 @@ export default function SushiGoApp() {
               <p className="text-center mt-4">
                 <button className="font-bold text-sm text-[#FFF3CF] underline" onClick={() => setShowHelp(true)}>{d.howLink}</button>
               </p>
-              <p className="hidden lg:block text-center mt-3 font-bold text-sm text-[#D8CDB4]">{d.landingFoot} · {d.footRounds}</p>
+              <p className="text-center mt-3 font-bold text-sm text-[#D8CDB4]">{d.landingFoot} · {d.footRounds}</p>
             </div>
           </div>
           {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
@@ -613,7 +757,7 @@ export default function SushiGoApp() {
 {phase !== 'lobby' && (        <TopBar logo={<SushiArt kind="salmon" size={28} />} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone="navy" />)}
         {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
-        {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">🔄 {d.statusMigrating}</div>}
+        {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border-2 border-red-400 rounded-2xl px-3 py-2 mb-2 font-bold text-red-700 text-center">{error}</div><RetryDefaultButton d={d} /></>}
 
         {phase === 'lobby' && (
@@ -635,7 +779,7 @@ export default function SushiGoApp() {
                   <p className="font-bold text-[#D8CDB4] text-sm mt-0.5">{d.lobbySub(MIN_PLAYERS, MAX_PLAYERS)}</p>
                 </div>
                 <span className="flex-1" />
-                <button title={muted ? '🔕' : '🔊'} className="w-9 h-9 flex-none push rounded-full bg-[#432019] border-2 border-[#7A3A2C] text-base flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
+                <button title={muted ? 'Tắt tiếng' : 'Bật tiếng'} aria-label={muted ? 'Tắt tiếng' : 'Bật tiếng'} className="w-9 h-9 flex-none push rounded-full bg-[#432019] border-2 border-[#7A3A2C] text-[#FFF3CF] flex items-center justify-center" onClick={toggleMuted}><IcoSpeaker muted={muted} size={16} /></button>
                 <button className="w-9 h-9 flex-none rounded-full bg-[#432019] border-2 border-[#7A3A2C] text-[#FFF3CF] font-extrabold text-lg push" onClick={() => setShowHelp(true)} title={d.cardGuide}>?</button>
                 <span className="hidden sm:block font-bold text-[#D8CDB4] text-sm">{connected}/{MAX_PLAYERS}</span>
               </div>
@@ -647,7 +791,7 @@ export default function SushiGoApp() {
                   <div className="disp font-extrabold text-3xl tracking-[0.18em] text-[#FFF3CF] leading-none mt-1" data-testid="room-code">{pub!.roomCode}</div>
                 </div>
                 <span className="flex-1" />
-                <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=sushi-go&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? `✅ ${d.copied}` : `🔗 ${d.copyLink}`}</button>
+                <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm flex items-center gap-1.5" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=sushi-go&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? `✓ ${d.copied}` : <><IcoLink /> {d.copyLink}</>}</button>
               </div>
 
               <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-4 mt-2">
@@ -656,12 +800,14 @@ export default function SushiGoApp() {
                     <h3 className="disp font-extrabold text-xl">{d.players}</h3>
                     <span className="font-bold text-[#D8CDB4] text-sm">{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
                   </div>
+                  {/* v60: compact rows — smaller avatar + name, host shown
+                      by the crown icon (B-01 margin for 5 players). */}
                   <div className="space-y-1.5 my-2">
                     {pub!.players.map(p => (
-                      <div key={p.id} className={`flex items-center gap-2.5 rounded-2xl px-2.5 py-1.5 border-2 ${p.id === joined.playerId ? 'bg-[#2B1512] border-[#F5B02E]' : 'bg-[#2B1512] border-[#7A3A2C]'}`}>
-                        <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={36} fallback={<CatAvatar seed={p.id} size={36} />} /></span>
+                      <div key={p.id} className={`flex items-center gap-2 rounded-2xl px-2.5 py-1 border-2 ${p.id === joined.playerId ? 'bg-[#2B1512] border-[#F5B02E]' : 'bg-[#2B1512] border-[#7A3A2C]'}`}>
+                        <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={32} fallback={<CatAvatar seed={p.id} size={32} />} /></span>
                         <span className="flex-1 min-w-0 font-bold truncate text-sm text-[#FFF3CF]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{!p.connected && <span className="text-[#FF8A80]"> • {d.offline}</span>}</span>
-                        {p.isHost && <span className="flex-none bg-[#F5B02E] text-[#2B2016] text-xs font-extrabold leading-tight rounded-full px-2 py-0.5">{d.host}</span>}
+                        {p.isHost && <span className="flex-none flex items-center gap-1 bg-[#F5B02E] text-[#2B2016] text-xs font-extrabold leading-tight rounded-full px-2 py-0.5" title={d.host} aria-label={d.host}><IcoCrown size={12} /> {d.host}</span>}
                         {joined.isHost && p.id !== joined.playerId && (
                           <button title={d.kick} aria-label={d.kick}
                             onClick={() => { getNet().kick(p.id); }}
@@ -729,27 +875,31 @@ export default function SushiGoApp() {
                 <h2 className="disp font-extrabold text-2xl leading-none text-[#FFF3CF]">
                   {d.roundOf(pub.round)}
                 </h2>
-                <span className="font-extrabold text-[#D8CDB4] text-sm whitespace-nowrap">{pub.passDirection === 'left' ? d.passLeft : d.passRight}</span>
-                <TimerPill endsAt={pub.pickEndsAt} />
+                {/* v60: pass direction is a moving arrow icon, not words
+                    (the text survives only in the aria-label). */}
+                <span aria-label={pub.passDirection === 'left' ? d.passLeft : d.passRight} title={pub.passDirection === 'left' ? d.passLeft : d.passRight} className="inline-flex"><PassArrow dir={pub.passDirection} /></span>
+                <TimerPill endsAt={pub.pickEndsAt} muted={muted} />
               </div>
-              {(() => { const n = pub.players.filter(p => !pub.picksMade.includes(p.id)).length; return n > 0 ? <p className="hidden lg:block font-bold text-sm text-[#D8CDB4] mt-1">{d.stillPicking(n)}</p> : null; })()}
 
               {/* opponents: avatar, score, tableau chips, picked state */}
               <div className="flex gap-2 overflow-x-auto pb-1 mt-2">
-                {others.map(p => {
+                {others.map((p, oi) => {
                   const groups = groupTableau(p.tableau, p.dipped);
                   const picked = pub.picksMade.includes(p.id);
                   return (
-                    <div key={p.id} data-testid="opponent" data-player-id={p.id} className={`flex-none rounded-2xl px-2.5 py-1.5 border-2 min-w-[150px] max-w-[220px] ${picked ? 'bg-[#432019] border-[#7A3A2C]' : 'bg-[#432019] border-[#F5B02E]'}`}>
+                    <div key={p.id} data-testid="opponent" data-player-id={p.id}
+                      className={`anim-enter flex-none rounded-2xl px-2.5 py-1.5 border-2 min-w-[150px] max-w-[220px] ${picked ? 'bg-[#432019] border-[#7A3A2C]' : 'bg-[#432019] border-[#F5B02E]'}`}
+                      style={{ animationDelay: stagger(oi) }}>
                       <div className="flex items-center gap-2">
                         <span className="relative flex-none">
                           <PlayerAvatar avatarId={p.avatar} size={36} fallback={<CatAvatar seed={p.id} size={36} />} />
-                          {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white text-[10px] rounded-full px-1 shadow">🎙️</span>}
+                          {/* v60: TurnDot replaces the "Đang chọn…/Đã chọn" text. */}
+                          <span className="absolute -bottom-1 -right-1"><TurnDot state={picked ? 'done' : 'turn'} size={20} /></span>
+                          {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 w-3 h-3 rounded-full bg-green-500 border-2 border-[#2B2016] anim-pulse-soft" title="đang nói" aria-label="đang nói" />}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block font-extrabold text-sm truncate text-[#FFF3CF]">{p.name}{!p.connected ? ` (${d.offline})` : ''}</span>
-                          <span className="block font-bold text-xs text-[#D8CDB4]">{d.scoreNow(p.score)} · {d.puddingCount(p.puddingCount)}</span>
-                          <span className={`block font-extrabold text-xs ${picked ? 'text-[#22C55E]' : 'text-[#F5B02E]'}`}>{picked ? d.pickedState : d.pickingState}</span>
+                          <span className="block font-bold text-xs text-[#D8CDB4]"><RollingNumber value={p.score} ms={450} format={n => d.scoreNow(n)} /> · {d.puddingCount(p.puddingCount)}</span>
                         </span>
                       </div>
                       <div className="flex flex-wrap gap-1 mt-1.5">
@@ -768,23 +918,27 @@ export default function SushiGoApp() {
               </div>
 
               {/* my tableau — one slim line while empty (phone fit), mini cards once something is kept */}
-              <div className="mt-2">
+              <div className="mt-2" ref={tableauRef}>
                 {me && me.tableau.length === 0 ? (
-                  <p className="font-bold text-sm text-[#D8CDB4]">{d.myTableau} · <span className="text-[#F5B02E]">{d.scoreNow(me.score)}</span> · {d.puddingCount(me.puddingCount)} —</p>
+                  <p className="font-bold text-sm text-[#D8CDB4] flex items-center gap-2">
+                    <TurnDot state={iPicked ? 'done' : 'turn'} size={20} />
+                    <span>{d.myTableau} · <span className="text-[#F5B02E]"><RollingNumber value={me.score} ms={450} format={n => d.scoreNow(n)} /></span> · {d.puddingCount(me.puddingCount)} —</span>
+                  </p>
                 ) : (
                   <>
                     <div className="flex items-baseline gap-2">
+                      <TurnDot state={iPicked ? 'done' : 'turn'} size={22} />
                       <h3 className="disp font-extrabold text-lg text-[#FFF3CF]">{d.myTableau}</h3>
-                      <span className="font-bold text-[#D8CDB4] text-sm"><span className="text-[#F5B02E]">{d.scoreNow(me?.score ?? 0)}</span> · {d.puddingCount(me?.puddingCount ?? 0)}{me && me.tableau.length > 0 && ` · ${me.tableau.length} ${d.cards}`}</span>
+                      <span className="font-bold text-[#D8CDB4] text-sm"><span className="text-[#F5B02E]"><RollingNumber value={me?.score ?? 0} ms={450} format={n => d.scoreNow(n)} /></span> · {d.puddingCount(me?.puddingCount ?? 0)}{me && me.tableau.length > 0 && ` · ${me.tableau.length} ${d.cards}`}</span>
                     </div>
                     <div className="rounded-2xl border-2 border-dashed border-[#7A3A2C] px-2.5 py-1.5 mt-1">
                       <div className="flex gap-1.5 overflow-x-auto">
                         {me && groupTableau(me.tableau, me.dipped).map(g => (
                           <span key={g.kind} className="flex-none text-center">
-                            <span className="block w-[52px] h-[52px] rounded-xl border-2 border-white/70 overflow-hidden mx-auto flex items-center justify-center" style={{ background: cardGradient(g.kind) }}>
+                            <span className={`block w-[52px] h-[52px] rounded-xl border-2 border-white/70 overflow-hidden mx-auto flex items-center justify-center ${g.kind === 'chopsticks' ? 'anim-chop-wobble' : ''}`} style={{ background: cardGradient(g.kind) }}>
                               <SushiArt kind={g.kind} size={40} />
                             </span>
-                            <span className="block disp font-extrabold text-[#F5B02E] text-xs mt-0.5">×{g.count}{g.dippedCount > 0 ? ' · ×3' : ''}</span>
+                            <span className="block disp font-extrabold text-[#F5B02E] text-xs mt-0.5">×{g.count}{g.dippedCount > 0 ? <> · <span key={g.dippedCount} data-testid="wasabi-x3" className="anim-num-bounce inline-block text-[#A3E635]">×3</span></> : ''}</span>
                           </span>
                         ))}
                       </div>
@@ -808,18 +962,18 @@ export default function SushiGoApp() {
                       {pub.players.map(p => {
                         const picked = pub.picksMade.includes(p.id);
                         return (
-                          <span key={p.id} className={`relative flex-none rounded-full ring-2 ${picked ? 'ring-[#22C55E]' : 'ring-[#F5B02E]'}`}>
+                          <span key={p.id} className="relative flex-none rounded-full">
                             <PlayerAvatar avatarId={p.avatar} size={36} fallback={<CatAvatar seed={p.id} size={36} />} />
+                            <span className="absolute -bottom-1 -right-1"><TurnDot state={picked ? 'done' : 'turn'} size={20} /></span>
                           </span>
                         );
                       })}
                     </div>
-                    {(() => { const rest = pub.players.filter(p => !pub.picksMade.includes(p.id)); return rest.length > 0 ? <div className="font-bold text-sm text-[#D8CDB4] mt-2">{d.stillPicking(rest.length)} — {d.pickingNow(rest[0].name)}</div> : null; })()}
                     <div className="font-bold text-sm text-[#D8CDB4] mt-1">{d.waitExplain}</div>
                   </div>
                 ) : (
                   <>
-                    <div className="lg:hidden bg-[#432019] border-2 border-[#A3E635] rounded-2xl px-2.5 py-1 flex items-center gap-2">
+                    <div className="lg:hidden bg-[#432019] border-2 border-[#A3E635] rounded-2xl px-2.5 py-1 flex items-center gap-2 min-h-[44px]">
                       {selectedCard && (
                         <span className="flex-none w-10 h-11 rounded-lg overflow-hidden border-2 border-white/70 flex items-center justify-center" style={{ background: cardGradient(selectedCard.kind) }}><SushiArt kind={selectedCard.kind} size={34} /></span>
                       )}
@@ -828,21 +982,42 @@ export default function SushiGoApp() {
                     </div>
                     {useChop && chopAvailable && (
                       <div className="bg-[#432019] border-2 border-[#F5B02E] rounded-2xl px-3 py-1.5 mt-2 font-bold text-[13px] text-[#FFF3CF] leading-snug flex items-center gap-2">
-                        <span className="flex-none w-8 h-8 rounded-lg overflow-hidden border-2 border-white/70 flex items-center justify-center" style={{ background: cardGradient('chopsticks') }}><SushiArt kind="chopsticks" size={26} /></span>
+                        <span className="anim-chop-wobble flex-none w-8 h-8 rounded-lg overflow-hidden border-2 border-white/70 flex items-center justify-center" style={{ background: cardGradient('chopsticks') }}><SushiArt kind="chopsticks" size={26} /></span>
                         <span>{d.chopInfo(selected.length)}</span>
                       </div>
                     )}
-                    <div className="grid grid-cols-4 lg:grid-cols-7 gap-1.5 mt-1.5">
-                      {myHand.map(c => {
-                        const isSelected = selected.includes(c.id);
-                        return (
-                          <button key={c.id} data-testid="hand-card" data-card-id={c.id} data-kind={c.kind}
-                            onClick={() => onCardTap(c)}
-                            className={`rounded-xl touch-none cursor-pointer justify-self-center ${isSelected ? 'ring-4 ring-[#F5B02E]' : ''}`}>
-                            <SushiCard kind={c.kind} name={cardShort(d, c)} ability={cardHint(d, c)} size="grid" dipped={me?.dipped.includes(c.id)} />
-                          </button>
-                        );
-                      })}
+                    {/* v60 deal: backs fly in staggered on a fresh round,
+                        then flip face-up; later turns slide in from the
+                        pass direction (grid keyed by round-turn). */}
+                    <div key={roundTurnKey} data-testid="hand-grid" data-pass-direction={pub.passDirection}
+                      className={`grid grid-cols-4 lg:grid-cols-7 gap-1.5 mt-1.5 ${pub.turnCount > 1 ? (pub.passDirection === 'left' ? 'anim-pass-l' : 'anim-pass-r') : ''}`}>
+                      {showBacks ? (
+                        myHand.map((c, i) => (
+                          <span key={c.id} data-testid="hand-card-back" className="anim-deal-in justify-self-center" style={{ animationDelay: stagger(i) }}>
+                            <SushiCardBack size="grid" />
+                          </span>
+                        ))
+                      ) : (
+                        myHand.map((c, i) => {
+                          const isSelected = selected.includes(c.id);
+                          const chopBounce = useChop && chopAvailable && selected.length === 2 && isSelected;
+                          return (
+                            <button key={c.id} data-testid="hand-card" data-card-id={c.id} data-kind={c.kind}
+                              ref={el => { if (el) handCardRefs.current.set(c.id, el); else handCardRefs.current.delete(c.id); }}
+                              onClick={() => onCardTap(c)}
+                              style={{
+                                // Stagger delay is always present (the flip
+                                // only replays while flipOn); the probe
+                                // reads it to confirm the staggered deal.
+                                animationDelay: stagger(i),
+                                transform: isSelected ? 'translateY(-24px)' : undefined,
+                              }}
+                              className={`rounded-xl touch-none cursor-pointer justify-self-center transition-transform ${flipOn ? 'anim-card-flip' : ''} ${chopBounce ? 'anim-badge-pop' : ''} ${isSelected ? 'ring-4 ring-[#F5B02E]' : '[@media(hover:hover)]:hover:-translate-y-3'}`}>
+                              <SushiCard kind={c.kind} name={cardShort(d, c)} ability={cardHint(d, c)} size="grid" dipped={me?.dipped.includes(c.id)} />
+                            </button>
+                          );
+                        })
+                      )}
                       {myHand.length === 0 && <p className="font-bold text-[#D8CDB4] py-6 col-span-4">…</p>}
                     </div>
                     <div className="flex gap-2 mt-1.5 lg:hidden">
@@ -896,7 +1071,7 @@ export default function SushiGoApp() {
                 <button className="w-full font-bold text-sm text-[#D8CDB4] underline" onClick={toggleChop}>{d.cancelChop}</button>
               )}
               <button className="w-full text-left bg-[#432019] border-2 border-[#7A3A2C] rounded-2xl px-3 py-2.5 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
-                <span className="font-bold text-sm text-[#D8CDB4] shrink-0">💬 {lastChat ? lastChat.fromName : d.chatTitle}</span>
+                <span className="font-bold text-sm text-[#D8CDB4] shrink-0 flex items-center gap-1"><IcoChat /> {lastChat ? lastChat.fromName : d.chatTitle}</span>
                 {lastChat ? (
                   <span className="font-bold text-sm truncate flex-1 text-[#FFF3CF]">{chatPreview(d, lastChat.text, SUSHI_REACTIONS)}</span>
                 ) : (
@@ -914,44 +1089,59 @@ export default function SushiGoApp() {
             <div className="hidden lg:flex flex-col rounded-[28px] border-2 border-[#7A3A2C] p-6 relative overflow-hidden" style={{ background: `radial-gradient(ellipse 90% 45% at 50% 0%, #5C1E0E 0%, ${BG} 65%)` }}>
               <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px] text-center">{d.roundOver(pub.round).toUpperCase()}</p>
               <h2 className="disp text-[#FFF3CF] font-extrabold text-4xl leading-tight mt-2 text-center">{d.roundEndPanelTitle}</h2>
-              <p className="text-[#F4EFFF] font-bold mt-2 leading-snug text-center">{d.roundEndPanelSub}</p>
               <div className="mt-auto pt-8 h-[132px] overflow-hidden">
                 <CardFan d={d} size="md" />
               </div>
             </div>
-            <div className="min-w-0 flex flex-col lg:min-h-[calc(100dvh-120px)]">
+            <div className="min-w-0 flex flex-col min-h-[calc(100dvh-120px)]">
               <h2 className="disp font-extrabold text-2xl leading-none text-[#FFF3CF]">{d.roundOver(pub.round)}</h2>
               <p className="font-bold text-sm text-[#D8CDB4] mt-1">{d.roundScored}</p>
               <div className={`${PANEL_CLS} !rounded-[28px] p-3 mt-3 text-[#FFF3CF] flex-1 flex flex-col`}>
                 <div className="space-y-1.5">
-                  {[...pub.players].sort((a, b) => (lastRoundScore.per[b.id]?.total ?? 0) - (lastRoundScore.per[a.id]?.total ?? 0)).map(p => {
-                    const b = lastRoundScore.per[p.id];
-                    if (!b) return null;
-                    const parts: [string, number][] = [['Tempura', b.tempura], ['Sashimi', b.sashimi], ['Maki', b.maki], ['Nigiri', b.nigiri], ['Dumpling', b.dumpling]];
-                    const chips = parts.filter(([, v]) => v > 0);
-                    return (
-                      <div key={p.id} className={`rounded-2xl px-3 py-2 border-2 ${p.id === joined.playerId ? 'bg-[#2B1512] border-[#F5B02E]' : 'bg-[#2B1512] border-[#7A3A2C]'}`}>
-                        <div className="flex items-center gap-2.5">
-                          <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={36} fallback={<CatAvatar seed={p.id} size={36} />} /></span>
-                          <span className="flex-1 min-w-0">
-                            <span className="block font-extrabold truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                            <span className="block font-bold text-xs text-[#D8CDB4]">{d.puddingKept(p.puddingCount)}</span>
-                          </span>
-                          <span className="text-right flex-none">
-                            <span className="block disp font-extrabold text-2xl text-[#F5B02E] leading-none">+{b.total}</span>
-                            <span className="block font-extrabold text-[10px] tracking-wide text-[#D8CDB4]">{d.thisRound}</span>
-                          </span>
+                  {(() => {
+                    const maxMaki = Math.max(0, ...pub.players.map(x => lastRoundScore.per[x.id]?.maki ?? 0));
+                    // v60 category order: Tempura → Sashimi → Dumpling →
+                    // Maki → Nigiri → Pudding (pudding is a kept count).
+                    return [...pub.players].sort((a, b) => (lastRoundScore.per[b.id]?.total ?? 0) - (lastRoundScore.per[a.id]?.total ?? 0)).map((p, pi) => {
+                      const b = lastRoundScore.per[p.id];
+                      if (!b) return null;
+                      const cats: { label: string; v: number; isPud: boolean }[] = [
+                        { label: 'Tempura', v: b.tempura, isPud: false },
+                        { label: 'Sashimi', v: b.sashimi, isPud: false },
+                        { label: 'Dumpling', v: b.dumpling, isPud: false },
+                        { label: 'Maki', v: b.maki, isPud: false },
+                        { label: 'Nigiri', v: b.nigiri, isPud: false },
+                        { label: '🍮', v: p.puddingCount, isPud: true },
+                      ];
+                      const shown = cats.slice(0, revealedCats);
+                      const partial = shown.filter(c => !c.isPud).reduce((s, c) => s + c.v, 0);
+                      const isMakiTop = b.maki > 0 && b.maki === maxMaki;
+                      return (
+                        <div key={p.id} data-testid="round-score-row" data-revealed={revealedCats >= 6 ? 'true' : 'false'}
+                          className={`anim-enter rounded-2xl px-3 py-2 border-2 ${p.id === joined.playerId ? 'bg-[#2B1512] border-[#F5B02E]' : 'bg-[#2B1512] border-[#7A3A2C]'}`}
+                          style={{ animationDelay: stagger(pi) }}>
+                          <div className="flex items-center gap-2.5">
+                            <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={36} fallback={<CatAvatar seed={p.id} size={36} />} /></span>
+                            <span className="flex-1 min-w-0">
+                              <span className="flex items-center gap-1.5 font-extrabold truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}
+                                {isMakiTop && <span data-testid="maki-winner-badge" className="anim-badge-pop inline-flex flex-none items-center gap-0.5 rounded-full bg-[#F5B02E] text-[#2B2016] text-[10px] font-extrabold px-1.5 py-0.5"><IcoCrown size={11} /> Maki</span>}
+                              </span>
+                            </span>
+                            <span className="text-right flex-none">
+                              <span className="block disp font-extrabold text-2xl text-[#F5B02E] leading-none"><RollingNumber value={partial} ms={300} format={n => `+${n}`} /></span>
+                              <span className="block font-extrabold text-[10px] tracking-wide text-[#D8CDB4]">{d.thisRound}</span>
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap gap-1.5 mt-1.5 min-h-[22px]">
+                            {shown.filter(c => c.v > 0).map(c => (
+                              <span key={c.label} className="anim-enter inline-flex items-center rounded-full bg-[#432019] border border-[#7A3A2C] px-2 py-0.5 text-xs font-extrabold text-[#FFF3CF]">{c.isPud ? `🍮 ×${c.v}` : `${c.label} +${c.v}`}</span>
+                            ))}
+                          </div>
                         </div>
-                        <div className="flex flex-wrap gap-1.5 mt-1.5">
-                          {chips.map(([label, v]) => (
-                            <span key={label} className="inline-flex items-center rounded-full bg-[#432019] border border-[#7A3A2C] px-2 py-0.5 text-xs font-extrabold text-[#FFF3CF]">{label} +{v}</span>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    });
+                  })()}
                 </div>
-                <p className="font-bold text-sm text-[#D8CDB4] leading-snug mt-3">{d.makiFoot(makiFirstNames, makiSecondNames, makiSecondPts, makiTiedNames, makiTiedPts)}</p>
                 <div className="mt-auto pt-3">
                   {joined.isHost ? (
                     <button data-testid="next-round-btn" className={`${BTN} btn-amber w-full`} onClick={() => getNet().nightAction('nextRound')}>{pub.round >= 3 ? d.seeResults : d.nextRound(pub.round + 1)}</button>
@@ -971,7 +1161,7 @@ export default function SushiGoApp() {
             <div className="relative max-w-md lg:max-w-5xl mx-auto lg:grid lg:grid-cols-[1fr_1.25fr] lg:gap-8 lg:items-center lg:min-h-[calc(100dvh-120px)]">
               <div className="text-center">
                 <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.finalResults}</p>
-                <div className="flex justify-center mt-2"><IcoCrown size={56} /></div>
+                <div className="anim-badge-pop flex justify-center mt-2"><IcoCrown size={56} /></div>
                 <div className="flex justify-center mt-1"><span className="rounded-full ring-4 ring-[#F5B02E]"><PlayerAvatar avatarId={pub.players.find(x => (pub.winners ?? []).includes(x.id))?.avatar} size={104} fallback={<CatAvatar seed={pub.winners?.[0] ?? 'w'} size={104} />} /></span></div>
                 <h2 className="disp font-extrabold text-2xl lg:text-3xl mt-2 text-[#FFF3CF]">
                   {(pub.winners ?? []).map(playerName).join(' · ')} {d.winner}
@@ -981,25 +1171,43 @@ export default function SushiGoApp() {
               </div>
               <div className="mt-4 lg:mt-0 text-left">
                 <div className="space-y-1.5">
-                  {rankings.map((p, i) => {
-                    const pud = pub.puddingScores[p.id] ?? 0;
-                    const pudMax = Math.max(0, ...pub.players.map(x => pub.puddingScores[x.id] ?? 0));
-                    const pudNote = pud > 0 ? d.puddingBonus(pud) : pud < 0 ? d.puddingPenalty(pud) : (pudMax > 0 && p.puddingCount > 0 ? d.pudMid : '');
-                    return (
-                      <div key={p.id} className={`flex items-center gap-2.5 rounded-2xl px-3 py-2 border-2 ${i === 0 ? 'bg-[#432019] border-[#F5B02E]' : 'bg-[#432019] border-[#7A3A2C]'} text-[#FFF3CF]`}>
-                        <span className="disp font-extrabold text-lg w-5 text-center flex-none text-[#F5B02E]">{i + 1}</span>
-                        <PlayerAvatar avatarId={p.avatar} size={32} fallback={<CatAvatar seed={p.id} size={32} />} />
-                        <span className="flex-1 min-w-0">
-                          <span className="block font-extrabold truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                          <span className="block font-bold text-[13px] text-[#D8CDB4] truncate">
-                            {d.puddingN(p.puddingCount)}
-                            {pudNote && <span className={pud > 0 ? ' text-[#22C55E]' : pud < 0 ? ' text-[#FF8A80]' : ''}> · {pudNote}</span>}
+                  {(() => {
+                    const maxPud = Math.max(0, ...pub.players.map(x => x.puddingCount));
+                    return rankings.map((p, i) => {
+                      const pud = pub.puddingScores[p.id] ?? 0;
+                      const pudMax = Math.max(0, ...pub.players.map(x => pub.puddingScores[x.id] ?? 0));
+                      const pudNote = pud > 0 ? d.puddingBonus(pud) : pud < 0 ? d.puddingPenalty(pud) : (pudMax > 0 && p.puddingCount > 0 ? d.pudMid : '');
+                      return (
+                        <div key={p.id} className={`flex items-center gap-2.5 rounded-2xl px-3 py-2 border-2 ${i === 0 ? 'bg-[#432019] border-[#F5B02E]' : 'bg-[#432019] border-[#7A3A2C]'} text-[#FFF3CF]`}>
+                          <span className="disp font-extrabold text-lg w-5 text-center flex-none text-[#F5B02E]">{i + 1}</span>
+                          <PlayerAvatar avatarId={p.avatar} size={32} fallback={<CatAvatar seed={p.id} size={32} />} />
+                          <span className="flex-1 min-w-0">
+                            <span className="block font-extrabold truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
+                            <span className="block font-bold text-[13px] text-[#D8CDB4] truncate">
+                              {d.puddingN(p.puddingCount)}
+                              {pudNote && <span className={pud > 0 ? ' text-[#22C55E]' : pud < 0 ? ' text-[#FF8A80]' : ''}> · {pudNote}</span>}
+                            </span>
+                            {/* v60: pudding bar — full for the most puddings,
+                                hollow (empty track) for none; the +/− delta
+                                flies up off the row when results land. */}
+                            {maxPud > 0 && (
+                              <span data-testid="pudding-bar" className="mt-1 flex items-center gap-1.5">
+                                <span className="text-xs leading-none" aria-hidden>🍮</span>
+                                <span className="h-2 flex-1 rounded-full bg-[#2B1512] border border-[#7A3A2C] overflow-hidden">
+                                  <span className="block h-full rounded-full bg-[#EC4899]" style={{ width: `${Math.round((p.puddingCount / maxPud) * 100)}%` }} />
+                                </span>
+                                <span className="text-xs font-extrabold">×{p.puddingCount}</span>
+                                {pud !== 0 && (
+                                  <span data-testid="pudding-fly" className={`anim-fly-up-fade inline-block disp font-extrabold text-sm ${pud > 0 ? 'text-[#22C55E]' : 'text-[#FF8A80]'}`}>{pud > 0 ? `+${pud}` : `−${Math.abs(pud)}`}</span>
+                                )}
+                              </span>
+                            )}
                           </span>
-                        </span>
-                        <span className="disp font-extrabold text-2xl flex-none text-[#FFF3CF]">{p.score}</span>
-                      </div>
-                    );
-                  })}
+                          <span className="disp font-extrabold text-2xl flex-none text-[#FFF3CF]"><RollingNumber value={p.score} ms={600} /></span>
+                        </div>
+                      );
+                    });
+                  })()}
                 </div>
                 {joined.isHost ? (
                   <div className="flex gap-2 mt-3">

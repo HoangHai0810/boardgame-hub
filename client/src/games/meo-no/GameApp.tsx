@@ -3,6 +3,7 @@ import { createNet, Net } from '../../transport/net';
 import { Pub, Priv } from './hostEngine';
 import { t, Lang } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
+import { flyTo, shake, haptic, stagger, TurnDot, RollingNumber } from '../../platform/motion';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
 import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
 import { CatAvatar } from '../../platform/avatars';
@@ -12,12 +13,15 @@ import type { Card, Kind } from '../../../../games/meo-no/logic';
 
 const SESSION_KEY = 'ct_guest_session:meo-no';
 const MEO_REACTIONS = ['💣', '😱', '🙏', '🤔', '👍', '🐱', '🔥', '😹'];
+// v60: reactions + quick-chat are text the USER sends (like typing an
+// emoji in chat) — kept as-is. Every other emoji in this file is UI
+// decoration and is replaced by an SVG below or dropped outright.
 
 const AVATAR_BG = ['bg-rose-100', 'bg-sky-100', 'bg-lime-100', 'bg-violet-100', 'bg-amber-100', 'bg-teal-100', 'bg-pink-100', 'bg-indigo-100'];
 const avatarBg = (id: string) => AVATAR_BG[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR_BG.length];
 // The countdown ticks inside the pill (1s) instead of a 250ms clock at
 // App level re-rendering the whole screen 4×/second (A3).
-function TimerPill({ endsAt, dark = false }: { endsAt: number | null | undefined; dark?: boolean }) {
+function TimerPill({ endsAt, dark = false, muted = false }: { endsAt: number | null | undefined; dark?: boolean; muted?: boolean }) {
   const [secs, setSecs] = useState<number | null>(() => (endsAt ? Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)) : null));
   useEffect(() => {
     if (!endsAt) { setSecs(null); return; }
@@ -26,11 +30,45 @@ function TimerPill({ endsAt, dark = false }: { endsAt: number | null | undefined
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
   }, [endsAt]);
+  // v60: tick once per second in the last 5s of the turn.
+  const prevSecs = useRef<number | null>(null);
+  useEffect(() => {
+    if (secs !== null && secs <= 5 && secs > 0 && prevSecs.current !== secs) sfx('tick', muted);
+    prevSecs.current = secs;
+  }, [secs, muted]);
   if (secs === null || secs === undefined) return null;
   const label = secs >= 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : `${secs}s`;
-  return <span className={`disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base ${dark ? 'bg-[#23233F] border-2 border-[#3D3D63] text-[#F5B02E]' : 'bg-[#FFFBef] hard-xs text-[#2B2016]'}`}>🕐 {label}</span>;
+  return <span className={`disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base ${dark ? 'bg-[#23233F] border-2 border-[#3D3D63] text-[#F5B02E]' : 'bg-[#FFFBef] hard-xs text-[#2B2016]'}`}><IconClock size={16} /> {label}</span>;
 }
 const secsLeft = (endsAt: number | null, now: number) => endsAt ? Math.max(0, Math.ceil((endsAt - now) / 1000)) : null;
+
+/** Tiny inline SVGs replacing the UI emoji (v60, effects-over-words):
+ *  clock (turn timer), chat bubble, speaker, and the explosion burst. */
+function IconClock({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></svg>
+  );
+}
+function IconChat({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z" /></svg>
+  );
+}
+function IconSpeaker({ muted, size = 20 }: { muted: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="currentColor" stroke="none" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" />{muted && <path d="M16 9l5 6M21 9l-5 6" stroke="#F87171" />}</svg>
+  );
+}
+/** Spiky explosion burst for the boom overlay (SVG, not an emoji). */
+function BurstIcon({ size = 96 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 2 60 26 84 12 74 36 98 40 78 52 96 66 70 68 76 92 56 78 50 100 44 78 24 92 30 68 4 66 22 52 2 40 26 36 16 12 40 26Z" fill="#F5B02E" stroke="#C23B32" strokeWidth="3" strokeLinejoin="round" />
+      <circle cx="50" cy="52" r="14" fill="#C23B32" />
+      <circle cx="50" cy="52" r="7" fill="#FFF3CF" />
+    </svg>
+  );
+}
 
 /** Minimum visible strip of each fan card (M9): fanLayout's step shrinks
  *  with hand size, so a big hand's cards overlap down to ~7px strips no
@@ -131,13 +169,24 @@ function cardAbility(d: any, card: Card): string {
     : card.kind === 'peek' ? d.abPeek : card.kind === 'attack' ? d.abAttack
     : card.kind === 'favor' ? d.abFavor : card.kind === 'cat' ? d.abCat : d.abEK;
 }
+/** 2-word ability tag for the hand fan (v60 hotfix): the unselected fan
+ *  card hides its full ability box (it would be cut mid-sentence by the
+ *  neighbour), but the card must still show what it does at a glance.
+ *  Cat cards have no tag — name only, per Hải Anh's rule. */
+function cardTag(d: any, card: Card): string | undefined {
+  if (card.kind === 'cat') return undefined;
+  return card.kind === 'defuse' ? d.tagDefuse : card.kind === 'nope' ? d.tagNope
+    : card.kind === 'skip' ? d.tagSkip : card.kind === 'shuffle' ? d.tagShuffle
+    : card.kind === 'peek' ? d.tagPeek : card.kind === 'attack' ? d.tagAttack
+    : card.kind === 'favor' ? d.tagFavor : d.tagEK;
+}
 /** All 9 kinds, for the card guide (design MN9). */
 const ALL_KINDS: Kind[] = ['defuse', 'nope', 'skip', 'shuffle', 'peek', 'attack', 'favor', 'cat', 'exploding'];
 /** The draw pile: a dark card-back with a bomb (design MN3). Lighter than
  *  the table so the pile reads at a glance (v48: was near-invisible). */
-function DeckBack({ count, shake }: { count: number; shake: boolean }) {
+function DeckBack({ count, shake: shakeOn, spin }: { count: number; shake: boolean; spin?: boolean }) {
   return (
-    <span className={`relative inline-flex flex-none items-center justify-center w-[88px] h-[124px] rounded-xl border-[3px] border-[#2B2016] ${shake ? 'anim-pile-shake' : ''}`} style={{ background: '#3D3D63' }}>
+    <span className={`relative inline-flex flex-none items-center justify-center w-[88px] h-[124px] rounded-xl border-[3px] border-[#2B2016] ${shakeOn ? 'anim-pile-shake' : ''} ${spin ? 'anim-deck-spin' : ''}`} style={{ background: '#3D3D63' }}>
       <span className="absolute inset-x-[12px] top-1/2 -translate-y-1/2 h-[42%] bg-[#565687] rounded-[50%] rotate-[-24deg] opacity-70" />
       <span className="relative"><CardIcon kind="exploding" size={48} /></span>
       <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-[#F5B02E] text-[#2B2016] disp font-extrabold text-sm rounded-full px-2.5 py-0.5 border-2 border-[#2B2016]">{count}</span>
@@ -149,11 +198,11 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black/60 z-[70] flex items-center justify-center p-4" onClick={onClose}>
       <div className={`${CARD} max-w-lg w-full max-h-[85vh] overflow-auto text-[#2B2016]`} onClick={e => e.stopPropagation()}>
-        <h2 className="text-2xl font-extrabold mb-3">💣 {d.how}</h2>
+        <h2 className="text-2xl font-extrabold mb-3">{d.how}</h2>
         <ol className="space-y-2 text-left text-[15px] leading-snug">
           {d.tutorial.map((s: string, i: number) => <li key={i}>{s}</li>)}
         </ol>
-        <h3 className="disp font-extrabold text-xl mt-5 mb-2">🃏 {d.cardGuide}</h3>
+        <h3 className="disp font-extrabold text-xl mt-5 mb-2">{d.cardGuide}</h3>
         <div className="space-y-2">
           {ALL_KINDS.map(k => {
             const guideCard = { id: '', kind: k, variant: k === 'cat' ? 'tacocat' as const : undefined } as Card;
@@ -169,7 +218,7 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
             );
           })}
         </div>
-        <button className={`${BTN} btn-amber w-full mt-4`} onClick={onClose}>OK 👍</button>
+        <button className={`${BTN} btn-amber w-full mt-4`} onClick={onClose}>OK</button>
       </div>
     </div>
   );
@@ -220,6 +269,18 @@ export default function MeoNoApp() {
   const [hoverCardId, setHoverCardId] = useState<string | null>(null);
   const fanRef = useRef<HTMLDivElement>(null);
   const [fanW, setFanW] = useState(358);
+  // v60 effect refs + state (platform/motion helpers only).
+  const drawPileRef = useRef<HTMLButtonElement>(null);
+  const topCardRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
+  const oppRefs = useRef(new Map<string, HTMLDivElement>());
+  const flyLock = useRef(false);
+  const [dealAnim, setDealAnim] = useState(false);
+  const [redFlash, setRedFlash] = useState(false);
+  const [defuseFly, setDefuseFly] = useState(false);
+  const [nopeRingKey, setNopeRingKey] = useState('');
+  const [nopeBlockedAt, setNopeBlockedAt] = useState(0);
+  const [shuffleSpin, setShuffleSpin] = useState(false);
   useEffect(() => {
     const el = fanRef.current; if (!el) return;
     const ro = new ResizeObserver(es => { const w = es[0]?.contentRect.width; if (w) setFanW(w); });
@@ -344,7 +405,23 @@ export default function MeoNoApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pub?.players]);
 
-  // Explosion burst: when anyone explodes, flash a big 💥 + name for
+  // v60: deal stagger — the 7 cards fly in one by one (60ms apart)
+  // when a round starts; the class comes off after 1.4s so later
+  // re-renders never replay it.
+  const prevPhase = useRef(phase);
+  useEffect(() => {
+    if (phase === 'playing' && prevPhase.current !== 'playing') {
+      setDealAnim(true);
+      sfx('draw', muted);
+      const t = setTimeout(() => setDealAnim(false), 1400);
+      prevPhase.current = phase;
+      return () => clearTimeout(t);
+    }
+    prevPhase.current = phase;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
+  // Explosion burst: when anyone explodes, flash a big burst + name for
   // ~2.2s. The Diễn biến log is gone (removed per Hải Anh), so without
   // this the explosion is invisible to everyone except the victim.
   const [boom, setBoom] = useState<{ name: string; key: string } | null>(null);
@@ -353,10 +430,65 @@ export default function MeoNoApp() {
   useEffect(() => {
     if (!lastExploded) return;
     setBoom({ name: playerName(lastExploded.actorId), key: boomKey });
+    // v60: full-screen red flash + big table shake + haptic + elim sting.
+    setRedFlash(true);
+    shake(tableRef.current, 'large');
+    haptic('big', muted);
+    sfx('elim', muted);
+    const f = setTimeout(() => setRedFlash(false), 650);
     const t = setTimeout(() => setBoom(null), 2200);
-    return () => clearTimeout(t);
+    return () => { clearTimeout(t); clearTimeout(f); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boomKey]);
+
+  // v60: a Nope that lands blocks the card — a red ring wave spreads
+  // over the table and the blocked card greys out and trembles. A
+  // Shuffle spins the draw pile a full turn. Both key off the feed
+  // (no rule change).
+  const lastFeedKey = pub?.feed?.length ? `${pub.feed[pub.feed.length - 1].kind}:${pub.feed[pub.feed.length - 1].ts}` : '';
+  useEffect(() => {
+    const ev = pub?.feed?.length ? pub.feed[pub.feed.length - 1] : null;
+    if (!ev) return;
+    if (ev.kind === 'nope-block') {
+      setNopeRingKey(`${ev.ts}`);
+      setNopeBlockedAt(Date.now());
+      shake(topCardRef.current, 'small');
+      sfx('flip', muted);
+      const r = setTimeout(() => setNopeRingKey(''), 700);
+      const t = setTimeout(() => setNopeBlockedAt(0), 1800);
+      return () => { clearTimeout(r); clearTimeout(t); };
+    }
+    if (ev.kind === 'shuffle') {
+      setShuffleSpin(true);
+      shake(drawPileRef.current, 'medium');
+      sfx('flip', muted);
+      const t = setTimeout(() => setShuffleSpin(false), 600);
+      return () => clearTimeout(t);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastFeedKey]);
+
+  // v60: when ANY player explodes, their chip greys + trembles + the
+  // elim sting plays (self: haptic only — the death sting + overlay
+  // already play in the prevAlive effect below).
+  const aliveMap = useRef(new Map<string, boolean>());
+  useEffect(() => {
+    if (!pub) return;
+    for (const p of pub.players) {
+      const was = aliveMap.current.get(p.id);
+      if (was === true && p.alive === false) {
+        if (p.id !== joined?.playerId) {
+          shake(oppRefs.current.get(p.id), 'medium');
+          sfx('elim', muted);
+          haptic('big', muted);
+        } else {
+          haptic('big', muted);
+        }
+      }
+      aliveMap.current.set(p.id, p.alive);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pub?.players]);
 
   // Pair-steal banner (L13): when anyone steals a card, everyone sees
   // WHO took WHAT from WHOM for ~3s — the victim is never left guessing.
@@ -390,15 +522,19 @@ export default function MeoNoApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [topKey]);
 
-  // Open the peek overlay when fresh peek cards arrive. The key carries
-  // pub.peekSeq (M11): a second Peek with identical top 3 cards is a
-  // fresh reveal and must open the overlay again.
-  const prevPeek = useRef<string | null>(null);
+  // Open the peek overlay when a FRESH peek arrives. The key is
+  // pub.peekSeq (M11), NOT the card ids: peekShownFor stays set until
+  // the turn advances, so any deck-top change in the same turn (a draw,
+  // a shuffle) used to re-issue the same cards under a new key and
+  // re-open the overlay — on top of the Exploding Kitten modal, hiding
+  // the Defuse button. A second Peek still re-opens (peekSeq bumps).
+  const prevPeekSeq = useRef<number>(0);
   useEffect(() => {
-    const key = priv?.peekCards ? priv.peekCards.map(c => c.id).join(',') + ':' + (pub?.peekSeq ?? 0) : null;
-    if (key && key !== prevPeek.current) setShowPeek(true);
-    prevPeek.current = key;
-  }, [priv?.peekCards]);
+    if (priv?.peekCards && (pub?.peekSeq ?? 0) !== prevPeekSeq.current) {
+      prevPeekSeq.current = pub?.peekSeq ?? 0;
+      setShowPeek(true);
+    }
+  }, [priv?.peekCards, pub?.peekSeq]);
 
   useEffect(() => { setChatSheet(false); }, [phase]);
 
@@ -476,21 +612,40 @@ export default function MeoNoApp() {
   const fanSelIdx = myHand.findIndex(c => c.id === selectedCardId);
   const fanCfg = fanForHand(myHand.length, fanW, fanSelIdx);
   const fan = fanCfg.fan;
-  const doPlaySelected = () => {
+  /** v60: the played card flies from the hand to the last-played slot
+   *  before the action is sent (600ms flight; reduced-motion skips it
+   *  and the action sends at once). */
+  const flyPlayCard = async (card: Card) => {
+    if (flyLock.current) return;
+    flyLock.current = true;
+    sfx('play', muted);
+    haptic('play', muted);
+    const from = document.querySelector(`[data-card-id="${card.id}"]`);
+    await flyTo(from, topCardRef.current,
+      <MeoCard kind={card.kind} name={cardLabel(d, card)} ability={cardAbility(d, card)} size="md" variant={card.variant} tint={card.kind === 'cat' && card.variant ? CAT_VARIANT_COLORS[card.variant] : undefined} />);
+    flyLock.current = false;
+  };
+  const doPlaySelected = async () => {
     if (!selectedCard || !canPlay(selectedCard)) return;
     if (selectedCard.kind === 'favor') { setFavorPick(selectedCard); return; }
+    const card = selectedCard;
     setSelectedCardId(null);
-    getNet().nightAction('playCard', undefined, { cardId: selectedCard.id });
+    await flyPlayCard(card);
+    getNet().nightAction('playCard', undefined, { cardId: card.id });
   };
-  const doPlayFavor = (targetId: string) => {
+  const doPlayFavor = async (targetId: string) => {
     if (!favorPick) return;
-    getNet().nightAction('playCard', undefined, { cardId: favorPick.id, targetId });
+    const card = favorPick;
     setFavorPick(null); setSelectedCardId(null);
+    await flyPlayCard(card);
+    getNet().nightAction('playCard', undefined, { cardId: card.id, targetId });
   };
-  const doPlayPair = (targetId: string) => {
+  const doPlayPair = async (targetId: string) => {
     if (!pairPick) return;
-    getNet().nightAction('playPair', undefined, { cardId: pairPick.c1.id, cardId2: pairPick.c2.id, targetId });
+    const { c1, c2 } = pairPick;
     setPairPick(null); setPairSel([]); setSelectedCardId(null);
+    await flyPlayCard(c1);
+    getNet().nightAction('playPair', undefined, { cardId: c1.id, cardId2: c2.id, targetId });
   };
   /** Tap a fan card: a NOPE card is playable off-turn while a Nope
    *  window is open; otherwise a tap always selects the card to view its
@@ -542,7 +697,7 @@ export default function MeoNoApp() {
       dragged.current = true; // swallow the click that follows the drop
       setPairSel([]);
       if (c.kind === 'favor') { setFavorPick(c); setSelectedCardId(c.id); }
-      else { setSelectedCardId(null); getNet().nightAction('playCard', undefined, { cardId: c.id }); }
+      else { setSelectedCardId(null); void flyPlayCard(c).then(() => getNet().nightAction('playCard', undefined, { cardId: c.id })); }
     } else {
       // M8: a short drag (8–60px) is not a play — clear the flag so the
       // tap that follows the release still selects the card.
@@ -555,9 +710,32 @@ export default function MeoNoApp() {
     dragged.current = false;
     setDrag(null);
   };
-  const doDraw = () => getNet().nightAction('drawCard');
-  const doNope = () => getNet().nightAction('playNope');
-  const doDefuse = () => getNet().nightAction('defuse');
+  /** v60: the drawn card flies from the pile into the hand (then the
+   *  draw is sent). */
+  const doDraw = async () => {
+    if (!canDraw || flyLock.current) return;
+    flyLock.current = true;
+    sfx('draw', muted);
+    await flyTo(drawPileRef.current, fanRef.current,
+      <span className="inline-block w-[72px] h-[100px] rounded-xl border-[3px] border-[#2B2016]" style={{ background: '#3D3D63' }} />);
+    flyLock.current = false;
+    getNet().nightAction('drawCard');
+  };
+  const doNope = async () => {
+    const nopeCard = myHand.find(c => c.kind === 'nope');
+    if (nopeCard) await flyPlayCard(nopeCard);
+    getNet().nightAction('playNope');
+  };
+  /** v60: the Defuse card flies onto the kitten and the fuse goes out
+   *  (the kitten dims under it for 550ms) — then the action is sent.
+   *  No popup text either way. */
+  const doDefuse = () => {
+    if (defuseFly) return;
+    setDefuseFly(true);
+    sfx('flip', muted);
+    haptic('play', muted);
+    setTimeout(() => { getNet().nightAction('defuse'); setDefuseFly(false); }, 550);
+  };
   const doReinsert = (pos: number) => getNet().nightAction('reinsert', undefined, { pos });
   const doGiveFavor = () => {
     if (!favorGiveId) return;
@@ -586,11 +764,16 @@ export default function MeoNoApp() {
   const [nopeNow, setNopeNow] = useState(Date.now());
   useEffect(() => {
     if (!pendingNope) return;
-    const tick = () => setNopeNow(Date.now());
+    const tick = () => {
+      setNopeNow(Date.now());
+      // v60: tick once per second in the last 5s of the Nope window.
+      const s = secsLeft(pendingNope.endsAt, Date.now());
+      if (s !== null && s <= 5 && s > 0) sfx('tick', muted);
+    };
     tick();
     const i = setInterval(tick, 1000);
     return () => clearInterval(i);
-  }, [pendingNope]);
+  }, [pendingNope, muted]);
   const nopeSecs = pendingNope ? secsLeft(pendingNope.endsAt, nopeNow) : null;
   const favorTarget = pub?.pendingFavor ? pub.players.find(p => p.id === pub.pendingFavor!.targetId) : null;
   const favorFrom = pub?.pendingFavor ? pub.players.find(p => p.id === pub.pendingFavor!.fromId) : null;
@@ -598,8 +781,8 @@ export default function MeoNoApp() {
   const pileShake = !!lastDrewEk && Date.now() - lastDrewEk.ts < 1200;
 
   const shareText = () => {
-    const lines = [`💣 ${d.title} — ${playerName(pub?.winner)} ${d.winner}`];
-    if (myRecord.w + myRecord.l > 0) lines.push('📊 ' + d.recordTitle + ': ' + d.recordLine(myRecord.w, myRecord.l));
+    const lines = [`${d.title} — ${playerName(pub?.winner)} ${d.winner}`];
+    if (myRecord.w + myRecord.l > 0) lines.push(d.recordTitle + ': ' + d.recordLine(myRecord.w, myRecord.l));
     return lines.join('\n');
   };
   const doShare = async () => {
@@ -609,14 +792,14 @@ export default function MeoNoApp() {
   const chatAside = pub && phase === 'playing' && (
     <aside className="hidden lg:flex flex-col min-h-0">
       <div className="card-cream p-3 flex flex-col flex-1 min-h-0 text-[#2B2016]">
-        <div className="disp font-extrabold text-lg mb-2">💬 {d.chatTitle}</div>
+        <div className="disp font-extrabold text-lg mb-2 inline-flex items-center gap-1.5"><IconChat size={20} /> {d.chatTitle}</div>
         <ChatPanel chat={pub.chat} myId={joined?.playerId ?? ''} d={d} height="flex" onChat={onChat} reactions={MEO_REACTIONS} />
       </div>
     </aside>
   );
   const chatPreviewBar = pub && lastChat && (
     <button className="lg:hidden w-full text-left bg-[#FFFBef] hard-sm rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
-      <span className="font-bold text-sm text-[#5C4B33] shrink-0">💬 {lastChat.fromName}: </span>
+      <span className="font-bold text-sm text-[#5C4B33] shrink-0 inline-flex items-center gap-1"><IconChat size={16} /> {lastChat.fromName}: </span>
       <span className="font-bold text-sm truncate flex-1">{chatPreview(d, lastChat.text, MEO_REACTIONS)}</span>
       {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
     </button>
@@ -626,19 +809,19 @@ export default function MeoNoApp() {
   if (!joined) {
     return (
       <div className="min-h-dvh bg-[#15122B] text-[#2B2016]">
-        <div className="max-w-md lg:max-w-5xl mx-auto">
+        <div className="max-w-md lg:max-w-5xl mx-auto lg:min-h-dvh lg:flex lg:flex-col">
           <div className="flex items-center gap-2 px-3 pt-3">
             <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#23233F] border-2 border-[#3D3D63] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
-            <button title={muted ? '🔕' : '🔊'} className="w-11 h-11 push rounded-full bg-[#23233F] border-2 border-[#3D3D63] text-lg flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
+            <button title={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} aria-label={muted ? 'muted' : 'sound on'} className="w-11 h-11 push rounded-full bg-[#23233F] border-2 border-[#3D3D63] text-[#FFF3CF] flex items-center justify-center" onClick={toggleMuted}><IconSpeaker muted={muted} size={20} /></button>
             <span className="inline-flex rounded-full overflow-hidden border-2 border-[#3D3D63] text-sm font-black">
               <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
               <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
             </span>
           </div>
-          <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-stretch lg:px-6">
+          <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-stretch lg:px-6 lg:flex-1">
             <div className="lg:flex lg:flex-col">
-          <div className="text-center px-4 pt-6">
+          <div className="text-center px-4 pt-6 lg:pt-10">
             <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
             <h1 className="disp text-[#FFF3CF] font-extrabold text-5xl leading-none mt-2">{d.title}</h1>
             <p className="text-[#B9BCE0] font-bold mt-2 leading-snug">{d.subtitle}</p>
@@ -658,7 +841,7 @@ export default function MeoNoApp() {
             <span className="rotate-[14deg] translate-y-2"><MeoCard kind="attack" name={d.cardAttack} ability={d.abAttack} size="md" /></span>
           </div>
             </div>
-          <div className="bg-[#FFF3CF] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 mt-5 lg:mt-0">
+          <div className="bg-[#FFF3CF] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 mt-5 lg:mt-0 lg:flex lg:flex-col lg:justify-center">
             <label className="disp font-extrabold text-sm">{d.name}</label>
             <input className="inp w-full px-4 py-3 font-bold mt-1" placeholder="VD: An"
               value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
@@ -674,7 +857,7 @@ export default function MeoNoApp() {
                 value={roomCodeInput} maxLength={5} onChange={e => setRoomCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
                 onKeyDown={e => { if (e.key === 'Enter' && roomCodeInput.trim() && name.trim()) getNet().joinRoom(roomCodeInput.trim(), name.trim()); }} />
               <button className={`${BTN} ${joinMode ? 'btn-amber' : 'btn-dark'}`} disabled={!name.trim() || !roomCodeInput.trim() || !!status}
-                onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>🚪 {d.join}</button>
+                onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
             </div>
             {joinMode && (<p className="text-center mt-3"><button className="font-bold text-sm text-[#8A7B63] underline" onClick={() => setForceCreate(true)}>{d.create}</button></p>)}
             {status && <p className="text-center font-bold mt-3">{status} <button className="text-red-500 font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}>{d.cancelConnect}</button></p>}
@@ -700,10 +883,10 @@ export default function MeoNoApp() {
   return (
     <div className={`min-h-dvh ${tone === 'navy' ? 'bg-[#15122B] text-[#FFF3CF]' : 'bg-[#FFF3CF] text-[#2B2016]'} transition-colors duration-1000`}>
       <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-2 sm:py-3">
-        <TopBar logo={<span className="text-2xl">💣</span>} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
+        <TopBar logo={<CardIcon kind="exploding" size={26} />} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
         {phase === 'results' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-1" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
-        {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">🔄 {d.statusMigrating}</div>}
+        {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border-2 border-red-400 rounded-2xl px-3 py-2 mb-2 font-bold text-red-700 text-center">{error}</div><RetryDefaultButton d={d} /></>}
 
         {phase === 'lobby' && (
@@ -711,17 +894,17 @@ export default function MeoNoApp() {
             <div className="flex items-center gap-3 mb-1">
               <button className="w-11 h-11 flex-none rounded-2xl bg-[#FFFBef] hard-xs push font-extrabold text-xl text-[#2B2016]" onClick={() => { location.href = location.pathname; }}>‹</button>
               <div className="min-w-0">
-                <h2 className="disp font-extrabold text-xl leading-none">💣 {d.title} · {d.lobby}</h2>
+                <h2 className="disp font-extrabold text-xl leading-none">{d.title} · {d.lobby}</h2>
               </div>
               <span className="flex-1" />
               {/* M10: chat entry that does not depend on an existing message —
                * the lobby has no chat input otherwise. Opens the chat sheet. */}
               <button data-testid="chat-open-btn" title={d.chatTitle} aria-label={d.chatTitle}
-                className="flex-none w-11 h-11 rounded-2xl bg-[#FFFBef] hard-xs push font-extrabold text-lg text-[#2B2016]"
-                onClick={() => setChatSheet(true)}>💬</button>
+                className="flex-none w-11 h-11 rounded-2xl bg-[#FFFBef] hard-xs push font-extrabold text-lg text-[#2B2016] flex items-center justify-center"
+                onClick={() => setChatSheet(true)}><IconChat size={20} /></button>
               <span className="hidden sm:block font-bold text-[#8A7B63] text-sm">{connected}/{MAX_PLAYERS}</span>
             </div>
-            <div className="bg-[#FFFBEF] border-[3px] border-[#2B2016] rounded-[20px] px-3 py-1.5 flex items-center gap-3 hard">
+            <div className="bg-[#FFFBEF] border-[3px] border-[#2B2016] rounded-[20px] px-3 py-1 flex items-center gap-3 hard">
               <div className="min-w-0">
                 <div className="disp text-[#F5B02E] font-extrabold text-[11px] tracking-[0.18em]">{d.roomCode}</div>
                 <div className="flex gap-1.5 mt-1" data-testid="room-code">
@@ -731,22 +914,22 @@ export default function MeoNoApp() {
                 </div>
               </div>
               <span className="flex-1" />
-              <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(pub!.roomCode); setCodeCopied(true); setTimeout(() => setCodeCopied(false), 1500); } catch { /* ignore */ } }}>{codeCopied ? `✅ ${d.copied}` : d.copyCode}</button>
+              <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(pub!.roomCode); setCodeCopied(true); setTimeout(() => setCodeCopied(false), 1500); } catch { /* ignore */ } }}>{codeCopied ? `✓ ${d.copied}` : d.copyCode}</button>
             </div>
 
-            <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4 mt-2">
+            <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4 mt-1.5">
               <div className="card-cream p-2 sm:p-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <h3 className="disp font-extrabold text-xl">{d.players}</h3>
                   <span className="font-bold text-[#8A7B63] text-sm">{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
                 </div>
-                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 my-2">
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1 my-1">
                   {pub!.players.map(p => (
                     <div key={p.id} className={`rounded-2xl p-1 text-center hard-xs ${p.id === joined.playerId ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white'}`}>
                       <span className="mx-auto block w-fit"><PlayerAvatar avatarId={p.avatar} size={36} fallback={<CatAvatar seed={p.id} size={36} />} /></span>
                       <span className="block font-bold truncate text-sm mt-0.5 text-[#2B2016]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                      {p.isBot && <span className="text-xs font-extrabold bg-[#23233F] text-[#F5B02E] rounded-full px-2 py-0.5 mt-0.5 inline-block">🤖 {d.botTag}</span>}
-                      {p.isHost && <span className="block text-amber-600 text-xs font-extrabold leading-tight">👑 {d.host}</span>}
+                      {p.isBot && <span className="text-xs font-extrabold bg-[#23233F] text-[#F5B02E] rounded-full px-2 py-0.5 mt-0.5 inline-block">{d.botTag}</span>}
+                      {p.isHost && <span className="block text-amber-600 text-xs font-extrabold leading-tight">{d.host}</span>}
                       {!p.connected && <span className="text-red-500 text-xs font-bold"> • {d.offline}</span>}
                       {joined.isHost && p.id !== joined.playerId && (
                         <span role="button" title={p.isBot ? d.removeBot : d.kick}
@@ -760,17 +943,17 @@ export default function MeoNoApp() {
                 </div>
                 {joined.isHost && <p className="font-bold text-[#8A7B63] text-sm hidden lg:block">{d.kickHint}</p>}
                 {joined.isHost && pub!.players.length < MAX_PLAYERS && (
-                  <div className="mt-2">
-                    <button className={`${BTN} btn-dark w-full`} onClick={() => getNet().nightAction('addBot')}>🤖 {d.addBot}</button>
+                  <div className="mt-1.5">
+                    <button className={`${BTN} btn-dark w-full`} onClick={() => getNet().nightAction('addBot')}>{d.addBot}</button>
                   </div>
                 )}
-                <button className={`${BTN} bg-[#FFFBef] text-[#C23B32] w-full mt-2`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>🚪 {d.leave}</button>
+                <button className={`${BTN} bg-[#FFFBef] text-[#C23B32] w-full mt-1.5`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
               </div>
 
               {/* Rule toggles (design MN2/MN9) — host only */}
-              <div className="card-cream p-2 sm:p-3 mt-2 lg:mt-0">
+              <div className="card-cream p-2 sm:p-3 mt-1.5 lg:mt-0">
                 <h3 className="disp font-extrabold text-xl">{d.rulesTitle}{!joined.isHost && <span className="text-sm font-bold text-[#8A7B63]"> ({d.hostOnlyShort})</span>}</h3>
-                <div className="mt-2 space-y-1.5">
+                <div className="mt-2 space-y-1">
                   {([
                     ['nopeEnabled', d.ruleNope, d.ruleNopeSub],
                     ['showCounts', d.ruleCounts, d.ruleCountsSub],
@@ -796,10 +979,10 @@ export default function MeoNoApp() {
                 </div>
                 {joined.isHost ? (
                   <>
-                    <button className={`${BTN} btn-amber w-full mt-2`} disabled={connected < MIN_PLAYERS}
+                    <button className={`${BTN} btn-amber w-full mt-1.5`} disabled={connected < MIN_PLAYERS}
                       onClick={() => { setError(''); getNet().startGame(); }}>▶ {d.start}</button>
                     {connected < MIN_PLAYERS && <p className="text-center font-bold text-red-600 text-xs mt-1">{d.need2}</p>}
-                    {connected >= MIN_PLAYERS && <p className="text-center font-bold text-[#8A7B63] text-xs mt-2">{d.stillNeed(MAX_PLAYERS - connected)}</p>}
+                    {connected >= MIN_PLAYERS && <p className="text-center font-bold text-[#8A7B63] text-xs mt-1">{d.stillNeed(MAX_PLAYERS - connected)}</p>}
                   </>
                 ) : (
                   <p className="text-center font-bold text-[#8A7B63] mt-3">{d.waiting}</p>
@@ -818,33 +1001,38 @@ export default function MeoNoApp() {
                *  the clock counts down. No "Lượt của bạn!" title. */}
               <div className="flex items-center gap-2 flex-wrap">
                 <button className="disp font-extrabold text-[#F5B02E] text-sm flex-none" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
-                {pub.config.timerEnabled && <TimerPill endsAt={pub.turnEndsAt} dark />}
-                {!me?.alive && <span className="font-extrabold text-[#F87171] text-sm">💥 {d.exploded} — {d.keepWatching}</span>}
+                {/* v60: one shared turn indicator — the dot breathes gold
+                 *  on the player to move, no "Lượt của X" words. */}
+                <TurnDot state={myTurn ? 'turn' : 'idle'} size={28} label={myTurn ? d.yourTurn : d.turnOf(turnPlayer?.name ?? '')} />
+                {pub.config.timerEnabled && <TimerPill endsAt={pub.turnEndsAt} dark muted={muted} />}
+                {!me?.alive && <span className="font-extrabold text-[#F87171] text-sm">{d.exploded} — {d.keepWatching}</span>}
                 <span className="flex-1" />
                 {/* M10: phone chat entry that does not depend on an existing
                  * message (the preview bar only renders after the first
                  * message). Laptop keeps the chat aside instead. */}
                 <button data-testid="chat-open-btn" title={d.chatTitle} aria-label={d.chatTitle}
-                  className="lg:hidden flex-none w-11 h-11 rounded-2xl bg-[#23233F] border-2 border-[#3D3D63] push font-extrabold text-lg text-[#FFF3CF]"
-                  onClick={() => setChatSheet(true)}>💬</button>
+                  className="lg:hidden flex-none w-11 h-11 rounded-2xl bg-[#23233F] border-2 border-[#3D3D63] push font-extrabold text-lg text-[#FFF3CF] flex items-center justify-center"
+                  onClick={() => setChatSheet(true)}><IconChat size={20} /></button>
                 {/* v58.1: the "?" card guide moved here from the removed
                  *  hand detail bar, so the guide stays one tap away. */}
                 <button data-testid="help-btn" className="flex-none w-11 h-11 rounded-full bg-[#F5B02E] text-[#2B2016] font-extrabold text-lg border-2 border-[#2B2016] push" onClick={() => setShowHelp(true)} title={d.cardGuide}>?</button>
               </div>
               {/* v58.1: the Attack banner is gone (words explaining the
                *  debt). The debt itself is a number on the draw pile:
-               *  a red ⚔️ pill under the deck while I owe draws. */}
+               *  a red Attack-icon pill under the deck while I owe draws. */}
               {/* opponents (design MN3) */}
               <div className="flex gap-1.5 mt-1">
                 {others.map(p => (
-                  <div key={p.id} data-testid="opponent" data-player-id={p.id} className={`relative flex-1 min-w-0 flex items-center gap-1.5 rounded-2xl px-2 py-1.5 hard-xs ${pub.turn === p.id ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white'} ${!p.alive ? 'opacity-60' : ''}`}>
+                  <div key={p.id} data-testid="opponent" data-player-id={p.id} ref={el => { if (el) oppRefs.current.set(p.id, el); else oppRefs.current.delete(p.id); }} className={`relative flex-1 min-w-0 flex items-center gap-1.5 rounded-2xl px-2 py-1.5 hard-xs ${pub.turn === p.id ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white'} ${!p.alive ? 'opacity-60' : ''}`}>
                     <span className="absolute -top-2 -right-1 z-10 w-6 h-6 rounded-full bg-[#F5B02E] text-[#2B2016] border-2 border-[#2B2016] disp font-extrabold text-[13px] leading-none flex items-center justify-center">{p.handCount ?? '?'}</span>
                     <span className="relative flex-none">
                       <PlayerAvatar avatarId={p.avatar} size={32} fallback={<CatAvatar seed={p.id} size={32} state={p.alive ? 'awake' : 'dead'} />} />
-                      {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white text-[10px] rounded-full px-1 shadow">🎙️</span>}
+                      {/* v60: the shared turn dot sits on the avatar corner. */}
+                      <span className="absolute -top-2.5 -left-2.5 z-10"><TurnDot state={pub.turn === p.id ? 'turn' : 'idle'} size={20} label={pub.turn === p.id ? d.turnOf(p.name) : p.name} /></span>
+                      {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 w-3 h-3 rounded-full bg-green-500 border-2 border-white anim-pulse-soft" aria-label="đang nói" />}
                     </span>
                     <span className="min-w-0">
-                      <span className={`block font-extrabold text-[13px] truncate text-[#2B2016] ${!p.alive ? 'line-through' : ''}`}>{p.isBot ? '🤖 ' : ''}{p.name}{!p.connected ? ` (${d.offline})` : ''}</span>
+                      <span className={`block font-extrabold text-[13px] truncate text-[#2B2016] ${!p.alive ? 'line-through' : ''}`}>{p.name}{!p.connected ? ` (${d.offline})` : ''}</span>
                     </span>
                   </div>
                 ))}
@@ -881,15 +1069,22 @@ export default function MeoNoApp() {
               </div>
 
               {/* table: draw pile + last played + danger meter */}
-              <div className={`mt-2 rounded-[28px] border-[3px] border-[#2B2016] hard p-2 ${myTurn ? 'anim-turn-glow' : ''}`} style={{ background: '#15122B' }}>
+              <div ref={tableRef} className={`relative mt-2 rounded-[28px] border-[3px] border-[#2B2016] hard p-2 ${myTurn ? 'anim-turn-glow' : ''}`} style={{ background: '#15122B' }}>
+                {/* v60: a Nope that lands sends a red ring wave over the table. */}
+                {nopeRingKey && (
+                  <span key={nopeRingKey} className="pointer-events-none absolute left-1/2 top-[38%] z-20" aria-hidden>
+                    <span className="fly-ring" style={{ borderColor: '#C23B32', boxShadow: '0 0 18px rgba(194,59,50,0.85)' }} />
+                    <span className="fly-ring" style={{ borderColor: '#A78BFA', boxShadow: '0 0 18px rgba(167,139,250,0.85)', animationDelay: '.12s' }} />
+                  </span>
+                )}
                 <div className="flex items-start justify-center gap-4 sm:gap-8">
-                  <button data-testid="draw-pile" disabled={!canDraw} onClick={doDraw} className={`relative text-center disabled:opacity-60 ${myTurn && canDraw ? 'anim-turn-glow rounded-2xl' : ''}`} title={d.drawPile}>
-                    <DeckBack count={pub.deckCount} shake={pileShake} />
-                    {myTurn && (pub.debt ?? 0) > 0 && <span data-testid="debt-pill" className="absolute -top-2 -right-2 z-10 bg-[#C23B32] text-white border-2 border-[#2B2016] rounded-full px-2 py-0.5 disp font-extrabold text-sm leading-none">⚔️{pub.debt}</span>}
+                  <button ref={drawPileRef} data-testid="draw-pile" disabled={!canDraw} onClick={doDraw} className={`relative text-center disabled:opacity-60 ${myTurn && canDraw ? 'anim-turn-glow rounded-2xl' : ''}`} title={d.drawPile}>
+                    <DeckBack count={pub.deckCount} shake={pileShake} spin={shuffleSpin} />
+                    {myTurn && (pub.debt ?? 0) > 0 && <span data-testid="debt-pill" className="absolute -top-2 -right-2 z-10 bg-[#C23B32] text-white border-2 border-[#2B2016] rounded-full px-2 py-0.5 disp font-extrabold text-sm leading-none inline-flex items-center gap-0.5"><CardIcon kind="attack" size={13} />{pub.debt}</span>}
                   </button>
-                  <div className="text-center">
+                  <div ref={topCardRef} data-testid="last-played" className="text-center">
                     {pub.topCard ? (
-                      <span key={pub.topCard.id} className="inline-block anim-card-fall"><MeoCard kind={pub.topCard.kind} name={cardLabel(d, pub.topCard)} ability={cardAbility(d, pub.topCard)} size="md" variant={pub.topCard.variant} tint={pub.topCard.kind === 'cat' && pub.topCard.variant ? CAT_VARIANT_COLORS[pub.topCard.variant] : undefined} /></span>
+                      <span key={pub.topCard.id} className={`inline-block anim-card-fall ${nopeBlockedAt > 0 ? 'grayscale opacity-70' : ''}`}><MeoCard kind={pub.topCard.kind} name={cardLabel(d, pub.topCard)} ability={cardAbility(d, pub.topCard)} size="md" variant={pub.topCard.variant} tint={pub.topCard.kind === 'cat' && pub.topCard.variant ? CAT_VARIANT_COLORS[pub.topCard.variant] : undefined} /></span>
                     ) : (
                       <span className="inline-flex items-center justify-center w-[88px] h-[124px] rounded-xl border-[3px] border-dashed border-[#8A8AB0] bg-[#23233F] text-[#FFF3CF] font-extrabold">?</span>
                     )}
@@ -946,12 +1141,13 @@ export default function MeoNoApp() {
                           onMouseEnter={() => setHoverCardId(c.id)} onMouseLeave={() => setHoverCardId(null)}
                           onPointerDown={e => onCardPointerDown(e, c)} onPointerMove={e => onCardPointerMove(e, c)} onPointerUp={e => onCardPointerUp(e, c)} onPointerCancel={onCardPointerCancel}
                           onClick={() => { if (dragged.current) { dragged.current = false; return; } onCardTap(c); }}
-                          className={`flex-none rounded-xl touch-none cursor-pointer ${nopeGlow ? 'anim-turn-glow ring-4 ring-[#A78BFA]' : ''} ${selected ? 'ring-4 ring-[#F5B02E]' : ''}`}>
+                          style={{ animationDelay: dealAnim ? stagger(hi) : undefined }}
+                          className={`flex-none rounded-xl touch-none cursor-pointer ${dealAnim ? 'anim-deal-in' : ''} ${nopeGlow ? 'anim-turn-glow ring-4 ring-[#A78BFA]' : ''} ${selected ? 'ring-4 ring-[#F5B02E]' : ''}`}>
                           {/* v58.1: hide the ability box on unselected fan
                               cards — the fan strip always cuts it mid-sentence
                               (complaint 1). The selected/hovered card pops
                               above the fan and shows its full face + ability. */}
-                          <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size={fanCfg.size} variant={c.variant} tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} hideAbility={!(selected || hovered)} hideBottomName />
+                          <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size={fanCfg.size} variant={c.variant} tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} hideAbility={!(selected || hovered)} hideBottomName tag={cardTag(d, c)} />
                         </button>
                         </span>
                       );
@@ -974,6 +1170,9 @@ export default function MeoNoApp() {
         )}
 
         {/* Explosion burst + played-card spotlight (non-blocking) */}
+        {phase === 'playing' && redFlash && (
+          <div className="fixed inset-0 z-[46] pointer-events-none bg-[#C23B32] anim-red-flash" data-testid="red-flash" aria-hidden />
+        )}
         {phase === 'playing' && boom && (
           <div className="fixed inset-0 z-[45] flex items-center justify-center pointer-events-none overflow-hidden anim-ek-shake" data-testid="boom-overlay">
             {/* Fire embers rising off the blast (existing `fall` keyframe, reversed by rotation) */}
@@ -986,14 +1185,14 @@ export default function MeoNoApp() {
               }} />
             ))}
             <div className="relative text-center anim-pop px-8 py-6 rounded-full" style={{ background: 'radial-gradient(circle, rgba(194,59,50,0.65), transparent 70%)' }}>
-              <div className="text-8xl leading-none">💥</div>
+              <div className="flex justify-center"><BurstIcon size={96} /></div>
               <div className="disp font-extrabold text-3xl text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.5)] mt-2">{boom.name} {d.exploded}</div>
             </div>
           </div>
         )}
         {phase === 'playing' && steal && (
           <div className="fixed inset-x-0 top-16 z-40 flex justify-center pointer-events-none px-3" data-testid="steal-banner">
-            <div className="anim-pop bg-[#23233F] border-2 border-[#F5B02E] text-[#FFF3CF] rounded-2xl px-4 py-2 font-extrabold text-center text-sm sm:text-base">🐱 {steal.text}</div>
+            <div className="anim-pop bg-[#23233F] border-2 border-[#F5B02E] text-[#FFF3CF] rounded-2xl px-4 py-2 font-extrabold text-center text-sm sm:text-base">{steal.text}</div>
           </div>
         )}
         {phase === 'playing' && spot && (
@@ -1013,11 +1212,11 @@ export default function MeoNoApp() {
               <div className="lg:grid lg:grid-cols-[1fr_300px] lg:gap-4 lg:text-left">
                 <div className="mt-1 space-y-0.5 sm:space-y-1 text-left">
                   {rankings.map((p, i) => (
-                    <div key={p.id} className={`flex items-center gap-3 rounded-2xl px-3 py-1 hard-sm ${i === 0 ? 'bg-[#F5B02E]' : 'bg-[#FFFBef]'} text-[#2B2016]`}>
+                    <div key={p.id} className={`flex items-center gap-3 rounded-2xl px-3 py-1 hard-sm ${i === 0 ? 'bg-[#F5B02E] anim-award-pop' : 'bg-[#FFFBef]'} text-[#2B2016]`}>
                       <span className="disp font-extrabold text-xl w-6 text-center flex-none">{i + 1}</span>
                       <PlayerAvatar avatarId={p.avatar} size={32} fallback={<CatAvatar seed={p.id} size={32} state={p.alive ? 'awake' : 'dead'} />} />
                       <span className="flex-1 min-w-0">
-                        <span className="block font-extrabold truncate">{p.isBot ? '🤖 ' : ''}{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
+                        <span className="block font-extrabold truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
                         <span className="block font-bold text-sm text-[#5C4B33]">{p.id === pub.winner ? (p.handCount === null ? (lang === 'vi' ? 'Sống sót' : 'Survived') : d.survived(p.handCount)) : (p.id === joined.playerId ? d.explodedAt(p.explodedTurn ?? 0) : d.explodedAtPlain(p.explodedTurn ?? 0))}</span>
                       </span>
                     </div>
@@ -1029,15 +1228,15 @@ export default function MeoNoApp() {
                     {[...pub.players].sort((a, b) => b.wins - a.wins).map(p => (
                       <div key={p.id} className="flex items-center gap-2 font-bold text-sm">
                         <span className="flex-1 truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                        <span>🏆 {p.wins}</span>
+                        <span><RollingNumber value={p.wins} ms={450} /></span>
                       </div>
                     ))}
                   </div>
                   <div className="mt-1.5 bg-[#DFF5E3] rounded-2xl px-3 py-1 font-bold text-sm text-[#2B2016]">
-                    📊 {d.recordTitle}: {d.recordLine(myRecord.w, myRecord.l)}
+                    {d.recordTitle}: {d.recordLine(myRecord.w, myRecord.l)}
                   </div>
                   <div className="flex gap-2 mt-2">
-                    <button className={`${BTN} btn-amber flex-1 !py-2.5`} onClick={doShare}>📋 {shareCopied ? d.copied : d.shareResults}</button>
+                    <button className={`${BTN} btn-amber flex-1 !py-2.5`} onClick={doShare}>{shareCopied ? d.copied : d.shareResults}</button>
                   </div>
                   {joined.isHost ? (
                     <>
@@ -1123,10 +1322,21 @@ export default function MeoNoApp() {
             <div className="w-full max-w-md text-center text-[#FFF3CF]">
               <p className="disp text-[#F87171] font-extrabold tracking-[0.22em] text-xs">{lang === 'vi' ? 'BẠN VỪA BỐC ĐƯỢC' : 'YOU JUST DREW'}</p>
               <h2 className="disp font-extrabold text-4xl mt-1 anim-ek-shake">{d.youDrewEK}</h2>
-              <div className="flex justify-center mt-4"><span className="anim-card-fall anim-elim-flash inline-block"><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size="lg" /></span></div>
+              {/* v60: the Defuse card lands on the kitten and the fuse
+               *  goes out — the kitten dims under it, no popup text. */}
+              <div className="flex justify-center mt-4">
+                <span className={`relative inline-block transition-opacity duration-500 ${defuseFly ? 'opacity-40' : ''}`}>
+                  <span className="anim-card-fall anim-elim-flash inline-block"><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size="lg" /></span>
+                  {defuseFly && (
+                    <span className="absolute inset-0 flex items-center justify-center">
+                      <span className="anim-pop inline-block ring-4 ring-[#0E7C6B] rounded-xl"><MeoCard kind="defuse" name={d.cardDefuse} ability={d.abDefuse} size="lg" /></span>
+                    </span>
+                  )}
+                </span>
+              </div>
               <p className="font-bold mt-4 leading-snug">{d.ekNoDefuse}</p>
               <p className="font-bold text-sm text-[#B9BCE0] mt-1">{d.ekDefuseHint}</p>
-              <button data-testid="defuse-btn" className={`${BTN} btn-green w-full mt-4 !text-xl`} onClick={doDefuse}>🛡️ {d.defuseBtn}</button>
+              <button data-testid="defuse-btn" className={`${BTN} btn-green w-full mt-4 !text-xl`} disabled={defuseFly} onClick={doDefuse}>{d.defuseBtn}</button>
             </div>
           </div>
         )}
@@ -1177,7 +1387,7 @@ export default function MeoNoApp() {
               </div>
               {priv.peekCards.findIndex(c => c.kind === 'exploding') >= 0 && (
                 <div className="mt-4 bg-[#2B1214] border-2 border-[#C23B32] rounded-2xl px-3 py-2 font-bold text-sm text-left">
-                  💣 {d.peekHint(priv.peekCards.findIndex(c => c.kind === 'exploding') + 1)}
+                  {d.peekHint(priv.peekCards.findIndex(c => c.kind === 'exploding') + 1)}
                 </div>
               )}
               <button data-testid="peek-close-btn" className={`${BTN} btn-amber w-full mt-5`} onClick={() => setShowPeek(false)}>{d.peekClose}</button>

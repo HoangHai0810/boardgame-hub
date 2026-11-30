@@ -3,6 +3,7 @@ import { createNet, Net } from '../../transport/net';
 import { Pub, Priv } from './hostEngine';
 import { t, Lang } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
+import { RollingNumber, flyTo, shake, haptic, stagger, TurnDot, prefersReducedMotion } from '../../platform/motion';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
 import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
 import { MouseAvatar } from '../../platform/avatars';
@@ -28,7 +29,7 @@ function TimerPill({ endsAt, dark = false }: { endsAt: number | null | undefined
   }, [endsAt]);
   if (secs === null || secs === undefined) return null;
   const label = secs >= 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : `${secs}s`;
-  return <span className={`disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base ${dark ? 'bg-[#221D45] border-2 border-[#3A3366] text-[#F5B02E]' : 'bg-[#FFFBef] hard-xs text-[#2B2016]'}`}>🕐 {label}</span>;
+  return <span className={`disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base ${dark ? 'bg-[#221D45] border-2 border-[#3A3366] text-[#F5B02E]' : 'bg-[#FFFBef] hard-xs text-[#2B2016]'}`}>{label}</span>;
 }
 
 const BTN = 'disp px-5 py-3 rounded-2xl font-extrabold hard push disabled:opacity-40';
@@ -150,18 +151,26 @@ function BellIcon({ size = 34 }: { size?: number }) {
 /* Card-fly (v48): a played card flies from the hand (or the player's
  * seat) to the discard pile. Fixed-position clone, pure translate —
  * hand and discard use the same lg size, so no scaling is needed.
- * The real discard card stays hidden until the clone lands. */
+ * The real discard card stays hidden until the clone lands.
+ * v60: the card lands with a random ±8° tilt, like a real thrown card.
+ * Reduced motion: no flight at all — the clone never renders and the
+ * discard appears at once (onDone fires immediately). */
 type FlyRect = { x: number; y: number; w: number; h: number };
 function FlyCard({ card, from, to, onDone }: { card: Card; from: FlyRect; to: FlyRect; onDone: () => void }) {
   const [go, setGo] = useState(false);
+  // One random landing tilt per flight, fixed for the flight's life.
+  const [tilt] = useState(() => Math.round((Math.random() * 16 - 8) * 10) / 10);
+  const reduced = prefersReducedMotion();
   useEffect(() => {
+    if (reduced) { const t = setTimeout(onDone, 30); return () => clearTimeout(t); }
     const raf = requestAnimationFrame(() => requestAnimationFrame(() => setGo(true)));
     const t = setTimeout(onDone, 540);
     return () => { cancelAnimationFrame(raf); clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  if (reduced) return null;
   return (
-    <div className="fixed z-50 pointer-events-none" style={{ left: from.x, top: from.y, width: from.w, height: from.h, transform: go ? `translate(${to.x - from.x}px, ${to.y - from.y}px)` : 'translate(0,0)', transition: 'transform .48s cubic-bezier(.3,.7,.3,1)' }}>
+    <div className="fixed z-50 pointer-events-none" style={{ left: from.x, top: from.y, width: from.w, height: from.h, transform: go ? `translate(${to.x - from.x}px, ${to.y - from.y}px) rotate(${tilt}deg)` : 'translate(0,0)', transition: 'transform .48s cubic-bezier(.3,.7,.3,1)' }}>
       <UnoCardFace card={card} size="lg" />
     </div>
   );
@@ -176,13 +185,18 @@ function FlyCard({ card, from, to, onDone }: { card: Card; from: FlyRect; to: Fl
  * removal path counts it as landed instead — see removeDrawFly. */
 function DrawFly({ from, to, delay, onDone, onLand }: { from: FlyRect; to: FlyRect; delay: number; onDone: () => void; onLand?: () => void }) {
   const [go, setGo] = useState(false);
+  const reduced = prefersReducedMotion();
   useEffect(() => {
+    // Reduced motion: no flight — the seat count ticks up at once and
+    // the fly is gone immediately, so nothing is stuck mid-flight.
+    if (reduced) { onLand?.(); const t = setTimeout(onDone, 30); return () => clearTimeout(t); }
     const t1 = setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => setGo(true))), delay);
     const t2 = setTimeout(onDone, delay + 580);
     const t3 = onLand ? setTimeout(onLand, delay + 500) : undefined;
     return () => { clearTimeout(t1); clearTimeout(t2); if (t3) clearTimeout(t3); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  if (reduced) return null;
   return (
     <div className="fixed z-50 pointer-events-none" style={{ left: from.x, top: from.y, width: from.w, height: from.h, transform: go ? `translate(${to.x - from.x}px, ${to.y - from.y}px) rotate(8deg)` : 'translate(0,0)', transition: 'transform .5s cubic-bezier(.3,.7,.3,1)' }}>
       <UnoCardBack size="md" />
@@ -225,11 +239,11 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div className={`${CARD} max-w-lg w-full max-h-[85vh] overflow-auto text-[#2B2016]`} onClick={e => e.stopPropagation()}>
-        <h2 className="text-2xl font-extrabold mb-3">🃏 {d.how}</h2>
+        <h2 className="text-2xl font-extrabold mb-3">{d.how}</h2>
         <ol className="space-y-2 text-left text-[15px] leading-snug">
           {d.tutorial.map((s: string, i: number) => <li key={i}>{s}</li>)}
         </ol>
-        <button className={`${BTN} btn-amber w-full mt-4`} onClick={onClose}>OK 👍</button>
+        <button className={`${BTN} btn-amber w-full mt-4`} onClick={onClose}>OK</button>
       </div>
     </div>
   );
@@ -545,13 +559,24 @@ export default function UnoApp() {
     if (card.color === 'wild' && !color) { setWildPick(card); return; }
     setWildPick(null);
     setOptPlayed(card.id);
+    // v60: play cue — sound + phone buzz; the card itself flies with a
+    // random ±8° landing tilt (FlyCard) to the discard pile.
+    sfx('play', muted);
+    haptic('play', muted);
     // Card-fly (v48): capture the tapped card's rect before it leaves my hand.
     const el = document.querySelector(`[data-card-id="${card.id}"]`);
     const r = el?.getBoundingClientRect();
     if (r) flyFromRef.current = { cardId: card.id, card, rect: { x: r.x, y: r.y, w: r.width, h: r.height } };
     getNet().nightAction('playCard', undefined, { cardId: card.id, ...(color ? { color } : {}) });
   };
-  const doDraw = () => { setOptDrew(true); getNet().nightAction('drawCard'); };
+  const doDraw = () => {
+    setOptDrew(true);
+    // v60: draw cue — the sound plays here (the tap); the card-back
+    // flight itself is the v58 DrawFly deck → seat/hand.
+    sfx('draw', muted);
+    haptic('tap', muted);
+    getNet().nightAction('drawCard');
+  };
   const doPass = () => getNet().nightAction('passTurn');
   // "Giữ lại" (v58): the big drawn card flies back to the hand, then the
   // turn passes — the card is not just dismissed by a button.
@@ -598,23 +623,60 @@ export default function UnoApp() {
       }
     }
     prevTurnRef.current = pub.turn;
-    // A special card landing still plays its sound — the visual is the
-    // card face + arrow spin / skip slam / debt pill, not a text flash.
+    // v60 special-card landing cues (no text flash — the card face +
+    // the effect below carries it):
+    //  +2/+4: the draw pile SHAKES (medium) and the "+2"/"+4" number
+    //   flies from the discard pile to the player who owes the draw,
+    //   with a 'flip' cue. 'flip' was chosen over 'error': a +2/+4 is
+    //   a legal play, not a mistake — 'error' stays for invalid acts.
+    //  Skip: the ⛔ slam (below) + 'flip'. Reverse/Wild: 'fx' as before
+    //   (the reverse spin is the separate WAAPI effect).
     const isFirstTop = !seenTopRef.current;
     seenTopRef.current = true;
-    if (!isFirstTop && ['draw2', 'skip', 'reverse', 'wild', 'wild4'].includes(pub.topCard.kind)) {
+    const nextAfter = (id: string | null | undefined) => {
+      if (!id) return undefined;
+      const idx = pub.players.findIndex(p => p.id === id);
+      if (idx < 0) return undefined;
+      return pub.players[(idx + pub.direction + pub.players.length) % pub.players.length];
+    };
+    if (!isFirstTop && pub.topCard.kind === 'draw2') {
+      sfx('flip', muted);
+      shake(document.querySelector('[data-testid="draw-pile"]'), 'medium');
+      const owed = nextAfter(actorId);
+      const toEl = owed
+        ? (owed.id === joined?.playerId ? fanRef.current : document.querySelector(`[data-player-id="${owed.id}"]`))
+        : null;
+      const fromEl = document.querySelector('[data-testid="discard-pile"]');
+      if (toEl && fromEl) {
+        void flyTo(fromEl, toEl, (
+          <span data-testid="debt-fly" className="disp inline-flex items-center justify-center min-w-11 h-11 px-2 rounded-full bg-[#C23B32] text-white border-[3px] border-[#2B2016] font-extrabold text-xl" style={{ boxShadow: '0 3px 0 rgba(43,32,22,0.9)' }}>+2</span>
+        ), 600);
+      }
+    } else if (!isFirstTop && pub.topCard.kind === 'wild4') {
+      sfx('flip', muted);
+      shake(document.querySelector('[data-testid="draw-pile"]'), 'medium');
+      const owed = nextAfter(actorId);
+      const toEl = owed
+        ? (owed.id === joined?.playerId ? fanRef.current : document.querySelector(`[data-player-id="${owed.id}"]`))
+        : null;
+      const fromEl = document.querySelector('[data-testid="discard-pile"]');
+      if (toEl && fromEl) {
+        void flyTo(fromEl, toEl, (
+          <span data-testid="debt-fly" className="disp inline-flex items-center justify-center min-w-11 h-11 px-2 rounded-full bg-[#C23B32] text-white border-[3px] border-[#2B2016] font-extrabold text-xl" style={{ boxShadow: '0 3px 0 rgba(43,32,22,0.9)' }}>+4</span>
+        ), 600);
+      }
+    } else if (!isFirstTop && pub.topCard.kind === 'skip') {
+      sfx('flip', muted);
+    } else if (!isFirstTop && ['reverse', 'wild'].includes(pub.topCard.kind)) {
       sfx('fx', muted);
     }
     // Skip slam (v58): the skipped player is one step past the actor in
     // the current direction — ⛔ slams onto their avatar + it shakes.
     if (!isFirstTop && pub.topCard.kind === 'skip' && actorId) {
-      const idx = pub.players.findIndex(p => p.id === actorId);
-      if (idx >= 0) {
-        const skipped = pub.players[(idx + pub.direction + pub.players.length) % pub.players.length];
-        if (skipped) {
-          setSkipSlam({ id: skipped.id, key: topCardId });
-          setTimeout(() => setSkipSlam(s => (s?.key === topCardId ? null : s)), 1500);
-        }
+      const skipped = nextAfter(actorId);
+      if (skipped) {
+        setSkipSlam({ id: skipped.id, key: topCardId });
+        setTimeout(() => setSkipSlam(s => (s?.key === topCardId ? null : s)), 1500);
       }
     }
     if (!from) return;
@@ -632,10 +694,14 @@ export default function UnoApp() {
     if (prevDirectionRef.current === null) { prevDirectionRef.current = pub.direction; return; }
     if (prevDirectionRef.current !== pub.direction) {
       prevDirectionRef.current = pub.direction;
-      arrowsRef.current?.animate(
-        [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
-        { duration: 650, easing: 'ease-in-out' },
-      );
+      // v60: the spin is the motion — under reduced motion the arrows
+      // just swap direction with no spin (the geometry is unchanged).
+      if (!prefersReducedMotion()) {
+        arrowsRef.current?.animate(
+          [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
+          { duration: 650, easing: 'ease-in-out' },
+        );
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pub?.direction]);
@@ -656,6 +722,10 @@ export default function UnoApp() {
       prevCountsRef.current = new Map(pub.players.map(p => [p.id, p.handCount]));
       prevRoundRef.current = pub.round;
       setDrawPending(prev => (Object.keys(prev).length ? {} : prev));
+      // v60 deal cue: a new round was just dealt (7 cards each) — one
+      // draw sound for the deal; the cards themselves stagger in
+      // (anim-deal-in + stagger() on the hand fan).
+      if (pub.phase === 'playing') sfx('draw', muted);
       return;
     }
     const prev = prevCountsRef.current;
@@ -687,6 +757,10 @@ export default function UnoApp() {
     }
     if (flies.length) {
       setDrawFlies(f => [...f, ...flies]);
+      // v60: opponents drawing (incl. +2/+4 debts arriving 1-by-1)
+      // gets one draw cue; my own tap already cued in doDraw, and my
+      // single drawn card is covered by the drawn-card-zone fly below.
+      if (flies.some(f => f.playerId !== joined?.playerId)) sfx('draw', muted);
       // Stage the seat counts: each spawned fly holds one count back
       // until it lands (DrawFly onLand), so the badge ticks 1-by-1.
       // One broadcast can carry a whole stacked debt (+2/+4/+6…): the
@@ -744,6 +818,16 @@ export default function UnoApp() {
     if (!ev) return;
     const text = ev.kind === 'caughtUno' ? d.caughtUno(playerName(ev.target)) : ev.kind === 'challengeWin' ? d.challengeWin : d.challengeLose;
     setEventBanner({ text, tone: ev.kind === 'challengeWin' ? 'win' : 'lose', key: ev.seq });
+    // v60: caught forgetting UNO = a small shake on the penalised
+    // player's seat (my own hand if it was me) + error cue + tap buzz.
+    if (ev.kind === 'caughtUno' && ev.target) {
+      const el = ev.target === joined?.playerId
+        ? fanRef.current
+        : document.querySelector(`[data-player-id="${ev.target}"]`);
+      shake(el, 'small');
+      sfx('error', muted);
+      haptic('tap', muted);
+    }
     const t = setTimeout(() => setEventBanner(null), 6000);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -774,9 +858,9 @@ export default function UnoApp() {
   // amber ring + lift, and the deck only glows when nothing is playable.
 
   const shareText = () => {
-    const lines = [`🃏 ${d.title} — ${playerName(pub?.winner)} ${d.winner}`];
+    const lines = [`${d.title} — ${playerName(pub?.winner)} ${d.winner}`];
     if (pub) lines.push(`+${pub.roundPoints} ${d.points}`);
-    if (myRecord.w + myRecord.l > 0) lines.push('📊 ' + d.recordLine(myRecord.w, myRecord.l, myRecord.points));
+    if (myRecord.w + myRecord.l > 0) lines.push(d.recordLine(myRecord.w, myRecord.l, myRecord.points));
     return lines.join('\n');
   };
   const doShare = async () => {
@@ -789,14 +873,14 @@ export default function UnoApp() {
           text was inherited, so "Chat" was cream-on-cream. MN already
           sets text-[#2B2016] on its card; Uno was the only one missing it. */}
       <div className="card-cream p-3 flex flex-col flex-1 min-h-0 text-[#2B2016]">
-        <div className="disp font-extrabold text-lg mb-2">💬 {d.chatTitle}</div>
+        <div className="disp font-extrabold text-lg mb-2">{d.chatTitle}</div>
         <ChatPanel chat={pub.chat} myId={joined?.playerId ?? ''} d={d} height="flex" onChat={onChat} reactions={UNO_REACTIONS} />
       </div>
     </aside>
   );
   const chatPreviewBar = pub && lastChat && (
     <button className="lg:hidden w-full text-left bg-[#FFFBef] hard-sm rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
-      <span className="font-bold text-sm text-[#5C4B33] shrink-0">💬 {lastChat.fromName}: </span>
+      <span className="font-bold text-sm text-[#5C4B33] shrink-0">{lastChat.fromName}: </span>
       <span className="font-bold text-sm truncate flex-1">{chatPreview(d, lastChat.text, UNO_REACTIONS)}</span>
       {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
     </button>
@@ -808,9 +892,9 @@ export default function UnoApp() {
       <div className="min-h-dvh bg-[#15122B] text-[#2B2016]">
         <div className="max-w-md lg:max-w-5xl mx-auto flex flex-col min-h-dvh w-full">
           <div className="flex items-center gap-2 px-3 pt-3">
-            <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#221D45] border-2 border-[#3A3366] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
+            <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#221D45] border-2 border-[#3A3366] rounded-full px-3 py-2.5 push whitespace-nowrap" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
-            <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#221D45] border-2 border-[#3A3366] rounded-full px-3 py-2.5 push" onClick={() => setShowHelp(true)}>{d.how}</button>
+            <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#221D45] border-2 border-[#3A3366] rounded-full px-3 py-2.5 push whitespace-nowrap" onClick={() => setShowHelp(true)}>{d.how}</button>
             <button title={muted ? '🔕' : '🔊'} className="w-11 h-11 push rounded-full bg-[#221D45] border-2 border-[#3A3366] text-lg flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
             <span className="inline-flex rounded-full overflow-hidden border-2 border-[#3A3366] text-sm font-black">
               <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#221D45] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
@@ -818,8 +902,11 @@ export default function UnoApp() {
             </span>
           </div>
           <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-stretch lg:px-6 flex-1">
-            <div className="overflow-x-hidden lg:flex lg:flex-col lg:justify-end lg:overflow-hidden">
-          <div className="text-center px-4 pt-6">
+            {/* v60: the left column's text block is vertically centred
+                in the space ABOVE the fan — the fan itself keeps its
+                bottom-anchored bleed (Hải Anh decides on the bleed). */}
+            <div className="overflow-x-hidden lg:flex lg:flex-col lg:overflow-hidden">
+          <div className="text-center px-4 pt-6 lg:flex-1 lg:flex lg:flex-col lg:justify-center lg:pt-0">
             <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
             <h1 className="disp text-[#FFF3CF] font-extrabold text-5xl leading-none mt-2">{d.title}</h1>
             <p className="text-[#B9BCE0] font-bold mt-2 leading-snug">{d.subtitle}</p>
@@ -872,7 +959,7 @@ export default function UnoApp() {
         <TopBar logo={<span className="text-2xl">🃏</span>} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
         {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
-        {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">🔄 {d.statusMigrating}</div>}
+        {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border-2 border-red-400 rounded-2xl px-3 py-2 mb-2 font-bold text-red-700 text-center">{error}</div><RetryDefaultButton d={d} /></>}
 
         {phase === 'lobby' && (
@@ -880,7 +967,7 @@ export default function UnoApp() {
             <div className="flex items-center gap-3 mb-1.5">
               <button className="w-11 h-11 flex-none rounded-2xl bg-[#FFFBef] hard-xs push font-extrabold text-xl text-[#2B2016]" onClick={() => { location.href = location.pathname; }}>‹</button>
               <div className="min-w-0">
-                <h2 className="disp font-extrabold text-lg leading-none">🃏 {d.title} · {d.lobby}</h2>
+                <h2 className="disp font-extrabold text-lg leading-none">{d.title} · {d.lobby}</h2>
                 <p className="font-bold text-[#8A7B63] text-sm mt-0.5">{d.waiting}</p>
               </div>
             </div>
@@ -894,7 +981,7 @@ export default function UnoApp() {
                 </div>
               </div>
               <span className="flex-1" />
-              <button className="disp flex-none px-3 py-1.5 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] border-2 border-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(pub!.roomCode); setCodeCopied(true); setTimeout(() => setCodeCopied(false), 1500); } catch { /* ignore */ } }}>{codeCopied ? `✅ ${d.copied}` : `📋 ${d.copyCode}`}</button>
+              <button className="disp flex-none px-3 py-1.5 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] border-2 border-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(pub!.roomCode); setCodeCopied(true); setTimeout(() => setCodeCopied(false), 1500); } catch { /* ignore */ } }}>{codeCopied ? d.copied : d.copyCode}</button>
             </div>
             {/* Lobby fit (M4): players + rules sit side-by-side on laptop so
                 the lobby fits one viewport; on phone both cards are
@@ -912,8 +999,8 @@ export default function UnoApp() {
                     <span className="mx-auto block w-fit"><PlayerAvatar avatarId={p.avatar} size={32} fallback={<MouseAvatar seed={p.id} size={32} state="awake" />} /></span>
                     <span className="block font-bold truncate text-xs text-[#2B2016] leading-tight">{p.name}</span>
                     {p.id === joined.playerId && <span className="block text-[11px] font-extrabold text-amber-700 leading-tight">({d.you})</span>}
-                    {(p as any).isBot && <span className="text-[11px] font-extrabold bg-[#221D45] text-[#F5B02E] rounded-full px-1.5 py-0 inline-block">🤖 {d.botTag}</span>}
-                    {p.isHost && <span className="block text-amber-600 text-[11px] font-extrabold leading-tight">👑 {d.host}</span>}
+                    {(p as any).isBot && <span className="text-[11px] font-extrabold bg-[#221D45] text-[#F5B02E] rounded-full px-1.5 py-0 inline-block">{d.botTag}</span>}
+                    {p.isHost && <span className="block text-amber-600 text-[11px] font-extrabold leading-tight whitespace-nowrap">{d.host}</span>}
                     {!p.connected && <span className="text-red-500 text-[11px] font-bold"> • {d.offline}</span>}
                     {joined.isHost && p.id !== joined.playerId && (
                       <span role="button" title={(p as any).isBot ? d.removeBot : d.kick}
@@ -928,7 +1015,7 @@ export default function UnoApp() {
               {joined.isHost && <p className="font-bold text-[#8A7B63] text-xs hidden lg:block">{d.kickHint}</p>}
               {joined.isHost && pub!.players.length < MAX_PLAYERS && (
                 <div className="mt-1">
-                  <button className={`${BTN} btn-dark w-full !py-2`} onClick={() => getNet().nightAction('addBot')}>🤖 {d.addBot}</button>
+                  <button className={`${BTN} btn-dark w-full !py-2`} onClick={() => getNet().nightAction('addBot')}>{d.addBot}</button>
                 </div>
               )}
             </div>
@@ -970,7 +1057,7 @@ export default function UnoApp() {
             ) : (
               <p className="text-center font-bold text-[#8A7B63] mt-3">{d.waiting}</p>
             )}
-            <button className={`${BTN} bg-[#FFFBef] text-[#C23B32] w-full mt-1.5 !py-2`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>🚪 {d.leave}</button>
+            <button className={`${BTN} bg-[#FFFBef] text-[#C23B32] w-full mt-1.5 !py-2`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
             {chatPreviewBar}
           </div>
         )}
@@ -996,8 +1083,13 @@ export default function UnoApp() {
               {/* opponents — cream cards, avatar above name, count badge */}
               <div className="flex gap-2 overflow-x-auto pb-1">
                 {others.map(p => (
-                  <div key={p.id} data-player-id={p.id} className={`relative flex-1 min-w-[68px] max-w-[110px] rounded-2xl border-2 border-[#2B2016] px-1 pt-2 pb-1.5 text-center hard-xs ${skipSlam?.id === p.id ? 'anim-pile-shake' : ''} ${pub.turn === p.id ? 'bg-[#FFE08A] ring-4 ring-[#F5B02E]' : 'bg-[#FFFBEF]'}`}>
+                  <div key={p.id} data-player-id={p.id} className={`relative flex-1 min-w-[68px] max-w-[110px] rounded-2xl border-2 border-[#2B2016] px-1 pt-2 pb-1.5 text-center hard-xs ${skipSlam?.id === p.id ? 'anim-pile-shake' : ''} ${shownHandCount(p) === 1 ? 'anim-turn-glow' : ''} ${pub.turn === p.id ? 'bg-[#FFE08A] ring-4 ring-[#F5B02E]' : 'bg-[#FFFBEF]'}`}>
                     {skipSlam?.id === p.id && <span className="absolute -top-3 -right-2 z-20 text-3xl anim-badge-pop" aria-hidden>⛔</span>}
+                    {/* v60: the unified turn indicator — gold breathing dot
+                        + nudging arrow on the turn player's chip. The
+                        amber ring stays (verify-uno reads it), the dot is
+                        the shared TurnDot every game now uses. */}
+                    {pub.turn === p.id && <span className="absolute -top-3 -left-2 z-20"><TurnDot state="turn" size={24} /></span>}
                     <span className={`absolute -top-2 -right-2 z-10 w-6 h-6 rounded-full border-2 border-[#2B2016] disp font-extrabold text-sm flex items-center justify-center ${shownHandCount(p) === 1 ? 'bg-[#C23B32] text-white' : 'bg-[#F5B02E] text-[#2B2016]'}`}>{shownHandCount(p)}</span>
                     <span className="relative mx-auto block w-fit">
                       <PlayerAvatar avatarId={p.avatar} size={40} fallback={<MouseAvatar seed={p.id} size={40} state="awake" />} />
@@ -1084,7 +1176,10 @@ export default function UnoApp() {
                   </div>
                 )}
                 {pub.pendingDraw4 && pub.turn !== joined.playerId && (
-                  <p className="text-center font-bold text-[#FFF3CF] text-sm">{d.draw4Title(draw4Player?.name ?? '')} — {d.turnOf(turnPlayer?.name ?? '')}</p>
+                  // v60: event attribution only ("Bình đánh +4!") — the
+                  // turn itself is carried by the TurnDot on the deciding
+                  // player's chip, never by "Lượt của…" text (v58.1 rule).
+                  <p className="text-center font-bold text-[#FFF3CF] text-sm">{d.draw4Title(draw4Player?.name ?? '')}</p>
                 )}
                 {/* No hint/legend lines under the table any more: playable
                     cards carry the ring + lift, the arrows carry colour +
@@ -1099,7 +1194,7 @@ export default function UnoApp() {
                 <div className="mt-2 flex items-center justify-center gap-3">
                   {(
                     <button data-testid="uno-bell" aria-label="UNO" title="UNO" onClick={doCallUno}
-                      className={`relative w-16 h-16 rounded-full border-[3px] border-[#2B2016] hard push flex items-center justify-center animate-pulse ${pub.unoArmed === joined.playerId ? 'bg-[#0E7C6B] text-white' : 'bg-[#F5B02E] text-[#2B2016]'}`}>
+                      className={`relative w-16 h-16 rounded-full border-[3px] border-[#2B2016] hard push flex items-center justify-center animate-pulse ${pub.unoPending === joined.playerId && pub.unoArmed !== joined.playerId ? 'anim-turn-glow' : ''} ${pub.unoArmed === joined.playerId ? 'bg-[#0E7C6B] text-white' : 'bg-[#F5B02E] text-[#2B2016]'}`}>
                       <BellIcon size={34} />
                       {pub.unoArmed === joined.playerId && <span className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-white border-2 border-[#2B2016] text-[#0E7C6B] font-black text-sm flex items-center justify-center">✓</span>}
                     </button>
@@ -1117,16 +1212,21 @@ export default function UnoApp() {
 
               {/* my hand — curved fan (D4, kept): cards overlap and rotate
                *  around a pivot below the hand. Unplayable cards stay FULL
-               *  COLOUR — no grey, just no ring. Hover lifts a card. */}
+               *  COLOUR — no grey, just no ring.
+               *  v60 lift: hover lifts a card 12px; pressing it (the
+               *  mobile "select", tap = play) lifts it 24px
+               *  (active:-translate-y-6 on the button). Deal: each card
+               *  staggers in (anim-deal-in + stagger 60ms/card, like
+               *  Coup). My 1 card left: the whole fan breathes gold. */}
               <div className="mt-2 relative">
                 {skipSlam?.id === joined?.playerId && <span className="absolute -top-2 left-1/2 -translate-x-1/2 z-20 text-4xl anim-badge-pop" aria-hidden>⛔</span>}
-                <div ref={fanRef} className="relative" style={{ height: fanFrameH(handCards.length, 110, 1.6) }}>
+                <div ref={fanRef} className={`relative ${handCards.length === 1 ? 'anim-turn-glow rounded-2xl' : ''}`} style={{ height: fanFrameH(handCards.length, 110, 1.6) }}>
                   <div className="absolute inset-x-0 flex justify-center" style={{ top: 36 }}>
                     {handCards.map((c, hi) => {
                       const playable = canPlay(c);
                       const hovered = hoverCardId === c.id && playable;
                       const L = fan[hi];
-                      const ty = hovered ? -24 : L.ty;
+                      const ty = hovered ? -12 : L.ty;
                       const rot = hovered ? 0 : L.rot;
                       const sc = hovered ? 1.06 : 1;
                       // C4: a lifted card must never paint above an open
@@ -1137,8 +1237,14 @@ export default function UnoApp() {
                         <button data-testid="hand-card" data-card-id={c.id} disabled={!playable || optPlayed === c.id}
                           onMouseEnter={() => setHoverCardId(c.id)} onMouseLeave={() => setHoverCardId(null)}
                           onClick={() => doPlay(c)}
-                          className={`flex-none rounded-xl ${playable ? 'cursor-pointer' : 'cursor-default'} ${playable && myTurn ? 'ring-4 ring-[#F5B02E] -translate-y-2 shadow-[0_0_18px_rgba(245,176,46,0.7)]' : ''} ${optPlayed === c.id ? 'opacity-30 scale-90 pointer-events-none' : ''}`}>
-                          <UnoCardFace card={c} size="lg" />
+                          className={`flex-none rounded-xl ${playable ? 'cursor-pointer active:-translate-y-6' : 'cursor-default'} ${playable && myTurn ? 'ring-4 ring-[#F5B02E] -translate-y-2 shadow-[0_0_18px_rgba(245,176,46,0.7)]' : ''} ${optPlayed === c.id ? 'opacity-30 scale-90 pointer-events-none' : ''}`}>
+                          {/* v60 deal-in: each card staggers in on mount
+                              (deal = all 7 at once, 60ms apart). The
+                              wrapper carries no layout transform, so the
+                              animation can't flatten the fan geometry. */}
+                          <span className="anim-deal-in block" style={{ animationDelay: stagger(hi) }}>
+                            <UnoCardFace card={c} size="lg" />
+                          </span>
                         </button>
                         </span>
                       );
@@ -1168,7 +1274,7 @@ export default function UnoApp() {
             <h2 className={`disp font-extrabold ${denseResults ? 'text-3xl' : 'text-4xl'} mt-2`}>{playerName(pub.winner)} {d.winner}</h2>
             <p className="text-[#B9BCE0] font-bold mt-1">{d.winnerSubName(playerName(pub.winner))}</p>
             {pub.forfeitWinner && (
-              <p data-testid="forfeit-banner" className="inline-block bg-[#F5B02E] text-[#2B2016] font-extrabold rounded-2xl px-4 py-2 mt-3 hard-xs">🏳️ {d.forfeitWin(playerName(pub.forfeitWinner))}</p>
+              <p data-testid="forfeit-banner" className="inline-block bg-[#F5B02E] text-[#2B2016] font-extrabold rounded-2xl px-4 py-2 mt-3 hard-xs">{d.forfeitWin(playerName(pub.forfeitWinner))}</p>
             )}
             <div className="lg:grid lg:grid-cols-[1fr_280px] lg:gap-4 lg:text-left">
               {/* sweep-a v58.1: 1-col rank rows still ran 106px over on phone
@@ -1182,12 +1288,14 @@ export default function UnoApp() {
                       <span className={`disp font-extrabold ${denseResults ? 'text-base' : 'text-xl'} w-5 flex-none text-center text-[#2B2016]`}>{i + 1}</span>
                       <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={denseResults ? 24 : 36} fallback={<MouseAvatar seed={p.id} size={denseResults ? 24 : 36} state="awake" />} /></span>
                       <span className="flex-1 min-w-0">
-                        <span className={`block font-extrabold truncate text-[#2B2016] ${denseResults ? 'text-sm' : ''}`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{isWinner && !denseResults ? ' 👑' : ''}</span>
+                        <span className={`block font-extrabold truncate text-[#2B2016] ${denseResults ? 'text-sm' : ''}`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
                         {isWinner
                           ? <span className={`block font-bold ${denseResults ? 'text-[11px] truncate' : 'text-xs'} text-[#8A7B63]`}>{d.outOfCards}</span>
-                          : <span className={`block font-bold ${denseResults ? 'text-[11px] truncate' : 'text-xs'} text-[#8A7B63]`}>{d.remaining(p.handCount, p.handPoints)}</span>}
+                          : <span className={`block font-bold ${denseResults ? 'text-[11px] truncate' : 'text-xs'} text-[#8A7B63]`}>{d.remainingCards(p.handCount)} · <RollingNumber value={p.handPoints} ms={450} format={n => d.pointsOnly(n)} /></span>}
                       </span>
-                      {isWinner && <span className={`disp font-extrabold ${denseResults ? 'text-sm' : 'text-xl'} flex-none text-[#2B2016]`}>+{pub.roundPoints}</span>}
+                      {/* v60: the winner's points roll up (RollingNumber,
+                          450ms) instead of sitting as static text. */}
+                      {isWinner && <span className={`disp font-extrabold ${denseResults ? 'text-sm' : 'text-xl'} flex-none text-[#2B2016]`}><RollingNumber value={pub.roundPoints} ms={450} format={n => `+${n}`} /></span>}
                     </div>
                   );
                 })}
@@ -1205,7 +1313,7 @@ export default function UnoApp() {
                   </div>
                 </div>
                 <div className={`flex gap-2 ${denseResults ? 'mt-3' : 'mt-4'}`}>
-                  <button className={`${BTN} flex-1 bg-[#FFFBEF] text-[#2B2016] border-2 border-[#2B2016] whitespace-nowrap`} onClick={doShare}>📋 {shareCopied ? d.copied : d.shareResults}</button>
+                  <button className={`${BTN} flex-1 bg-[#FFFBEF] text-[#2B2016] border-2 border-[#2B2016] whitespace-nowrap`} onClick={doShare}>{shareCopied ? d.copied : d.shareResults}</button>
                 </div>
                 {joined.isHost ? (
                   <div className="flex gap-2 mt-2">
