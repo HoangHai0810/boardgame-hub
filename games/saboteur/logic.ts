@@ -467,6 +467,9 @@ function applyAction(s: GameState, player: Player, card: ActionCard, target: { p
   if (card.kind === 'break') {
     const victim = byId(s, target.playerId);
     if (!victim || !card.tool) return false;
+    // Rule: a break card hits ANOTHER player's tool — never your own
+    // (only repair may target yourself).
+    if (victim.id === player.id) return false;
     if (victim.broken.includes(card.tool)) return false;
     victim.broken.push(card.tool);
     feed(s, player.id, 'break', victim.id);

@@ -212,6 +212,25 @@ t('break needs an unbroken tool; repair needs a broken one', () => {
   assert.equal(playAction(s, p0, 'r2', { playerId: 'p1' }, rng), false);
 });
 
+t('break cannot target yourself; repair can', () => {
+  const s = mk([mkPlayer('p0', 'miner'), mkPlayer('p1', 'miner'), mkPlayer('p2', 'saboteur')]);
+  const p0 = s.players[0]; const p1 = s.players[1];
+  s.deck = [A('map', {}, 'd1')]; // keep the round alive after the successful break draws
+  p0.hand = [A('break', { tool: 'pick' }, 'b1')];
+  assert.equal(playAction(s, p0, 'b1', { playerId: 'p0' }, rng), false);
+  assert.deepEqual(p0.broken, []);
+  assert.equal(p0.hand.length, 1); // illegal move keeps the card
+  assert.equal(s.turn, 'p0');
+  // Breaking someone else still works, and repairing yourself works.
+  assert.equal(playAction(s, p0, 'b1', { playerId: 'p1' }, rng), true);
+  assert.deepEqual(p1.broken, ['pick']);
+  p0.broken = ['lamp'];
+  p0.hand = [A('repair', { tools: ['lamp'] }, 'r1')];
+  s.turn = 'p0';
+  assert.equal(playAction(s, p0, 'r1', { playerId: 'p0' }, rng), true);
+  assert.deepEqual(p0.broken, []);
+});
+
 t('double repair fixes ONE tool; caller picks when both are broken', () => {
   const s = mk([mkPlayer('p0', 'miner'), mkPlayer('p1', 'miner'), mkPlayer('p2', 'saboteur')]);
   const p0 = s.players[0]; const p1 = s.players[1];

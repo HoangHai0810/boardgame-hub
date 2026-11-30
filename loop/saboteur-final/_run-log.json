@@ -1,0 +1,338 @@
+{
+  "checks": {
+    "landing": {
+      "fanBreak": true,
+      "fanRepair": true,
+      "joinBg": "rgb(14, 124, 107)",
+      "joinCls": "disp px-5 py-3 rounded-2xl font-extrabold hard push disabled:opacity-40 bg-[#0E7C6B] text-white border-2 border-[#0B0918"
+    },
+    "helpphone": true,
+    "helplaptop": true,
+    "lobby": {
+      "chips": 0,
+      "svgCount": 17
+    },
+    "revealR1": [
+      {
+        "name": "Hải",
+        "reveal": true,
+        "role": "Thợ mỏ"
+      },
+      {
+        "name": "Mít",
+        "reveal": true,
+        "role": "Thợ mỏ"
+      },
+      {
+        "name": "Bơ",
+        "reveal": true,
+        "role": "Kẻ phá hoại"
+      },
+      {
+        "name": "Sóc",
+        "reveal": true,
+        "role": "Thợ mỏ"
+      },
+      {
+        "name": "Gấu",
+        "reveal": true,
+        "role": "Kẻ phá hoại"
+      }
+    ],
+    "revealDismissed": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "tableHost": {
+      "cells": 45,
+      "visEmptyCells": 45,
+      "timerText": "57s",
+      "chipsScrollW": 1128,
+      "chipsClientW": 1128,
+      "handScrollW": 292,
+      "handClientW": 292,
+      "roundTitleH": 32,
+      "twoCol": {
+        "mineRight": 868,
+        "handLeft": 898,
+        "handTop": 283,
+        "mineBottom": 650
+      }
+    },
+    "tablePhone": {
+      "chipsScrollW": 366,
+      "chipsClientW": 366,
+      "handScrollW": 364,
+      "handClientW": 364,
+      "roundTitleH": 20,
+      "timerText": "57s",
+      "chipTrunc": [
+        {
+          "h": 99,
+          "spans": [
+            {
+              "txt": "Hải",
+              "trunc": false
+            },
+            {
+              "txt": "Vàng ×0 · ×0 · lá 6",
+              "trunc": false
+            }
+          ]
+        },
+        {
+          "h": 99,
+          "spans": [
+            {
+              "txt": "Mít (Bạn)",
+              "trunc": false
+            },
+            {
+              "txt": "Vàng ×0 · ×0 · lá 6",
+              "trunc": false
+            }
+          ]
+        },
+        {
+          "h": 99,
+          "spans": [
+            {
+              "txt": "Bơ",
+              "trunc": false
+            },
+            {
+              "txt": "Vàng ×0 · ×0 · lá 6",
+              "trunc": false
+            }
+          ]
+        },
+        {
+          "h": 99,
+          "spans": [
+            {
+              "txt": "Sóc",
+              "trunc": false
+            },
+            {
+              "txt": "Vàng ×0 · ×0 · lá 6",
+              "trunc": false
+            }
+          ]
+        },
+        {
+          "h": 99,
+          "spans": [
+            {
+              "txt": "Gấu",
+              "trunc": false
+            },
+            {
+              "txt": "Vàng ×0 · ×0 · lá 6",
+              "trunc": false
+            }
+          ]
+        }
+      ]
+    },
+    "myTurnBanner": {
+      "text": "Lượt của bạn!",
+      "visible": true
+    },
+    "place": {
+      "legal": 3,
+      "pill": "3 chỗ đặt được",
+      "cancel": true
+    },
+    "peek": "Có vàng",
+    "break": {
+      "selfChip": {
+        "id": "mlynzmy601cmx3r70vh",
+        "me": true,
+        "broken": false,
+        "disabled": true,
+        "dim": true
+      },
+      "cancel": true
+    },
+    "roundEnd": {
+      "banner": "Kẻ phá hoại thắng vòng 1!",
+      "nextBtn": "Vòng 2"
+    },
+    "revealRounds": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    ]
+  },
+  "landing-phone": {
+    "innerBottom": 844,
+    "innerCls": "max-w-md lg:max-w-5xl mx-auto min-h-dvh flex flex-col",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "landing-laptop": {
+    "innerBottom": 800,
+    "innerCls": "max-w-md lg:max-w-5xl mx-auto min-h-dvh flex flex-col",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "help-phone": {
+    "innerBottom": 781,
+    "innerCls": "rounded-[20px] bg-[#2B1D0E] border-2 border-[#6B4A26] relati",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "help-laptop": {
+    "innerBottom": 740,
+    "innerCls": "rounded-[20px] bg-[#2B1D0E] border-2 border-[#6B4A26] relati",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "lobby-phone": {
+    "innerBottom": 770,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "lobby-laptop": {
+    "innerBottom": 800,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "role-miner-phone": {
+    "innerBottom": 712,
+    "innerCls": "w-full max-w-md flex flex-col items-center my-auto",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "role-saboteur-phone": {
+    "innerBottom": 712,
+    "innerCls": "w-full max-w-md flex flex-col items-center my-auto",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "table-myturn-phone": {
+    "innerBottom": 799,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "table-otherturn-phone": {
+    "innerBottom": 739,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "table-laptop": {
+    "innerBottom": 690,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "place-path": {
+    "innerBottom": 814,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "map-peek": {
+    "innerBottom": 807,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "map-peeked": {
+    "innerBottom": 739,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "break-tool": {
+    "innerBottom": 827,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "roundend-phone": {
+    "innerBottom": 831,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "roundend-laptop": {
+    "innerBottom": 618,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "turns": 404,
+  "goldPicks": 0,
+  "roundsSeen": [
+    1,
+    2,
+    3
+  ],
+  "roundEndsSeen": [
+    "1",
+    "?",
+    "2"
+  ],
+  "shots": {
+    "shotPlace": true,
+    "shotBreak": true,
+    "shotMap": true,
+    "shotMapPeek": true,
+    "shotGold": false,
+    "shotGoldMoment": false,
+    "shotRoundEnd": true
+  }
+}

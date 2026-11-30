@@ -1,0 +1,51 @@
+{
+  "handFit": {
+    "scrollW": 364,
+    "clientW": 364
+  },
+  "roundEnd": {
+    "banner": "Kẻ phá hoại thắng vòng 1!",
+    "nextBtn": "Vòng 2"
+  },
+  "fit-goldfound": {
+    "innerBottom": 505,
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "goldPick": {
+    "order": true
+  },
+  "fit-goldpick": {
+    "innerBottom": 670,
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "resultsHeadline": "Bơ thắng!Nhiều hạt vàng nhất",
+  "turns": 157,
+  "picks": 4,
+  "shots": {
+    "shotMoment": true,
+    "shotPick": true,
+    "shotRoundEnd": true,
+    "reachedResults": true
+  },
+  "fit-results-phone": {
+    "innerBottom": 723,
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "fit-results-laptop": {
+    "innerBottom": 727,
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "resultsText": "Saboteur\n?\nVI\nEN\n← Sảnh game\nKẾT QUẢ CHUNG CUỘC\n\nBơ thắng!\n\nNhiều hạt vàng nhất\n\n1\nBơ\n8\n2\nMít\n6\n3\nGấu\n3\n4\nSóc\n1\n5\nHải (Bạn)\n0\nChơi ván nữa\nVề Phòng Chờ"
+}

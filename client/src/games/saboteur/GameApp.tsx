@@ -5,7 +5,7 @@ import { t, Lang } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
 import { TopBar, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
-import { CatAvatar } from '../../platform/avatars';
+import { CatAvatar, MouseAvatar, WolfAvatar } from '../../platform/avatars';
 import { PlayerAvatar } from '../../platform/GameCard';
 import { MIN_PLAYERS, MAX_PLAYERS, legalCellsOnBoard, effCardEdges } from '../../../../games/saboteur/logic';
 import type { Card, PathCard, ActionCard, Tool, Side, BoardCell } from '../../../../games/saboteur/logic';
@@ -49,7 +49,8 @@ function TimerPill({ endsAt }: { endsAt: number | null | undefined }) {
     return () => clearInterval(t);
   }, [endsAt]);
   if (secs === null || secs === undefined) return null;
-  const label = secs >= 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : `${secs}s`;
+  // Always seconds ("60s"), never minutes:seconds — matches the design.
+  const label = `${secs}s`;
   return <span className={`disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base bg-[#2B1D0E] border-2 border-[#F5B02E] text-[#F5B02E]`}><IcoClock size={15} /> {label}</span>;
 }
 
@@ -84,6 +85,78 @@ function ToolArt({ tool, size = 28 }: { tool: Tool; size?: number }) {
 }
 function PickaxeIcon({ size = 28 }: { size?: number }) { return <ToolArt tool="pick" size={size} />; }
 
+/* ---------- role hats (SVG, shared by the reveal card, the role pill
+ *  and the help modal — the design uses hat art, never emoji) ---------- */
+function MinerHat({ size = 64 }: { size?: number }) {
+  return (
+    <svg width={size} height={size * 0.62} viewBox="0 0 100 62" aria-hidden>
+      <path d="M10 52 Q12 16 50 12 Q88 16 90 52 Z" fill="#F5B02E" stroke="#2B2016" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M4 52 h92 v5 a4 4 0 0 1 -4 4 H8 a4 4 0 0 1 -4 -4 Z" fill="#B45309" stroke="#2B2016" strokeWidth="3" strokeLinejoin="round" />
+      <circle cx="50" cy="34" r="10" fill="#FFF3CF" stroke="#2B2016" strokeWidth="3" />
+      <circle cx="50" cy="34" r="4.5" fill="#F5B02E" />
+    </svg>
+  );
+}
+function SabCap({ size = 64 }: { size?: number }) {
+  return (
+    <svg width={size} height={size * 0.55} viewBox="0 0 100 55" aria-hidden>
+      <path d="M6 50 Q4 12 50 8 Q96 12 94 50 Q70 40 50 40 Q30 40 6 50 Z" fill="#1F2937" stroke="#2B2016" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M24 33 Q50 24 76 33" fill="none" stroke="#4B5563" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="50" cy="16" r="3.5" fill="#374151" />
+    </svg>
+  );
+}
+
+/** A gold nugget (used on the role card, the fan and the gold samples). */
+function Nugget({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size * 0.8} viewBox="0 0 24 19" aria-hidden>
+      <ellipse cx="12" cy="11" rx="10" ry="7.5" fill="#F5B02E" stroke="#7C4A03" strokeWidth="1.6" />
+      <ellipse cx="9" cy="8" rx="3.4" ry="2.4" fill="#FFE98A" />
+      <circle cx="16.5" cy="12.5" r="1.8" fill="#FFE98A" />
+    </svg>
+  );
+}
+
+/** The cat face with its role hat on, as on the design reveal card. */
+function RoleCat({ role, seed, size = 132 }: { role: 'miner' | 'saboteur'; seed: string; size?: number }) {
+  return (
+    <span className="relative inline-flex items-center justify-center rounded-full bg-[#FFF3CF] border-4 border-white overflow-hidden" style={{ width: size, height: size }}>
+      <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"><CatAvatar seed={seed} size={size * 0.86} /></span>
+      <span className="absolute left-1/2 -translate-x-1/2" style={{ top: size * 0.04 }}>
+        {role === 'miner' ? <MinerHat size={size * 0.66} /> : <SabCap size={size * 0.66} />}
+      </span>
+    </span>
+  );
+}
+
+const SAB_AVATAR_BGS = ['#FFDCC8', '#DCE9FF', '#E4D6FF', '#D8F0DC', '#FFE9A8', '#FFD6E8', '#D6F0F0', '#E8E0D0'];
+const SAB_AVATAR_RINGS = ['#E8734A', '#5B8DEF', '#9B7EDE', '#4CAF7D', '#D9A419', '#E87AA8', '#4FB3BF', '#A08B62'];
+function hashSeed(s: string) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+/** One distinct avatar per player, everywhere (lobby, table, round end,
+ *  results — same helper, same seed). A deliberately picked avatar
+ *  (anything but the platform default orange cat everyone gets) stays
+ *  as-is; otherwise animal + face colour + disc + ring all hash from
+ *  independently salted seeds, so no two players at a table look alike
+ *  (3 animals × 8 faces × 8 discs × 8 rings). */
+function SabAvatar({ playerId, avatarId, size = 36 }: { playerId: string; avatarId?: string | null; size?: number }) {
+  if (avatarId && avatarId !== 'cat-orange') {
+    return <PlayerAvatar avatarId={avatarId} size={size} fallback={<CatAvatar seed={playerId} size={size} />} />;
+  }
+  const id = playerId || '?';
+  const bg = SAB_AVATAR_BGS[hashSeed(id + ':bg') % SAB_AVATAR_BGS.length];
+  const ring = SAB_AVATAR_RINGS[hashSeed(id + ':ring') % SAB_AVATAR_RINGS.length];
+  const kind = hashSeed(id) % 3;
+  const faceSeed = id + ':face';
+  return (
+    <span className="inline-flex flex-none items-center justify-center rounded-full overflow-hidden" style={{ width: size, height: size, background: bg, border: `3px solid ${ring}` }}>
+      {kind === 0 ? <CatAvatar seed={faceSeed} size={size - 6} />
+        : kind === 1 ? <MouseAvatar seed={faceSeed} size={size - 6} />
+        : <WolfAvatar seed={faceSeed} size={size - 6} state="villager" />}
+    </span>
+  );
+}
+
 /** Tunnel drawing: lines from the card centre to each open edge
  *  (passage), or short stubs plugged with rock (dead-end). ViewBox
  *  100×140 (portrait card); edge midpoints: top (50,0), right (100,70),
@@ -108,25 +181,38 @@ function TunnelSvg({ edges, deadend, size = 40 }: { edges: Side[]; deadend: bool
 
 /** A path card face: rock-brown card, tunnel drawing, shape name + a
  *  small dead-end mark. `rotated` applies the 180° turn visually. */
-function PathCardFace({ card, rotated = false, size = 'md' }: { card: PathCard; rotated?: boolean; size?: 'sm' | 'md' | 'lg' }) {
-  const w = size === 'lg' ? 'w-[118px]' : size === 'sm' ? 'w-[64px]' : 'w-[84px]';
+function PathCardFace({ card, rotated = false, size = 'md' }: { card: PathCard; rotated?: boolean; size?: 'sm' | 'md' | 'lg' | 'fan' }) {
+  const w = size === 'lg' ? 'w-[118px]' : size === 'sm' ? 'w-[64px]' : size === 'fan' ? 'w-[72px]' : 'w-[84px]';
   const edges = effCardEdges(card, rotated);
   return (
     <span className={`relative inline-flex flex-none flex-col items-center justify-center overflow-hidden rounded-xl border-[3px] border-[#2B2016] ${w} aspect-[5/7]`} style={{ background: 'linear-gradient(165deg, #6B4A26, #3A2A18)', boxShadow: '0 3px 0 rgba(43,32,22,0.9), 0 10px 22px rgba(0,0,0,0.35)' }}>
-      <TunnelSvg edges={edges} deadend={card.path === 'deadend'} size={size === 'lg' ? 62 : size === 'sm' ? 34 : 44} />
+      <TunnelSvg edges={edges} deadend={card.path === 'deadend'} size={size === 'lg' ? 62 : size === 'sm' ? 34 : size === 'fan' ? 38 : 44} />
       {card.path === 'deadend' && <span className="absolute right-1 top-1 rounded-full bg-[#C23B32] text-white text-[10px] font-extrabold w-5 h-5 flex items-center justify-center border-2 border-[#2B2016]">✕</span>}
     </span>
   );
 }
 
+/** Short name printed ON an action card ("Phá cuốc", "Sửa đèn", "Bản đồ",
+ *  "Đá lở") — a card with a function shows the function on the card,
+ *  briefly. Path cards stay pictorial (shape name lives in the caption
+ *  when selected). */
+function actionShortName(d: any, card: ActionCard): string {
+  const short = (tool: Tool) => tool === 'pick' ? d.toolPickShort : tool === 'lamp' ? d.toolLampShort : d.toolCartShort;
+  if (card.kind === 'break') return d.actBreakShort(short(card.tool!));
+  if (card.kind === 'repair') return card.tools!.length === 2 ? `${d.actRepairShort(short(card.tools![0]))}/${short(card.tools![1])}` : d.actRepairShort(short(card.tools![0]));
+  if (card.kind === 'map') return d.cardMap;
+  return d.cardRockfall;
+}
+
 /** An action card face: coloured by kind, tool art or map/rockfall art. */
-function ActionCardFace({ card, size = 'md' }: { card: ActionCard; size?: 'sm' | 'md' | 'lg' }) {
-  const w = size === 'lg' ? 'w-[118px]' : size === 'sm' ? 'w-[64px]' : 'w-[84px]';
+function ActionCardFace({ card, size = 'md', d, showName = true }: { card: ActionCard; size?: 'sm' | 'md' | 'lg' | 'fan'; d?: any; showName?: boolean }) {
+  const w = size === 'lg' ? 'w-[118px]' : size === 'sm' ? 'w-[64px]' : size === 'fan' ? 'w-[72px]' : 'w-[84px]';
   const bg = card.kind === 'break' ? 'linear-gradient(165deg, #C23B32, #7F1D1D)'
     : card.kind === 'repair' ? 'linear-gradient(165deg, #0E7C6B, #134E4A)'
     : card.kind === 'map' ? 'linear-gradient(165deg, #2E7CD6, #1E3A8A)'
     : 'linear-gradient(165deg, #78716C, #44403C)';
-  const art = size === 'lg' ? 56 : size === 'sm' ? 32 : 42;
+  const art = size === 'lg' ? 56 : size === 'sm' ? 32 : size === 'fan' ? 36 : 42;
+  const label = d && showName ? actionShortName(d, card) : null;
   return (
     <span className={`relative inline-flex flex-none flex-col items-center justify-center overflow-hidden rounded-xl border-[3px] border-[#2B2016] ${w} aspect-[5/7]`} style={{ background: bg, boxShadow: '0 3px 0 rgba(43,32,22,0.9), 0 10px 22px rgba(0,0,0,0.35)' }}>
       {card.kind === 'break' && card.tool && (
@@ -154,6 +240,9 @@ function ActionCardFace({ card, size = 'md' }: { card: ActionCard; size?: 'sm' |
           <circle cx="42" cy="66" r="7" fill="#57534E" stroke="#2B2016" strokeWidth="2" />
           <circle cx="64" cy="70" r="5" fill="#57534E" stroke="#2B2016" strokeWidth="2" />
         </svg>
+      )}
+      {label && (
+        <span className={`absolute bottom-1 left-0.5 right-0.5 text-center disp font-extrabold text-white leading-none whitespace-nowrap ${size === 'sm' ? (label.length > 8 ? 'text-[8px]' : 'text-[10px]') : (label.length > 11 ? 'text-[9px]' : 'text-[11px]')}`} style={{ textShadow: '0 1px 3px rgba(0,0,0,0.8)' }}>{label}</span>
       )}
     </span>
   );
@@ -191,16 +280,16 @@ function cardAbility(d: any, card: Card): string {
 function GoalFace({ cell, peeked, d }: { cell: BoardCell; peeked?: 'gold' | 'rock'; d: any }) {
   if (cell.faceDown) {
     return (
-      <span className="relative w-full h-full flex flex-col items-center justify-center rounded-lg border-2 border-[#2B2016]" style={{ background: 'linear-gradient(165deg, #4A3220, #241708)' }}>
+      <span className={`relative w-full h-full flex flex-col items-center justify-center rounded-lg border-2 border-[#2B2016] ${peeked === 'gold' ? 'ring-2 ring-[#FFD34D] shadow-[0_0_14px_3px_rgba(255,211,77,0.8)]' : peeked === 'rock' ? 'ring-2 ring-[#9CA3AF]' : ''}`} style={{ background: 'linear-gradient(165deg, #4A3220, #241708)' }}>
         <span className="disp font-extrabold text-[#F5B02E] leading-none" style={{ fontSize: 'clamp(14px, 2.2vw, 22px)' }}>?</span>
-        {peeked && <span className="absolute right-0.5 top-0.5 text-[10px] leading-none" title={peeked === 'gold' ? d.peekedGold : d.peekedRock}>👁️</span>}
+        {peeked && <span className="absolute right-0.5 top-0.5 text-[10px] leading-none">👁️</span>}
       </span>
     );
   }
   if (cell.isGold) {
     return (
       <span className="relative w-full h-full flex flex-col items-center justify-center rounded-lg border-2 border-[#2B2016] overflow-hidden" style={{ background: 'linear-gradient(165deg, #FFD34D, #B45309)' }}>
-        <span className="text-lg leading-none">💰</span>
+        <Nugget size={22} />
         <span className="disp font-extrabold text-[#2B2016] leading-none" style={{ fontSize: 'clamp(8px, 1.4vw, 12px)' }}>{d.goalGold}</span>
       </span>
     );
@@ -229,11 +318,12 @@ function StartFace() {
 /** The mine grid: placed cards + highlighted legal cells. Bounds cover
  *  placed cards and (when a path card is selected) its legal cells.
  *  Rows render top (max y) first. */
-function MineBoard({ board, legal, targetMode, onCell, peekedGoals, d }: {
+function MineBoard({ board, legal, targetMode, onCell, peekedGoals, peekFlash, d }: {
   board: BoardCell[]; legal: { x: number; y: number }[];
   targetMode: 'none' | 'map' | 'rockfall';
   onCell: (x: number, y: number, cell: BoardCell | undefined) => void;
   peekedGoals: Record<string, 'gold' | 'rock'>;
+  peekFlash?: { key: string; result: 'gold' | 'rock' } | null;
   d: any;
 }) {
   const xs = board.map(c => c.x).concat(legal.map(c => c.x));
@@ -246,12 +336,19 @@ function MineBoard({ board, legal, targetMode, onCell, peekedGoals, d }: {
   const legalSet = new Set(legal.map(c => `${c.x},${c.y}`));
   const cells: { x: number; y: number; cell?: BoardCell }[] = [];
   for (let y = maxY; y >= minY; y--) for (let x = minX; x <= maxX; x++) cells.push({ x, y, cell: byKey.get(`${x},${y}`) });
-  // Cap the mine's rendered height (~300px) so the table still fits one
+  // Cap the mine's rendered height (~380px) so the table still fits one
   // viewport when the mine grows sideways/upwards: shrink the grid width
   // (cells stay 5:7) instead of growing taller.
-  const w = Math.min(560, 300 * (cols / rows) * (5 / 7));
+  const w = Math.min(560, 380 * (cols / rows) * (5 / 7));
   return (
-    <div className="w-full mx-auto" style={{ maxWidth: `${w}px` }}>
+    <div className="relative w-full mx-auto" style={{ maxWidth: `${w}px` }}>
+      {peekFlash && (
+        <div data-testid="peek-result" className={`absolute -top-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 rounded-full px-4 py-2 font-extrabold text-sm border-2 shadow-lg whitespace-nowrap ${peekFlash.result === 'gold' ? 'bg-[#FFD34D] text-[#2B2016] border-[#B45309] shadow-[0_0_18px_rgba(255,211,77,0.7)]' : 'bg-[#4B5563] text-white border-[#1F2937]'}`}>
+          {peekFlash.result === 'gold' ? <><Nugget size={16} /> {d.peekGoldShort}</> : (
+            <><svg width="16" height="16" viewBox="0 0 100 100" aria-hidden><path d="M20 78 L38 34 L58 58 L72 30 L88 78 Z" fill="#D1D5DB" stroke="#1F2937" strokeWidth="5" strokeLinejoin="round" /></svg> {d.peekRockShort}</>
+          )}
+        </div>
+      )}
       <div className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {cells.map(({ x, y, cell }) => {
           const k = `${x},${y}`;
@@ -267,7 +364,7 @@ function MineBoard({ board, legal, targetMode, onCell, peekedGoals, d }: {
               className={`relative aspect-[5/7] rounded-lg p-[2px] transition-all
                 ${isLegal ? 'bg-[#F5B02E]/25 border-2 border-dashed border-[#F5B02E] animate-pulse' : ''}
                 ${isTarget ? 'bg-[#2E7CD6]/25 border-2 border-dashed border-[#2E7CD6] animate-pulse' : ''}
-                ${!clickable && !cell ? 'bg-transparent' : ''}
+                ${!clickable && !cell ? 'bg-[#2B1D0E] border-2 border-[#6B4A26]/50' : ''}
                 ${cell ? 'bg-[#2B1D0E] border-2 border-[#6B4A26]' : ''}
                 ${clickable ? 'cursor-pointer push' : 'cursor-default'}`}
               aria-label={cell ? `${cell.kind} ${x},${y}` : `cell ${x},${y}`}>
@@ -287,27 +384,121 @@ function MineBoard({ board, legal, targetMode, onCell, peekedGoals, d }: {
   );
 }
 
-/** Mini mine for the landing page: ladder — tunnel — 3 hidden goals. */
-function MinePreview() {
-  const card = (edges: Side[], deadend = false, extra = '') => (
-    <span className={`relative inline-flex flex-none w-[64px] aspect-[5/7] items-center justify-center rounded-xl border-[3px] border-[#2B2016] ${extra}`} style={{ background: 'linear-gradient(165deg, #6B4A26, #3A2A18)', boxShadow: '0 3px 0 rgba(43,32,22,0.9)' }}>
-      <TunnelSvg edges={edges} deadend={deadend} size={34} />
-    </span>
-  );
-  return (
-    <div className="flex justify-center items-center gap-1.5">
-      <span className="relative inline-flex flex-none w-[64px] aspect-[5/7] items-center justify-center rounded-xl border-[3px] border-[#2B2016]" style={{ background: 'linear-gradient(165deg, #6B4A26, #3A2A18)', boxShadow: '0 3px 0 rgba(43,32,22,0.9)' }}>
-        <TunnelSvg edges={['top', 'right', 'bottom', 'left']} deadend={false} size={34} />
-        <span className="absolute inset-0 flex items-center justify-center">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF3CF" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M7 3v18 M17 3v18 M7 7h10 M7 12h10 M7 17h10" /></svg>
+/** The landing card fan (design 01): 5 real card faces fanned out —
+ *  2 path cards + break-pick (red) + repair-lamp (teal) + 1 path card —
+ *  with a few gold nuggets floating lightly around it. */
+function CardFan({ d }: { d: any }) {
+  const fan: { el: React.ReactNode; deg: number; lift: number; cls?: string }[] = [
+    { el: <PathCardFace card={{ id: 'f1', kind: 'path', path: 'passage', edges: ['right', 'left'] }} size="fan" />, deg: -14, lift: 10 },
+    { el: <PathCardFace card={{ id: 'f2', kind: 'path', path: 'passage', edges: ['top', 'right', 'bottom', 'left'] }} size="fan" />, deg: -7, lift: 4 },
+    {
+      el: (
+        <span className="relative inline-flex">
+          <ActionCardFace card={{ id: 'f3', kind: 'break', tool: 'pick' }} size="fan" />
+          <span className="absolute bottom-5 left-0 right-0 text-center disp font-extrabold text-white text-[13px] leading-none whitespace-nowrap" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.7)' }}>{d.fanBreak}</span>
         </span>
-      </span>
-      {card(['right', 'left'])}
-      {card(['top', 'right', 'left'])}
-      {card(['top', 'right'], true)}
-      <span className="relative inline-flex flex-none w-[64px] aspect-[5/7] items-center justify-center rounded-xl border-[3px] border-[#F5B02E]" style={{ background: 'linear-gradient(165deg, #4A3220, #241708)', boxShadow: '0 3px 0 rgba(43,32,22,0.9)' }}>
-        <span className="disp font-extrabold text-[#F5B02E] text-2xl">?</span>
-      </span>
+      ), deg: 0, lift: 0, cls: 'relative z-20',
+    },
+    {
+      el: (
+        <span className="relative inline-flex">
+          <ActionCardFace card={{ id: 'f4', kind: 'repair', tools: ['lamp'] }} size="fan" />
+          <span className="absolute bottom-5 left-0 right-0 text-center disp font-extrabold text-white text-[13px] leading-none whitespace-nowrap" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.7)' }}>{d.fanRepair}</span>
+        </span>
+      ), deg: 7, lift: 4, cls: 'relative z-10',
+    },
+    { el: <PathCardFace card={{ id: 'f5', kind: 'path', path: 'passage', edges: ['top', 'right'] }} size="fan" />, deg: 14, lift: 10 },
+  ];
+  const nuggets = [
+    { left: '2%', top: '6%', size: 16, dur: '3.2s', delay: '0s' },
+    { left: '88%', top: '2%', size: 18, dur: '3.8s', delay: '0.6s' },
+    { left: '96%', top: '58%', size: 13, dur: '3.0s', delay: '1.2s' },
+    { left: '8%', top: '62%', size: 12, dur: '3.5s', delay: '0.9s' },
+  ];
+  return (
+    <div className="relative flex justify-center items-end">
+      {nuggets.map((n, i) => (
+        <span key={i} className="absolute" style={{ left: n.left, top: n.top, animation: `floaty ${n.dur} ease-in-out ${n.delay} infinite` }}><Nugget size={n.size} /></span>
+      ))}
+      {fan.map((c, i) => (
+        <span key={i} className={`flex-none -mx-1 ${c.cls ?? ''}`} style={{ transform: `rotate(${c.deg}deg) translateY(${c.lift}px)`, transformOrigin: '50% 120%' }}>{c.el}</span>
+      ))}
+    </div>
+  );
+}
+
+/** Static sample mine for the laptop lobby art panel (design 02): the
+ *  ladder, one dug tunnel, a dead-end rock branch and the 3 hidden
+ *  goals — pure decoration, no game state behind it. */
+function LobbyMineArt() {
+  type Tok = Side[] | 'start' | 'goal' | 'rock' | null;
+  const rows: Tok[][] = [
+    [null, null, null, 'rock', null, null, null, null, 'goal'],
+    [null, null, null, ['top', 'bottom'], null, null, null, null, null],
+    ['start', ['left', 'right'], ['top', 'right', 'bottom', 'left'], ['left', 'right'], ['left', 'right'], ['left', 'right'], ['left', 'right'], ['left', 'right'], 'goal'],
+    [null, null, ['top', 'bottom'], null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, 'goal'],
+    [null, null, null, null, null, null, null, null, null],
+  ];
+  return (
+    <div className="w-full max-w-[380px] grid gap-[3px]" style={{ gridTemplateColumns: 'repeat(9, minmax(0, 1fr))' }}>
+      {rows.flatMap((row, y) => row.map((tok, x) => {
+        const k = `${x}-${y}`;
+        const tunnel = Array.isArray(tok);
+        return (
+          <span key={k} className={`aspect-square rounded-md border flex items-center justify-center overflow-hidden ${tok === 'goal' ? 'border-dashed border-2 border-[#F5B02E] bg-[#241708]' : 'border-[#6B4A26]/60 ' + (tunnel || tok === 'start' ? 'bg-[#4A3220]' : 'bg-[#2B1D0E]')}`}>
+            {tok === 'start' && (
+              <span className="relative w-full h-full flex items-center justify-center" style={{ background: 'linear-gradient(165deg, #6B4A26, #3A2A18)' }}>
+                <TunnelSvg edges={['top', 'right', 'bottom', 'left']} deadend={false} size={40} />
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFF3CF" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M7 3v18 M17 3v18 M7 7h10 M7 12h10 M7 17h10" /></svg>
+                </span>
+              </span>
+            )}
+            {tok === 'goal' && <span className="disp font-extrabold text-[#F5B02E] text-lg leading-none">?</span>}
+            {tok === 'rock' && (
+              <svg width="28" height="28" viewBox="0 0 100 100" aria-hidden>
+                <path d="M22 78 L40 26 L62 44 L82 30 L90 78 Z" fill="#78716C" stroke="#2B2016" strokeWidth="4" strokeLinejoin="round" />
+              </svg>
+            )}
+            {tunnel && <TunnelSvg edges={tok} deadend={false} size={40} />}
+          </span>
+        );
+      }))}
+    </div>
+  );
+}
+
+/** Full-screen role reveal (design 03/03b): shown once per round when
+ *  my role for that round first becomes known. Client-local only —
+ *  dismissing it just hides it here; it never blocks anyone else and
+ *  touches no engine state. */
+function RoleRevealOverlay({ role, seed, d, onSeen }: { role: 'miner' | 'saboteur'; seed: string; d: any; onSeen: () => void }) {
+  const miner = role === 'miner';
+  return (
+    <div className="fixed inset-0 z-[60] flex flex-col items-center bg-[#1E1409] px-4 py-6 overflow-auto" data-testid="role-reveal" role="dialog" aria-modal="true">
+      <div className="w-full max-w-md flex flex-col items-center my-auto">
+        <h2 className="disp text-[#FFF3CF] font-extrabold text-2xl text-center leading-tight">{d.roleSecret}</h2>
+        <p className="font-bold text-[#D8CDB4] text-sm text-center mt-1">{d.roleSecretSub}</p>
+        <div className="w-full max-w-[340px] rounded-[28px] border-4 border-white mt-6 px-4 pt-5 pb-6 flex flex-col items-center"
+          style={{ background: miner ? 'linear-gradient(165deg, #F5B02E, #B45309)' : 'linear-gradient(165deg, #7F1D1D, #450A0A)' }}>
+          <p className="disp font-extrabold text-white/90 tracking-[0.2em] text-xs">{d.roleYours}</p>
+          <div className="mt-3"><RoleCat role={role} seed={seed} size={132} /></div>
+          <p className="disp text-white font-extrabold text-4xl mt-3 text-center leading-none">{miner ? d.roleMiner : d.roleSaboteur}</p>
+          <div className="flex items-center gap-2 mt-3">
+            {(['pick', 'lamp', 'cart'] as Tool[]).map(t => (
+              <span key={t} className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-black/25 border-2 border-white/40"><ToolArt tool={t} size={26} /></span>
+            ))}
+          </div>
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-black/35 text-white font-extrabold text-sm px-4 py-1.5">
+            {miner ? d.roleMinerGoal : d.roleSabGoal} <Nugget size={16} />
+          </span>
+        </div>
+        <span className={`mt-5 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-extrabold border-2 ${miner ? 'border-[#F5B02E] text-[#F5B02E] bg-[#2B1D0E]' : 'border-[#C23B32] text-white bg-[#7F1D1D]'}`}>
+          {miner ? <MinerHat size={22} /> : <SabCap size={22} />} {miner ? d.roleMiner : d.roleSaboteur}
+        </span>
+        <button className={`${BTN} btn-amber w-full max-w-[340px] mt-4 !py-4 !text-lg`} onClick={onSeen}>{d.roleSeenBtn}</button>
+      </div>
     </div>
   );
 }
@@ -331,27 +522,52 @@ function Confetti() {
 }
 
 function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
-  const samples: { card: Card; label: string }[] = [
-    { card: { id: 'h1', kind: 'path', path: 'passage', edges: ['right', 'left'] }, label: d.shapeStraight },
-    { card: { id: 'h2', kind: 'path', path: 'passage', edges: ['top', 'right', 'left'] }, label: d.shapeT },
-    { card: { id: 'h3', kind: 'path', path: 'deadend', edges: ['top', 'right'] }, label: d.shapeDeadCorner },
+  const pathSamples: { card: PathCard }[] = [
+    { card: { id: 'p1', kind: 'path', path: 'passage', edges: ['right', 'left'] } },
+    { card: { id: 'p2', kind: 'path', path: 'passage', edges: ['top', 'bottom'] } },
+    { card: { id: 'p3', kind: 'path', path: 'passage', edges: ['top', 'right'] } },
+    { card: { id: 'p4', kind: 'path', path: 'passage', edges: ['top', 'right', 'left'] } },
+    { card: { id: 'p5', kind: 'path', path: 'passage', edges: ['top', 'right', 'bottom', 'left'] } },
+    { card: { id: 'p6', kind: 'path', path: 'deadend', edges: ['top', 'right'] } },
+    { card: { id: 'p7', kind: 'path', path: 'deadend', edges: ['top', 'right', 'left'] } },
+  ];
+  const actionSamples: { card: Card; label: string }[] = [
     { card: { id: 'h4', kind: 'break', tool: 'pick' }, label: `${d.cardBreak} · ${d.toolPick}` },
     { card: { id: 'h5', kind: 'repair', tools: ['pick', 'lamp'] }, label: d.cardRepair2 },
     { card: { id: 'h6', kind: 'map' }, label: d.cardMap },
     { card: { id: 'h7', kind: 'rockfall' }, label: d.cardRockfall },
   ];
+  const secCls = 'disp font-extrabold text-xl mt-5 mb-2';
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div className={`${PANEL_CLS} relative max-w-lg w-full max-h-[85vh] overflow-auto text-[#FFF3CF] p-4 sm:p-5`} onClick={e => e.stopPropagation()}>
         <button className="absolute right-3 top-3 w-9 h-9 rounded-full bg-[#1E1409] border-2 border-[#6B4A26] text-[#FFF3CF] font-extrabold text-lg push" onClick={onClose} aria-label={d.close} title={d.close}>✕</button>
         <h2 className="text-2xl font-extrabold mb-1 pr-10">{d.how}</h2>
         <p className="font-bold text-sm text-[#D8CDB4] mb-3">{d.howSub}</p>
-        <ol className="space-y-2 text-left text-[15px] leading-snug list-decimal pl-5 marker:font-extrabold marker:text-[#F5B02E]">
-          {d.tutorial.map((s: string, i: number) => <li key={i}>{s}</li>)}
-        </ol>
-        <h3 className="disp font-extrabold text-xl mt-5 mb-2">{d.cardGuide}</h3>
+
+        <h3 className={secCls}>{d.twoRoles}</h3>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="rounded-2xl border-2 border-[#F5B02E] bg-[#1E1409] p-3 flex flex-col items-center text-center">
+            <MinerHat size={56} />
+            <span className="disp font-extrabold mt-1">{d.roleMiner}</span>
+            <span className="font-bold text-sm text-[#D8CDB4] leading-snug">{d.roleMinerGoal}</span>
+          </div>
+          <div className="rounded-2xl border-2 border-[#C23B32] bg-[#1E1409] p-3 flex flex-col items-center text-center">
+            <SabCap size={56} />
+            <span className="disp font-extrabold mt-1">{d.roleSaboteur}</span>
+            <span className="font-bold text-sm text-[#D8CDB4] leading-snug">{d.roleSabGoal}</span>
+          </div>
+        </div>
+
+        <h3 className={secCls}>{d.pathSection}</h3>
+        <div className="flex flex-wrap gap-2 justify-center bg-[#1E1409] rounded-2xl border-2 border-[#6B4A26] p-3">
+          {pathSamples.map(s => <PathCardFace key={s.card.id} card={s.card} size="sm" />)}
+        </div>
+        <p className="font-bold text-sm text-[#D8CDB4] leading-snug mt-2">{d.pathRule}</p>
+
+        <h3 className={secCls}>{d.actionSection}</h3>
         <div className="space-y-2">
-          {samples.map(s => (
+          {actionSamples.map(s => (
             <div key={s.card.id} className="flex items-center gap-3 bg-[#1E1409] rounded-2xl border-2 border-[#6B4A26] p-2">
               {s.card.kind === 'path'
                 ? <PathCardFace card={s.card as PathCard} size="sm" />
@@ -363,6 +579,28 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
             </div>
           ))}
         </div>
+
+        <h3 className={secCls}>{d.goldSection}</h3>
+        <div className="bg-[#1E1409] rounded-2xl border-2 border-[#6B4A26] p-3">
+          <div className="flex justify-center gap-3">
+            {[1, 2, 3].map(v => (
+              <span key={v} className="flex flex-col items-center">
+                <span className="relative w-[64px] aspect-[5/7] rounded-xl border-[3px] border-[#2B2016] flex flex-col items-center justify-center" style={{ background: 'linear-gradient(165deg, #FFD34D, #B45309)', boxShadow: '0 3px 0 rgba(43,32,22,0.9)' }}>
+                  <span className="flex gap-0.5 flex-wrap justify-center px-1">{Array.from({ length: v }).map((_, i) => <Nugget key={i} size={13} />)}</span>
+                  <span className="disp font-extrabold text-[#2B2016] text-2xl leading-none mt-1">{v}</span>
+                </span>
+                <span className="font-extrabold text-sm text-[#FFF3CF] mt-1">{d.goldCount(v === 1 ? 16 : v === 2 ? 8 : 4)}</span>
+              </span>
+            ))}
+          </div>
+          <p className="font-bold text-sm text-[#D8CDB4] leading-snug mt-3">{d.goldRuleMiners}</p>
+          <p className="font-bold text-sm text-[#D8CDB4] leading-snug mt-1">{d.goldRuleSabs}</p>
+        </div>
+
+        <h3 className={secCls}>{d.quickRules}</h3>
+        <ul className="space-y-1.5 text-left text-[15px] leading-snug list-disc pl-5 marker:text-[#F5B02E]">
+          {d.tutorial.map((s: string, i: number) => <li key={i}>{s}</li>)}
+        </ul>
         <button className={`${BTN} btn-amber w-full mt-4`} onClick={onClose}>{d.gotIt}</button>
       </div>
     </div>
@@ -404,7 +642,47 @@ export default function SaboteurApp() {
   const voiceOptOutRef = useRef(false);
   const phase = pub?.phase ?? 'lobby';
 
+  // Role reveal (#14): one local overlay per entry into a round. The
+  // overlay is purely client-side — dismissing it only hides it here,
+  // it never blocks other players and touches no engine state.
+  const [roleEntry, setRoleEntry] = useState(0);
+  const [roleDismissedEntry, setRoleDismissedEntry] = useState(0);
+  const prevPhaseRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (phase === 'playing' && prevPhaseRef.current !== 'playing') setRoleEntry(e => e + 1);
+    prevPhaseRef.current = phase;
+  }, [phase]);
+
   const me = pub?.players.find(p => p.id === joined?.playerId);
+
+  // Peek flash (#35): when my private seen-goals gain a new entry (I just
+  // peeked a goal), flash the result on the board for ~4s — readable on
+  // touch, no hover needed.
+  const [peekFlash, setPeekFlash] = useState<{ key: string; result: 'gold' | 'rock' } | null>(null);
+  const seenKeysRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    const seen = priv?.mySeenGoals ?? {};
+    const prev = seenKeysRef.current;
+    const fresh = Object.keys(seen).filter(k => !prev.has(k));
+    seenKeysRef.current = new Set(Object.keys(seen));
+    if (fresh.length === 0) return;
+    const key = fresh[fresh.length - 1];
+    setPeekFlash({ key, result: seen[key] });
+    const t = setTimeout(() => setPeekFlash(null), 4000);
+    return () => clearTimeout(t);
+  }, [priv?.mySeenGoals]);
+
+  // Gold-found moment (#37): goldPick only ever opens when miners found
+  // the gold goal, so entering that phase IS the celebration moment.
+  // Local overlay only — dismissing it just reveals the pick modal.
+  const [goldEntry, setGoldEntry] = useState(0);
+  const [goldDismissedEntry, setGoldDismissedEntry] = useState(0);
+  const goldPrevPhaseRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (phase === 'goldPick' && goldPrevPhaseRef.current !== 'goldPick') setGoldEntry(e => e + 1);
+    goldPrevPhaseRef.current = phase;
+  }, [phase]);
+  const showGoldMoment = phase === 'goldPick' && goldEntry > 0 && goldDismissedEntry !== goldEntry;
   const myHand: Card[] = priv?.myHand ?? [];
   const selectedCard = myHand.find(c => c.id === selected) ?? null;
   const isMyTurn = phase === 'playing' && pub?.turn === joined?.playerId;
@@ -580,6 +858,7 @@ export default function SaboteurApp() {
     getNet().nightAction('discardCard', undefined, { cardId: selectedCard.id });
     setSelected(null); setRotated(false); setRepairPick(null);
   };
+  const doCancel = () => { setSelected(null); setRotated(false); setRepairPick(null); };
   const doRotate = () => { if (selectedCard?.kind === 'path') setRotated(r => !r); };
   const onCellTap = (x: number, y: number, cell: BoardCell | undefined) => {
     if (!selectedCard || !isMyTurn) return;
@@ -605,6 +884,8 @@ export default function SaboteurApp() {
     const target = pub?.players.find(p => p.id === pid);
     if (!target) return;
     if (selectedCard.kind === 'break' && selectedCard.tool) {
+      // Rule (#28): break hits ANOTHER player — never yourself.
+      if (pid === joined?.playerId) return;
       if (target.broken.includes(selectedCard.tool)) return;
       getNet().nightAction('playAction', undefined, { cardId: selectedCard.id, target: { playerId: pid } });
       setSelected(null);
@@ -653,7 +934,7 @@ export default function SaboteurApp() {
   if (!joined) {
     return (
       <div className="min-h-dvh text-[#FFF3CF]" style={{ background: `radial-gradient(ellipse 90% 45% at 50% 0%, #4A2E10 0%, ${BG} 65%)` }}>
-        <div className="max-w-md lg:max-w-5xl mx-auto lg:min-h-dvh lg:flex lg:flex-col">
+        <div className="max-w-md lg:max-w-5xl mx-auto min-h-dvh flex flex-col">
           <div className="flex items-center gap-2 px-3 pt-3">
             <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#2B1D0E] border-2 border-[#6B4A26] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
@@ -664,15 +945,19 @@ export default function SaboteurApp() {
             </span>
             <button className="hidden lg:block disp font-extrabold text-sm bg-[#2B1D0E] border-2 border-[#6B4A26] rounded-full px-3 py-2.5 push" onClick={() => setShowHelp(true)}>{d.how}</button>
           </div>
-          <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-stretch lg:px-6 lg:flex-1 lg:min-h-0">
-            <div className="lg:flex lg:flex-col lg:min-h-0">
+          <div className="flex-1 flex flex-col lg:grid lg:grid-cols-2 lg:gap-8 lg:items-stretch lg:px-6 lg:min-h-0">
+            <div className="flex-1 flex flex-col min-h-0">
               <div className="text-center px-4 pt-6">
                 <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
                 <h1 className="disp text-[#FFF3CF] font-extrabold text-5xl leading-none mt-2">{d.title}</h1>
                 <p className="text-[#F4EFFF] font-bold mt-2 leading-snug">{d.subtitle}</p>
               </div>
-              <div className="mt-5 overflow-hidden lg:mt-auto lg:pt-8 lg:h-[132px]">
-                <MinePreview />
+              <div className="hidden lg:flex flex-1 flex-col items-center justify-center gap-2 py-4">
+                <h2 className="disp text-[#FFF3CF] font-extrabold text-3xl leading-none">{d.downWeGo}</h2>
+                <PickaxeIcon size={120} />
+              </div>
+              <div className="mt-auto overflow-hidden pt-2 pb-9 h-[168px] lg:h-[220px] lg:pb-12 flex items-end justify-center">
+                <div className="lg:scale-[1.3] origin-bottom"><CardFan d={d} /></div>
               </div>
             </div>
             <div className="bg-[#2B1D0E] border-2 border-[#6B4A26] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 mt-5 lg:mt-0 lg:self-center">
@@ -681,7 +966,6 @@ export default function SaboteurApp() {
                 value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
               {!joinMode && (<button className={`${BTN} btn-amber w-full mt-3`} disabled={!name.trim() || !!status}
                 onClick={() => { setError(''); getNet().createRoom(name.trim()); }}>{d.create}</button>)}
-              {!name.trim() && <p className="text-center font-bold text-[#D8CDB4] text-sm mt-2">{d.nameFirst}</p>}
               {!joinMode && (<div className="flex items-center gap-3 mt-4 mb-3">
                 <span className="flex-1 border-t-2 border-[#6B4A26]" />
                 <span className="disp font-extrabold text-xs text-[#D8CDB4] tracking-wide">{d.orJoinFriend}</span>
@@ -691,7 +975,7 @@ export default function SaboteurApp() {
                 <input className={`${INP_DARK} flex-1 min-w-0 uppercase`} placeholder={d.codePh}
                   value={roomCodeInput} maxLength={5} onChange={e => setRoomCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
                   onKeyDown={e => { if (e.key === 'Enter' && roomCodeInput.trim() && name.trim()) getNet().joinRoom(roomCodeInput.trim(), name.trim()); }} />
-                <button className={`${BTN} bg-[#FF8A65] text-[#2B2016] border-2 border-[#0B0918]`} disabled={!name.trim() || !roomCodeInput.trim() || !!status}
+                <button className={`${BTN} bg-[#0E7C6B] text-white border-2 border-[#0B0918]`} disabled={!name.trim() || !roomCodeInput.trim() || !!status}
                   onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
               </div>
               {joinMode && (<p className="text-center mt-3"><button className="font-bold text-sm text-[#D8CDB4] underline" onClick={() => setForceCreate(true)}>＋ {d.create}</button></p>)}
@@ -711,6 +995,7 @@ export default function SaboteurApp() {
 
   const myRole = priv?.myRole ?? null;
   const lastRound = pub?.lastRound ?? null;
+  const showRoleReveal = (phase === 'playing' || phase === 'goldPick') && !!myRole && roleEntry > 0 && roleDismissedEntry !== roleEntry;
 
   return (
     <div className="min-h-dvh bg-[#1E1409] text-[#FFF3CF] transition-colors duration-1000">
@@ -728,8 +1013,8 @@ export default function SaboteurApp() {
               <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px] text-center">{d.kicker}</p>
               <h2 className="disp text-[#FFF3CF] font-extrabold text-5xl leading-none mt-2 text-center">{d.title}</h2>
               <p className="text-[#F4EFFF] font-bold mt-2 leading-snug text-center">{d.subtitle}</p>
-              <div className="mt-auto pt-8 h-[132px] overflow-hidden">
-                <MinePreview />
+              <div className="flex-1 flex items-center justify-center py-6">
+                <LobbyMineArt />
               </div>
             </div>
             <div className="min-w-0">
@@ -762,7 +1047,7 @@ export default function SaboteurApp() {
                   <div className="space-y-1.5 my-2">
                     {pub!.players.map(p => (
                       <div key={p.id} className={`flex items-center gap-2.5 rounded-2xl px-2.5 py-1.5 border-2 ${p.id === joined.playerId ? 'bg-[#1E1409] border-[#F5B02E]' : 'bg-[#1E1409] border-[#6B4A26]'}`}>
-                        <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={36} fallback={<CatAvatar seed={p.id} size={36} />} /></span>
+                        <span className="flex-none"><SabAvatar playerId={p.id} avatarId={p.avatar} size={36} /></span>
                         <span className="flex-1 min-w-0 font-bold truncate text-sm text-[#FFF3CF]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{!p.connected && <span className="text-[#FF8A80]"> • {d.offline}</span>}</span>
                         {p.isHost && <span className="flex-none bg-[#F5B02E] text-[#2B2016] text-xs font-extrabold leading-tight rounded-full px-2 py-0.5">{d.host}</span>}
                         {joined.isHost && p.id !== joined.playerId && (
@@ -789,6 +1074,7 @@ export default function SaboteurApp() {
                             className={`disp flex-1 py-2 rounded-2xl font-extrabold hard push disabled:opacity-70 ${pub!.config.turnSeconds === sec ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#1E1409] text-[#FFF3CF] border-2 border-[#6B4A26]'}`}>{sec === 0 ? d.turnFree : `${sec}s`}</button>
                         ))}
                       </div>
+                      <p className="font-bold text-[#D8CDB4] text-xs mt-1.5">{d.ruleTurnSecondsSub}</p>
                     </div>
                   </div>
                   {joined.isHost ? (
@@ -815,7 +1101,7 @@ export default function SaboteurApp() {
           <div>
             {/* header: round + turn + timer */}
             <div className="flex items-center gap-2">
-              <h2 className="disp font-extrabold text-2xl leading-none text-[#FFF3CF]">{d.roundOf(pub.round)}</h2>
+              <h2 className="disp font-extrabold text-xl sm:text-2xl leading-none whitespace-nowrap text-[#FFF3CF]">{d.roundOf(pub.round)}</h2>
               <span className={`font-extrabold text-sm whitespace-nowrap ${isMyTurn ? 'text-[#F5B02E]' : 'text-[#D8CDB4]'}`}>
                 {isMyTurn ? d.yourTurn : turnPlayer ? d.turnOf(turnPlayer.name) : ''}
               </span>
@@ -833,10 +1119,10 @@ export default function SaboteurApp() {
             {/* my role + gold: one slim line (gold total is mine only) */}
             <div className="flex items-center gap-2 mt-1.5 flex-wrap">
               <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-extrabold border-2 ${myRole === 'saboteur' ? 'bg-[#7F1D1D] border-[#C23B32] text-white' : 'bg-[#2B1D0E] border-[#F5B02E] text-[#F5B02E]'}`} data-testid="my-role">
-                {myRole === 'saboteur' ? '😈 ' : '⛏️ '}{myRole === 'saboteur' ? d.roleSaboteur : d.roleMiner}
+                {myRole === 'saboteur' ? <SabCap size={20} /> : <MinerHat size={20} />}{myRole === 'saboteur' ? d.roleSaboteur : d.roleMiner}
               </span>
               <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-extrabold bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF]" data-testid="my-nuggets">
-                🪙 {d.myNuggets(myNuggets)}
+                <Nugget size={16} /> {d.myNuggets(myNuggets)}
               </span>
               {me && me.broken.length > 0 && (
                 <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-extrabold bg-[#7F1D1D] border-2 border-[#C23B32] text-white">
@@ -845,35 +1131,40 @@ export default function SaboteurApp() {
               )}
             </div>
 
-            {/* players strip: avatar, tools, gold count, turn glow — tap to target with break/repair */}
-            <div className="flex gap-2 overflow-x-auto pb-1 mt-2">
+            {/* players strip: avatar, tools, gold count, turn glow — tap to target with break/repair.
+                Phone: chips share the row (flex-1) so 5 fit without swiping. */}
+            <div className="flex gap-1 sm:gap-2 overflow-x-auto pb-1 mt-2">
               {pub.players.map(p => {
                 const isTurn = pub.turn === p.id;
                 const targetable = !!selectedCard && (selectedCard.kind === 'break' || selectedCard.kind === 'repair') && isMyTurn;
+                // Break never targets yourself (#28); repair may.
                 const canTarget = targetable && (selectedCard.kind === 'break'
-                  ? !p.broken.includes(selectedCard.tool!)
+                  ? p.id !== joined?.playerId && !p.broken.includes(selectedCard.tool!)
                   : selectedCard.tools!.some(t => p.broken.includes(t)));
                 return (
                   <button key={p.id} type="button" data-testid="player-chip" data-player-id={p.id}
                     disabled={!canTarget}
                     onClick={() => onPlayerTap(p.id)}
-                    className={`flex-none rounded-2xl px-2.5 py-1.5 border-2 min-w-[112px] sm:min-w-[132px] max-w-[190px] text-left
+                    className={`flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left
                       ${isTurn ? 'bg-[#2B1D0E] border-[#F5B02E]' : 'bg-[#2B1D0E] border-[#6B4A26]'}
-                      ${canTarget ? 'ring-2 ring-[#2E7CD6] cursor-pointer push' : ''}`}>
-                    <div className="flex items-center gap-2">
+                      ${canTarget ? 'ring-2 ring-[#2E7CD6] cursor-pointer push' : ''}
+                      ${targetable && !canTarget ? 'opacity-50' : ''}`}>
+                    {/* Phone: avatar on top, name + count + tools stacked below,
+                        so the whole name fits in ~70px. Laptop: row layout. */}
+                    <div className="flex flex-col items-center gap-0.5 sm:flex-row sm:items-center sm:gap-2">
                       <span className="relative flex-none">
-                        <PlayerAvatar avatarId={p.avatar} size={34} fallback={<CatAvatar seed={p.id} size={34} />} />
+                        <SabAvatar playerId={p.id} avatarId={p.avatar} size={28} />
                         {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white text-[10px] rounded-full px-1 shadow">🎙️</span>}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-extrabold text-sm truncate text-[#FFF3CF]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{!p.connected ? ` (${d.offline})` : ''}</span>
-                        <span className="block font-bold text-xs text-[#D8CDB4]">{d.goldCards(p.goldCount)} · {d.cards} {p.handCount}</span>
+                      <span className="block min-w-0 w-full sm:flex-1">
+                        <span className="flex items-baseline justify-center sm:justify-start gap-1 min-w-0 font-extrabold text-[11px] sm:text-sm text-[#FFF3CF]"><span className="truncate min-w-0">{p.name}</span>{p.id === joined.playerId && <span className="flex-none">({d.you})</span>}{!p.connected && <span className="flex-none">({d.offline})</span>}</span>
+                        <span className="flex items-center justify-center sm:justify-start gap-0.5 font-bold text-[9px] sm:text-xs text-[#D8CDB4] whitespace-nowrap truncate"><Nugget size={11} /><span className="hidden sm:inline">{d.goldCards(p.goldCount)} · </span><span className="sm:hidden">×{p.goldCount} · </span>{d.cards} {p.handCount}</span>
                       </span>
                     </div>
-                    <div className="flex items-center gap-1 mt-1">
+                    <div className="flex items-center justify-center sm:justify-start gap-0.5 sm:gap-1 mt-1">
                       {(['pick', 'lamp', 'cart'] as Tool[]).map(t => (
-                        <span key={t} className={`relative inline-flex rounded-lg border-2 p-0.5 ${p.broken.includes(t) ? 'bg-[#7F1D1D] border-[#C23B32]' : 'bg-[#1E1409] border-[#6B4A26]'}`} title={toolName(d, t)}>
-                          <span className={p.broken.includes(t) ? 'opacity-40' : ''}><ToolArt tool={t} size={20} /></span>
+                        <span key={t} className={`relative inline-flex rounded-lg border p-0 sm:border-2 sm:p-0.5 ${p.broken.includes(t) ? 'bg-[#7F1D1D] border-[#C23B32]' : 'bg-[#1E1409] border-[#6B4A26]'}`} title={toolName(d, t)}>
+                          <span className={`inline-block w-4 h-4 sm:w-5 sm:h-5 [&>svg]:w-full [&>svg]:h-full ${p.broken.includes(t) ? 'opacity-40' : ''}`}><ToolArt tool={t} size={20} /></span>
                           {p.broken.includes(t) && <span className="absolute inset-0 flex items-center justify-center text-[#FF8A80] font-black text-sm leading-none">✕</span>}
                         </span>
                       ))}
@@ -883,60 +1174,85 @@ export default function SaboteurApp() {
               })}
             </div>
 
-            {/* the mine */}
-            <div className="mt-2" data-testid="mine">
-              <MineBoard board={pub.board} legal={legal} targetMode={targetMode} onCell={onCellTap} peekedGoals={mySeen} d={d} />
-            </div>
+            {/* Laptop (≥1024px): 2 columns — mine left, hand panel right.
+                Phone: same single column as before. */}
+            <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-4 lg:items-start">
+              <div className="min-w-0">
+                {/* the mine */}
+                <div className="mt-2" data-testid="mine">
+                  <MineBoard board={pub.board} legal={legal} targetMode={targetMode} onCell={onCellTap} peekedGoals={mySeen} peekFlash={peekFlash} d={d} />
+                </div>
 
-            {/* selection bar: card name + rotate / discard */}
-            <div className="mt-2">
-              <p className="font-bold text-sm text-[#D8CDB4] text-center min-h-[20px]">
-                {selectedCard ? `${cardName(d, selectedCard)} — ${cardAbility(d, selectedCard)}` : ''}
-              </p>
-              {me && me.broken.length > 0 && isMyTurn && !selectedCard && (
-                <p className="font-bold text-sm text-[#FF8A80] text-center mt-1">{d.cannotPathBroken}</p>
-              )}
-            </div>
-
-            {/* my hand — fan */}
-            <div className="mt-2">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="disp font-extrabold text-lg text-[#FFF3CF]">{d.myHand}</h3>
-                <span className="font-bold text-[#D8CDB4] text-sm">{myHand.length} {d.cards}</span>
-                {selectedCard && (
-                  <span className="flex items-center gap-2 ml-auto">
-                    {selectedCard.kind === 'path' && (
-                      <button className="disp px-3 py-1.5 rounded-xl font-extrabold hard push bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF] text-sm" data-testid="rotate-card" onClick={doRotate}>{d.rotate}</button>
-                    )}
-                    <button className="disp px-3 py-1.5 rounded-xl font-extrabold hard push bg-[#7F1D1D] border-2 border-[#C23B32] text-white text-sm" data-testid="discard-card" onClick={doDiscard}>{d.discardBtn}</button>
-                    {repairPick && selectedCard.kind === 'repair' && selectedCard.tools && (
-                      <span className="flex items-center gap-2" data-testid="repair-tool-picker">
-                        {selectedCard.tools.filter(t => (pub.players.find(p => p.id === repairPick.playerId)?.broken ?? []).includes(t)).map(t => (
-                          <button key={t} className="disp px-3 py-1.5 rounded-xl font-extrabold hard push bg-[#0E7C6B] text-white border-2 border-[#2B2016] flex items-center gap-1 text-sm" onClick={() => onRepairToolPick(t)}>
-                            <ToolArt tool={t} size={20} /> {toolName(d, t)}
-                          </button>
-                        ))}
-                      </span>
-                    )}
-                  </span>
+                {/* my-turn banner (#19): full-width gold strip above the hand */}
+                {isMyTurn && phase === 'playing' && (
+                  <div data-testid="my-turn-banner" className="mt-2 rounded-2xl border-2 border-[#F5B02E] bg-[#2B1D0E] px-3 py-2.5 text-center disp font-extrabold text-lg text-[#FFF3CF] shadow-[0_0_18px_rgba(245,176,46,0.35)]">{d.yourTurn}</div>
                 )}
+
+                {/* selection bar: card name + legal-cell count */}
+                <div className="mt-2">
+                  <p className="font-bold text-sm text-[#D8CDB4] text-center min-h-[20px]">
+                    {selectedCard ? `${cardName(d, selectedCard)} — ${cardAbility(d, selectedCard)}` : ''}
+                  </p>
+                  {selectedCard?.kind === 'path' && (
+                    <p className="text-center mt-1">
+                      <span data-testid="legal-count" className="inline-flex items-center rounded-full px-3 py-1 text-sm font-extrabold border-2 border-[#F5B02E] text-[#F5B02E] bg-[#2B1D0E]">{d.legalCount(legal.length)}</span>
+                    </p>
+                  )}
+                  {me && me.broken.length > 0 && isMyTurn && !selectedCard && (
+                    <p className="font-bold text-sm text-[#FF8A80] text-center mt-1">{d.cannotPathBroken}</p>
+                  )}
+                </div>
               </div>
-              <div className="flex w-fit max-w-full mx-auto justify-start items-end mt-1 -space-x-4 sm:-space-x-3 overflow-x-auto pb-1 px-1">
-                {myHand.map(c => {
-                  const sel = selected === c.id;
-                  return (
-                    <button key={c.id} type="button" data-testid="hand-card" data-card-id={c.id} data-card-kind={c.kind}
-                      disabled={!isMyTurn}
-                      onClick={() => onCardTap(c)}
-                      className={`relative flex-none transition-all push ${sel ? '-translate-y-3 ring-4 ring-[#F5B02E] rounded-xl z-10' : 'hover:-translate-y-1'} ${!isMyTurn ? 'opacity-70' : ''}`}
-                      aria-label={cardName(d, c)}>
-                      {c.kind === 'path'
-                        ? <PathCardFace card={c as PathCard} rotated={sel && rotated} size="md" />
-                        : <ActionCardFace card={c as ActionCard} size="md" />}
-                    </button>
-                  );
-                })}
-                {myHand.length === 0 && <p className="font-bold text-sm text-[#D8CDB4] py-4">—</p>}
+
+              {/* my hand — fan on phone, 2-row panel on laptop */}
+              <div className="mt-2 lg:mt-0 lg:rounded-[20px] lg:bg-[#2B1D0E] lg:border-2 lg:border-[#6B4A26] lg:p-3">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="disp font-extrabold text-lg text-[#FFF3CF]">{d.myHand}</h3>
+                  <span className="font-bold text-[#D8CDB4] text-sm">{myHand.length} {d.cards}</span>
+                  {selectedCard && (
+                    <span className="flex items-center gap-2 ml-auto">
+                      {selectedCard.kind === 'path' && (
+                        <button className="disp px-3 py-1.5 rounded-xl font-extrabold hard push bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF] text-sm" data-testid="rotate-card" onClick={doRotate}>{d.rotate}</button>
+                      )}
+                      <button className="disp px-3 py-1.5 rounded-xl font-extrabold hard push bg-[#7F1D1D] border-2 border-[#C23B32] text-white text-sm" data-testid="discard-card" onClick={doDiscard}>{d.discardBtn}</button>
+                      <button className="disp px-3 py-1.5 rounded-xl font-extrabold hard push bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF] text-sm" data-testid="cancel-select" onClick={doCancel}>{d.cancelSel}</button>
+                      {repairPick && selectedCard.kind === 'repair' && selectedCard.tools && (
+                        <span className="flex items-center gap-2" data-testid="repair-tool-picker">
+                          {selectedCard.tools.filter(t => (pub.players.find(p => p.id === repairPick.playerId)?.broken ?? []).includes(t)).map(t => (
+                            <button key={t} className="disp px-3 py-1.5 rounded-xl font-extrabold hard push bg-[#0E7C6B] text-white border-2 border-[#2B2016] flex items-center gap-1 text-sm" onClick={() => onRepairToolPick(t)}>
+                              <ToolArt tool={t} size={20} /> {toolName(d, t)}
+                            </button>
+                          ))}
+                        </span>
+                      )}
+                    </span>
+                  )}
+                </div>
+                <div className="flex w-fit max-w-full mx-auto justify-start items-end mt-1 -space-x-1 sm:-space-x-3 overflow-x-auto pb-1 px-0 sm:px-1 lg:grid lg:grid-cols-3 lg:gap-2 lg:space-x-0 lg:overflow-visible lg:w-full lg:mx-0 lg:px-0 lg:justify-items-center">
+                  {myHand.map(c => {
+                    const sel = selected === c.id;
+                    return (
+                      <button key={c.id} type="button" data-testid="hand-card" data-card-id={c.id} data-card-kind={c.kind}
+                        disabled={!isMyTurn}
+                        onClick={() => onCardTap(c)}
+                        className={`relative flex-none transition-all push ${sel ? '-translate-y-3 ring-4 ring-[#F5B02E] rounded-xl z-10' : 'hover:-translate-y-1'} ${!isMyTurn ? 'opacity-70' : ''}`}
+                        aria-label={cardName(d, c)}>
+                        {c.kind === 'path' ? (
+                          <>
+                            <span className="sm:hidden"><PathCardFace card={c as PathCard} rotated={sel && rotated} size="sm" /></span>
+                            <span className="hidden sm:block"><PathCardFace card={c as PathCard} rotated={sel && rotated} size="md" /></span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="sm:hidden"><ActionCardFace card={c as ActionCard} size="sm" d={d} /></span>
+                            <span className="hidden sm:block"><ActionCardFace card={c as ActionCard} size="md" d={d} /></span>
+                          </>
+                        )}
+                      </button>
+                    );
+                  })}
+                  {myHand.length === 0 && <p className="font-bold text-sm text-[#D8CDB4] py-4">—</p>}
+                </div>
               </div>
             </div>
             {chatPreviewBar}
@@ -948,6 +1264,27 @@ export default function SaboteurApp() {
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
             <div className={`${PANEL_CLS} relative max-w-lg w-full text-[#FFF3CF] p-4 sm:p-5`}>
               <h2 className="disp text-2xl font-extrabold text-center">{d.pickGoldTitle}</h2>
+              {/* pick order (#39): avatars in order, arrow between, current picker ringed */}
+              {pub.goldPick && (
+                <div data-testid="gold-pick-order" className="flex items-center justify-center gap-1 mt-3 flex-wrap">
+                  {pub.goldPick.order.map((id, idx) => {
+                    const gp = pub.goldPick!;
+                    const curIdx = gp.order.indexOf(gp.pickerId ?? '');
+                    const done = idx < curIdx;
+                    const cur = idx === curIdx;
+                    const gpPlayer = pub.players.find(x => x.id === id);
+                    return (
+                      <span key={id} className="flex items-center gap-1">
+                        {idx > 0 && <span className="text-[#F5B02E] font-black">›</span>}
+                        <span className={`flex flex-col items-center ${done ? 'opacity-50' : ''}`}>
+                          <span className={cur ? 'rounded-full ring-2 ring-[#F5B02E]' : ''}><SabAvatar playerId={id} avatarId={gpPlayer?.avatar} size={30} /></span>
+                          <span className="text-[11px] font-extrabold text-[#FFF3CF] max-w-[52px] truncate">{gpPlayer?.name}{done ? ' ✓' : ''}</span>
+                        </span>
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
               {iAmPicker ? (
                 <>
                   <p className="font-bold text-sm text-[#D8CDB4] text-center mt-1">{d.pickGoldHint}</p>
@@ -958,7 +1295,7 @@ export default function SaboteurApp() {
                         aria-label={`${g.value} ${lang === 'vi' ? 'hạt vàng' : 'gold nuggets'}`}
                         className="relative w-[84px] aspect-[5/7] rounded-xl border-[3px] border-[#2B2016] push flex flex-col items-center justify-center"
                         style={{ background: 'linear-gradient(165deg, #FFD34D, #B45309)', boxShadow: '0 3px 0 rgba(43,32,22,0.9)' }}>
-                        <span className="text-3xl leading-none">{'🪙'.repeat(1)}</span>
+                        <Nugget size={38} />
                         <span className="disp font-extrabold text-[#2B2016] text-2xl leading-none mt-1">{g.value}</span>
                         <span className="font-bold text-[#2B2016] text-xs">{g.value === 1 ? '1 hạt' : `${g.value} hạt`}</span>
                       </button>
@@ -975,26 +1312,35 @@ export default function SaboteurApp() {
         )}
 
         {phase === 'roundEnd' && pub && lastRound && (
-          <div className="lg:max-w-2xl lg:mx-auto">
-            <h2 className="disp font-extrabold text-3xl text-center text-[#FFF3CF]">{d.roundOver(lastRound.round)}</h2>
-            <p className="font-bold text-center text-[#F5B02E] mt-1">
-              {lastRound.winner === 'miners' ? d.minersWinRound : d.sabsWinRound}
-            </p>
-            {lastRound.winner === 'saboteurs' && Object.keys(lastRound.roles).filter(id => lastRound.roles[id] === 'saboteur').length === 0 && (
-              <p className="font-bold text-center text-[#D8CDB4] text-sm mt-1">{d.noSabGold}</p>
-            )}
-            <div className={`${PANEL_CLS} p-4 mt-3`}>
-              <h3 className="disp font-extrabold text-xl">{d.rolesRevealed}</h3>
+          <div className="lg:max-w-4xl lg:mx-auto">
+            <h2 className="disp font-extrabold text-2xl text-center text-[#FFF3CF]">{d.roundOver(lastRound.round)}</h2>
+            {/* Laptop: banner left, roles right (design 10 laptop) */}
+            <div className="lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-4 lg:items-start">
+              <div>
+                {/* winning-side art + big banner (#44): the winning role's cat */}
+                <div data-testid="round-win-banner" className="mt-3 rounded-[20px] border-2 border-[#F5B02E] bg-[#2B1D0E] px-4 py-4 flex flex-col items-center text-center">
+                  <RoleCat role={lastRound.winner === 'miners' ? 'miner' : 'saboteur'} seed={joined.playerId} size={110} />
+                  <p className="disp font-extrabold text-3xl text-[#FFF3CF] mt-3 leading-tight">
+                    {lastRound.winner === 'miners' ? d.minersWinRoundBanner(lastRound.round) : d.sabsWinRoundBanner(lastRound.round)}
+                  </p>
+                </div>
+                {lastRound.winner === 'saboteurs' && Object.keys(lastRound.roles).filter(id => lastRound.roles[id] === 'saboteur').length === 0 && (
+                  <p className="font-bold text-center text-[#D8CDB4] text-sm mt-1">{d.noSabGold}</p>
+                )}
+              </div>
+              <div>
+                <div className={`${PANEL_CLS} p-4 mt-3 lg:mt-3`}>
+                  <h3 className="disp font-extrabold text-xl">{d.rolesRevealed}</h3>
               <div className="space-y-1.5 mt-2">
                 {pub.players.map(p => {
                   const role = lastRound.roles[p.id];
                   const got = lastRound.goldCounts[p.id] ?? 0;
                   return (
                     <div key={p.id} className="flex items-center gap-2.5 rounded-2xl px-2.5 py-1.5 border-2 bg-[#1E1409] border-[#6B4A26]">
-                      <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={36} fallback={<CatAvatar seed={p.id} size={36} />} /></span>
+                      <span className="flex-none"><SabAvatar playerId={p.id} avatarId={p.avatar} size={36} /></span>
                       <span className="flex-1 min-w-0 font-bold truncate text-sm text-[#FFF3CF]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                      <span className={`flex-none text-xs font-extrabold rounded-full px-2 py-0.5 ${role === 'saboteur' ? 'bg-[#7F1D1D] text-white' : 'bg-[#F5B02E] text-[#2B2016]'}`}>
-                        {role === 'saboteur' ? `😈 ${d.roleSaboteur}` : `⛏️ ${d.roleMiner}`}
+                      <span className={`flex-none inline-flex items-center gap-1 text-xs font-extrabold rounded-full px-2 py-0.5 ${role === 'saboteur' ? 'bg-[#7F1D1D] text-white' : 'bg-[#F5B02E] text-[#2B2016]'}`}>
+                        {role === 'saboteur' ? <SabCap size={16} /> : <MinerHat size={16} />} {role === 'saboteur' ? d.roleSaboteur : d.roleMiner}
                       </span>
                       {got > 0 && <span className="flex-none font-extrabold text-sm text-[#F5B02E]">{d.goldCardsGot(got)}</span>}
                       {p.id === joined.playerId && <span className="flex-none font-extrabold text-sm text-[#FFF3CF]">{d.myNuggets(myNuggets)}</span>}
@@ -1012,6 +1358,8 @@ export default function SaboteurApp() {
             ) : (
               <p className="text-center font-bold text-[#D8CDB4] mt-3">{pub.round >= 3 ? d.waitingHostResults : d.waitingHostNext}</p>
             )}
+              </div>
+            </div>
           </div>
         )}
 
@@ -1020,7 +1368,21 @@ export default function SaboteurApp() {
             <Confetti />
             <div className="relative">
               <h2 className="disp font-extrabold text-3xl text-center text-[#FFF3CF]">{d.finalResults}</h2>
-              <p className="font-bold text-center text-[#F5B02E] mt-1">{d.mostNuggets}</p>
+              {/* winner headline (#48): big crown + "{name} thắng!" + "Nhiều hạt vàng nhất" */}
+              <div data-testid="results-headline" className="flex flex-col items-center mt-3">
+                <IcoCrown size={56} />
+                {(pub.winners ?? []).length === 1 ? (
+                  <>
+                    <p className="disp font-extrabold text-4xl text-[#FFF3CF] mt-2 text-center leading-tight">{d.winHeadline(playerName(pub.winners![0]))}</p>
+                    <p className="font-bold text-[#F5B02E] mt-1">{d.mostNuggets}</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="disp font-extrabold text-3xl text-[#FFF3CF] mt-2 text-center leading-tight">{d.sharedWin}</p>
+                    <p className="font-bold text-[#F5B02E] mt-1">{d.mostNuggets}</p>
+                  </>
+                )}
+              </div>
               <div className={`${PANEL_CLS} p-4 mt-3`}>
                 <div className="space-y-1.5">
                   {rankings.map((p, i) => {
@@ -1028,20 +1390,14 @@ export default function SaboteurApp() {
                     return (
                       <div key={p.id} className={`flex items-center gap-2.5 rounded-2xl px-2.5 py-2 border-2 ${isWinner ? 'bg-[#2B1D0E] border-[#F5B02E]' : 'bg-[#1E1409] border-[#6B4A26]'}`}>
                         <span className="flex-none w-8 text-center disp font-extrabold text-xl text-[#FFF3CF]">{i + 1}</span>
-                        <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={36} fallback={<CatAvatar seed={p.id} size={36} />} /></span>
+                        <span className="flex-none"><SabAvatar playerId={p.id} avatarId={p.avatar} size={36} /></span>
                         <span className="flex-1 min-w-0 font-bold truncate text-sm text-[#FFF3CF]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
                         {isWinner && <IcoCrown size={26} />}
-                        <span className="flex-none font-extrabold text-[#F5B02E]">🪙 {p.nuggets ?? 0}</span>
+                        <span className="flex-none inline-flex items-center gap-1 font-extrabold text-[#F5B02E]"><Nugget size={18} /> {p.nuggets ?? 0}</span>
                       </div>
                     );
                   })}
                 </div>
-                {(pub.winners ?? []).length > 1 && <p className="font-bold text-center text-[#F5B02E] mt-3">{d.sharedWin}</p>}
-                {(pub.winners ?? []).length === 1 && (
-                  <p className="font-bold text-center text-[#FFF3CF] mt-3">
-                    {playerName(pub.winners![0])} {d.winner}
-                  </p>
-                )}
               </div>
               <div className="flex gap-2 mt-3">
                 {joined.isHost && (
@@ -1053,6 +1409,20 @@ export default function SaboteurApp() {
           </div>
         )}
 
+        {showRoleReveal && myRole && (
+          <RoleRevealOverlay role={myRole === 'saboteur' ? 'saboteur' : 'miner'} seed={joined.playerId} d={d} onSeen={() => setRoleDismissedEntry(roleEntry)} />
+        )}
+        {showGoldMoment && (
+          <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-[#1E1409]/95 px-4" data-testid="gold-found-moment" role="dialog" aria-modal="true">
+            <div className="flex flex-col items-center">
+              <span className="relative w-[150px] aspect-[5/7] rounded-2xl border-4 border-white flex items-center justify-center" style={{ background: 'linear-gradient(165deg, #FFD34D, #B45309)', boxShadow: '0 0 40px rgba(255,211,77,0.7)' }}>
+                <Nugget size={76} />
+              </span>
+              <p className="disp text-[#FFF3CF] font-extrabold text-3xl text-center mt-6 leading-tight">{d.goldMomentTitle}</p>
+              <button className={`${BTN} btn-amber w-full max-w-[340px] mt-6 !py-4 !text-lg`} onClick={() => setGoldDismissedEntry(goldEntry)}>{d.goldMomentBtn}</button>
+            </div>
+          </div>
+        )}
         {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
         {chatSheet && <ChatSheet open={chatSheet} onClose={() => setChatSheet(false)} chat={pub?.chat ?? []} myId={joined.playerId} d={d} onChat={onChat} reactions={SABOTEUR_REACTIONS} />}
       </div>

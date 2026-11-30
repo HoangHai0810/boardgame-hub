@@ -1,0 +1,210 @@
+{
+  "checks": {
+    "tableHost": {
+      "cells": 45,
+      "visEmptyCells": 45,
+      "timerText": "58s",
+      "chipsScrollW": 1128,
+      "chipsClientW": 1128,
+      "handScrollW": 292,
+      "handClientW": 292,
+      "roundTitleH": 32,
+      "twoCol": {
+        "mineRight": 868,
+        "handLeft": 898,
+        "handTop": 283,
+        "mineBottom": 650
+      }
+    },
+    "tablePhone": {
+      "chipsScrollW": 366,
+      "chipsClientW": 366,
+      "handScrollW": 352,
+      "handClientW": 352,
+      "roundTitleH": 20,
+      "timerText": "58s",
+      "chipTrunc": [
+        {
+          "h": 99,
+          "spans": [
+            {
+              "txt": "Hải",
+              "trunc": false
+            },
+            {
+              "txt": "Vàng ×0 · ×0 · lá 6",
+              "trunc": false
+            }
+          ]
+        },
+        {
+          "h": 99,
+          "spans": [
+            {
+              "txt": "Mít (Bạn)",
+              "trunc": false
+            },
+            {
+              "txt": "Vàng ×0 · ×0 · lá 6",
+              "trunc": false
+            }
+          ]
+        },
+        {
+          "h": 99,
+          "spans": [
+            {
+              "txt": "Bơ",
+              "trunc": false
+            },
+            {
+              "txt": "Vàng ×0 · ×0 · lá 6",
+              "trunc": false
+            }
+          ]
+        },
+        {
+          "h": 99,
+          "spans": [
+            {
+              "txt": "Sóc",
+              "trunc": false
+            },
+            {
+              "txt": "Vàng ×0 · ×0 · lá 6",
+              "trunc": false
+            }
+          ]
+        },
+        {
+          "h": 99,
+          "spans": [
+            {
+              "txt": "Gấu",
+              "trunc": false
+            },
+            {
+              "txt": "Vàng ×0 · ×0 · lá 6",
+              "trunc": false
+            }
+          ]
+        }
+      ]
+    },
+    "myTurnBanner": {
+      "text": "Lượt của bạn!",
+      "visible": true
+    },
+    "place": {
+      "legal": 3,
+      "pill": "3 chỗ đặt được",
+      "cancel": true
+    },
+    "break": {
+      "selfChip": {
+        "id": "fzpv0awngavmx3qal27",
+        "me": true,
+        "broken": false,
+        "disabled": true,
+        "dim": true
+      },
+      "cancel": true
+    },
+    "peek": "Chỉ là đá",
+    "roundEnd": {
+      "banner": "Kẻ phá hoại thắng vòng 1!",
+      "nextBtn": "Vòng 2"
+    }
+  },
+  "table-myturn-phone": {
+    "innerBottom": 799,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "table-otherturn-phone": {
+    "innerBottom": 739,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "table-laptop": {
+    "innerBottom": 690,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "place-path": {
+    "innerBottom": 814,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "break-tool": {
+    "innerBottom": 827,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "map-peek": {
+    "innerBottom": 807,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "map-peeked": {
+    "innerBottom": 739,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "roundend-phone": {
+    "innerBottom": 831,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "roundend-laptop": {
+    "innerBottom": 618,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "turns": 350,
+  "goldPicks": 0,
+  "roundsSeen": [
+    1,
+    2
+  ],
+  "roundEndsSeen": [
+    "1",
+    "?"
+  ],
+  "shots": {
+    "shotPlace": true,
+    "shotBreak": true,
+    "shotMap": true,
+    "shotMapPeek": true,
+    "shotGold": false,
+    "shotGoldMoment": false,
+    "shotRoundEnd": true
+  }
+}

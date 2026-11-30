@@ -1,0 +1,202 @@
+{
+  "landing-phone": {
+    "innerBottom": 690,
+    "innerCls": "max-w-md lg:max-w-5xl mx-auto lg:min-h-dvh lg:flex lg:flex-c",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "landing-laptop": {
+    "innerBottom": 800,
+    "innerCls": "max-w-md lg:max-w-5xl mx-auto lg:min-h-dvh lg:flex lg:flex-c",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "help-phone": {
+    "innerBottom": 781,
+    "innerCls": "rounded-[20px] bg-[#2B1D0E] border-2 border-[#6B4A26] relati",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "help-laptop": {
+    "innerBottom": 740,
+    "innerCls": "rounded-[20px] bg-[#2B1D0E] border-2 border-[#6B4A26] relati",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "lobby-phone": {
+    "innerBottom": 717,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "lobby-laptop": {
+    "innerBottom": 800,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "lobbyTimer": {
+    "s45": "false",
+    "s60": "true",
+    "s90": "false",
+    "sFree": "false"
+  },
+  "startInfo": {
+    "deck": 37,
+    "cells": 45,
+    "cols": 9,
+    "rows": 5,
+    "xs": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "ys": [
+      -2,
+      -1,
+      0,
+      1,
+      2
+    ]
+  },
+  "roles": [
+    {
+      "name": "Hải",
+      "role": "⛏️ Thợ mỏ"
+    },
+    {
+      "name": "Mít",
+      "role": "😈 Kẻ phá hoại"
+    },
+    {
+      "name": "Bơ",
+      "role": "⛏️ Thợ mỏ"
+    },
+    {
+      "name": "Sóc",
+      "role": "⛏️ Thợ mỏ"
+    },
+    {
+      "name": "Gấu",
+      "role": "😈 Kẻ phá hoại"
+    }
+  ],
+  "role-miner": {
+    "innerBottom": 772,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "role-saboteur": {
+    "innerBottom": 765,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "table-otherturn-phone": {
+    "innerBottom": 765,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "table-laptop": {
+    "innerBottom": 772,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "placeLegalCount": 2,
+  "peekInfo": {
+    "eyes": [
+      "Bạn đã xem: chỉ là đá."
+    ],
+    "txt": false
+  },
+  "roundend-phone": {
+    "innerBottom": 627,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "roundend-laptop": {
+    "innerBottom": 635,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "goldpick": {
+    "innerBottom": 577,
+    "innerCls": "rounded-[20px] bg-[#2B1D0E] border-2 border-[#6B4A26] relati",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "turns": 188,
+  "goldPicks": 3,
+  "roundsSeen": [
+    1,
+    2,
+    3
+  ],
+  "roundEndsSeen": [
+    "1",
+    "2",
+    "3"
+  ],
+  "shots": {
+    "shotPlace": true,
+    "shotBreak": true,
+    "shotMap": true,
+    "shotMapPeek": true,
+    "shotGold": true,
+    "shotRoundEnd": true
+  },
+  "resultsText": "Saboteur\n?\nVI\nEN\n← Sảnh game\nKẾT QUẢ CHUNG CUỘC\n\nNhiều hạt vàng nhất\n\n1\nMít\n🪙 5\n2\nGấu\n🪙 5\n3\nHải (Bạn)\n🪙 3\n4\nSóc\n🪙 3\n5\nBơ\n🪙 1\n\nHòa nhau — cùng thắng!\n\nChơi ván nữa\nVề Phòng Chờ",
+  "results-phone": {
+    "innerBottom": 623,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "results-laptop": {
+    "innerBottom": 627,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "landingChecks": {
+    "hasNameFirstLine": false,
+    "hasFanBreak": true,
+    "hasFanRepair": true,
+    "joinBtnBg": "rgb(14, 124, 107)",
+    "createDisabled": true
+  },
+  "landing-phone": {
+    "innerBottom": 844,
+    "innerCls": "max-w-md lg:max-w-5xl mx-auto min-h-dvh flex flex-col",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "landing-laptop": {
+    "innerBottom": 800,
+    "innerCls": "max-w-md lg:max-w-5xl mx-auto min-h-dvh flex flex-col",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "laptopHeading": true,
+  "helpChecks": {
+    "hasTwoRoles": true,
+    "hasGoldSection": true,
+    "hasGoldCounts": true,
+    "hasSabPayout4": true,
+    "hasQuickRules": true,
+    "hasLongStep": false
+  },
+  "help-phone": {
+    "innerBottom": 781,
+    "innerCls": "rounded-[20px] bg-[#2B1D0E] border-2 border-[#6B4A26] relati",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "help-laptop": {
+    "innerBottom": 740,
+    "innerCls": "rounded-[20px] bg-[#2B1D0E] border-2 border-[#6B4A26] relati",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "avatars": [
+    {
+      "bg": "rgb(228, 214, 255)",
+      "ring": "rgb(232, 122, 168)",
+      "len": 696,
+      "hash": 4017071094
+    },
+    {
+      "bg": "rgb(255, 214, 232)",
+      "ring": "rgb(232, 115, 74)",
+      "len": 982,
+      "hash": 2010159035
+    },
+    {
+      "bg": "rgb(255, 233, 168)",
+      "ring": "rgb(160, 139, 98)",
+      "len": 696,
+      "hash": 2669185780
+    },
+    {
+      "bg": "rgb(255, 220, 200)",
+      "ring": "rgb(76, 175, 125)",
+      "len": 982,
+      "hash": 3598641065
+    },
+    {
+      "bg": "rgb(255, 214, 232)",
+      "ring": "rgb(232, 115, 74)",
+      "len": 696,
+      "hash": 208180300
+    }
+  ],
+  "lobbyChecks": {
+    "hasTimerSub": true
+  },
+  "lobby-phone": {
+    "innerBottom": 770,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "02-lobby-laptop": {
+    "innerBottom": 800,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "roleOverlays": [
+    {
+      "name": "Hải",
+      "overlay": true
+    },
+    {
+      "name": "Mít",
+      "overlay": true
+    },
+    {
+      "name": "Bơ",
+      "overlay": true
+    },
+    {
+      "name": "Sóc",
+      "overlay": true
+    },
+    {
+      "name": "Gấu",
+      "overlay": true
+    }
+  ],
+  "minerIdx": 1,
+  "sabIdx": 0,
+  "role-miner-phone": {
+    "ovScrollH": 844,
+    "ovClientH": 844,
+    "vh": 844,
+    "scrollH": 844
+  },
+  "role-saboteur-laptop": {
+    "ovScrollH": 800,
+    "ovClientH": 800,
+    "vh": 800,
+    "scrollH": 800
+  },
+  "afterDismiss": {
+    "overlayGone": true,
+    "tableVisible": true,
+    "pillText": "Thợ mỏ",
+    "pillHasEmoji": false,
+    "pillHasSvg": true
+  },
+  "table-after-reveal-phone": {
+    "innerBottom": 766,
+    "innerCls": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+    "scrollH": 844,
+    "vh": 844,
+    "scrollW": 390,
+    "vw": 390
+  },
+  "overlayStillGone": true
+}

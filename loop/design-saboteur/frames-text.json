@@ -1,0 +1,153 @@
+{
+ "nav": {
+  "buttons": [],
+  "links": [],
+  "selects": 0,
+  "sections": [
+   "Saboteur 1 · Trang chủ",
+   "Saboteur 2 · Phòng chờ",
+   "Saboteur 3 · Vai: Thợ mỏ",
+   "Saboteur 3b · Vai: Kẻ phá hoại",
+   "Saboteur 4 · Bàn chơi (lượt bạn)",
+   "Saboteur 5 · Đặt lá đường",
+   "Saboteur 6 · Phá dụng cụ",
+   "Saboteur 7 · Xem bản đồ",
+   "Saboteur 8 · Tìm thấy vàng",
+   "Saboteur 9 · Chia vàng",
+   "Saboteur 10 · Hết vòng",
+   "Saboteur 11 · Kết quả",
+   "Saboteur 12 · Cách chơi",
+   "Laptop · Saboteur tạo phòng",
+   "Laptop · Saboteur phòng chờ",
+   "Laptop · Saboteur bàn chơi",
+   "Laptop · Saboteur chia vàng",
+   "Laptop · Saboteur hết vòng",
+   "Laptop · Saboteur kết quả",
+   "Laptop · Saboteur cách chơi"
+  ],
+  "iframes": [
+   {
+    "t": "Saboteur 1 · Trang chủ",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Saboteur 2 · Phòng chờ",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Saboteur 3 · Vai: Thợ mỏ",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Saboteur 3b · Vai: Kẻ phá hoại",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Saboteur 4 · Bàn chơi (lượt bạn)",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Saboteur 5 · Đặt lá đường",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Saboteur 6 · Phá dụng cụ",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Saboteur 7 · Xem bản đồ",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Saboteur 8 · Tìm thấy vàng",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Saboteur 9 · Chia vàng",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Saboteur 10 · Hết vòng",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Saboteur 11 · Kết quả",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Saboteur 12 · Cách chơi",
+    "w": "390",
+    "h": "1300"
+   },
+   {
+    "t": "Laptop · Saboteur tạo phòng",
+    "w": "1280",
+    "h": "800"
+   },
+   {
+    "t": "Laptop · Saboteur phòng chờ",
+    "w": "1280",
+    "h": "800"
+   },
+   {
+    "t": "Laptop · Saboteur bàn chơi",
+    "w": "1280",
+    "h": "800"
+   },
+   {
+    "t": "Laptop · Saboteur chia vàng",
+    "w": "1280",
+    "h": "800"
+   },
+   {
+    "t": "Laptop · Saboteur hết vòng",
+    "w": "1280",
+    "h": "800"
+   },
+   {
+    "t": "Laptop · Saboteur kết quả",
+    "w": "1280",
+    "h": "800"
+   },
+   {
+    "t": "Laptop · Saboteur cách chơi",
+    "w": "1280",
+    "h": "800"
+   }
+  ]
+ },
+ "texts": {
+  "Saboteur 1 · Trang chủ": "VI\nEN\nĐÀO VÀNG · 3–10 NGƯỜI\nSaboteur\n\nĐào hầm tìm vàng, nhưng có kẻ đang phá hoại.\n\nPhá cuốc\nSửa đèn\nTÊN CỦA BẠN\nTạo phòng mới\nHOẶC VÀO PHÒNG\nVào phòng\nXem các lá bài và cách chia vàng",
+  "Saboteur 2 · Phòng chờ": "Phòng chờ\nSaboteur · 3–10 người\nMÃ PHÒNG\nK7QX2\nChép link\nHải (Bạn)\nChủ phòng\nMít\nBơ\nSóc\nGấu\nThời gian mỗi lượt\n45s\n60s\n90s\nTự do\nHết giờ tự bỏ 1 lá.\nChia bài, bắt đầu!\nCần ít nhất 3 người.",
+  "Saboteur 3 · Vai: Thợ mỏ": "Vai bí mật của bạn\nĐừng cho ai thấy màn hình\nVAI CỦA BẠN\nThợ mỏ\nĐào tới vàng\nThợ mỏ\nĐã xem, bắt đầu đào",
+  "Saboteur 3b · Vai: Kẻ phá hoại": "Vai bí mật của bạn\nĐừng cho ai thấy màn hình\nVAI CỦA BẠN\nKẻ phá hoại\nChặn đường, giấu mặt\nKẻ phá hoại\nĐã xem, bắt đầu đào",
+  "Saboteur 4 · Bàn chơi (lượt bạn)": "Vòng 1/3\nBộ rút: 28 lá\n42s\nThợ mỏ\nMít\n5\nBơ\n6\nSóc\n4\nGấu\n6\n?\n?\n?\nLượt của bạn!\nPhá đèn\nBản đồ\nBỏ lá\nĐặt lá",
+  "Saboteur 5 · Đặt lá đường": "Đặt lá đường\nChạm ô sáng để đặt\n?\n?\n?\n+\n+\nXoay\n2 chỗ đặt được\nHuỷ\nĐặt vào đây",
+  "Saboteur 6 · Phá dụng cụ": "Phá dụng cụ\nChọn người bị phá\nPhá đèn\nMít\nBơ\nSóc\nGấu\nNgười đã hỏng đèn mờ đi, không phá thêm được.\nHuỷ\nPhá đèn của Bơ",
+  "Saboteur 7 · Xem bản đồ": "Bản đồ\nXem lén 1 lá đích\n?\n?\n?\nBản đồ\nLá giữa có vàng\nChỉ mình bạn thấy\nXong, úp lại",
+  "Saboteur 8 · Tìm thấy vàng": "Đã mở lá đích\nVòng 1/3\n?\n?\nThợ mỏ tìm thấy vàng!\nChia vàng",
+  "Saboteur 9 · Chia vàng": "Chia vàng\nChọn 1 lá úp\n18s\nHải\nBơ\nGấu\nSóc\nVàng giữ bí mật đến hết game.\nLấy lá này",
+  "Saboteur 10 · Hết vòng": "Hết vòng 1\nVai đã lộ diện\nThợ mỏ thắng vòng 1!\nHải\nThợ mỏ\nMít\nKẻ phá hoại\n—\nBơ\nThợ mỏ\nSóc\nThợ mỏ\nGấu\nKẻ phá hoại\n—\nVòng 2\nChỉ chủ phòng bắt đầu vòng mới.",
+  "Saboteur 11 · Kết quả": "Kết quả\nSau 3 vòng\nHải thắng!\nNhiều hạt vàng nhất\n1\nHải\n11\n2\nBơ\n9\n3\nSóc\n6\n4\nGấu\n4\n5\nMít\n2\nChơi ván nữa\nVề phòng chờ",
+  "Saboteur 12 · Cách chơi": "Cách chơi\nSaboteur · 3 vòng\nHai vai bí mật\nThợ mỏ\nNối đường tới vàng\nKẻ phá hoại\nChặn đường, giấu mặt\nLá đường (40 lá)\nMỗi lá phải khớp mọi ô kề và nối được về điểm xuất phát. Lá có đá chắn là ngõ cụt.\nLá hành động (27 lá)\nPhá cuốc\nPhá một dụng cụ của người khác: cuốc, đèn hoặc xe goòng.\nSửa đèn\nSửa dụng cụ hỏng. Có lá sửa được 2 loại.\nBản đồ\nXem lén 1 trong 3 lá đích.\nSập hầm\nGỡ một lá đường khỏi mỏ.\nVàng (28 lá)\n1\n16 lá\n2\n8 lá\n3\n4 lá\nThợ mỏ thắng: mỗi thợ mỏ nhặt 1 lá vàng úp. Kẻ phá hoại thắng: chia đủ 4 hạt (1 người) hoặc 3 hạt mỗi người.",
+  "Laptop · Saboteur tạo phòng": "Sảnh game\nĐÀO VÀNG · 3–10 NGƯỜI\nSaboteur\n\nĐào hầm tìm vàng, nhưng có kẻ đang phá hoại.\n\nPhá cuốc\nSửa đèn\nVI\nEN\nCách chơi\nXuống hầm nào!\nTạo phòng và gửi mã cho bạn bè, hoặc nhập mã để vào.\nTÊN CỦA BẠN\nTạo phòng mới\nHOẶC VÀO PHÒNG CỦA BẠN BÈ\nVào phòng\n3–10 người\n~30 phút\n3 vòng đào vàng",
+  "Laptop · Saboteur phòng chờ": "ĐÀO VÀNG · 3–10 NGƯỜI\nSaboteur\n?\n?\n?\nPhòng chờ\nMÃ PHÒNG\nK7QX2\nChép link\nHải (Bạn)\nChủ phòng\nMít\nBơ\nSóc\nGấu\nThời gian mỗi lượt\n45s\n60s\n90s\nTự do\nHết giờ tự bỏ 1 lá.\nChia bài, bắt đầu!\nCách chơi",
+  "Laptop · Saboteur bàn chơi": "Vòng 1/3\nBộ rút: 28 lá\n42s\nMít\n5\nBơ\n6\nSóc\n4\nGấu\n6\n?\n?\n?\n+\n+\nLượt của bạn!\nBài trên tay\nThợ mỏ\nPhá đèn\nBản đồ\nChạm lá, rồi chạm ô sáng trên mỏ.\nXoay lá\nBỏ lá\nĐặt lá",
+  "Laptop · Saboteur chia vàng": "THỢ MỎ TÌM THẤY VÀNG\nChia vàng\nHải\nBơ\nGấu\nSóc\n18s\nLấy lá này",
+  "Laptop · Saboteur hết vòng": "HẾT VÒNG 1\nThợ mỏ thắng vòng 1!\nVòng 2\nHải\nThợ mỏ\nMít\nKẻ phá hoại\n—\nBơ\nThợ mỏ\nSóc\nThợ mỏ\nGấu\nKẻ phá hoại\n—",
+  "Laptop · Saboteur kết quả": "KẾT QUẢ CHUNG CUỘC\nHải thắng!\nNhiều hạt vàng nhất\n1\nHải\n11\n2\nBơ\n9\n3\nSóc\n6\n4\nGấu\n4\n5\nMít\n2\nChơi ván nữa\nVề phòng chờ",
+  "Laptop · Saboteur cách chơi": "Sảnh game\nCÁCH CHƠI\nHai vai, một mỏ vàng\n\nThợ mỏ nối đường tới vàng. Kẻ phá hoại giấu mặt và chặn đường.\n\nPhá cuốc\nSửa đèn\nCách chơi\nSaboteur · 3 vòng\nHai vai bí mật\nThợ mỏ\nNối đường tới vàng\nKẻ phá hoại\nChặn đường, giấu mặt\nLá đường (40 lá)\nMỗi lá phải khớp mọi ô kề và nối được về điểm xuất phát. Lá có đá chắn là ngõ cụt.\nLá hành động (27 lá)\nPhá cuốc\nPhá một dụng cụ của người khác: cuốc, đèn hoặc xe goòng.\nSửa đèn\nSửa dụng cụ hỏng. Có lá sửa được 2 loại.\nBản đồ\nXem lén 1 trong 3 lá đích.\nSập hầm\nGỡ một lá đường khỏi mỏ.\nVàng (28 lá)\n1\n16 lá\n2\n8 lá\n3\n4 lá\nThợ mỏ thắng: mỗi thợ mỏ nhặt 1 lá vàng úp. Kẻ phá hoại thắng: chia đủ 4 hạt (1 người) hoặc 3 hạt mỗi người."
+ }
+}
