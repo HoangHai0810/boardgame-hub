@@ -47,6 +47,19 @@ function MoonMark({ size = 26 }: { size?: number }) {
   return (<svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 6.8 6.8 0 0 0 20 14.5Z" fill="#FFE9A8" /></svg>);
 }
 
+// Uno-hotfix (5): mic + speaker SVG thay emoji 🎙️ / 🔕🔊.
+function MicIcon({ size = 12 }: { size?: number }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>);
+}
+function SoundIcon({ muted, size = 20 }: { muted: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="currentColor" stroke="none" />
+      {muted ? <path d="m15 9 6 6M21 9l-6 6" /> : <><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18 6a8.5 8.5 0 0 1 0 12" /></>}
+    </svg>
+  );
+}
+
 const BTN = 'disp px-5 py-3 rounded-2xl font-extrabold hard push disabled:opacity-40';
 const CARD = 'card-cream p-4 sm:p-5';
 
@@ -440,7 +453,7 @@ export default function MaSoiApp() {
             const compact = players.length > 8;
             const vAv = compact ? 30 : 44;
             return (
-              <button key={p.id} id={`vote-card-${p.id}`} disabled={!canPick}
+              <button key={p.id} id={`vote-card-${p.id}`} aria-label={isMe ? p.name : d.voteFor(p.name)} disabled={!canPick}
                 onClick={() => onPick?.(p.id)}
                 style={{ animationDelay: stagger(pi) }}
                 className={`anim-slide-up relative rounded-[20px] ${compact ? 'p-1' : 'p-1.5'} text-center hard-sm ${deadAnimIds.includes(p.id) ? 'anim-dead-fall' : ''} ${dead ? 'bg-[#EFEFEF] opacity-70' : voted ? 'bg-[#FFFBef]' : isMe ? 'bg-[#EFE7D3]' : 'bg-white'} ${canPick ? 'hover:scale-[1.03] transition cursor-pointer' : 'cursor-default'}`}>
@@ -460,7 +473,7 @@ export default function MaSoiApp() {
             // <button> swallows clicks on its children (B1: kick was dead).
             return (
               <div key={p.id} style={{ animationDelay: stagger(pi) }} className={`anim-slide-up relative rounded-2xl text-[#2B2016] p-0.5 text-center hard-xs ${dead ? 'bg-[#D8D8D8]' : isMe ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white'}`}>
-                {speakingIds.has(p.id) && <span className="absolute -bottom-2 -left-2 bg-green-500 text-white text-xs rounded-full px-1.5 py-0.5 shadow anim-pulse-soft">🎙️</span>}
+                {speakingIds.has(p.id) && <span className="absolute -bottom-2 -left-2 bg-green-500 text-white rounded-full px-1.5 py-1 shadow anim-pulse-soft inline-flex"><MicIcon size={12} /></span>}
                 <span className="mx-auto block w-fit">
                   <PlayerAvatar avatarId={p.avatar} size={avSize} fallback={isWolfCard ? <WolfAvatar seed={p.id} size={avSize} state={dead ? 'dead' : 'wolf'} /> : <MouseAvatar seed={p.id} size={avSize} state={dead ? 'dead' : phase === 'night' ? 'asleep' : 'awake'} />} />
                 </span>
@@ -469,18 +482,18 @@ export default function MaSoiApp() {
                 {p.isHost && <span className="text-amber-600 text-xs font-extrabold whitespace-nowrap">{d.host}</span>}
                 {!p.connected && <span className="text-red-500 text-xs font-bold"> • {d.offline}</span>}
                 {joined?.isHost && !isMe && (
-                  <span role="button" title={(p as any).isBot ? d.removeBot : d.kick}
+                  <span role="button" title={(p as any).isBot ? d.removeBot : d.kick} aria-label={(p as any).isBot ? d.removeBot : d.kick}
                     onClick={() => { if ((p as any).isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}
                     className="inline-block whitespace-nowrap text-xs bg-red-100 text-red-600 font-bold rounded-full px-2 py-0.5 mt-0.5 cursor-pointer hover:bg-red-200">✖ {(p as any).isBot ? d.removeBot : d.kick}</span>)}
               </div>
             );
           }
           return (
-            <button key={p.id} disabled={onPick ? !canPick : true}
+            <button key={p.id} aria-label={onPick ? d.choosePlayer(p.name) : p.name} disabled={onPick ? !canPick : true}
               onClick={() => { onPick?.(p.id); }}
               style={{ animationDelay: stagger(pi) }}
               className={`anim-slide-up relative rounded-2xl text-[#2B2016] ${variant === 'pick' ? 'p-1' : 'p-1.5'} text-center hard-xs ${deadAnimIds.includes(p.id) ? 'anim-dead-fall' : ''} ${selected ? 'bg-[#FFE3E0] ring-4 ring-[#C23B32]' : dead ? 'bg-[#D8D8D8]' : isMe ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white'} ${onPick ? 'hover:scale-105 transition cursor-pointer' : 'cursor-default'} disabled:opacity-70 disabled:hover:scale-100`}>
-              {speakingIds.has(p.id) && <span className="absolute -bottom-2 -left-2 bg-green-500 text-white text-xs rounded-full px-1.5 py-0.5 shadow anim-pulse-soft">🎙️</span>}
+              {speakingIds.has(p.id) && <span className="absolute -bottom-2 -left-2 bg-green-500 text-white rounded-full px-1.5 py-1 shadow anim-pulse-soft inline-flex"><MicIcon size={12} /></span>}
               <span className="mx-auto block w-fit">
                 <PlayerAvatar avatarId={p.avatar} size={avSize} fallback={isWolfCard ? <WolfAvatar seed={p.id} size={avSize} state={dead ? 'dead' : 'wolf'} /> : <MouseAvatar seed={p.id} size={avSize} state={dead ? 'dead' : phase === 'night' ? 'asleep' : 'awake'} />} />
               </span>
@@ -522,7 +535,7 @@ export default function MaSoiApp() {
           <div className="flex items-center gap-2 px-3 pt-3">
             <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#23233F] border-2 border-[#3D3D63] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
-            <button title={muted ? '🔕' : '🔊'} className="w-11 h-11 push rounded-full bg-[#23233F] border-2 border-[#3D3D63] text-lg flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
+            <button title={d.sound} aria-label={d.sound} className="w-11 h-11 push rounded-full bg-[#23233F] border-2 border-[#3D3D63] text-[#FFF3CF] flex items-center justify-center" onClick={toggleMuted}><SoundIcon muted={muted} /></button>
             <span className="inline-flex rounded-full overflow-hidden border-2 border-[#3D3D63] text-sm font-black">
               <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
               <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
@@ -728,7 +741,7 @@ export default function MaSoiApp() {
         <input className="flex-1 min-w-0 px-3 py-2.5 font-bold bg-[#23233F] border-2 border-[#3D3D63] rounded-2xl text-[#FFF3CF] placeholder:text-[#7C83B8] outline-none" placeholder={d.wolfChatPh}
           value={wolfChatText} maxLength={300} onChange={e => setWolfChatText(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && wolfChatText.trim()) { getNet().wolfChat(wolfChatText.trim()); setWolfChatText(''); } }} />
-        <button className="disp px-3.5 py-2.5 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016]" onClick={() => { if (wolfChatText.trim()) { getNet().wolfChat(wolfChatText.trim()); setWolfChatText(''); } }}>➤</button>
+        <button title={d.send} aria-label={d.send} className="disp px-3.5 py-2.5 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016]" onClick={() => { if (wolfChatText.trim()) { getNet().wolfChat(wolfChatText.trim()); setWolfChatText(''); } }}>➤</button>
       </div>
     </div>
   );
@@ -749,7 +762,7 @@ export default function MaSoiApp() {
         {phase === 'lobby' && (
           <div>
             <div className="flex items-center gap-3 mb-1.5">
-              <button className="w-10 h-10 flex-none rounded-2xl bg-[#FFFBef] hard-xs push font-extrabold text-xl text-[#2B2016]" onClick={() => { location.href = location.pathname; }}>‹</button>
+              <button aria-label={d.backToHub} title={d.backToHub} className="w-10 h-10 flex-none rounded-2xl bg-[#FFFBef] hard-xs push font-extrabold text-xl text-[#2B2016]" onClick={() => { location.href = location.pathname; }}>‹</button>
               <div className="min-w-0">
                 <h2 className="disp font-extrabold text-xl sm:text-2xl leading-none">{d.title} · {d.lobby}</h2>
                 <p className="font-bold text-[#8A7B63] text-sm mt-1">{d.waiting}</p>
@@ -846,7 +859,6 @@ export default function MaSoiApp() {
         {phase === 'roleReveal' && (
           <div className="max-w-md mx-auto text-center">
             <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.revealKicker}</p>
-            <p className="text-[#B9BCE0] font-bold mt-1">{d.revealHide}</p>
             <div className="mt-4 anim-card-flip flex justify-center">
               <RoleCard
                 color={ROLE_STRONG[priv?.myRole ?? 'villager']}
@@ -883,7 +895,7 @@ export default function MaSoiApp() {
               </div>
               <div className="flex items-center gap-2 flex-none">
                 {amWolf && (
-                  <button title={d.wolfChatTitle} className="lg:hidden relative disp px-3 py-2 rounded-full font-extrabold text-sm bg-[#23233F] border-2 border-[#3D3D63] text-[#FFF3CF] push" onClick={() => setWolfChatOpen(o => !o)}>
+                  <button title={d.wolfChatTitle} aria-label={d.wolfChatTitle} className="lg:hidden relative disp px-3 py-2 rounded-full font-extrabold text-sm bg-[#23233F] border-2 border-[#3D3D63] text-[#FFF3CF] push" onClick={() => setWolfChatOpen(o => !o)}>
                     <span className="inline-flex align-[-3px]"><WolfAvatar seed="wolf-chat" size={18} state="wolf" /></span>{wolfChatOpen ? ' ▾' : ' ▸'}
                     {(priv?.wolfChat?.length ?? 0) > 0 && <span className="absolute -top-1.5 -right-1.5 bg-[#C23B32] text-white text-[11px] font-extrabold rounded-full min-w-5 h-5 px-1 flex items-center justify-center border-2 border-[#15122B]">{priv!.wolfChat.length}</span>}
                   </button>
@@ -929,11 +941,12 @@ export default function MaSoiApp() {
                       }}
                       selectedId={nightPick ?? priv!.wolfPick}
                     />
-                    <div className="text-center font-bold text-[#FFF3CF] text-sm mb-2">
-                      {priv!.wolfPick ? <>Bạn đã chọn <span className="text-[#FF8A80]">{playerName(priv!.wolfPick)}</span></> : d.wolfWaiting}
-                    </div>
+                    {priv!.wolfPick && (
+                      <div className="text-center font-bold text-[#FFF3CF] text-sm mb-2">
+                        {d.wolfPickMade(playerName(priv!.wolfPick))}
+                      </div>
+                    )}
                     <button className="disp w-full px-4 py-2.5 rounded-2xl font-extrabold hard push bg-transparent text-[#B9BCE0] border-2 border-[#3D3D63] disabled:opacity-40" disabled={priv!.wolfConfirmed} onClick={() => { setNightPick(null); doNight('wolfPass'); }}>{d.passNoKill}</button>
-                    <p className="text-center text-[#B9BCE0] font-bold text-xs mt-2">{d.wolfTimeoutNote}</p>
                   </div>
                 ) : pub!.nightStep === 'seer' && amSeer ? (
                   <div className="bg-[#1D1D38] border-2 border-[#3D3D63] rounded-[28px] p-3">
@@ -1007,8 +1020,6 @@ export default function MaSoiApp() {
                   <div className="bg-[#1D1D38] border-2 border-[#3D3D63] rounded-[28px] p-4 text-center">
                     <div className="mb-2 flex justify-center"><span key={`ms-sleep-${pub!.night}`} className="anim-phase-orb inline-block"><MoonMark size={56} /></span></div>
                     <p className="text-[#FFF3CF] font-extrabold text-xl">{d.sleeping}</p>
-                    <p className="text-[#B9BCE0] font-bold mt-2">{d.nightWaiting}</p>
-                    <p className="text-[#B9BCE0] font-bold text-sm mt-1">{d.nightActing}</p>
                   </div>
                 )}
               </div>
@@ -1105,7 +1116,6 @@ export default function MaSoiApp() {
               </div>
             ) : (
               <div className="card-cream p-2.5 sm:p-3">
-                <p className="font-bold text-[#8A7B63] text-xs">{d.voteHint}</p>
                 <PlayerGrid variant="vote"
                   pickable={p => p.alive && p.id !== joined.playerId}
                   onPick={id => doVote(id)}
@@ -1113,7 +1123,6 @@ export default function MaSoiApp() {
                 {((me?.hasVoted && priv?.myVote) || optVote) && <p className="text-center font-extrabold text-[#0E7C6B] text-xs mt-1.5">{d.votedFor(playerName(priv?.myVote || optVote))}</p>}
               </div>
             )}
-            <p className="text-center font-bold text-[#8A7B63] text-xs mt-2">{d.voteFoot}</p>
           </div>
         )}
 

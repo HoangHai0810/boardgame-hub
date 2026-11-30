@@ -35,9 +35,25 @@ function IcoCrown({ size = 32 }: { size?: number }) {
     </svg>
   );
 }
+/** Uno-hotfix: the pudding glyph is an inline SVG now (same size as
+ *  the glyph it replaces). Reactions + quick-chat keep their emoji. */
+function IcoPudding({ size = 14, className = 'flex-none' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={className}>
+      <path d="M4 11 h16 l-1.2 7.2 a2.5 2.5 0 0 1 -2.5 2.1 H7.7 a2.5 2.5 0 0 1 -2.5 -2.1 Z" fill="#F5C66B" stroke="#7A3A2C" strokeWidth="1.5" strokeLinejoin="round" />
+      <ellipse cx="12" cy="11" rx="8" ry="2.6" fill="#E8A33D" stroke="#7A3A2C" strokeWidth="1.2" />
+      <circle cx="12" cy="7" r="2.4" fill="#C23B32" stroke="#7A3A2C" strokeWidth="1" />
+    </svg>
+  );
+}
+/** Inline pudding count (SVG + ×N) for score lines. */
+function PudCount({ n }: { n: number }) {
+  return (
+    <span className="inline-flex items-center gap-0.5"><IcoPudding size={12} /> ×{n}</span>
+  );
+}
 /** v60: emoji that acted as text/decoration are SVG icons instead
- *  (speaker / chat bubble / link). The 🍮 pudding glyph stays: it is a
- *  count indicator, not decoration (see report). */
+ *  (speaker / chat bubble / link). The pudding count is an SVG too. */
 function IcoSpeaker({ muted, size = 18 }: { muted: boolean; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -324,7 +340,7 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div className={`${PANEL_CLS} relative max-w-lg w-full max-h-[85vh] overflow-auto text-[#FFF3CF] p-4 sm:p-5`} onClick={e => e.stopPropagation()}>
-        <button className="absolute right-3 top-3 w-9 h-9 rounded-full bg-[#2B1512] border-2 border-[#7A3A2C] text-[#FFF3CF] font-extrabold text-lg push" onClick={onClose} aria-label="Close">✕</button>
+        <button className="absolute right-3 top-3 w-9 h-9 rounded-full bg-[#2B1512] border-2 border-[#7A3A2C] text-[#FFF3CF] font-extrabold text-lg push" onClick={onClose} aria-label={d.close} title={d.close}>✕</button>
         <h2 className="text-2xl font-extrabold mb-1 pr-10">{d.how}</h2>
         <p className="font-bold text-sm text-[#D8CDB4] mb-3">{d.howSub}</p>
         <ol className="space-y-2 text-left text-[15px] leading-snug list-decimal pl-5 marker:font-extrabold marker:text-[#F5B02E]">
@@ -690,7 +706,7 @@ export default function SushiGoApp() {
           <div className="flex items-center gap-2 px-3 pt-3">
             <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#432019] border-2 border-[#7A3A2C] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
-            <button title={muted ? 'Tắt tiếng' : 'Bật tiếng'} aria-label={muted ? 'Tắt tiếng' : 'Bật tiếng'} className="w-11 h-11 push rounded-full bg-[#432019] border-2 border-[#7A3A2C] text-[#FFF3CF] flex items-center justify-center" onClick={toggleMuted}><IcoSpeaker muted={muted} size={20} /></button>
+            <button title={muted ? d.soundOff : d.soundOn} aria-label={muted ? d.soundOff : d.soundOn} className="w-11 h-11 push rounded-full bg-[#432019] border-2 border-[#7A3A2C] text-[#FFF3CF] flex items-center justify-center" onClick={toggleMuted}><IcoSpeaker muted={muted} size={20} /></button>
             <span className="inline-flex rounded-full overflow-hidden border-2 border-[#7A3A2C] text-sm font-black">
               <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#432019] text-[#D8CDB4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
               <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#432019] text-[#D8CDB4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
@@ -779,14 +795,14 @@ export default function SushiGoApp() {
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 mb-2">
-                <button className="w-11 h-11 flex-none rounded-2xl bg-[#432019] border-2 border-[#7A3A2C] push font-extrabold text-xl text-[#FFF3CF]" onClick={() => { location.href = location.pathname; }}>‹</button>
+                <button className="w-11 h-11 flex-none rounded-2xl bg-[#432019] border-2 border-[#7A3A2C] push font-extrabold text-xl text-[#FFF3CF]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}>‹</button>
                 <div className="min-w-0">
                   <h2 className="disp font-extrabold text-xl leading-none text-[#FFF3CF]">{d.lobby}</h2>
                   <p className="font-bold text-[#D8CDB4] text-sm mt-0.5">{d.lobbySub(MIN_PLAYERS, MAX_PLAYERS)}</p>
                 </div>
                 <span className="flex-1" />
-                <button title={muted ? 'Tắt tiếng' : 'Bật tiếng'} aria-label={muted ? 'Tắt tiếng' : 'Bật tiếng'} className="w-9 h-9 flex-none push rounded-full bg-[#432019] border-2 border-[#7A3A2C] text-[#FFF3CF] flex items-center justify-center" onClick={toggleMuted}><IcoSpeaker muted={muted} size={16} /></button>
-                <button className="w-9 h-9 flex-none rounded-full bg-[#432019] border-2 border-[#7A3A2C] text-[#FFF3CF] font-extrabold text-lg push" onClick={() => setShowHelp(true)} title={d.cardGuide}>?</button>
+                <button title={muted ? d.soundOff : d.soundOn} aria-label={muted ? d.soundOff : d.soundOn} className="w-9 h-9 flex-none push rounded-full bg-[#432019] border-2 border-[#7A3A2C] text-[#FFF3CF] flex items-center justify-center" onClick={toggleMuted}><IcoSpeaker muted={muted} size={16} /></button>
+                <button className="w-9 h-9 flex-none rounded-full bg-[#432019] border-2 border-[#7A3A2C] text-[#FFF3CF] font-extrabold text-lg push" onClick={() => setShowHelp(true)} title={d.cardGuide} aria-label={d.cardGuide}>?</button>
                 <span className="hidden sm:block font-bold text-[#D8CDB4] text-sm">{connected}/{MAX_PLAYERS}</span>
               </div>
               <div className={`${PANEL_CLS} px-4 py-1.5 flex items-center gap-3 hard`}>
@@ -845,6 +861,7 @@ export default function SushiGoApp() {
                         data-testid="toggle-passRightRound2"
                         disabled={!joined.isHost}
                         aria-pressed={pub!.config.passRightRound2}
+                        aria-label={d.rulePassRight} title={d.rulePassRight}
                         onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { passRightRound2: !pub!.config.passRightRound2 } }); }}
                         className="flex-none min-w-[44px] min-h-[44px] px-1 flex items-center justify-center disabled:opacity-70">
                         <span className={`w-12 h-7 rounded-full border-2 border-[#2B2016] relative transition-colors block ${pub!.config.passRightRound2 ? 'bg-[#22C55E]' : 'bg-[#7A3A2C]'}`}>
@@ -905,7 +922,7 @@ export default function SushiGoApp() {
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block font-extrabold text-sm truncate text-[#FFF3CF]">{p.name}{!p.connected ? ` (${d.offline})` : ''}</span>
-                          <span className="block font-bold text-xs text-[#D8CDB4]"><RollingNumber value={p.score} ms={450} format={n => d.scoreNow(n)} /> · {d.puddingCount(p.puddingCount)}</span>
+                          <span className="block font-bold text-xs text-[#D8CDB4]"><RollingNumber value={p.score} ms={450} format={n => d.scoreNow(n)} /> · <PudCount n={p.puddingCount} /></span>
                         </span>
                       </div>
                       <div className="flex flex-wrap gap-1 mt-1.5">
@@ -928,14 +945,14 @@ export default function SushiGoApp() {
                 {me && me.tableau.length === 0 ? (
                   <p className="font-bold text-sm text-[#D8CDB4] flex items-center gap-2">
                     <TurnDot state={iPicked ? 'done' : 'turn'} size={20} />
-                    <span>{d.myTableau} · <span className="text-[#F5B02E]"><RollingNumber value={me.score} ms={450} format={n => d.scoreNow(n)} /></span> · {d.puddingCount(me.puddingCount)} —</span>
+                    <span>{d.myTableau} · <span className="text-[#F5B02E]"><RollingNumber value={me.score} ms={450} format={n => d.scoreNow(n)} /></span> · <PudCount n={me.puddingCount} /> —</span>
                   </p>
                 ) : (
                   <>
                     <div className="flex items-baseline gap-2">
                       <TurnDot state={iPicked ? 'done' : 'turn'} size={22} />
                       <h3 className="disp font-extrabold text-lg text-[#FFF3CF]">{d.myTableau}</h3>
-                      <span className="font-bold text-[#D8CDB4] text-sm"><span className="text-[#F5B02E]"><RollingNumber value={me?.score ?? 0} ms={450} format={n => d.scoreNow(n)} /></span> · {d.puddingCount(me?.puddingCount ?? 0)}{me && me.tableau.length > 0 && ` · ${me.tableau.length} ${d.cards}`}</span>
+                      <span className="font-bold text-[#D8CDB4] text-sm"><span className="text-[#F5B02E]"><RollingNumber value={me?.score ?? 0} ms={450} format={n => d.scoreNow(n)} /></span> · <PudCount n={me?.puddingCount ?? 0} />{me && me.tableau.length > 0 && ` · ${me.tableau.length} ${d.cards}`}</span>
                     </div>
                     <div className="rounded-2xl border-2 border-dashed border-[#7A3A2C] px-2.5 py-1.5 mt-1">
                       <div className="flex gap-1.5 overflow-x-auto">
@@ -984,7 +1001,7 @@ export default function SushiGoApp() {
                         <span className="flex-none w-10 h-11 rounded-lg overflow-hidden border-2 border-white/70 flex items-center justify-center" style={{ background: cardGradient(selectedCard.kind) }}><SushiArt kind={selectedCard.kind} size={34} /></span>
                       )}
                       <span className="font-bold text-[13px] flex-1 text-[#FFF3CF] leading-snug">{selectedHint}</span>
-                      <button className="flex-none w-9 h-9 rounded-full bg-[#F5B02E] text-[#2B2016] font-extrabold text-lg border-2 border-[#2B2016] push" onClick={() => setShowHelp(true)} title={d.cardGuide}>?</button>
+                      <button className="flex-none w-9 h-9 rounded-full bg-[#F5B02E] text-[#2B2016] font-extrabold text-lg border-2 border-[#2B2016] push" onClick={() => setShowHelp(true)} title={d.cardGuide} aria-label={d.cardGuide}>?</button>
                     </div>
                     {useChop && chopAvailable && (
                       <div className="bg-[#432019] border-2 border-[#F5B02E] rounded-2xl px-3 py-1.5 mt-2 font-bold text-[13px] text-[#FFF3CF] leading-snug flex items-center gap-2">
@@ -1008,7 +1025,7 @@ export default function SushiGoApp() {
                           const isSelected = selected.includes(c.id);
                           const chopBounce = useChop && chopAvailable && selected.length === 2 && isSelected;
                           return (
-                            <button key={c.id} data-testid="hand-card" data-card-id={c.id} data-kind={c.kind}
+                            <button key={c.id} data-testid="hand-card" data-card-id={c.id} data-kind={c.kind} aria-label={cardLabel(d, c)}
                               ref={el => { if (el) handCardRefs.current.set(c.id, el); else handCardRefs.current.delete(c.id); }}
                               onClick={() => onCardTap(c)}
                               style={{
@@ -1117,7 +1134,7 @@ export default function SushiGoApp() {
                         { label: 'Dumpling', v: b.dumpling, isPud: false },
                         { label: 'Maki', v: b.maki, isPud: false },
                         { label: 'Nigiri', v: b.nigiri, isPud: false },
-                        { label: '🍮', v: p.puddingCount, isPud: true },
+                        { label: 'Pudding', v: p.puddingCount, isPud: true },
                       ];
                       const shown = cats.slice(0, revealedCats);
                       const partial = shown.filter(c => !c.isPud).reduce((s, c) => s + c.v, 0);
@@ -1140,7 +1157,7 @@ export default function SushiGoApp() {
                           </div>
                           <div className="flex flex-wrap gap-1.5 mt-1.5 min-h-[22px]">
                             {shown.filter(c => c.v > 0).map(c => (
-                              <span key={c.label} className="anim-enter inline-flex items-center rounded-full bg-[#432019] border border-[#7A3A2C] px-2 py-0.5 text-xs font-extrabold text-[#FFF3CF]">{c.isPud ? `🍮 ×${c.v}` : `${c.label} +${c.v}`}</span>
+                              <span key={c.label} className="anim-enter inline-flex items-center gap-1 rounded-full bg-[#432019] border border-[#7A3A2C] px-2 py-0.5 text-xs font-extrabold text-[#FFF3CF]">{c.isPud ? <><IcoPudding size={12} /> ×{c.v}</> : `${c.label} +${c.v}`}</span>
                             ))}
                           </div>
                         </div>
@@ -1198,7 +1215,7 @@ export default function SushiGoApp() {
                                 flies up off the row when results land. */}
                             {maxPud > 0 && (
                               <span data-testid="pudding-bar" className="mt-1 flex items-center gap-1.5">
-                                <span className="text-xs leading-none" aria-hidden>🍮</span>
+                                <span className="text-xs leading-none flex items-center" aria-hidden><IcoPudding size={12} /></span>
                                 <span className="h-2 flex-1 rounded-full bg-[#2B1512] border border-[#7A3A2C] overflow-hidden">
                                   <span className="block h-full rounded-full bg-[#EC4899]" style={{ width: `${Math.round((p.puddingCount / maxPud) * 100)}%` }} />
                                 </span>

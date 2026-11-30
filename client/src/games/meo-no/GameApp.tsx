@@ -135,11 +135,10 @@ function CardIcon({ kind, variant, size = 30 }: { kind: Kind; variant?: string; 
   if (kind === 'exploding') return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden><circle cx="48" cy="58" r="32" fill={ink} /><path d="M66 34 Q78 18 88 14" fill="none" stroke={ink} strokeWidth={sw} strokeLinecap="round" /><circle cx="89" cy="13" r="6" fill="#F5B02E" stroke={ink} strokeWidth="3" /><path d="M36 52 l10 10 M46 52 l-10 10" stroke="#2B2016" strokeWidth="4" strokeLinecap="round" /><path d="M38 74 q10 6 20 0" stroke="#2B2016" strokeWidth="4" fill="none" strokeLinecap="round" /></svg>
   );
-  // cat — a small face tinted by variant, with the variant's initial
-  // as a badge so the five variants read apart even at small sizes
+  // cat — a small face tinted by variant. The five variants read apart
+  // by face tint + card background colour + name (no letter/emoji badge:
+  // the pair-steal matches on variant, and the name is always printed).
   const tint = CAT_TINT[variant ?? 'tacocat'] ?? '#F8CD9E';
-  const variantInitial = variant && variant !== 'hero' ? variant[0].toUpperCase() : null;
-  const variantBadge = variant && variant !== 'hero' ? ({ tacocat: '#B45309', rainbow: '#DB2777', cattermelon: '#15803D', bikini: '#7C4DBD', potato: '#8A7B63' } as Record<string, string>)[variant] ?? '#B45309' : null;
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
       <path d="M24 42 L16 12 L46 24 Z" fill={tint} stroke="#2B2016" strokeWidth="3" strokeLinejoin="round" />
@@ -147,7 +146,6 @@ function CardIcon({ kind, variant, size = 30 }: { kind: Kind; variant?: string; 
       <circle cx="50" cy="56" r="33" fill={tint} stroke="#2B2016" strokeWidth="3" />
       <circle cx="38" cy="52" r="4.5" fill="#2B2016" /><circle cx="62" cy="52" r="4.5" fill="#2B2016" />
       <path d="M45 66 h10 l-5 6 Z" fill="#F2728C" stroke="#2B2016" strokeWidth="1.6" strokeLinejoin="round" />
-      {variantInitial && variantBadge && (<g><circle cx="82" cy="82" r="13" fill={variantBadge} stroke="#2B2016" strokeWidth="2.5" /><text x="82" y="87" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FFFBEF">{variantInitial}</text></g>)}
     </svg>
   );
 }
@@ -159,7 +157,10 @@ function cardLabel(d: any, card: Card): string {
     : card.kind === 'cat' ? (card.variant && d.catVariant ? d.catVariant[card.variant] : d.cardCat) : d.cardEK;
 }
 /** One background colour per cat variant, so a matching pair reads at a
- *  glance in the fan (the art is the same for all five variants). */
+ *  glance in the fan. The colour is passed to MeoCard as `tint`; the
+ *  `variant` prop is NOT passed — MeoCard (platform) renders an emoji
+ *  mark per variant from it, and the five variants must not carry an
+ *  emoji glyph. Colour + printed name carry the distinction instead. */
 const CAT_VARIANT_COLORS: Record<string, string> = {
   tacocat: '#B45309', rainbow: '#DB2777', cattermelon: '#15803D', bikini: '#7C4DBD', potato: '#8A7B63',
 };
@@ -179,6 +180,13 @@ function cardTag(d: any, card: Card): string | undefined {
     : card.kind === 'skip' ? d.tagSkip : card.kind === 'shuffle' ? d.tagShuffle
     : card.kind === 'peek' ? d.tagPeek : card.kind === 'attack' ? d.tagAttack
     : card.kind === 'favor' ? d.tagFavor : d.tagEK;
+}
+/** Readable label for a card button (a11y): card name + its short tag
+ *  when it has one ("Defuse · Gỡ", "Mèo Cầu Vồng", "NOPE · Chặn").
+ *  Cat cards have no tag — the variant name is the label. */
+function cardAriaLabel(d: any, card: Card): string {
+  const tag = cardTag(d, card);
+  return tag ? `${cardLabel(d, card)} · ${tag}` : cardLabel(d, card);
 }
 /** All 9 kinds, for the card guide (design MN9). */
 const ALL_KINDS: Kind[] = ['defuse', 'nope', 'skip', 'shuffle', 'peek', 'attack', 'favor', 'cat', 'exploding'];
@@ -208,7 +216,7 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
             const guideCard = { id: '', kind: k, variant: k === 'cat' ? 'tacocat' as const : undefined } as Card;
             return (
             <div key={k} className="flex items-center gap-3 bg-white rounded-2xl border-2 border-[#E5DCC0] p-2">
-              <MeoCard kind={k} name={cardLabel(d, guideCard)} ability={cardAbility(d, guideCard)} size="sm" variant={guideCard.variant} tint={guideCard.variant ? CAT_VARIANT_COLORS[guideCard.variant] : undefined} />
+              <MeoCard kind={k} name={cardLabel(d, guideCard)} ability={cardAbility(d, guideCard)} size="sm" tint={guideCard.variant ? CAT_VARIANT_COLORS[guideCard.variant] : undefined} />
               <span className="min-w-0">
                 <span className="block disp font-extrabold">{cardLabel(d, guideCard)}</span>
                 <span className="block font-bold text-sm text-[#5C4B33] leading-snug">{cardAbility(d, guideCard)}</span>
@@ -622,7 +630,7 @@ export default function MeoNoApp() {
     haptic('play', muted);
     const from = document.querySelector(`[data-card-id="${card.id}"]`);
     await flyTo(from, topCardRef.current,
-      <MeoCard kind={card.kind} name={cardLabel(d, card)} ability={cardAbility(d, card)} size="md" variant={card.variant} tint={card.kind === 'cat' && card.variant ? CAT_VARIANT_COLORS[card.variant] : undefined} />);
+      <MeoCard kind={card.kind} name={cardLabel(d, card)} ability={cardAbility(d, card)} size="md" tint={card.kind === 'cat' && card.variant ? CAT_VARIANT_COLORS[card.variant] : undefined} />);
     flyLock.current = false;
   };
   const doPlaySelected = async () => {
@@ -813,7 +821,7 @@ export default function MeoNoApp() {
           <div className="flex items-center gap-2 px-3 pt-3">
             <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#23233F] border-2 border-[#3D3D63] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
-            <button title={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} aria-label={muted ? 'muted' : 'sound on'} className="w-11 h-11 push rounded-full bg-[#23233F] border-2 border-[#3D3D63] text-[#FFF3CF] flex items-center justify-center" onClick={toggleMuted}><IconSpeaker muted={muted} size={20} /></button>
+            <button title={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} aria-label={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} className="w-11 h-11 push rounded-full bg-[#23233F] border-2 border-[#3D3D63] text-[#FFF3CF] flex items-center justify-center" onClick={toggleMuted}><IconSpeaker muted={muted} size={20} /></button>
             <span className="inline-flex rounded-full overflow-hidden border-2 border-[#3D3D63] text-sm font-black">
               <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
               <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
@@ -899,7 +907,7 @@ export default function MeoNoApp() {
         {phase === 'lobby' && (
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <button className="w-11 h-11 flex-none rounded-2xl bg-[#FFFBef] hard-xs push font-extrabold text-xl text-[#2B2016]" onClick={() => { location.href = location.pathname; }}>‹</button>
+              <button className="w-11 h-11 flex-none rounded-2xl bg-[#FFFBef] hard-xs push font-extrabold text-xl text-[#2B2016]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}>‹</button>
               <div className="min-w-0">
                 <h2 className="disp font-extrabold text-xl leading-none">{d.title} · {d.lobby}</h2>
               </div>
@@ -939,7 +947,7 @@ export default function MeoNoApp() {
                       {p.isHost && <span className="block text-amber-600 text-xs font-extrabold leading-tight">{d.host}</span>}
                       {!p.connected && <span className="text-red-500 text-xs font-bold"> • {d.offline}</span>}
                       {joined.isHost && p.id !== joined.playerId && (
-                        <span role="button" title={p.isBot ? d.removeBot : d.kick}
+                        <span role="button" title={p.isBot ? d.removeBot : d.kick} aria-label={p.isBot ? d.removeBot : d.kick}
                           onClick={() => { if (p.isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}
                           className="inline-block whitespace-nowrap text-xs bg-red-100 text-red-600 font-bold rounded-full px-2 py-0.5 mt-1 cursor-pointer hover:bg-red-200">✖ {p.isBot ? d.removeBot : d.kick}</span>)}
                     </div>
@@ -975,6 +983,7 @@ export default function MeoNoApp() {
                         data-testid={`toggle-${key}`}
                         disabled={!joined.isHost}
                         aria-pressed={pub!.config[key]}
+                        aria-label={label} title={label}
                         onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { [key]: !pub!.config[key] } }); }}
                         className="flex-none min-w-[44px] min-h-[44px] px-1 flex items-center justify-center disabled:opacity-70">
                         <span className={`w-12 h-7 rounded-full border-2 border-[#2B2016] relative transition-colors block ${pub!.config[key] ? 'bg-[#0E7C6B]' : 'bg-[#C9BFA5]'}`}>
@@ -1022,7 +1031,7 @@ export default function MeoNoApp() {
                   onClick={() => setChatSheet(true)}><IconChat size={20} /></button>
                 {/* v58.1: the "?" card guide moved here from the removed
                  *  hand detail bar, so the guide stays one tap away. */}
-                <button data-testid="help-btn" className="flex-none w-11 h-11 rounded-full bg-[#F5B02E] text-[#2B2016] font-extrabold text-lg border-2 border-[#2B2016] push" onClick={() => setShowHelp(true)} title={d.cardGuide}>?</button>
+                <button data-testid="help-btn" className="flex-none w-11 h-11 rounded-full bg-[#F5B02E] text-[#2B2016] font-extrabold text-lg border-2 border-[#2B2016] push" onClick={() => setShowHelp(true)} title={d.cardGuide} aria-label={d.cardGuide}>?</button>
               </div>
               {/* v58.1: the Attack banner is gone (words explaining the
                *  debt). The debt itself is a number on the draw pile:
@@ -1085,13 +1094,13 @@ export default function MeoNoApp() {
                   </span>
                 )}
                 <div className="flex items-start justify-center gap-4 sm:gap-8">
-                  <button ref={drawPileRef} data-testid="draw-pile" disabled={!canDraw} onClick={doDraw} className={`relative text-center disabled:opacity-60 ${myTurn && canDraw ? 'anim-turn-glow rounded-2xl' : ''}`} title={d.drawPile}>
+                  <button ref={drawPileRef} data-testid="draw-pile" disabled={!canDraw} onClick={doDraw} className={`relative text-center disabled:opacity-60 ${myTurn && canDraw ? 'anim-turn-glow rounded-2xl' : ''}`} title={d.drawPile} aria-label={d.drawPile}>
                     <DeckBack count={pub.deckCount} shake={pileShake} spin={shuffleSpin} />
                     {myTurn && (pub.debt ?? 0) > 0 && <span data-testid="debt-pill" className="absolute -top-2 -right-2 z-10 bg-[#C23B32] text-white border-2 border-[#2B2016] rounded-full px-2 py-0.5 disp font-extrabold text-sm leading-none inline-flex items-center gap-0.5"><CardIcon kind="attack" size={13} />{pub.debt}</span>}
                   </button>
                   <div ref={topCardRef} data-testid="last-played" className="text-center">
                     {pub.topCard ? (
-                      <span key={pub.topCard.id} className={`inline-block anim-card-fall ${nopeBlockedAt > 0 ? 'grayscale opacity-70' : ''}`}><MeoCard kind={pub.topCard.kind} name={cardLabel(d, pub.topCard)} ability={cardAbility(d, pub.topCard)} size="md" variant={pub.topCard.variant} tint={pub.topCard.kind === 'cat' && pub.topCard.variant ? CAT_VARIANT_COLORS[pub.topCard.variant] : undefined} /></span>
+                      <span key={pub.topCard.id} className={`inline-block anim-card-fall ${nopeBlockedAt > 0 ? 'grayscale opacity-70' : ''}`}><MeoCard kind={pub.topCard.kind} name={cardLabel(d, pub.topCard)} ability={cardAbility(d, pub.topCard)} size="md" tint={pub.topCard.kind === 'cat' && pub.topCard.variant ? CAT_VARIANT_COLORS[pub.topCard.variant] : undefined} /></span>
                     ) : (
                       <span className="inline-flex items-center justify-center w-[88px] h-[124px] rounded-xl border-[3px] border-dashed border-[#8A8AB0] bg-[#23233F] text-[#FFF3CF] font-extrabold">?</span>
                     )}
@@ -1144,7 +1153,7 @@ export default function MeoNoApp() {
                       const z = dragDy !== 0 ? 90 : selected ? 40 : hovered ? 35 : L.z;
                       return (
                         <span key={c.id} className="flex-none" style={{ marginLeft: L.ml, transform: `translateY(${ty}px) rotate(${rot}deg) scale(${sc})`, transformOrigin: '50% 130%', zIndex: z, position: 'relative', transition: dragDy !== 0 ? 'none' : 'transform .25s cubic-bezier(.2,.8,.2,1)' }}>
-                        <button data-testid="hand-card" data-card-id={c.id} data-kind={c.kind} data-variant={c.variant ?? ''} data-nope-glow={nopeGlow ? '1' : undefined}
+                        <button data-testid="hand-card" data-card-id={c.id} data-kind={c.kind} data-variant={c.variant ?? ''} data-nope-glow={nopeGlow ? '1' : undefined} aria-label={cardAriaLabel(d, c)}
                           onMouseEnter={() => setHoverCardId(c.id)} onMouseLeave={() => setHoverCardId(null)}
                           onPointerDown={e => onCardPointerDown(e, c)} onPointerMove={e => onCardPointerMove(e, c)} onPointerUp={e => onCardPointerUp(e, c)} onPointerCancel={onCardPointerCancel}
                           onClick={() => { if (dragged.current) { dragged.current = false; return; } onCardTap(c); }}
@@ -1154,7 +1163,7 @@ export default function MeoNoApp() {
                               cards — the fan strip always cuts it mid-sentence
                               (complaint 1). The selected/hovered card pops
                               above the fan and shows its full face + ability. */}
-                          <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size={fanCfg.size} variant={c.variant} tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} hideAbility={!(selected || hovered)} hideBottomName tag={cardTag(d, c)} />
+                          <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size={fanCfg.size} tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} hideAbility={!(selected || hovered)} hideBottomName tag={cardTag(d, c)} />
                         </button>
                         </span>
                       );
@@ -1204,7 +1213,7 @@ export default function MeoNoApp() {
         )}
         {phase === 'playing' && spot && (
           <div className="fixed inset-0 z-40 flex items-center justify-center pointer-events-none" data-testid="spot-overlay">
-            <span className="anim-pop inline-block"><MeoCard kind={spot.card.kind} name={cardLabel(d, spot.card)} ability={cardAbility(d, spot.card)} size="lg" variant={spot.card.variant} tint={spot.card.kind === 'cat' && spot.card.variant ? CAT_VARIANT_COLORS[spot.card.variant] : undefined} /></span>
+            <span className="anim-pop inline-block"><MeoCard kind={spot.card.kind} name={cardLabel(d, spot.card)} ability={cardAbility(d, spot.card)} size="lg" tint={spot.card.kind === 'cat' && spot.card.variant ? CAT_VARIANT_COLORS[spot.card.variant] : undefined} /></span>
           </div>
         )}
 
@@ -1289,8 +1298,8 @@ export default function MeoNoApp() {
             <div className={`${CARD} max-w-xs w-full text-center text-[#2B2016]`} onClick={e => e.stopPropagation()}>
               <div className="disp font-extrabold text-xl">{d.pairTitle}</div>
               <div className="flex justify-center gap-2 mt-3">
-                <MeoCard kind="cat" name={cardLabel(d, pairPick.c1)} ability={cardAbility(d, pairPick.c1)} size="lg" variant={pairPick.c1.variant} tint={pairPick.c1.variant ? CAT_VARIANT_COLORS[pairPick.c1.variant] : undefined} />
-                <MeoCard kind="cat" name={cardLabel(d, pairPick.c2)} ability={cardAbility(d, pairPick.c2)} size="lg" variant={pairPick.c2.variant} tint={pairPick.c2.variant ? CAT_VARIANT_COLORS[pairPick.c2.variant] : undefined} />
+                <MeoCard kind="cat" name={cardLabel(d, pairPick.c1)} ability={cardAbility(d, pairPick.c1)} size="lg" tint={pairPick.c1.variant ? CAT_VARIANT_COLORS[pairPick.c1.variant] : undefined} />
+                <MeoCard kind="cat" name={cardLabel(d, pairPick.c2)} ability={cardAbility(d, pairPick.c2)} size="lg" tint={pairPick.c2.variant ? CAT_VARIANT_COLORS[pairPick.c2.variant] : undefined} />
               </div>
               <div className="space-y-2 mt-4">
                 {others.filter(p => p.alive && (p.handCount ?? 1) > 0).map(p => (
@@ -1312,9 +1321,9 @@ export default function MeoNoApp() {
               <p className="font-bold text-sm text-[#5C4B33] mt-1">{d.favorGiveSub}</p>
               <div className="flex flex-wrap justify-center gap-2 mt-4">
                 {myHand.map(c => (
-                  <button key={c.id} data-testid="favor-give-card" data-card-id={c.id} onClick={() => setFavorGiveId(c.id)}
+                  <button key={c.id} data-testid="favor-give-card" data-card-id={c.id} aria-label={cardAriaLabel(d, c)} onClick={() => setFavorGiveId(c.id)}
                     className={`rounded-xl transition ${favorGiveId === c.id ? 'ring-4 ring-[#F5B02E] -translate-y-1' : 'hover:-translate-y-1'}`}>
-                    <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size="md" variant={c.variant} tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} />
+                    <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size="md" tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} />
                   </button>
                 ))}
               </div>
@@ -1385,7 +1394,7 @@ export default function MeoNoApp() {
               <div className="flex justify-center gap-2 mt-5">
                 {priv.peekCards.map((c, i) => (
                   <div key={c.id + '-' + i} className="anim-card-flip" style={{ animationDelay: `${i * 0.15}s` }}>
-                    <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size="lg" variant={c.variant} tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} />
+                    <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size="lg" tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} />
                     <div className="mt-2">
                       <span className={`disp font-extrabold text-xs rounded-full px-2 py-0.5 ${c.kind === 'exploding' ? 'bg-[#C23B32] text-white' : 'bg-[#23233F] text-[#B9BCE0] border border-[#3D3D63]'}`}>{d.peekCardN(i + 1)}{c.kind === 'exploding' ? ` · ${d.peekDanger}` : ''}</span>
                     </div>

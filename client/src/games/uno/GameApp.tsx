@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { createNet, Net } from '../../transport/net';
 import { Pub, Priv } from './hostEngine';
-import { t, Lang } from './i18n';
+import { t, Lang, type Dict } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { RollingNumber, flyTo, shake, haptic, stagger, TurnDot, prefersReducedMotion } from '../../platform/motion';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
 import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
 import { MouseAvatar } from '../../platform/avatars';
-import { NoticeBanner, PlayerAvatar, fanLayout, fanFrameH } from '../../platform/GameCard';
+import { PlayerAvatar, fanLayout, fanFrameH } from '../../platform/GameCard';
 import { isPlayable, MIN_PLAYERS, MAX_PLAYERS, COLORS } from '../../../../games/uno/logic';
 import type { Card, Color } from '../../../../games/uno/logic';
 
@@ -52,6 +52,17 @@ function cardSymbol(card: Card): string {
   return card.kind === 'number' ? String(card.value)
     : card.kind === 'skip' ? '⊘' : card.kind === 'reverse' ? '⟳'
     : card.kind === 'draw2' ? '+2' : card.kind === 'wild' ? 'WILD' : '+4';
+}
+/* Hotfix 30/11 (8): screen-reader label for a card — colour + kind,
+ * e.g. "Đỏ 2" / "Xanh lá Bỏ lượt" / "Wild +4". No visible change. */
+function cardLabel(d: Dict, card: Card): string {
+  if (card.kind === 'wild') return d.kindWild;
+  if (card.kind === 'wild4') return d.kindWild4;
+  const colorName = card.color === 'red' ? d.red : card.color === 'yellow' ? d.yellow : card.color === 'green' ? d.green : d.blue;
+  if (card.kind === 'number') return `${colorName} ${card.value}`;
+  if (card.kind === 'skip') return `${colorName} ${d.kindSkip}`;
+  if (card.kind === 'reverse') return `${colorName} ${d.kindReverse}`;
+  return `${colorName} +2`;
 }
 function UnoCardFace({ card, size = 'md' }: { card: Card; size?: 'sm' | 'md' | 'lg' | 'xl' }) {
   const box = size === 'xl' ? 'w-[96px] h-[140px]' : size === 'lg' ? 'w-[76px] h-[110px]' : size === 'sm' ? 'w-[52px] h-[76px]' : 'w-[62px] h-[90px]';
@@ -144,6 +155,35 @@ function BellIcon({ size = 34 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" fill="currentColor" stroke="none" />
       <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+    </svg>
+  );
+}
+
+/* Hotfix 30/11 (5): glyph → inline SVG (v60 §6) — no emoji in Uno UI.
+ * Prohibition ring (skip slam), mic (speaking badge) and playing card
+ * (TopBar logo) are drawn paths, sized to the glyph they replace. */
+function ProhibitIcon({ size = 30 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.35))' }}>
+      <circle cx="12" cy="12" r="10" fill="#FFFBef" stroke="#C23B32" strokeWidth="2.6" />
+      <line x1="5.2" y1="5.2" x2="18.8" y2="18.8" stroke="#C23B32" strokeWidth="2.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+function MicIcon({ size = 11 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="9" y="2" width="6" height="12" rx="3" />
+      <path d="M5 10.5a7 7 0 0 0 14 0h-2a5 5 0 0 1-10 0H5z" />
+      <rect x="11" y="17" width="2" height="4.5" rx="1" />
+    </svg>
+  );
+}
+function CardLogoIcon({ size = 26 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="4" y="2.5" width="16" height="19" rx="3" fill="#FFFBef" stroke="#2B2016" strokeWidth="1.6" />
+      <path d="M12 6.5 L15.5 11 L12 15.5 L8.5 11 Z" fill="#C23B32" />
     </svg>
   );
 }
@@ -347,8 +387,13 @@ export default function UnoApp() {
   const shownHandCount = (p: { id: string; handCount: number }) => Math.max(0, p.handCount - (drawPending[p.id] ?? 0));
   // v58 "Giữ lại": the drawn card flies back to the hand before passing.
   const [keepFly, setKeepFly] = useState<{ card: Card; from: FlyRect; to: FlyRect } | null>(null);
-  // v58 skip slam: ⛔ + shake on the skipped player's avatar.
+  // v58 skip slam: prohibition SVG + shake on the skipped player's avatar.
   const [skipSlam, setSkipSlam] = useState<{ id: string; key: string } | null>(null);
+  // Hotfix 30/11 (4): transient ✓ pop when MY callUno succeeds —
+  // ~600ms, pinned to the bell's spot (it must outlive the bell itself:
+  // on the late path the bell unmounts the moment the foul clears).
+  const [unoPop, setUnoPop] = useState<{ x: number; y: number } | null>(null);
+  const unoPopTimer = useRef<number | null>(null);
   const arrowsRef = useRef<HTMLDivElement>(null);
   const prevCountsRef = useRef<Map<string, number>>(new Map());
   const prevRoundRef = useRef(-1);
@@ -359,7 +404,6 @@ export default function UnoApp() {
   const seenTopRef = useRef(false);
   const [codeCopied, setCodeCopied] = useState(false);
   const toggleGuard = useRef(0);
-  const [ackOneCard, setAckOneCard] = useState('');
   const [seenChat, setSeenChat] = useState(0);
   const unreadChat = Math.max(0, (pub?.chat.length ?? 0) - seenChat);
   useEffect(() => { setSeenChat(pub?.chat.length ?? 0); }, [pub?.phase]);
@@ -592,7 +636,18 @@ export default function UnoApp() {
       doPass();
     }
   };
-  const doCallUno = () => getNet().nightAction('callUno');
+  const doCallUno = () => {
+    // Pin the pop to the bell's centre BEFORE the call lands — on the
+    // late path the bell unmounts at once, so the rect must be captured
+    // while the bell is still on screen. The bell is only ever shown
+    // when a call is legal, so the tap itself is the success signal.
+    const r = document.querySelector('[data-testid="uno-bell"]')?.getBoundingClientRect();
+    getNet().nightAction('callUno');
+    if (!r) return;
+    setUnoPop({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
+    if (unoPopTimer.current) window.clearTimeout(unoPopTimer.current);
+    unoPopTimer.current = window.setTimeout(() => setUnoPop(null), 600);
+  };
   const doCatchUno = (targetId: string) => getNet().nightAction('catchUno', targetId);
   const doTakeDraw4 = () => getNet().nightAction('takeDraw4');
   const doChallenge = () => getNet().nightAction('challengeWild4');
@@ -629,7 +684,7 @@ export default function UnoApp() {
     //   flies from the discard pile to the player who owes the draw,
     //   with a 'flip' cue. 'flip' was chosen over 'error': a +2/+4 is
     //   a legal play, not a mistake — 'error' stays for invalid acts.
-    //  Skip: the ⛔ slam (below) + 'flip'. Reverse/Wild: 'fx' as before
+    //  Skip: the prohibition-slam (below) + 'flip'. Reverse/Wild: 'fx' as before
     //   (the reverse spin is the separate WAAPI effect).
     const isFirstTop = !seenTopRef.current;
     seenTopRef.current = true;
@@ -671,7 +726,7 @@ export default function UnoApp() {
       sfx('fx', muted);
     }
     // Skip slam (v58): the skipped player is one step past the actor in
-    // the current direction — ⛔ slams onto their avatar + it shakes.
+    // the current direction — the prohibition SVG slams onto their avatar + it shakes.
     if (!isFirstTop && pub.topCard.kind === 'skip' && actorId) {
       const skipped = nextAfter(actorId);
       if (skipped) {
@@ -895,7 +950,7 @@ export default function UnoApp() {
             <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#221D45] border-2 border-[#3A3366] rounded-full px-3 py-2.5 push whitespace-nowrap" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
             <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#221D45] border-2 border-[#3A3366] rounded-full px-3 py-2.5 push whitespace-nowrap" onClick={() => setShowHelp(true)}>{d.how}</button>
-            <button title={muted ? '🔕' : '🔊'} className="w-11 h-11 push rounded-full bg-[#221D45] border-2 border-[#3A3366] text-lg flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
+            <button aria-label={muted ? d.soundOn : d.soundOff} title={muted ? d.soundOn : d.soundOff} className="w-11 h-11 push rounded-full bg-[#221D45] border-2 border-[#3A3366] text-lg flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
             <span className="inline-flex rounded-full overflow-hidden border-2 border-[#3A3366] text-sm font-black">
               <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#221D45] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
               <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#221D45] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
@@ -960,7 +1015,7 @@ export default function UnoApp() {
   return (
     <div className={`min-h-dvh ${tone === 'navy' ? 'bg-[#15122B] text-[#FFF3CF]' : 'bg-[#FFF3CF] text-[#2B2016]'} transition-colors duration-1000`}>
       <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-4">
-        <TopBar logo={<span className="text-2xl">🃏</span>} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
+        <TopBar logo={<CardLogoIcon size={26} />} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
         {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
         {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.statusMigrating}</div>}
@@ -969,7 +1024,7 @@ export default function UnoApp() {
         {phase === 'lobby' && (
           <div>
             <div className="flex items-center gap-3 mb-1.5">
-              <button className="w-11 h-11 flex-none rounded-2xl bg-[#FFFBef] hard-xs push font-extrabold text-xl text-[#2B2016]" onClick={() => { location.href = location.pathname; }}>‹</button>
+              <button aria-label={d.backToHub} title={d.backToHub} className="w-11 h-11 flex-none rounded-2xl bg-[#FFFBef] hard-xs push font-extrabold text-xl text-[#2B2016]" onClick={() => { location.href = location.pathname; }}>‹</button>
               <div className="min-w-0">
                 <h2 className="disp font-extrabold text-lg leading-none">{d.title} · {d.lobby}</h2>
                 <p className="font-bold text-[#8A7B63] text-sm mt-0.5">{d.waiting}</p>
@@ -1007,7 +1062,7 @@ export default function UnoApp() {
                     {p.isHost && <span className="block text-amber-600 text-[11px] font-extrabold leading-tight whitespace-nowrap">{d.host}</span>}
                     {!p.connected && <span className="text-red-500 text-[11px] font-bold"> • {d.offline}</span>}
                     {joined.isHost && p.id !== joined.playerId && (
-                      <span role="button" title={(p as any).isBot ? d.removeBot : d.kick}
+                      <span role="button" aria-label={(p as any).isBot ? d.removeBot : d.kick} title={(p as any).isBot ? d.removeBot : d.kick}
                         onClick={() => { if ((p as any).isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}
                         className="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-100 text-red-600 text-[11px] font-extrabold flex items-center justify-center cursor-pointer hover:bg-red-200">✖</span>)}
                   </div>
@@ -1069,37 +1124,32 @@ export default function UnoApp() {
         {(phase === 'playing' || (phase === 'results' && resultsHold)) && pub && (
           <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4">
             <div className="min-w-0">
-              {/* One-card warning (design Uno3): stays until I tap "Đã hiểu".
-                  The ack key is the per-foul seq, not the round — a second
-                  foul by the same player in the same round re-shows it. */}
-              {pub.unoPending && pub.unoPending !== joined.playerId && ackOneCard !== `${pub.unoPending}:${pub.unoFoulSeq}` && (
-                <NoticeBanner
-                  text={d.oneCardBanner(unoPendingPlayer?.name ?? '')}
-                  ackLabel={d.gotIt} onAck={() => setAckOneCard(`${pub.unoPending}:${pub.unoFoulSeq}`)} tone="red" />
-              )}
+              {/* Hotfix 30/11 (1): the one-card text banner is gone — the
+                  pending player's chip already glows gold with a red "1"
+                  badge, and the catch strip below names them. No words. */}
               {/* Resolved +4 challenge / UNO catch feedback (M5). */}
               {eventBanner && (
                 <div data-testid="event-banner" className={`rounded-2xl border-2 px-3 py-2 mb-2 flex items-center gap-2 hard-xs ${eventBanner.tone === 'win' ? 'bg-[#DFF5E3] border-[#0E7C6B]' : 'bg-[#FBE3E0] border-[#C23B32]'}`}>
                   <span className="font-bold text-sm flex-1 text-[#2B2016]">{eventBanner.text}</span>
-                  <button aria-label="Dismiss" className="flex-none font-extrabold text-[#8A7B63] px-1" onClick={() => setEventBanner(null)}>✕</button>
+                  <button aria-label={d.dismiss} title={d.dismiss} className="flex-none font-extrabold text-[#8A7B63] px-1" onClick={() => setEventBanner(null)}>✕</button>
                 </div>
               )}
               {/* opponents — cream cards, avatar above name, count badge */}
               <div className="flex gap-2 overflow-x-auto pb-1">
                 {others.map(p => (
                   <div key={p.id} data-player-id={p.id} className={`relative flex-1 min-w-[68px] max-w-[110px] rounded-2xl border-2 border-[#2B2016] px-1 pt-2 pb-1.5 text-center hard-xs ${skipSlam?.id === p.id ? 'anim-pile-shake' : ''} ${shownHandCount(p) === 1 ? 'anim-turn-glow' : ''} ${pub.turn === p.id ? 'bg-[#FFE08A] ring-4 ring-[#F5B02E]' : 'bg-[#FFFBEF]'}`}>
-                    {skipSlam?.id === p.id && <span className="absolute -top-3 -right-2 z-20 text-3xl anim-badge-pop" aria-hidden>⛔</span>}
+                    {skipSlam?.id === p.id && <span className="absolute -top-3 -right-2 z-20 anim-badge-pop" aria-hidden><ProhibitIcon size={30} /></span>}
                     {/* v60: the unified turn indicator — gold breathing dot
                         + nudging arrow on the turn player's chip. The
                         amber ring stays (verify-uno reads it), the dot is
                         the shared TurnDot every game now uses. */}
-                    {pub.turn === p.id && <span className="absolute -top-3 -left-2 z-20"><TurnDot state="turn" size={24} /></span>}
-                    <span className={`absolute -top-2 -right-2 z-10 w-6 h-6 rounded-full border-2 border-[#2B2016] disp font-extrabold text-sm flex items-center justify-center ${shownHandCount(p) === 1 ? 'bg-[#C23B32] text-white' : 'bg-[#F5B02E] text-[#2B2016]'}`}>{shownHandCount(p)}</span>
+                    {pub.turn === p.id && <span className="absolute -top-3 -left-2 z-20"><TurnDot state="turn" size={28} /></span>}
+                    <span className={`absolute -top-2 -right-2 z-10 w-7 h-7 rounded-full border-2 border-[#2B2016] disp font-extrabold text-base flex items-center justify-center ${shownHandCount(p) === 1 ? 'bg-[#C23B32] text-white' : 'bg-[#F5B02E] text-[#2B2016]'}`}>{shownHandCount(p)}</span>
                     <span className="relative mx-auto block w-fit">
                       <PlayerAvatar avatarId={p.avatar} size={40} fallback={<MouseAvatar seed={p.id} size={40} state="awake" />} />
-                      {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white text-[10px] rounded-full px-1 shadow">🎙️</span>}
+                      {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white rounded-full px-1 py-0.5 shadow flex items-center justify-center"><MicIcon size={11} /></span>}
                     </span>
-                    <span className="block font-extrabold text-sm truncate text-[#2B2016] mt-0.5">{p.name}{!p.connected ? ` (${d.offline})` : ''}{(p as any).isBot ? ' 🤖' : ''}</span>
+                    <span className="block font-extrabold text-sm truncate text-[#2B2016] mt-0.5">{p.name}{!p.connected ? ` (${d.offline})` : ''}{(p as any).isBot ? ` ${d.botTag}` : ''}</span>
                   </div>
                 ))}
               </div>
@@ -1128,7 +1178,7 @@ export default function UnoApp() {
                       exist the eye must go to them first, not the deck.
                       The count rides on the card back as a badge; a draw
                       debt rides as a red +N pill. No label under it. */}
-                  <button data-testid="draw-pile" disabled={!canDraw || optDrew} onClick={doDraw} className={`relative text-center disabled:opacity-60 ${canDraw && !optDrew && !anyPlayable ? 'anim-turn-glow rounded-2xl' : ''}`} aria-label={d.draw}>
+                  <button data-testid="draw-pile" disabled={!canDraw || optDrew} onClick={doDraw} className={`relative text-center disabled:opacity-60 ${canDraw && !optDrew && !anyPlayable ? 'anim-turn-glow rounded-2xl' : ''}`} aria-label={d.draw} title={d.draw}>
                     <UnoCardBack size="lg" />
                     <span className="absolute -top-2 -right-2 z-10 min-w-7 h-7 px-1 rounded-full bg-[#F5B02E] border-2 border-[#2B2016] disp font-extrabold text-sm text-[#2B2016] flex items-center justify-center">{pub.deckCount}</span>
                     {pub.drawDebt > 0 && <span className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 z-10 min-w-8 h-6 px-1.5 rounded-full bg-[#C23B32] border-2 border-[#2B2016] disp font-extrabold text-xs text-white flex items-center justify-center">+{pub.drawDebt}</span>}
@@ -1155,11 +1205,13 @@ export default function UnoApp() {
                     "Giữ lại" flies it back to my hand. */}
                 {drawnCard && myTurn && (
                   <div data-testid="drawn-card-zone" className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 rounded-[28px]" style={{ background: 'rgba(21,18,43,0.88)' }}>
-                    <button data-testid="drawn-big-card" onClick={() => { if (drawnIsPlayable) doPlay(drawnCard); }}
-                      className="anim-card-fall push rounded-2xl" style={{ transform: 'scale(1.3)' }} aria-label={d.tapToPlay}>
+                    <button data-testid="drawn-big-card" data-playable={drawnIsPlayable ? '1' : '0'} onClick={() => { if (drawnIsPlayable) doPlay(drawnCard); }}
+                      className={`anim-card-fall push rounded-2xl ${drawnIsPlayable ? 'ring-[6px] ring-[#F5B02E] shadow-[0_0_26px_rgba(245,176,46,0.85)]' : ''}`} style={{ transform: 'scale(1.3)' }} aria-label={cardLabel(d, drawnCard)}>
                       <UnoCardFace card={drawnCard} size="lg" />
                     </button>
-                    <p className="font-bold text-[#FFF3CF] text-sm text-center px-4">{drawnIsPlayable ? d.tapToPlay : d.drawnNotPlayable}</p>
+                    {/* Hotfix 30/11 (1): no hint line here any more — a
+                        playable drawn card carries the same gold ring as a
+                        playable hand card; an unplayable one has none. */}
                     <button data-testid="pass-btn" className={`${BTN} btn-dark !py-2`} onClick={keepDrawnCard}>{d.keepIt}</button>
                   </div>
                 )}
@@ -1208,23 +1260,39 @@ export default function UnoApp() {
               {pub.unoPending && pub.unoPending !== joined.playerId && (
                 <div className="mt-2">
                   <div className="bg-[#FBE3E0] border-2 border-[#C23B32] rounded-2xl px-3 py-2 flex items-center gap-2">
-                    <span className="font-bold text-sm flex-1 text-[#7A1F18]">{d.unoPendingNote(unoPendingPlayer?.name ?? '')}</span>
+                    {/* Hotfix 30/11 (1): name + button only — the "bắt
+                        ngay!" rule sentence is gone; the red "1" badge +
+                        gold glow on their chip already says why. */}
+                    <span className="font-bold text-sm flex-1 truncate text-[#7A1F18]">{unoPendingPlayer?.name ?? ''}</span>
                     <button data-testid="catch-uno-btn" className="disp px-4 py-2 rounded-xl font-extrabold hard push bg-[#C23B32] text-white text-sm" onClick={() => doCatchUno(pub.unoPending!)}>{d.catchUno}</button>
                   </div>
                 </div>
               )}
+              {/* Hotfix 30/11 (4): transient ✓ pop on a successful UNO
+                  call — fixed to the bell's spot, so it survives the bell
+                  unmounting on the late path. ~600ms, then gone. Under
+                  reduced motion anim-badge-pop degrades to a fade. */}
+              {unoPop && (
+                <span data-testid="uno-success-pop" aria-hidden="true" className="pointer-events-none fixed z-50" style={{ left: unoPop.x, top: unoPop.y, transform: 'translate(-50%,-50%)' }}>
+                  <span className="anim-badge-pop flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-[#2B2016] bg-[#0E7C6B] font-black text-4xl text-white" style={{ boxShadow: '0 3px 0 rgba(43,32,22,0.9), 0 8px 18px rgba(0,0,0,0.35)' }}>✓</span>
+                </span>
+              )}
 
               {/* my hand — curved fan (D4, kept): cards overlap and rotate
                *  around a pivot below the hand. Unplayable cards stay FULL
-               *  COLOUR — no grey, just no ring.
+               *  COLOUR — no grey, just no ring; on my turn they sit a
+               *  touch flatter (opacity-85, never grayscale) so the
+               *  playable cards — thicker gold ring, lifted higher, soft
+               *  glow — read at a glance. Hotfix 30/11 (5): the whole fan
+               *  breathes gold on EVERY turn of mine, not just at 1 card.
                *  v60 lift: hover lifts a card 12px; pressing it (the
                *  mobile "select", tap = play) lifts it 24px
                *  (active:-translate-y-6 on the button). Deal: each card
                *  staggers in (anim-deal-in + stagger 60ms/card, like
-               *  Coup). My 1 card left: the whole fan breathes gold. */}
+               *  Coup). */}
               <div className="mt-2 relative">
-                {skipSlam?.id === joined?.playerId && <span className="absolute -top-2 left-1/2 -translate-x-1/2 z-20 text-4xl anim-badge-pop" aria-hidden>⛔</span>}
-                <div ref={fanRef} className={`relative ${handCards.length === 1 ? 'anim-turn-glow rounded-2xl' : ''}`} style={{ height: fanFrameH(handCards.length, 110, 1.6) }}>
+                {skipSlam?.id === joined?.playerId && <span className="absolute -top-2 left-1/2 -translate-x-1/2 z-20" aria-hidden><span className="block anim-badge-pop"><ProhibitIcon size={36} /></span></span>}
+                <div ref={fanRef} className={`relative ${myTurn ? 'anim-turn-glow rounded-2xl' : ''}`} style={{ height: fanFrameH(handCards.length, 110, 1.6) }}>
                   <div className="absolute inset-x-0 flex justify-center" style={{ top: 36 }}>
                     {handCards.map((c, hi) => {
                       const playable = canPlay(c);
@@ -1240,8 +1308,8 @@ export default function UnoApp() {
                         <span key={c.id} className="flex-none" style={{ marginLeft: L.ml, transform: `translateY(${ty}px) rotate(${rot}deg) scale(${sc})`, transformOrigin: '50% 130%', zIndex: z, position: 'relative', transition: 'transform .25s cubic-bezier(.2,.8,.2,1)' }}>
                         <button data-testid="hand-card" data-card-id={c.id} disabled={!playable || optPlayed === c.id}
                           onMouseEnter={() => setHoverCardId(c.id)} onMouseLeave={() => setHoverCardId(null)}
-                          onClick={() => doPlay(c)}
-                          className={`flex-none rounded-xl ${playable ? 'cursor-pointer active:-translate-y-6' : 'cursor-default'} ${playable && myTurn ? 'ring-4 ring-[#F5B02E] -translate-y-2 shadow-[0_0_18px_rgba(245,176,46,0.7)]' : ''} ${optPlayed === c.id ? 'opacity-30 scale-90 pointer-events-none' : ''}`}>
+                          onClick={() => doPlay(c)} aria-label={cardLabel(d, c)}
+                          className={`flex-none rounded-xl ${playable ? 'cursor-pointer active:-translate-y-6' : 'cursor-default'} ${playable && myTurn ? 'ring-[6px] ring-[#F5B02E] -translate-y-3 shadow-[0_0_26px_rgba(245,176,46,0.85)]' : ''} ${!playable && myTurn && optPlayed !== c.id ? 'opacity-85' : ''} ${optPlayed === c.id ? 'opacity-30 scale-90 pointer-events-none' : ''}`}>
                           {/* v60 deal-in: each card staggers in on mount
                               (deal = all 7 at once, 60ms apart). The
                               wrapper carries no layout transform, so the

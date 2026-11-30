@@ -32,24 +32,24 @@ export function TopBar({ d, lang, muted, onToggleMuted, onHelp, onToggleLang, vo
       <div className={`disp font-extrabold text-lg flex items-center gap-1.5 whitespace-nowrap shrink-0 ${tone === 'navy' ? 'text-[#FFF3CF]' : 'text-[#2B2016]'}`}>{logo} <span className="hidden min-[420px]:inline">{d.title}</span></div>
       <div className="flex gap-1.5 items-center">
         {voice && (voice.speaker === 'off'
-          ? <button title={d.voiceListen} className={chipCls} onClick={voice.onSpeaker}><IcoHeadphones /></button>
+          ? <button title={d.voiceListen} aria-label={d.voiceListen} className={chipCls} onClick={voice.onSpeaker}><IcoHeadphones /></button>
           : voice.speaker === 'busy'
-            ? <button title={d.voiceListen} className={`${chipCls} !bg-[#F5B02E] !text-[#2B2016] anim-pulse-soft`} onClick={voice.onSpeaker}><IcoHeadphones /></button>
+            ? <button title={d.voiceListen} aria-label={d.voiceListen} className={`${chipCls} !bg-[#F5B02E] !text-[#2B2016] anim-pulse-soft`} onClick={voice.onSpeaker}><IcoHeadphones /></button>
             : <>
-              <button title={d.voiceLeave} className={`${chipCls} !bg-[#0E7C6B] !text-white`} onClick={voice.onSpeaker}><IcoHeadphones /></button>
+              <button title={d.voiceLeave} aria-label={d.voiceLeave} className={`${chipCls} !bg-[#0E7C6B] !text-white`} onClick={voice.onSpeaker}><IcoHeadphones /></button>
               {voice.mic === 'off'
-                ? <button title={d.voiceMicOn} className={chipCls} onClick={voice.onMic}><IcoMic /></button>
+                ? <button title={d.voiceMicOn} aria-label={d.voiceMicOn} className={chipCls} onClick={voice.onMic}><IcoMic /></button>
                 : voice.mic === 'busy'
-                  ? <button title={d.voiceMicOn} className={`${chipCls} !bg-[#F5B02E] !text-[#2B2016] anim-pulse-soft`} onClick={voice.onMic}><IcoMic /></button>
-                  : <button title={voice.muted ? d.voiceUnmute : d.voiceMute} className={`${chipCls} relative ${voice.muted ? '!bg-[#C23B32] !text-white' : '!bg-[#0E7C6B] !text-white'}`} onClick={voice.onMic}><IcoMic />{voice.muted && <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-white text-[#C23B32] text-[11px] leading-none font-extrabold flex items-center justify-center border-2 border-[#C23B32]">✕</span>}</button>}
+                  ? <button title={d.voiceMicOn} aria-label={d.voiceMicOn} className={`${chipCls} !bg-[#F5B02E] !text-[#2B2016] anim-pulse-soft`} onClick={voice.onMic}><IcoMic /></button>
+                  : <button title={voice.muted ? d.voiceUnmute : d.voiceMute} aria-label={voice.muted ? d.voiceUnmute : d.voiceMute} className={`${chipCls} relative ${voice.muted ? '!bg-[#C23B32] !text-white' : '!bg-[#0E7C6B] !text-white'}`} onClick={voice.onMic}><IcoMic />{voice.muted && <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-white text-[#C23B32] text-[11px] leading-none font-extrabold flex items-center justify-center border-2 border-[#C23B32]">✕</span>}</button>}
             </>)}
-        <button aria-label="sound" className={chipCls} onClick={onToggleMuted}><IcoSpeaker muted={muted} /></button>
-        <button title={d.help} className={`${chipCls} disp font-extrabold`} onClick={onHelp}>?</button>
+        <button aria-label={d.sound ?? (lang === 'vi' ? 'Âm thanh' : 'Sound')} title={d.sound ?? (lang === 'vi' ? 'Âm thanh' : 'Sound')} className={chipCls} onClick={onToggleMuted}><IcoSpeaker muted={muted} /></button>
+        <button title={d.help} aria-label={d.help} className={`${chipCls} disp font-extrabold`} onClick={onHelp}>?</button>
         <div className={`hidden min-[420px]:flex rounded-xl overflow-hidden ${tone === 'navy' ? 'border-2 border-[#3D3D63]' : 'hard-xs !shadow-none border-2'}`} role="group" aria-label="language">
           <button className={`disp px-3 py-2.5 min-h-[44px] font-extrabold text-sm leading-none ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : tone === 'navy' ? 'bg-[#23233F] text-[#B9BCE0]' : 'bg-[#FFFBef] text-[#8A7B63]'}`} onClick={() => lang !== 'vi' && onToggleLang()}>VI</button>
           <button className={`disp px-3 py-2.5 min-h-[44px] font-extrabold text-sm leading-none ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : tone === 'navy' ? 'bg-[#23233F] text-[#B9BCE0]' : 'bg-[#FFFBef] text-[#8A7B63]'}`} onClick={() => lang !== 'en' && onToggleLang()}>EN</button>
         </div>
-        <button title={lang === 'vi' ? 'English' : 'Tiếng Việt'} className={`${chipCls} min-[420px]:hidden disp font-extrabold text-sm`} onClick={onToggleLang}>{lang === 'vi' ? 'EN' : 'VI'}</button>
+        <button title={lang === 'vi' ? 'English' : 'Tiếng Việt'} aria-label={lang === 'vi' ? 'English' : 'Tiếng Việt'} className={`${chipCls} min-[420px]:hidden disp font-extrabold text-sm`} onClick={onToggleLang}>{lang === 'vi' ? 'EN' : 'VI'}</button>
       </div>
     </div>
   );
@@ -127,7 +127,7 @@ export function ChatPanel({ chat, myId, d, height = 'h-48', onChat, reactions = 
       {quickRow && (
       <div className="flex gap-1.5 mt-2 overflow-x-auto pb-1" aria-label="quick reactions">
         {reactions.map(e => (
-          <button key={e} className="text-2xl bg-white hard-xs rounded-full w-10 h-10 shrink-0 active:scale-90 transition"
+          <button key={e} aria-label={e} title={e} className="text-2xl bg-white hard-xs rounded-full w-10 h-10 shrink-0 active:scale-90 transition"
             onClick={() => onChat(e)}>{e}</button>
         ))}
         {QC_KEYS.map((k, i) => (
@@ -140,7 +140,7 @@ export function ChatPanel({ chat, myId, d, height = 'h-48', onChat, reactions = 
         <input className="inp flex-1 min-w-0 px-4 py-2.5 font-bold" placeholder={d.chatPh} maxLength={300}
           value={text} onChange={e => setText(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') send(); }} />
-        <button className={`${BTN} btn-amber !px-4 !py-2`} onClick={send} title={d.send}>➤</button>
+        <button className={`${BTN} btn-amber !px-4 !py-2`} onClick={send} title={d.send} aria-label={d.send}>➤</button>
       </div>
       </>)}
     </div>
@@ -149,13 +149,16 @@ export function ChatPanel({ chat, myId, d, height = 'h-48', onChat, reactions = 
 
 export function ChatSheet({ open, onClose, chat, myId, d, onChat, reactions = DEFAULT_REACTIONS, readOnly = false, quickRow = true }: { open: boolean; onClose: () => void; chat: any[]; myId?: string; d: any; onChat: (t: string) => void; reactions?: string[]; readOnly?: boolean; quickRow?: boolean }) {
   if (!open) return null;
+  // Close label: game dicts carry no close key — fall back on the saved
+  // platform language (same source Hub reads).
+  const closeLabel = d.closeChat ?? d.close ?? (() => { try { return localStorage.getItem('ct_lang') === 'en' ? 'Close' : 'Đóng'; } catch { return 'Đóng'; } })();
   return (
     <div className="absolute inset-0 z-50 flex flex-col justify-end">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div className="relative w-full max-w-3xl mx-auto h-[62%] bg-[#FFF3CF] border-t-[3px] border-x-[3px] border-[#2B2016] rounded-t-[28px] p-3 flex flex-col anim-slide-up shadow-2xl">
         <div className="flex items-center justify-between mb-1">
           <span className="disp font-extrabold text-lg text-[#2B2016] inline-flex items-center gap-2"><IcoChat size={18} /> {d.chatTitle ?? 'Chat'}</span>
-          <button className="bg-white hard-xs push rounded-full w-11 h-11 font-extrabold text-[#2B2016] flex items-center justify-center" onClick={onClose}>✕</button>
+          <button className="bg-white hard-xs push rounded-full w-11 h-11 font-extrabold text-[#2B2016] flex items-center justify-center" onClick={onClose} title={closeLabel} aria-label={closeLabel}>✕</button>
         </div>
         <ChatPanel chat={chat} myId={myId} d={d} height="flex" onChat={onChat} reactions={reactions} readOnly={readOnly} quickRow={quickRow} />
       </div>

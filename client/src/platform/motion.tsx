@@ -182,7 +182,10 @@ export type TurnState = 'turn' | 'done' | 'idle';
  *  - turn: gold breathing border (.anim-turn-glow) + small arrow nudging
  *    above the avatar — "it's this player's turn".
  *  - done: green circle with a white tick that pops in (.anim-tick-pop).
- *  - idle: faint placeholder ring (same size, so layout never shifts).
+ *  - idle: muted ring (same size, so layout never shifts) — dark warm
+ *    border + translucent white fill so it reads on cream AND on dark
+ *    boards; clearly quieter than the gold 'turn' ring and the green
+ *    'done' tick, but no longer invisible on cream.
  *  Place it over / next to the player's avatar. `size` is px (default 28). */
 export function TurnDot({ state, size = 28, label }: {
   state: TurnState; size?: number; label?: string;
@@ -190,7 +193,7 @@ export function TurnDot({ state, size = 28, label }: {
   const px = { width: size, height: size };
   if (state === 'idle') {
     return (
-      <span aria-label={label ?? 'chưa tới lượt'} className="inline-flex rounded-full border-2 border-white/30" style={px} />
+      <span aria-label={label ?? 'chưa tới lượt'} className="inline-flex rounded-full border-2 border-[#6B5D43] bg-white/45" style={px} />
     );
   }
   if (state === 'done') {

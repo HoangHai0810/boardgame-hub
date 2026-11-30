@@ -36,7 +36,7 @@ export default function AvatarPicker({ lang, onClose }: { lang: Lang; onClose: (
             <div className="disp font-extrabold tracking-[0.18em] text-[11px] text-[#F5B02E] mt-4">{d.avatarBg}</div>
             <div className="flex justify-center gap-2 mt-2">
               {AVATAR_BGS.map(c => (
-                <button key={c} aria-label={c} onClick={() => setBg(c)}
+                <button key={c} aria-label={c} title={c} onClick={() => setBg(c)}
                   className={`w-10 h-10 rounded-full border-2 push ${bg === c ? 'border-[#F5B02E] ring-4 ring-[#F5B02E]/40 scale-110' : 'border-[#2B2016]'}`}
                   style={{ background: c }} />
               ))}

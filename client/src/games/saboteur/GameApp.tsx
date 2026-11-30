@@ -343,7 +343,7 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div className={`${PANEL_CLS} relative max-w-lg w-full max-h-[85vh] overflow-auto text-[#FFF3CF] p-4 sm:p-5`} onClick={e => e.stopPropagation()}>
-        <button className="absolute right-3 top-3 w-9 h-9 rounded-full bg-[#1E1409] border-2 border-[#6B4A26] text-[#FFF3CF] font-extrabold text-lg push" onClick={onClose} aria-label="Close">✕</button>
+        <button className="absolute right-3 top-3 w-9 h-9 rounded-full bg-[#1E1409] border-2 border-[#6B4A26] text-[#FFF3CF] font-extrabold text-lg push" onClick={onClose} aria-label={d.close} title={d.close}>✕</button>
         <h2 className="text-2xl font-extrabold mb-1 pr-10">{d.how}</h2>
         <p className="font-bold text-sm text-[#D8CDB4] mb-3">{d.howSub}</p>
         <ol className="space-y-2 text-left text-[15px] leading-snug list-decimal pl-5 marker:font-extrabold marker:text-[#F5B02E]">
@@ -640,13 +640,6 @@ export default function SaboteurApp() {
   const myNuggets = priv?.myNuggets ?? 0;
   const mySeen = priv?.mySeenGoals ?? {};
 
-  const selectHint = !selectedCard ? (isMyTurn ? d.tapCardHint : d.notYourTurn)
-    : selectedCard.kind === 'path' && iAmBroken ? d.cannotPathBroken
-    : selectedCard.kind === 'path' ? d.selectHintPath
-    : selectedCard.kind === 'break' ? d.selectHintBreak
-    : selectedCard.kind === 'repair' ? (repairPick ? d.selectHintRepairPick : d.selectHintRepair)
-    : selectedCard.kind === 'map' ? d.selectHintMap
-    : d.selectHintRockfall;
 
   const chatPreviewBar = pub && lastChat && (
     <button className="lg:hidden w-full text-left bg-[#2B1D0E] border-2 border-[#6B4A26] rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
@@ -664,7 +657,7 @@ export default function SaboteurApp() {
           <div className="flex items-center gap-2 px-3 pt-3">
             <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#2B1D0E] border-2 border-[#6B4A26] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
-            <button title={muted ? '🔕' : '🔊'} className="w-11 h-11 push rounded-full bg-[#2B1D0E] border-2 border-[#6B4A26] text-lg flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
+            <button title={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} aria-label={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} className="w-11 h-11 push rounded-full bg-[#2B1D0E] border-2 border-[#6B4A26] text-lg flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
             <span className="inline-flex rounded-full overflow-hidden border-2 border-[#6B4A26] text-sm font-black">
               <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#2B1D0E] text-[#D8CDB4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
               <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#2B1D0E] text-[#D8CDB4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
@@ -741,14 +734,14 @@ export default function SaboteurApp() {
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 mb-2">
-                <button className="w-11 h-11 flex-none rounded-2xl bg-[#2B1D0E] border-2 border-[#6B4A26] push font-extrabold text-xl text-[#FFF3CF]" onClick={() => { location.href = location.pathname; }}>‹</button>
+                <button className="w-11 h-11 flex-none rounded-2xl bg-[#2B1D0E] border-2 border-[#6B4A26] push font-extrabold text-xl text-[#FFF3CF]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}>‹</button>
                 <div className="min-w-0">
                   <h2 className="disp font-extrabold text-xl leading-none text-[#FFF3CF]">{d.lobby}</h2>
                   <p className="font-bold text-[#D8CDB4] text-sm mt-0.5">{d.lobbySub(MIN_PLAYERS, MAX_PLAYERS)}</p>
                 </div>
                 <span className="flex-1" />
-                <button title={muted ? '🔕' : '🔊'} className="w-9 h-9 flex-none push rounded-full bg-[#2B1D0E] border-2 border-[#6B4A26] text-base flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
-                <button className="w-9 h-9 flex-none rounded-full bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF] font-extrabold text-lg push" onClick={() => setShowHelp(true)} title={d.cardGuide}>?</button>
+                <button title={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} aria-label={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} className="w-9 h-9 flex-none push rounded-full bg-[#2B1D0E] border-2 border-[#6B4A26] text-base flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
+                <button className="w-9 h-9 flex-none rounded-full bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF] font-extrabold text-lg push" onClick={() => setShowHelp(true)} title={d.cardGuide} aria-label={d.cardGuide}>?</button>
                 <span className="hidden sm:block font-bold text-[#D8CDB4] text-sm">{connected}/{MAX_PLAYERS}</span>
               </div>
               <div className={`${PANEL_CLS} px-4 py-1.5 flex items-center gap-3 hard`}>
@@ -895,10 +888,10 @@ export default function SaboteurApp() {
               <MineBoard board={pub.board} legal={legal} targetMode={targetMode} onCell={onCellTap} peekedGoals={mySeen} d={d} />
             </div>
 
-            {/* selection bar: card name + hint + rotate / discard */}
+            {/* selection bar: card name + rotate / discard */}
             <div className="mt-2">
               <p className="font-bold text-sm text-[#D8CDB4] text-center min-h-[20px]">
-                {selectedCard ? `${cardName(d, selectedCard)} — ${cardAbility(d, selectedCard)}` : selectHint}
+                {selectedCard ? `${cardName(d, selectedCard)} — ${cardAbility(d, selectedCard)}` : ''}
               </p>
               {me && me.broken.length > 0 && isMyTurn && !selectedCard && (
                 <p className="font-bold text-sm text-[#FF8A80] text-center mt-1">{d.cannotPathBroken}</p>
@@ -962,6 +955,7 @@ export default function SaboteurApp() {
                     {(goldPickCards ?? []).map(g => (
                       <button key={g.id} type="button" data-testid="gold-card" data-gold-value={g.value}
                         onClick={() => doPickGold(g.id)}
+                        aria-label={`${g.value} ${lang === 'vi' ? 'hạt vàng' : 'gold nuggets'}`}
                         className="relative w-[84px] aspect-[5/7] rounded-xl border-[3px] border-[#2B2016] push flex flex-col items-center justify-center"
                         style={{ background: 'linear-gradient(165deg, #FFD34D, #B45309)', boxShadow: '0 3px 0 rgba(43,32,22,0.9)' }}>
                         <span className="text-3xl leading-none">{'🪙'.repeat(1)}</span>

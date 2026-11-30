@@ -690,8 +690,7 @@ export default function GianDiepApp() {
             )}
             <div className="min-w-0">
               {isSpy ? (
-                <><div className="disp font-extrabold text-lg text-[#F59E0B] leading-tight">{d.revealYouAreSpy}</div>
-                <div className="font-bold text-[#99F6E4] text-xs mt-0.5">{d.guessHint}</div></>
+                <><div className="disp font-extrabold text-lg text-[#F59E0B] leading-tight">{d.revealYouAreSpy}</div></>
               ) : (
                 <><div className="disp font-extrabold text-lg text-[#F0FDFA] leading-tight">{locName(myLoc)}</div>
                 {pub.config.rolesOn && myRole !== null && <div className="font-bold text-[#99F6E4] text-xs mt-0.5">{d.revealYourRole}: {roleName(myRole)}</div>}</>
@@ -738,7 +737,7 @@ export default function GianDiepApp() {
           <div className="flex items-center gap-2 px-3 pt-2">
             <button className="disp font-extrabold text-[#F0FDFA] text-sm bg-[#0B403D] border-2 border-[#1E6F69] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
-            <button title={muted ? 'tắt tiếng' : 'bật tiếng'} aria-label={muted ? 'tắt tiếng' : 'bật tiếng'} className="w-11 h-11 push rounded-full bg-[#0B403D] border-2 border-[#1E6F69] text-[#F0FDFA] flex items-center justify-center" onClick={toggleMuted}><SoundIcon muted={muted} /></button>
+            <button title={d.sound} aria-label={d.sound} className="w-11 h-11 push rounded-full bg-[#0B403D] border-2 border-[#1E6F69] text-[#F0FDFA] flex items-center justify-center" onClick={toggleMuted}><SoundIcon muted={muted} /></button>
             <span className="inline-flex rounded-full overflow-hidden border-2 border-[#1E6F69] text-sm font-black">
               <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F59E0B] text-[#2B2016]' : 'bg-[#0B403D] text-[#99F6E4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
               <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F59E0B] text-[#2B2016]' : 'bg-[#0B403D] text-[#99F6E4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
@@ -836,12 +835,12 @@ export default function GianDiepApp() {
         {phase === 'lobby' && (
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <button className="w-11 h-11 flex-none rounded-2xl bg-[#0B403D] border-2 border-[#1E6F69] push font-extrabold text-xl text-[#F0FDFA]" onClick={() => { location.href = location.pathname; }}>‹</button>
+              <button aria-label={d.backToHub} title={d.backToHub} className="w-11 h-11 flex-none rounded-2xl bg-[#0B403D] border-2 border-[#1E6F69] push font-extrabold text-xl text-[#F0FDFA]" onClick={() => { location.href = location.pathname; }}>‹</button>
               <div className="min-w-0">
                 <h2 className="disp font-extrabold text-lg leading-none whitespace-nowrap truncate">{d.lobby}</h2>
               </div>
               <span className="flex-1" />
-              <button onClick={openChat} aria-label={d.chatTitle} className="flex-none w-11 h-11 rounded-2xl bg-[#0B403D] border-2 border-[#1E6F69] push text-[#F0FDFA] flex items-center justify-center"><ChatIcon /></button>
+              <button onClick={openChat} aria-label={d.chatTitle} title={d.chatTitle} className="flex-none w-11 h-11 rounded-2xl bg-[#0B403D] border-2 border-[#1E6F69] push text-[#F0FDFA] flex items-center justify-center"><ChatIcon /></button>
               <button className="hidden lg:block flex-none font-extrabold text-sm text-[#FCA5A5]" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
               <span className="hidden sm:block font-bold text-[#99F6E4] text-sm">{connected}/{MAX_PLAYERS}</span>
             </div>
@@ -885,7 +884,7 @@ export default function GianDiepApp() {
                       {p.isHost && <span title={d.host} aria-label={d.host} className="flex-none text-[11px] font-extrabold bg-[#F59E0B] text-[#2B2016] rounded-full px-1.5 py-0.5 inline-flex items-center"><CrownIcon /></span>}
                       {!p.connected && <span className="flex-none text-[#FCA5A5] text-[11px] font-bold">{d.offline}</span>}
                       {joined.isHost && p.id !== joined.playerId && (
-                        <span role="button" title={p.isBot ? d.removeBot : d.kick}
+                        <span role="button" title={p.isBot ? d.removeBot : d.kick} aria-label={p.isBot ? d.removeBot : d.kick}
                           onClick={() => { if (p.isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}
                           className="flex-none text-[11px] bg-[#7F1D1D] text-[#FECACA] font-bold rounded-full px-1.5 py-0.5 cursor-pointer">✖<span className="hidden sm:inline"> {p.isBot ? d.removeBot : d.kick}</span></span>)}
                     </div>
@@ -947,6 +946,7 @@ export default function GianDiepApp() {
                           data-testid={`toggle-${key}`}
                           disabled={!joined.isHost}
                           aria-pressed={pub!.config[key]}
+                          aria-label={label}
                           onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { [key]: !pub!.config[key] } }); }}
                           className="flex-none min-w-[44px] min-h-[40px] px-1 flex items-center justify-center disabled:opacity-70">
                           <span className={`w-12 h-7 rounded-full border-2 border-[#021A19] relative transition-colors block ${pub!.config[key] ? 'bg-[#0F766E]' : 'bg-[#134E4A]'}`}>
@@ -1053,7 +1053,7 @@ export default function GianDiepApp() {
               {/* secret bar: my location + role, always visible.
                   v58 M3: press-and-hold to hide the card. */}
               <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-2xl px-3 py-1.5 mb-2 flex items-center gap-2">
-                <span className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer select-none" title={d.holdToHide}
+                <span className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer select-none"
                   onPointerDown={() => setSecretHidden(true)}
                   onPointerUp={() => setSecretHidden(false)}
                   onPointerLeave={() => setSecretHidden(false)}
@@ -1063,16 +1063,15 @@ export default function GianDiepApp() {
                   {secretHidden ? (
                     <span className="font-extrabold text-[#99F6E4] text-sm leading-snug">{d.cardHidden}</span>
                   ) : isSpy ? (
-                    <span className="font-extrabold text-[#F59E0B] text-sm leading-snug">{d.revealYouAreSpy} — {d.guessHint}</span>
+                    <span className="font-extrabold text-[#F59E0B] text-sm leading-snug">{d.revealYouAreSpy}</span>
                   ) : (
                     <span className="font-extrabold text-[#F0FDFA] text-sm leading-snug">{locName(myLoc)}{pub.config.rolesOn && myRole !== null ? ` · ${roleName(myRole)}` : ''}</span>
                   )}
                   {/* v58.1: short eye hint on phone so the location name
                       itself is not truncated ("Rạp chiế…"). */}
                   <span className="flex-none text-[#99F6E4] text-[11px] font-bold whitespace-nowrap sm:hidden inline-flex items-center gap-1"><EyeIcon size={13} /> {lang === 'vi' ? 'Ẩn' : 'Hide'}</span>
-                  <span className="flex-none text-[#99F6E4] text-[11px] font-bold whitespace-nowrap hidden sm:inline-flex items-center gap-1"><EyeIcon size={13} /> {d.holdToHide}</span>
                 </span>
-                <button onClick={openChat} aria-label={d.chatTitle} className="flex-none w-8 h-8 rounded-full bg-[#0F766E] text-[#F0FDFA] flex items-center justify-center push"><ChatIcon size={16} /></button>
+                <button onClick={openChat} aria-label={d.chatTitle} title={d.chatTitle} className="flex-none w-8 h-8 rounded-full bg-[#0F766E] text-[#F0FDFA] flex items-center justify-center push"><ChatIcon size={16} /></button>
                 <span className="font-bold text-[#99F6E4] text-xs whitespace-nowrap">{d.roundOf(pub.round, pub.config.roundsTotal)}</span>
               </div>
               {/* header: round clock */}
@@ -1084,10 +1083,6 @@ export default function GianDiepApp() {
                 {!pub.finalPhase && !pub.accusation && pub.askEndsAt ? <TimerPill endsAt={pub.askEndsAt} icon={<QuestionIcon />} muted={muted} /> : null}
                 {pub.finalPickEndsAt && <TimerPill endsAt={pub.finalPickEndsAt} muted={muted} tick />}
               </div>
-              <p className="font-bold text-[#99F6E4] text-xs mt-1">
-                {pub.finalPhase ? d.finalSub : d.roundTimerSub}
-                {myAskTurn ? ` · ${d.askAuto}` : ''}
-              </p>
 
               {/* last ask — who asked whom, and the typed question if any.
                   v60 (b): the new question slides in (anim-enter, keyed by
@@ -1152,8 +1147,9 @@ export default function GianDiepApp() {
                   const isMe = p.id === joined?.playerId;
                   const tapped = optAsk === p.id;
                   const clickable = (myAskTurn && p.id !== joined?.playerId) || ((accuseMode || finalMyTurn) && p.id !== joined?.playerId);
+                  const tileLabel = (accuseMode || finalMyTurn) ? d.accusePlayer(p.name) : myAskTurn ? d.askPlayer(p.name) : p.name;
                   return (
-                    <button key={p.id} data-testid="ask-player" data-player-id={p.id} disabled={!clickable}
+                    <button key={p.id} data-testid="ask-player" data-player-id={p.id} aria-label={tileLabel} disabled={!clickable}
                       ref={el => { if (el) tileRefs.current.set(p.id, el); else tileRefs.current.delete(p.id); }}
                       onClick={() => onPlayerTap(p)}
                       className={`rounded-2xl p-1.5 text-center border-2 push lg:flex-1 ${isTarget ? 'bg-[#92400E] border-[#F59E0B]' : isAsker ? 'bg-[#0B403D] border-[#5EEAD4]' : isMe ? 'bg-[#F59E0B]/15 border-[#F59E0B]' : 'bg-[#0B403D] border-[#1E6F69]'} ${tapped ? 'ring-4 ring-[#5EEAD4]' : clickable ? 'ring-2 ring-[#5EEAD4]/60' : ''} ${!p.connected ? 'opacity-60' : ''}`}>
@@ -1212,23 +1208,20 @@ export default function GianDiepApp() {
                   </button>
                 )}
               </div>
-              {accuseMode && (
-                <p className="font-bold text-[#99F6E4] text-sm mt-2">{d.accuseHint}</p>
-              )}
 
               {/* location notes grid (design v48): locals cross out,
                   the spy taps to pick the guess. Four columns even on
                   phone (M9): 12 tiles in 3 rows instead of 4. */}
               {!pub.finalPhase && (
                 <div className="mt-2">
-                  <p className="disp font-extrabold text-xs tracking-wide text-[#99F6E4]">{isSpy ? d.locationsSpyHint : d.locationsTitle}</p>
+                  {isSpy && <p className="disp font-extrabold text-xs tracking-wide text-[#99F6E4]">{d.locationsSpyHint}</p>}
                   <div className="grid grid-cols-4 gap-1.5 mt-1.5">
                     {LOCATIONS.map((l, i) => {
                       const isCrossed = crossed.includes(i);
                       const isPicked = isSpy && guessPick === i;
                       const isCycling = guessCycleIdx === i;
                       return (
-                        <button key={i} data-testid={isSpy ? 'spy-loc-pick' : 'loc-note'} data-cycling={isCycling ? 'true' : undefined}
+                        <button key={i} data-testid={isSpy ? 'spy-loc-pick' : 'loc-note'} data-cycling={isCycling ? 'true' : undefined} aria-label={l.name[lang]} aria-pressed={isSpy ? isPicked : isCrossed}
                           onClick={() => {
                             if (isSpy) { setGuessPick(isPicked ? null : i); sfx('play', muted); haptic('tap', muted); }
                             else { setCrossed(c => isCrossed ? c.filter(x => x !== i) : [...c, i]); sfx('pop', muted); }
@@ -1347,7 +1340,7 @@ export default function GianDiepApp() {
                     {d.leave}
                   </button>
                 )}
-                <button className={`${BTN_OUTLINE} flex-none px-3 text-[#F0FDFA] flex items-center justify-center`} onClick={openChat} aria-label={d.chatTitle}><ChatIcon /></button>
+                <button className={`${BTN_OUTLINE} flex-none px-3 text-[#F0FDFA] flex items-center justify-center`} onClick={openChat} aria-label={d.chatTitle} title={d.chatTitle}><ChatIcon /></button>
               </div>
               {!joined.isHost && <p className="text-center font-bold text-[#99F6E4] mt-3">{d.waiting}</p>}
             </div>
@@ -1464,7 +1457,6 @@ export default function GianDiepApp() {
                 </>
               );
             })()}
-            <p className="font-bold text-[#99F6E4] text-xs mt-2">{d.voteTimeout}</p>
             {voteOpen.suspectId === joined?.playerId ? (
               <p className="text-center font-extrabold text-[#FCA5A5] mt-4">{lang === 'vi' ? 'Bạn đang bị tố cáo — chờ cả bàn bỏ phiếu.' : 'You are being accused — wait for the vote.'}</p>
             ) : myVote !== null ? (
@@ -1505,7 +1497,7 @@ export default function GianDiepApp() {
             <p className="font-bold text-[#99F6E4] text-sm text-center mt-1">{d.guessSub}</p>
             <div className="grid grid-cols-2 gap-2 mt-3">
               {LOCATIONS.map((l, i) => (
-                <button key={i} data-testid="guess-pick" data-loc={i} data-cycling={guessCycleIdx === i ? 'true' : undefined} disabled={guessCycling} onClick={() => setGuessPick(i)}
+                <button key={i} data-testid="guess-pick" data-loc={i} data-cycling={guessCycleIdx === i ? 'true' : undefined} aria-label={l.name[lang]} aria-pressed={guessPick === i} disabled={guessCycling} onClick={() => setGuessPick(i)}
                   className={`anim-enter rounded-2xl px-3 py-2.5 font-extrabold text-left border-2 push flex items-center gap-2 ${guessCycleIdx === i ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016] anim-pulse-soft' : guessPick === i ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : 'bg-[#042F2E] border-[#1E6F69] text-[#F0FDFA]'}`}
                   style={{ animationDelay: stagger(i) }}>
                   <LocIcon idx={i} size={22} dark={guessCycleIdx === i || guessPick === i} /> {l.name[lang]}

@@ -137,7 +137,7 @@ export default function Hub() {
   };
   const live = [
     {
-      id: 'cheese-thief', name: d.cheeseName, tag: d.cheeseTag, tagWide: d.cheeseTagWide,
+      id: 'cheese-thief', name: d.cheeseName, tag: d.cheeseTag, tagWide: d.cheeseTagWide, tagWideFull: d.cheeseTagWideFull ?? d.cheeseTagWide,
       color: '#F5B02E', min: 4, max: 8, minsMobile: 10, minsWide: 10,
       hubArt: HUB_ART.cheese,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><MouseAvatar seed="hub-thief" size={48} state="thief" /></span>,
@@ -145,7 +145,7 @@ export default function Hub() {
       bannerArt: ROLE_ART.thief,
     },
     {
-      id: 'ma-soi', name: d.wolfName, tag: d.wolfTag, tagWide: d.wolfTagWide,
+      id: 'ma-soi', name: d.wolfName, tag: d.wolfTag, tagWide: d.wolfTagWide, tagWideFull: d.wolfTagWideFull ?? d.wolfTagWide,
       color: '#C23B32', min: 6, max: 12, minsMobile: 20, minsWide: 20,
       hubArt: HUB_ART.wolf,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#E8E8E8] border-2 border-[#2B2016] flex-none"><WolfAvatar seed="hub-wolf" size={48} state="wolf" /></span>,
@@ -153,7 +153,7 @@ export default function Hub() {
       bannerArt: ROLE_ART.wolf,
     },
     {
-      id: 'uno', name: d.unoName, tag: d.unoTag, tagWide: d.unoTagWide,
+      id: 'uno', name: d.unoName, tag: d.unoTag, tagWide: d.unoTagWide, tagWideFull: d.unoTagWide,
       color: '#2E7CD6', min: 2, max: 10, minsMobile: 15, minsWide: 15,
       hubArt: HUB_ART.uno,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#15122B] border-2 border-[#2B2016] flex-none"><UnoIcon size={44} /></span>,
@@ -161,7 +161,7 @@ export default function Hub() {
       bannerArt: undefined,
     },
     {
-      id: 'meo-no', name: d.meoName, tag: d.meoTag, tagWide: d.meoTagWide,
+      id: 'meo-no', name: d.meoName, tag: d.meoTag, tagWide: d.meoTagWide, tagWideFull: d.meoTagWideFull ?? d.meoTagWide,
       color: '#F08A1D', min: 2, max: 5, minsMobile: 10, minsWide: 10,
       hubArt: HUB_ART.meo,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><CatAvatar seed="hub-cat" size={48} /></span>,
@@ -169,7 +169,7 @@ export default function Hub() {
       bannerArt: CAT_ART.exploding,
     },
     {
-      id: 'gian-diep', name: d.spyName, tag: d.spyTag, tagWide: d.spyTagWide,
+      id: 'gian-diep', name: d.spyName, tag: d.spyTag, tagWide: d.spyTagWide, tagWideFull: d.spyTagWide,
       color: '#7C4DBD', min: 3, max: 8, minsMobile: 60, minsWide: 60,
       hubArt: HUB_ART.spy,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#15122B] border-2 border-[#2B2016] flex-none"><SpyIcon size={44} /></span>,
@@ -177,7 +177,7 @@ export default function Hub() {
       bannerArt: undefined,
     },
     {
-      id: 'love-letter', name: d.loveName, tag: d.loveTag, tagWide: d.loveTagWide,
+      id: 'love-letter', name: d.loveName, tag: d.loveTag, tagWide: d.loveTagWide, tagWideFull: d.loveTagWideFull ?? d.loveTagWide,
       color: '#D63A6B', min: 2, max: 6, minsMobile: 20, minsWide: 20,
       hubArt: HUB_ART.love,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><LetterIcon size={44} /></span>,
@@ -185,7 +185,7 @@ export default function Hub() {
       bannerArt: undefined,
     },
     {
-      id: 'coup', name: d.coupName, tag: d.coupTag, tagWide: d.coupTagWide,
+      id: 'coup', name: d.coupName, tag: d.coupTag, tagWide: d.coupTagWide, tagWideFull: d.coupTagWideFull ?? d.coupTagWide,
       color: '#C99327', min: 2, max: 6, minsMobile: 15, minsWide: 15,
       hubArt: HUB_ART.coup,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><CoupIcon size={44} /></span>,
@@ -193,7 +193,7 @@ export default function Hub() {
       bannerArt: undefined,
     },
     {
-      id: 'sushi-go', name: d.sushiName, tag: d.sushiTag, tagWide: d.sushiTagWide,
+      id: 'sushi-go', name: d.sushiName, tag: d.sushiTag, tagWide: d.sushiTagWide, tagWideFull: d.sushiTagWideFull ?? d.sushiTagWide,
       color: '#DE5B49', min: 2, max: 5, minsMobile: 20, minsWide: 20,
       hubArt: HUB_ART.sushi,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><SushiIcon size={44} /></span>,
@@ -201,7 +201,7 @@ export default function Hub() {
       bannerArt: undefined,
     },
     {
-      id: 'saboteur', name: d.sabName, tag: d.sabTag, tagWide: d.sabTagWide,
+      id: 'saboteur', name: d.sabName, tag: d.sabTag, tagWide: d.sabTagWide, tagWideFull: d.sabTagWideFull ?? d.sabTagWide,
       color: '#B45309', min: 3, max: 10, minsMobile: 30, minsWide: 30,
       hubArt: HUB_ART.saboteur,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><SaboteurIcon size={44} /></span>,
@@ -218,13 +218,18 @@ export default function Hub() {
             Avatar button is icon-only below sm: the wide "Chọn avatar của
             bạn" pill used to push the VI/EN toggle off-screen on 390px
             (toggle right edge 441px in v57). Title stays on one line. */}
-        <div className="flex items-center gap-2 sm:gap-2.5 pt-1">
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <span className="flex-none"><CheeseWedge size={30} /></span>
-          <span className="disp min-w-0 truncate whitespace-nowrap text-[#FFF3CF] font-extrabold text-xl sm:text-2xl leading-none">Sảnh Board Game</span>
+          <span className="disp min-w-0 truncate whitespace-nowrap text-[#FFF3CF] font-extrabold text-lg sm:text-2xl leading-none">Sảnh Board Game</span>
           <span className="flex-1" />
-          <button className="flex flex-none items-center rounded-full bg-[#23233F] border-2 border-[#3D3D63] p-1 sm:gap-2 sm:pl-1 sm:pr-3 sm:py-1 push" onClick={() => setShowAvatar(true)} title={d.pickAvatar} aria-label={d.pickAvatar}>
-            <MyAvatar size={32} />
+          {/* v60 hotfix: avatar button is big + dashed (optional, not
+              required) — 40px preview, roomy padding, a small "Tùy chọn"
+              label from sm up. Phone stays icon-only so the VI/EN toggle
+              keeps its place (v57 lesson). */}
+          <button className="flex flex-none items-center rounded-full bg-[#23233F] border-2 border-dashed border-[#8A7B63] p-1 sm:gap-2 sm:pl-1 sm:pr-3 sm:py-1 push" onClick={() => setShowAvatar(true)} title={d.pickAvatar} aria-label={d.pickAvatar}>
+            <MyAvatar size={36} />
             <span className="hidden sm:inline font-extrabold text-sm text-[#FFF3CF] max-w-[150px] truncate">{myName || d.pickAvatar}</span>
+            <span className="hidden sm:inline text-[11px] font-bold text-[#B9BCE0]">({d.avatarOptional})</span>
           </button>
           <span className="inline-flex flex-none rounded-full overflow-hidden border-2 border-[#3D3D63] text-sm font-black">
             <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => setL('vi')}>VI</button>
@@ -246,7 +251,7 @@ export default function Hub() {
               </div>
               <div className="p-2.5 lg:p-3 flex flex-col flex-1">
                 <div className="disp text-[15px] lg:text-2xl font-extrabold text-[#2B2016] leading-tight line-clamp-2 min-h-[38px] lg:min-h-0">{g.name}</div>
-                <div className="hidden lg:block mt-2"><p className="font-bold text-[#5C4B33] text-[15px] leading-snug line-clamp-2">{g.tagWide}</p></div>
+                <div className="hidden lg:block mt-2"><p className="font-bold text-[#5C4B33] text-[15px] leading-snug line-clamp-2" title={g.tagWideFull}>{g.tagWide}</p></div>
                 <p className="mt-1 lg:mt-auto lg:pt-3 font-bold text-[#2B2016] text-xs lg:text-[15px] whitespace-nowrap overflow-hidden text-ellipsis">{d.players(g.min, g.max)} · {d.minutesPlain(g.minsWide)}</p>
               </div>
             </a>

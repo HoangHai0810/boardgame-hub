@@ -17,6 +17,56 @@ const COUP_REACTIONS = ['👑', '🗡️', '🪙', '🤔', '👍', '💥', '🛡
 
 const AVATAR_BG = ['bg-rose-100', 'bg-sky-100', 'bg-lime-100', 'bg-violet-100', 'bg-amber-100', 'bg-teal-100', 'bg-pink-100', 'bg-indigo-100'];
 const avatarBg = (id: string) => AVATAR_BG[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR_BG.length];
+/** Uno-hotfix: the remaining emoji that acted as icons are inline SVG
+ *  (coin / crown / clock / shield / sword / speaker), same size as the
+ *  glyph they replace. Reactions + quick-chat text are player-sent
+ *  content and keep their emoji. */
+function IcoCoin({ size = 16, className = 'flex-none' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={className}>
+      <circle cx="12" cy="12" r="10" fill="#F5B02E" stroke="#2B2016" strokeWidth="2" />
+      <circle cx="12" cy="12" r="5.5" fill="none" stroke="#2B2016" strokeWidth="1.8" />
+    </svg>
+  );
+}
+function IcoCrown({ size = 16, className = 'flex-none' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={className}>
+      <path d="M3 8 L6 5 L12 10 L18 5 L21 8 L19 17 L5 17 Z" fill="#F5B02E" stroke="#2B2016" strokeWidth="1.5" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function IcoClock({ size = 16, className = 'flex-none' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden className={className}>
+      <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+function IcoShield({ size = 16, className = 'flex-none' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
+      <path d="M12 2 L20 5 V11 C20 17 16.5 20.5 12 22 C7.5 20.5 4 17 4 11 V5 Z" />
+    </svg>
+  );
+}
+function IcoSword({ size = 16, className = 'flex-none' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <path d="M14.5 17.5 3 6V3h3l11.5 11.5" /><path d="M13 19l6-6" /><path d="M16 16l4 4" /><path d="M19 21l2-2" />
+    </svg>
+  );
+}
+function IcoSpeaker({ muted, size = 18 }: { muted: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="currentColor" stroke="none" />
+      {muted
+        ? <><path d="M16 9.5 21 14.5 M21 9.5 16 14.5" /></>
+        : <><path d="M15.5 8.5a5 5 0 0 1 0 7 M18 6a8.5 8.5 0 0 1 0 12" /></>}
+    </svg>
+  );
+}
 // The countdown ticks inside the pill (1s) instead of a 250ms clock at
 // App level re-rendering the whole screen 4×/second (A3).
 function TimerPill({ endsAt, dark = false }: { endsAt: number | null | undefined; dark?: boolean }) {
@@ -32,7 +82,7 @@ function TimerPill({ endsAt, dark = false }: { endsAt: number | null | undefined
   const label = secs >= 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : `${secs}s`;
   // v60: 5s cuối đỏ lên (cùng ngưỡng với tiếng tick ở ResponseCountdown).
   const urgent = secs > 0 && secs <= 5;
-  return <span className={`disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base ${dark ? 'bg-[#23233F] border-2 text-[#F5B02E]' : 'bg-[#FFFDF6] hard-xs text-[#2B2016]'} ${urgent ? 'border-[#C23B32] !text-[#F87171]' : dark ? 'border-[#3D3D63]' : ''}`}>🕐 {label}</span>;
+  return <span className={`disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base ${dark ? 'bg-[#23233F] border-2 text-[#F5B02E]' : 'bg-[#FFFDF6] hard-xs text-[#2B2016]'} ${urgent ? 'border-[#C23B32] !text-[#F87171]' : dark ? 'border-[#3D3D63]' : ''}`}><IcoClock size={15} /> {label}</span>;
 }
 
 /** A thin countdown bar for the response sheet: fraction of the window
@@ -153,7 +203,7 @@ function CostChip({ kind }: { kind: ActionKind }) {
   const c = ACTION_COST[kind];
   if ('swap' in c) return <span className="inline-flex items-center gap-1 rounded-full bg-[#7C4DBD] text-white px-2 text-xs font-extrabold">⇄</span>;
   const bg = c.tone === 'gain' ? 'bg-[#0E7C6B] text-white' : c.tone === 'take' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#C23B32] text-white';
-  return <span className={`inline-flex items-center gap-0.5 rounded-full px-2 text-xs font-extrabold ${bg}`}>🪙 {c.n > 0 ? `+${c.n}` : c.n}</span>;
+  return <span className={`inline-flex items-center gap-0.5 rounded-full px-2 text-xs font-extrabold ${bg}`}><IcoCoin size={12} /> {c.n > 0 ? `+${c.n}` : c.n}</span>;
 }
 function CoupCardFace({ card, d, size = 'md' }: { card: Card; d: any; size?: 'xs' | 'sm' | 'md' | 'lg' | 'hand' }) {
   const box = size === 'lg' ? 'w-[92px] h-[134px]' : size === 'hand' ? 'w-[80px] h-[112px] sm:w-[110px] sm:h-[154px]' : size === 'sm' ? 'w-[46px] h-[66px]' : size === 'xs' ? 'w-[34px] h-[50px]' : 'w-[80px] h-[112px]';
@@ -177,19 +227,18 @@ function CoupCardBack({ size = 'md' }: { size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg
   const box = size === 'lg' ? 'w-[92px] h-[134px]' : size === 'sm' ? 'w-[46px] h-[66px]' : size === 'xs' ? 'w-[34px] h-[50px]' : size === 'xxs' ? 'w-[15px] h-[22px]' : 'w-[76px] h-[112px]';
   // xxs = the "×3" visual: three tiny backs side by side instead of the
   // text "×3" (v53). The crown + ellipse shrink with it.
-  const crown = size === 'xxs' ? 'text-[8px]' : 'text-2xl';
   const border = size === 'xxs' ? 'border-[2px] rounded-md' : 'border-[3px] rounded-xl';
   const ellipse = size === 'xxs' ? 'inset-x-[2px]' : 'inset-x-[7px]';
   return (
     <span className={`relative inline-flex flex-none items-center justify-center ${border} border-[#2B2016] ${box}`} style={{ background: 'linear-gradient(160deg, #7C3AED 0%, #2E1065 100%)' }}>
       <span className={`absolute ${ellipse} top-1/2 -translate-y-1/2 h-[46%] bg-[#F5B02E]/40 rounded-[50%] rotate-[-24deg]`} />
-      <span className={`relative disp font-extrabold ${crown}`}>👑</span>
+      <span className="relative flex items-center justify-center"><IcoCrown size={size === 'xxs' ? 8 : 24} /></span>
     </span>
   );
 }
 function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
   const chars: CharKind[] = ['duke', 'assassin', 'captain', 'ambassador', 'contessa'];
-  // Which action each character blocks — shown as a 🛡️ chip, not a
+  // Which action each character blocks — shown as a shield chip, not a
   // sentence (v53). Assassin blocks nothing.
   const BLOCKS: Partial<Record<CharKind, ActionKind>> = { duke: 'foreign-aid', captain: 'steal', ambassador: 'steal', contessa: 'assassinate' };
   return (
@@ -220,7 +269,7 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
                 <span className={`block font-bold text-xs ${TXT_MUTED} leading-snug mt-0.5`}>{CARD_EFFECTS(d)[k]}</span>
               </span>
               {BLOCKS[k] && (
-                <span className="flex-none inline-flex items-center gap-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] px-2 py-1 text-[11px] font-extrabold text-[#D9C8FF]">🛡️ {ACTION_NAMES(d)[BLOCKS[k]!]}</span>
+                <span className="flex-none inline-flex items-center gap-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] px-2 py-1 text-[11px] font-extrabold text-[#D9C8FF]"><IcoShield size={12} /> {ACTION_NAMES(d)[BLOCKS[k]!]}</span>
               )}
             </div>
           ))}
@@ -528,7 +577,7 @@ export default function CoupApp() {
     const prev = prevCoinsRef.current;
     prevCoinsRef.current = me.coins;
     if (prev === null || prev === me.coins) return;
-    const coin = <span style={{ fontSize: 28, lineHeight: 1 }}>🪙</span>;
+    const coin = <IcoCoin size={28} />;
     if (me.coins > prev) {
       void flyTo(treasuryRef.current, myCoinsBoxRef.current, coin);
       sfx('coin', muted); haptic('tap', muted);
@@ -755,7 +804,7 @@ export default function CoupApp() {
           <div className="flex items-center gap-2 px-3 pt-3">
             <button className="disp font-extrabold text-[#FFFDF6] text-sm bg-[#2A1A47] border-2 border-[#4B2F7A] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
-            <button title={muted ? '🔕' : '🔊'} className="w-11 h-11 push rounded-full bg-[#2A1A47] border-2 border-[#4B2F7A] text-lg flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
+            <button title={muted ? d.soundOff : d.soundOn} aria-label={muted ? d.soundOff : d.soundOn} className="w-11 h-11 push rounded-full bg-[#2A1A47] border-2 border-[#4B2F7A] text-[#FFFDF6] flex items-center justify-center" onClick={toggleMuted}><IcoSpeaker muted={muted} size={20} /></button>
             <button className="hidden sm:flex disp font-extrabold text-[#FFFDF6] text-sm bg-[#2A1A47] border-2 border-[#4B2F7A] rounded-full px-3 py-2.5 push" onClick={() => setShowHelp(true)}>{d.how}</button>
             <span className="inline-flex rounded-full overflow-hidden border-2 border-[#4B2F7A] text-sm font-black">
               <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#2A1A47] text-[#D9C8FF]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
@@ -822,7 +871,7 @@ export default function CoupApp() {
   return (
     <div className={`min-h-dvh ${PAGE_BG} text-[#FFFDF6] transition-colors duration-1000`} style={{ background: 'radial-gradient(120% 45% at 50% 0%, #5B21B6 0%, #1A0F2E 55%)' }}>
       <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-2">
-        <TopBar logo={<span className="text-2xl">👑</span>} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
+        <TopBar logo={<IcoCrown size={24} />} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
         {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
         {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">🔄 {d.statusMigrating}</div>}
@@ -842,7 +891,7 @@ export default function CoupApp() {
             </div>
             <div className="min-w-0">
             <div className="flex items-center gap-3 mb-1">
-              <button className={`w-11 h-11 flex-none rounded-2xl bg-[#2A1A47] border-2 border-[#4B2F7A] push font-extrabold text-xl ${TXT}`} onClick={() => { location.href = location.pathname; }}>‹</button>
+              <button className={`w-11 h-11 flex-none rounded-2xl bg-[#2A1A47] border-2 border-[#4B2F7A] push font-extrabold text-xl ${TXT}`} onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}>‹</button>
               <div className="min-w-0">
                 <h2 className={`disp font-extrabold text-xl sm:text-2xl leading-none ${TXT}`}>{d.title} · {d.lobby}</h2>
                 {!joined.isHost && <p className={`font-bold ${TXT_MUTED} text-sm mt-1 hidden sm:block`}>{d.waiting}</p>}
@@ -871,7 +920,7 @@ export default function CoupApp() {
                         <span className="block font-extrabold truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
                         {!p.connected && <span className="text-red-400 text-xs font-bold">{d.offline}</span>}
                       </span>
-                      {p.isHost && <span className="flex-none text-xs font-extrabold bg-[#F5B02E] text-[#2B2016] rounded-full px-2 py-1">👑 {d.host}</span>}
+                      {p.isHost && <span className="flex-none inline-flex items-center gap-0.5 text-xs font-extrabold bg-[#F5B02E] text-[#2B2016] rounded-full px-2 py-1"><IcoCrown size={12} /> {d.host}</span>}
                       {joined.isHost && p.id !== joined.playerId && (
                         <span role="button" title={d.kick}
                           onClick={() => { getNet().kick(p.id); }}
@@ -903,7 +952,7 @@ export default function CoupApp() {
                   </div>
                 )}
                 {!joined.isHost && (
-                  <p className={`font-bold text-sm ${TXT_MUTED} mt-2`}>🕐 {d.secondsUnit(pub!.config.turnSeconds)}</p>
+                  <p className={`font-bold text-sm ${TXT_MUTED} mt-2 flex items-center gap-1`}><IcoClock size={14} /> {d.secondsUnit(pub!.config.turnSeconds)}</p>
                 )}
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   <span className="px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs">🃏 {d.deckInfo}</span>
@@ -940,8 +989,8 @@ export default function CoupApp() {
               {/* v60 (a/f): my coins roll (RollingNumber) + my turn dot.
                *  Treasury rolls too — every coin change rolls, never jumps. */}
               <div className="grid grid-cols-2 gap-2 mb-1.5">
-                <div className="bg-[#2A1A47] border-[3px] border-[#4B2F7A] rounded-2xl px-3 py-1 sm:py-1.5 font-extrabold text-sm flex items-center gap-2"><TurnDot state={myTurn ? 'turn' : passedIds.includes(joined?.playerId ?? '') ? 'done' : 'idle'} size={20} label={myTurn ? d.yourTurn : undefined} /><span className="text-lg">🪙</span><span className="truncate"><RollingNumber value={me?.coins ?? 0} ms={450} /> {lang === 'vi' ? 'xu của bạn' : 'coins — yours'}</span></div>
-                <div className="bg-[#2A1A47] border-[3px] border-[#4B2F7A] rounded-2xl px-3 py-1 sm:py-1.5 font-extrabold text-sm flex items-center gap-2"><span>{d.treasury}</span><span className="text-lg">🪙</span><RollingNumber value={Math.max(0, TREASURY_TOTAL - pub.players.reduce((a, p) => a + p.coins, 0))} ms={450} /></div>
+                <div className="bg-[#2A1A47] border-[3px] border-[#4B2F7A] rounded-2xl px-3 py-1 sm:py-1.5 font-extrabold text-sm flex items-center gap-2"><TurnDot state={myTurn ? 'turn' : passedIds.includes(joined?.playerId ?? '') ? 'done' : 'idle'} size={20} label={myTurn ? d.yourTurn : undefined} /><IcoCoin size={18} /><span className="truncate"><RollingNumber value={me?.coins ?? 0} ms={450} /> {lang === 'vi' ? 'xu của bạn' : 'coins — yours'}</span></div>
+                <div className="bg-[#2A1A47] border-[3px] border-[#4B2F7A] rounded-2xl px-3 py-1 sm:py-1.5 font-extrabold text-sm flex items-center gap-2"><span>{d.treasury}</span><IcoCoin size={18} /><RollingNumber value={Math.max(0, TREASURY_TOTAL - pub.players.reduce((a, p) => a + p.coins, 0))} ms={450} /></div>
               </div>
               {/* v58.1: the amber banner is NO LONGER an instruction — it
                *  only ever shows the latest LOSE event (decision info:
@@ -972,7 +1021,7 @@ export default function CoupApp() {
                       </span>
                       <span className="min-w-0">
                         <span className={`block font-extrabold text-sm truncate ${TXT} max-w-[96px]`}>{p.name}{!p.connected ? ` (${d.offline})` : ''}</span>
-                        <span className={`block font-bold text-xs ${TXT_MUTED}`}>{p.eliminated ? <span className="text-[#F3C6D8]">{d.out}</span> : <>🪙 <RollingNumber value={p.coins} ms={450} /></>}</span>
+                        <span className={`block font-bold text-xs ${TXT_MUTED}`}>{p.eliminated ? <span className="text-[#F3C6D8]">{d.out}</span> : <><IcoCoin size={12} className="inline-block align-[-0.1em]" /> <RollingNumber value={p.coins} ms={450} /></>}</span>
                       </span>
                     </div>
                     <div className="flex gap-0.5 mt-1">
@@ -999,7 +1048,7 @@ export default function CoupApp() {
                   <div className="text-center">
                     {/* v60 (a): the treasury is the flight origin. */}
                     <span ref={treasuryRef} data-testid="treasury-box" className="inline-flex w-[42px] h-[46px] lg:w-[64px] lg:h-[68px] items-center justify-center rounded-xl border-[3px] border-[#4B2F7A] bg-[#1A0F2E] flex-col">
-                      <span className="text-xl">🪙</span>
+                      <IcoCoin size={20} />
                       <span className={`font-extrabold ${TXT} text-xs`}><RollingNumber value={Math.max(0, TREASURY_TOTAL - pub.players.reduce((a, p) => a + p.coins, 0))} ms={450} /></span>
                     </span>
                     <span className={`block font-extrabold ${TXT} text-sm mt-1`}>{d.treasury}</span>
@@ -1007,20 +1056,20 @@ export default function CoupApp() {
                   <div className="text-center">
                     {/* v60 (a): my wallet is the flight destination. */}
                     <span ref={myCoinsBoxRef} data-testid="my-coins-box" className="inline-flex w-[42px] h-[46px] lg:w-[64px] lg:h-[68px] items-center justify-center rounded-xl border-[3px] border-[#F5B02E]/70 bg-[#1A0F2E] flex-col">
-                      <span className="text-xl">🪙</span>
+                      <IcoCoin size={20} />
                       <span className={`font-extrabold ${TXT} text-xs`}><RollingNumber value={me?.coins ?? 0} ms={450} /></span>
                     </span>
-                    <span className={`block font-extrabold ${TXT} text-sm mt-1`}>{d.coins}</span>
+                    <span className={`flex items-center justify-center font-extrabold ${TXT} text-sm mt-1`}><IcoCoin size={16} /></span>
                   </div>
                 </div>
                 {pending && pending.stage === 'respond' && pendingAction && (
                   <p className={`text-center font-bold ${TXT} text-sm mt-3`}>⚖️ {d.respondWaiting(playerName(pendingAction.actorId), ACTION_NAMES(d)[pendingAction.kind])}</p>
                 )}
                 {pending && pending.stage === 'blockWindow' && pendingAction && (
-                  <p className={`text-center font-bold ${TXT} text-sm mt-3`}>🛡️ {d.respondWaiting(playerName(pendingAction.actorId), ACTION_NAMES(d)[pendingAction.kind])}</p>
+                  <p className={`text-center font-bold ${TXT} text-sm mt-3 flex items-center justify-center gap-1.5`}><IcoShield size={14} /> {d.respondWaiting(playerName(pendingAction.actorId), ACTION_NAMES(d)[pendingAction.kind])}</p>
                 )}
                 {pending && pending.stage === 'blockRespond' && pendingBlocker && (
-                  <p className={`text-center font-bold ${TXT} text-sm mt-3`}>🛡️ {d.blockWaiting(playerName(pendingBlocker.id), CARD_NAMES[pending.blockChar])}</p>
+                  <p className={`text-center font-bold ${TXT} text-sm mt-3 flex items-center justify-center gap-1.5`}><IcoShield size={14} /> {d.blockWaiting(playerName(pendingBlocker.id), CARD_NAMES[pending.blockChar])}</p>
                 )}
                 {pending && (pending.stage === 'chooseLose' || pending.stage === 'exchange') && (
                   <p className={`text-center font-bold ${TXT} text-sm mt-3`}>⏳ {d.waitingResponse}</p>
@@ -1062,11 +1111,11 @@ export default function CoupApp() {
                           <span className="flex-none"><PlayerAvatar avatarId={pendingBlocker.avatar} size={32} fallback={<MouseAvatar seed={pendingBlocker.id} size={32} state="awake" />} /></span>
                           <span className="disp font-extrabold text-[#F5B02E] tracking-[0.22em] text-xs">{d.blockLabel}</span>
                         </div>
-                        <div className={`disp font-extrabold text-lg leading-tight text-center ${TXT} mt-1`}>🛡️ {d.blockWaiting(playerName(pendingBlocker.id), CARD_NAMES[pending.blockChar])}</div>
+                        <div className={`disp font-extrabold text-lg leading-tight text-center ${TXT} mt-1 flex items-center justify-center gap-1.5`}><IcoShield size={16} /> {d.blockWaiting(playerName(pendingBlocker.id), CARD_NAMES[pending.blockChar])}</div>
                         <ResponseCountdown endsAt={pub.turnEndsAt} totalSeconds={pub.config.turnSeconds} d={d} muted={muted} />
                         {respondHandStrip}
                         <div className="flex flex-wrap gap-2 mt-3">
-                          <button data-testid="respond-block-challenge" disabled={migrating} className={`${BTN} btn-dark flex-1 min-w-[120px] whitespace-nowrap text-[15px]`} onClick={() => doRespondBlock('challenge')}>🗡️ {d.challengeBlock}</button>
+                          <button data-testid="respond-block-challenge" disabled={migrating} className={`${BTN} btn-dark flex-1 min-w-[120px] whitespace-nowrap text-[15px]`} onClick={() => doRespondBlock('challenge')}><IcoSword size={15} className="inline-block align-[-0.15em]" /> {d.challengeBlock}</button>
                           <button data-testid="respond-pass" disabled={migrating} className={`${BTN} bg-[#1A0F2E] border-2 border-[#4B2F7A] text-[#D9C8FF] flex-1 min-w-[120px] whitespace-nowrap text-[15px]`} onClick={() => doRespondBlock('pass')}>{d.pass}</button>
                         </div>
                       </>
@@ -1079,7 +1128,7 @@ export default function CoupApp() {
                           {pendingAction.char ? (
                             <CoupCardFace card={{ id: 'claim-' + pendingAction.char, kind: pendingAction.char }} d={d} size="md" />
                           ) : (
-                            <span className="flex-none w-[80px] h-[112px] rounded-xl border-[3px] border-[#2B2016] bg-[#F5B02E] flex items-center justify-center text-4xl">🪙</span>
+                            <span className="flex-none w-[80px] h-[112px] rounded-xl border-[3px] border-[#2B2016] bg-[#F5B02E] flex items-center justify-center"><IcoCoin size={36} /></span>
                           )}
                         </div>
                         {iAmTarget && pendingAction.kind === 'assassinate' && (
@@ -1113,10 +1162,10 @@ export default function CoupApp() {
                         ) : null}
                         <div className="flex flex-wrap gap-2 mt-2">
                           {canChallengeNow && (
-                            <button data-testid="respond-challenge" disabled={migrating} className={`${BTN} bg-[#C23B32] text-white flex-1 min-w-[120px] whitespace-nowrap text-[15px]`} onClick={() => doRespond('challenge')}>🗡️ {iAmTarget && pendingAction.kind === 'assassinate' ? d.challengeName(playerName(pendingAction.actorId)) : d.challenge}</button>
+                            <button data-testid="respond-challenge" disabled={migrating} className={`${BTN} bg-[#C23B32] text-white flex-1 min-w-[120px] whitespace-nowrap text-[15px]`} onClick={() => doRespond('challenge')}><IcoSword size={15} className="inline-block align-[-0.15em]" /> {iAmTarget && pendingAction.kind === 'assassinate' ? d.challengeName(playerName(pendingAction.actorId)) : d.challenge}</button>
                           )}
                           {canBlockNow && blockChars.map(c => (
-                            <button key={c} data-testid="respond-block" data-block-char={c} disabled={migrating} className={`${BTN} bg-[#F5B02E] text-[#2B2016] flex-1 min-w-[120px] whitespace-nowrap text-[13px]`} onClick={() => doRespond('block', c)}>🛡️ {d.blockAs(CARD_NAMES[c])}</button>
+                            <button key={c} data-testid="respond-block" data-block-char={c} disabled={migrating} className={`${BTN} bg-[#F5B02E] text-[#2B2016] flex-1 min-w-[120px] whitespace-nowrap text-[13px]`} onClick={() => doRespond('block', c)}><IcoShield size={13} className="inline-block align-[-0.15em]" /> {d.blockAs(CARD_NAMES[c])}</button>
                           ))}
                           <button data-testid="respond-pass" disabled={migrating} className={`${BTN} bg-[#1A0F2E] border-2 border-[#4B2F7A] text-[#D9C8FF] flex-1 min-w-[120px] whitespace-nowrap text-[15px]`} onClick={() => doRespond('pass')}>{iAmTarget && pendingAction.kind === 'assassinate' ? d.acceptHit : d.pass}</button>
                         </div>
@@ -1169,7 +1218,7 @@ export default function CoupApp() {
                             {char ? (
                               <span className="w-6 h-6 rounded-full overflow-hidden border-2 border-[#2B2016] flex-none"><img src={COUP_ART[char]} alt="" className="w-full h-full object-cover" draggable={false} /></span>
                             ) : (
-                              <span className="w-6 h-6 rounded-full bg-[#F5B02E] border-2 border-[#2B2016] flex-none items-center justify-center text-sm flex">🪙</span>
+                              <span className="w-6 h-6 rounded-full bg-[#F5B02E] border-2 border-[#2B2016] flex-none items-center justify-center flex"><IcoCoin size={14} /></span>
                             )}
                             <span className="flex-1 min-w-0">
                               <span className="block disp text-sm leading-none">{label}</span>
@@ -1198,7 +1247,7 @@ export default function CoupApp() {
               <div className="mt-3 flex justify-center lg:justify-start">
                 <span className="relative">
                   <PlayerAvatar avatarId={pub.players.find(x => x.id === pub.winner)?.avatar} size={84} fallback={<MouseAvatar seed={pub.winner ?? ''} size={84} state="awake" />} />
-                  <span className="absolute -top-3 -right-2 text-3xl">👑</span>
+                  <span className="absolute -top-3 -right-2"><IcoCrown size={30} /></span>
                 </span>
               </div>
               <h2 className={`disp font-extrabold text-4xl mt-2 ${TXT}`}>{playerName(pub.winner)} {d.winner}</h2>
@@ -1223,14 +1272,14 @@ export default function CoupApp() {
                       {/* v58 O2: name gets its own full-width line (never
                        *  truncated) with the stats on a second line. The
                        *  old single row let the long meta ("Còn 1 ảnh
-                       *  hưởng · 🪙 0 · 🎲 6") squeeze the name to "V…"
+                       *  hưởng · 0 xu · 6 lượt") squeeze the name to "V…"
                        *  on phone / "VB (…)" on laptop. Meta is now icon
-                       *  chips (🃏 hand · 🪙 coins · 🎲 actions) so it
+                       *  chips (hand · coins · actions) so it
                        *  stays short; row height barely grows (avatar
                        *  36px already set it), so results still fit. */}
                       <span className="flex-1 min-w-0">
-                        <span className="block leading-tight break-words">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{p.id === pub.winner ? ' 👑' : ''}</span>
-                        <span className={`block text-xs font-bold ${TXT_MUTED} mt-0.5`}>{p.eliminated ? d.out : `🃏 ${p.handCount}`} · 🪙 {p.coins}{pub.stats && pub.stats[pid] ? ` · 🎲 ${pub.stats[pid].actions}` : ''}</span>
+                        <span className="block leading-tight break-words">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{p.id === pub.winner ? <> <IcoCrown size={12} className="inline-block align-[-0.1em]" /></> : ''}</span>
+                        <span className={`block text-xs font-bold ${TXT_MUTED} mt-0.5`}>{p.eliminated ? d.out : `🃏 ${p.handCount}`} · <IcoCoin size={12} className="inline-block align-[-0.1em]" /> {p.coins}{pub.stats && pub.stats[pid] ? ` · 🎲 ${pub.stats[pid].actions}` : ''}</span>
                       </span>
                     </div>
                   );
@@ -1273,7 +1322,7 @@ export default function CoupApp() {
                     <PlayerAvatar avatarId={p.avatar} size={32} fallback={<MouseAvatar seed={p.id} size={32} state="awake" />} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{p.name}</span>
-                      <span className={`block text-xs font-bold ${pickTarget === p.id ? 'text-[#5C4B33]' : TXT_FAINT}`}>🪙 {p.coins} · 🃏 {p.handCount}</span>
+                      <span className={`block text-xs font-bold ${pickTarget === p.id ? 'text-[#5C4B33]' : TXT_FAINT}`}><IcoCoin size={12} className="inline-block align-[-0.1em]" /> {p.coins} · 🃏 {p.handCount}</span>
                     </span>
                     {pickTarget === p.id && <span className="text-lg">✅</span>}
                   </button>
@@ -1308,7 +1357,7 @@ export default function CoupApp() {
                 {myHand.map(c => {
                   const sel = losePick === c.id;
                   return (
-                    <button key={c.id} data-testid="lose-pick" data-card-id={c.id}
+                    <button key={c.id} data-testid="lose-pick" data-card-id={c.id} aria-label={CARD_NAMES[c.kind]}
                       onClick={(e) => { setLosePick(c.id); sfx('flip', muted); shake(e.currentTarget, 'medium'); }}
                       className={`rounded-xl push transition ${sel ? 'ring-4 ring-[#C23B32] -translate-y-1 grayscale opacity-70' : ''}`}>
                       {/* v60 (c): the picked card flips face-up, then
@@ -1341,7 +1390,7 @@ export default function CoupApp() {
                   const sel = keepPick.includes(c.id);
                   const isNew = i >= keepCount;
                   return (
-                    <button key={c.id} data-testid="exchange-pick" data-card-id={c.id}
+                    <button key={c.id} data-testid="exchange-pick" data-card-id={c.id} aria-label={CARD_NAMES[c.kind]}
                       onClick={() => setKeepPick(prev => sel ? prev.filter(x => x !== c.id) : [...prev, c.id])}
                       className={`rounded-xl push transition ${sel ? 'ring-4 ring-[#0E7C6B] -translate-y-1' : ''}`}>
                       <CoupCardFace card={c} d={d} size="md" />

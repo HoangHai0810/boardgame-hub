@@ -27,6 +27,8 @@ const IcoUsers = ({ size = 18 }: { size?: number }) => (<svg {...ICO} width={siz
 const IcoBolt = ({ size = 18 }: { size?: number }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></svg>);
 const IcoBallot = ({ size = 18 }: { size?: number }) => (<svg {...ICO} width={size} height={size}><rect x="3" y="9" width="18" height="12" rx="2" /><path d="M8 9V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v4" /><path d="M9 14.5l2 2 4-4.5" /></svg>);
 const IcoMic = ({ size = 14 }: { size?: number }) => (<svg {...ICO} width={size} height={size}><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>);
+// Uno-hotfix (5): handshake SVG thay emoji 🤝 (đồng minh).
+const IcoHandshake = ({ size = 18 }: { size?: number }) => (<svg {...ICO} width={size} height={size}><path d="m11 17 2 2a1 1 0 1 0 3-3" /><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /><path d="m21 3 1 11h-2" /><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /><path d="M3 4h8" /></svg>);
 const IcoTrophy = ({ size = 16 }: { size?: number }) => (<svg {...ICO} width={size} height={size}><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" /><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M12 14v3M8 21h8M9.5 18h5" /></svg>);
 const IcoCheck = ({ size = 18 }: { size?: number }) => (<svg {...ICO} width={size} height={size} strokeWidth={3}><path d="M4 12.5 9.5 18 20 6.5" /></svg>);
 const IcoPlate = ({ size = 74 }: { size?: number }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#F3D9AE" strokeWidth="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4.5" /></svg>);
@@ -580,8 +582,8 @@ export default function App() {
         <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 px-5 pt-4">
           <button className={`${landChip} disp font-extrabold text-sm whitespace-nowrap`} onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
           <div className="flex gap-1.5 items-center">
-            <button aria-label="sound" className={landChip} onClick={toggleMuted}><IcoSpeaker size={20} muted={muted} /></button>
-            <button title={d.help} className={`${landChip} disp font-extrabold`} onClick={() => setShowHelp(true)}>?</button>
+            <button aria-label={d.sound} title={d.sound} className={landChip} onClick={toggleMuted}><IcoSpeaker size={20} muted={muted} /></button>
+            <button title={d.help} aria-label={d.help} className={`${landChip} disp font-extrabold`} onClick={() => setShowHelp(true)}>?</button>
             <button className={`${landChip} disp font-extrabold text-sm whitespace-nowrap hidden lg:flex`} onClick={() => setShowHelp(true)}>{d.howLink}</button>
             <div className="flex rounded-xl overflow-hidden border-2 border-[#3A3366] lg:border-[#2B2016]" role="group" aria-label="language">
               <button className={`disp px-3 py-2.5 min-h-[44px] font-extrabold text-sm leading-none ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#221D45] text-[#CFC8F5] lg:bg-[#FFFBef] lg:text-[#8A7B63]'}`} onClick={() => lang !== 'vi' && setLangBoth('vi')}>VI</button>
@@ -714,7 +716,6 @@ export default function App() {
       {priv.cheesePresentWhenAwake === true && <p className="font-bold text-[#8A7B63] mt-1">{d.cheeseHere}</p>}
       {priv.fellowWakers.length > 0 && <p className="mt-1 font-bold text-[#7C4DBD]">{d.fellow} ({priv.fellowWakers.map(id => pub.players.find(p => p.id === id)?.name).join(', ')})</p>}
       {priv.role === 'thief' && priv.hasActedThisHour && <p className="mt-3 font-extrabold text-[#0B8A5E]">{d.stolenOk}</p>}
-      {priv.role === 'thief' && !priv.hasActedThisHour && <p className="mt-3 font-bold text-[#8A7B63]">{d.stealAuto}</p>}
       {priv.followerCandidates && (
         <div className="mt-3">
           <div className="font-extrabold mb-2 text-[#7C4DBD]">{d.chooseWitnessTitle}</div>
@@ -750,7 +751,7 @@ export default function App() {
         {connLost && joined && <div className="bg-red-500 text-white text-center font-bold text-sm rounded-full px-4 py-1 mb-2 anim-pulse-soft shadow">{d.connLost}</div>}
         {migrating && joined && <div className="bg-amber-500 text-white text-center font-bold text-sm rounded-full px-4 py-1 mb-2 anim-pulse-soft shadow">{d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border border-red-400 text-red-700 rounded-2xl px-4 py-2 mb-3 font-bold">{localizeMsg(error)}
-          <button className="float-right w-9 h-9 -mt-1.5 -mr-1.5 flex items-center justify-center text-lg leading-none" onClick={() => setError('')}>✕</button></div><RetryDefaultButton d={d} /></>}
+          <button aria-label={d.close} title={d.close} className="float-right w-9 h-9 -mt-1.5 -mr-1.5 flex items-center justify-center text-lg leading-none" onClick={() => setError('')}>✕</button></div><RetryDefaultButton d={d} /></>}
 
         {/* Persistent secret info — your role & dice stay visible all game */}
         {priv?.role && (phase === 'night' || phase === 'recruit' || phase === 'day' || phase === 'voting') && (
@@ -771,7 +772,7 @@ export default function App() {
         {phase === 'lobby' && (
           <div className="anim-pop flex flex-col flex-1 min-h-0">
             <div className="flex items-center gap-2.5 mb-2">
-              <button className="bg-[#FFFBef] hard-xs push rounded-xl w-11 h-11 text-lg font-black text-[#2B2016] flex-none" title={d.leave}
+              <button aria-label={d.leave} className="bg-[#FFFBef] hard-xs push rounded-xl w-11 h-11 text-lg font-black text-[#2B2016] flex-none" title={d.leave}
                 onClick={() => { try { sessionStorage.removeItem('ct_guest_session:cheese-thief'); } catch { /* ignore */ } getNet().leave(); location.href = location.pathname; }}>←</button>
               <div className="min-w-0">
                 <h2 className="disp text-[24px] font-extrabold text-[#2B2016] leading-none">{d.lobby}</h2>
@@ -808,7 +809,7 @@ export default function App() {
                   </div>
                   {speakingIds.has(p.id) && <span className="absolute -bottom-2 left-2 bg-[#0E7C6B] text-white rounded-full px-1.5 py-0.5 shadow anim-pulse-soft inline-flex"><IcoMic size={12} /></span>}
                   {isHost && p.id !== joined.playerId && (
-                    <button title={(p as any).isBot ? d.removeBot : d.kick} className="absolute -top-2 -right-2 w-11 h-11 flex items-center justify-center"
+                    <button title={(p as any).isBot ? d.removeBot : d.kick} aria-label={(p as any).isBot ? d.removeBot : d.kick} className="absolute -top-2 -right-2 w-11 h-11 flex items-center justify-center"
                       onClick={() => { if ((p as any).isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}><span className="bg-[#C23B32] text-white text-[11px] font-black rounded-full w-6 h-6 border-2 border-[#2B2016] leading-none flex items-center justify-center">✕</span></button>)}
                 </div>
               ))}
@@ -865,7 +866,6 @@ export default function App() {
                 warns. */}
             <div className="flex items-center justify-center gap-2 mt-2">
               <TimerPill dark endsAt={(pub as any).revealEndsAt} muted={muted} />
-              <span className="font-bold text-[#CFC8F5] text-sm">{d.revealAuto}</span>
             </div>
             <div className="max-w-md sm:max-w-2xl w-full mx-auto mt-4 px-2 text-center anim-card-flip">
               <div className="flex flex-col sm:flex-row items-center justify-center gap-5">
@@ -912,7 +912,7 @@ export default function App() {
                 <p className="text-[#CFC8F5] font-bold text-sm mt-1">{d.hourOf(pub.currentHour ?? 1)}</p>
               </div>
               <TimerPill dark endsAt={pub.hourEndsAt} muted={muted} />
-              <button className="relative lg:hidden bg-[#221D45] border-2 border-[#3A3366] text-white rounded-xl w-11 h-11 push flex-none items-center justify-center flex" title={d.chatTitle ?? 'Chat'}
+              <button aria-label={d.chatTitle} className="relative lg:hidden bg-[#221D45] border-2 border-[#3A3366] text-white rounded-xl w-11 h-11 push flex-none items-center justify-center flex" title={d.chatTitle ?? 'Chat'}
                 onClick={() => setChatSheet(true)}><IcoChat size={18} />{pub.chat.length > chatSeen && <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-[#C23B32] rounded-full border-2 border-[#15122B]" />}</button>
             </div>
             {/* v58.1: hour dots are a compact centred cluster (design),
@@ -940,9 +940,6 @@ export default function App() {
                 <div className="disp font-extrabold text-[#FFF3CF] text-lg leading-tight">
                   {priv.awake ? (priv.cheesePresentWhenAwake === false ? d.tableGoneT : d.tableStill) : d.eyesClosedT}
                 </div>
-                <div className="text-[#F3D9AE] font-bold text-sm leading-snug">
-                  {priv.awake ? (priv.cheesePresentWhenAwake === false ? d.tableGoneSub : d.tableStillSub) : d.eyesClosedSub}
-                </div>
               </div>
             </div>
             <div className="grid grid-cols-4 gap-1.5 mt-2.5 relative z-10 max-w-md lg:max-w-2xl w-full mx-auto">
@@ -958,7 +955,7 @@ export default function App() {
                   {priv.stealById === p.id && <span className="absolute -top-2 -left-2 anim-pop"><CheeseWedge size={26} /></span>}
                   {priv.peeks?.some(x => x.targetId === p.id) && <span className="absolute -top-2 -right-2 bg-[#2E7CD6] text-white text-[11px] font-extrabold rounded-full px-2 py-0.5 border-2 border-[#2B2016] z-20">{d.peekPill(priv.peeks.find(x => x.targetId === p.id)!.dice)}</span>}
                   {speakingIds.has(p.id) && <span className="absolute -bottom-2 -left-2 bg-[#0E7C6B] text-white rounded-full px-1.5 py-0.5 shadow z-20 anim-pulse-soft inline-flex"><IcoMic size={12} /></span>}
-                  {(priv.knownFollowerIds.includes(p.id) || (isMe && priv.isFollower)) && <span className="absolute -bottom-2 -right-2 text-lg anim-pop">🤝</span>}
+                  {(priv.knownFollowerIds.includes(p.id) || (isMe && priv.isFollower)) && <span className="absolute -bottom-2 -right-2 bg-[#0E7C6B] text-white rounded-full p-1 shadow anim-pop inline-flex"><IcoHandshake size={13} /></span>}
                 </div>);
               })}
             </div>
@@ -1017,7 +1014,6 @@ export default function App() {
               </div>
             )}
             <div className="mt-auto relative z-10 flex items-end justify-between gap-3 pt-3 max-w-xl w-full mx-auto">
-              <p className="text-[#B6AEDD] text-[13px] font-bold leading-snug">{priv.role === 'thief' ? d.recruitNote : ''}</p>
               <button className="relative lg:hidden bg-[#221D45] border-2 border-[#3A3366] text-white rounded-2xl px-4 py-2.5 font-extrabold flex-none" onClick={() => setChatSheet(true)}><span className="inline-flex items-center gap-1.5"><IcoChat size={16} /> Chat</span>{pub.chat.length > chatSeen && <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-[#C23B32] rounded-full border-2 border-[#15122B]" />}</button>
             </div>
           </div>
@@ -1030,11 +1026,9 @@ export default function App() {
               <span key={`ct-day-${pub.round}`} className="anim-phase-orb w-11 h-11 rounded-full bg-[#F5B02E] border-[2.5px] border-[#2B2016] flex items-center justify-center text-[#2B2016] flex-none"><IcoSun size={24} /></span>
               <div className="flex-1 min-w-0">
                 <h2 className="disp text-[26px] font-extrabold text-[#2B2016] leading-none">{d.dayTitle}</h2>
-                <p className="font-extrabold text-[#C23B32] text-sm mt-0.5">{d.daySub}</p>
               </div>
               <TimerPill endsAt={pub.discussionEndsAt} muted={muted} />
             </div>
-            <p className="font-bold text-[#8A7B63] text-xs mt-1">{d.discussTimeout}</p>
             {priv?.isFollower && (
               <p className="bg-[#DFF5E3] border-2 border-[#0E7C6B] rounded-2xl px-4 py-2 mt-3 text-center font-extrabold text-[#0B6B4A] anim-pop">{d.becameFollower}</p>)}
             {priv?.witnessedThiefId && (
@@ -1046,7 +1040,7 @@ export default function App() {
                   <div className="text-[11px] font-extrabold truncate text-[#2B2016]">{p.name}</div>
                   {priv?.peeks?.some(x => x.targetId === p.id) && <span className="absolute -top-2 -right-1.5 bg-[#2E7CD6] text-white text-[11px] font-black rounded-full w-5 h-5 flex items-center justify-center border-2 border-[#2B2016] z-10">{priv.peeks.find(x => x.targetId === p.id)!.dice}</span>}
                   {speakingIds.has(p.id) && <span className="absolute -bottom-2 left-0 bg-[#0E7C6B] text-white rounded-full px-1 py-0.5 anim-pulse-soft z-10 inline-flex"><IcoMic size={11} /></span>}
-                  {(priv?.knownFollowerIds.includes(p.id) || (p.id === joined.playerId && priv?.isFollower)) && <span className="absolute -bottom-2 right-0 text-sm z-10">🤝</span>}
+                  {(priv?.knownFollowerIds.includes(p.id) || (p.id === joined.playerId && priv?.isFollower)) && <span className="absolute -bottom-2 right-0 bg-[#0E7C6B] text-white rounded-full p-1 shadow z-10 anim-pop inline-flex"><IcoHandshake size={13} /></span>}
                 </div>))}
             </div>
             <div className="hidden lg:grid grid-cols-4 gap-2.5 mt-3">
@@ -1056,7 +1050,7 @@ export default function App() {
                   <div className="disp font-extrabold text-lg text-[#2B2016] mt-1 leading-tight">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</div>
                   {priv?.peeks?.some(x => x.targetId === p.id) && <span className="absolute -top-2.5 right-2 bg-[#2E7CD6] text-white text-xs font-extrabold rounded-full px-2.5 py-0.5 border-2 border-[#2B2016] whitespace-nowrap z-10">{d.peekPill(priv.peeks.find(x => x.targetId === p.id)!.dice)}</span>}
                   {speakingIds.has(p.id) && <span className="absolute top-2 left-2 bg-[#0E7C6B] text-white rounded-full px-1.5 py-0.5 anim-pulse-soft inline-flex"><IcoMic size={12} /></span>}
-                  {(priv?.knownFollowerIds.includes(p.id) || (p.id === joined.playerId && priv?.isFollower)) && <span className="absolute top-2 right-2 text-lg">🤝</span>}
+                  {(priv?.knownFollowerIds.includes(p.id) || (p.id === joined.playerId && priv?.isFollower)) && <span className="absolute top-2 right-2 bg-[#0E7C6B] text-white rounded-full p-1 shadow anim-pop inline-flex"><IcoHandshake size={13} /></span>}
                 </div>))}
             </div>
             <div className="flex-1 min-h-0 flex flex-col lg:hidden"><ChatPanel chat={pub.chat} myId={joined.playerId} d={d} height="flex" reactions={[]} onChat={t => getNet().chat(t)} /></div>
@@ -1081,24 +1075,19 @@ export default function App() {
               </div>
               <TimerPill endsAt={pub.voteEndsAt} muted={muted} />
             </div>
-            <p className="font-bold text-[#8A7B63] text-xs mt-1">{d.voteTimeout}</p>
-            <div className="bg-[#FFFBef] hard-sm rounded-2xl px-4 py-2 mt-3 font-bold text-[#5C4B33] text-sm sm:text-base">
-              {d.voteInstrA}<span className="text-[#C23B32] font-extrabold">{d.voteThiefName}</span>{d.voteInstrB}
-            </div>
-            {priv?.myVote || optVote
-              ? <p className="mt-5 disp font-extrabold text-[#0B8A5E] text-xl text-center">{d.votedFor(pub.players.find(p => p.id === (priv?.myVote || optVote))?.name || '?')}</p>
-              : (
-              // H1: 8 players in 2 cols = 4 tall rows (row 4 bottom 944 on a
-              // 390x844 phone, unreachable under overflow-hidden). 3 cols on
-              // phone / 4 on laptop + compact cards = 3 rows, all votable.
-              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 mt-3">
+            {/* Uno-hotfix (3): after voting the grid stays visible but
+                dimmed — the voted card carries a green tick; no
+                "Bạn đã bầu cho X" line replaces the grid any more. */}
+            <div className={`grid grid-cols-3 sm:grid-cols-4 gap-2 mt-3 ${priv?.myVote || optVote ? 'opacity-40' : ''}`}>
                 {pub.players.map((p, vi) => {
                   const isMe = p.id === joined.playerId;
+                  const myPick = (priv?.myVote || optVote) === p.id;
                   return (
-                  <button key={p.id} id={`ct-vote-card-${p.id}`} disabled={isMe}
+                  <button key={p.id} id={`ct-vote-card-${p.id}`} aria-label={isMe ? p.name : d.voteFor(p.name)} disabled={isMe || !!(priv?.myVote || optVote)}
                     onClick={() => { void flyTo(document.getElementById(`ct-vote-card-${joined.playerId}`), document.getElementById(`ct-vote-card-${p.id}`), <span className="inline-flex w-8 h-8 rounded-full bg-[#C23B32] border-2 border-[#2B2016] items-center justify-center text-white font-extrabold">✓</span>); haptic('play', muted); setOptVote(p.id); pendingRef.current.vote = p.id; getNet().vote(p.id); }}
                     style={{ animationDelay: stagger(vi) }}
                     className={`anim-slide-up relative rounded-3xl px-2 pt-2 pb-2 sm:px-3 sm:pt-4 sm:pb-3 text-center ${isMe ? 'bg-[#FFE9B8] border-[2.5px] border-[#2B2016] shadow-[0_4px_0_#2B2016]' : 'card-cream push cursor-pointer'}`}>
+                    {myPick && <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#0E7C6B] text-white disp font-extrabold text-sm flex items-center justify-center border-2 border-[#2B2016] anim-badge-pop">✓</span>}
                     <PlayerAvatar avatarId={p.avatar} size={48} fallback={<MouseAvatar seed={p.id} size={48} halo="#FFF3CF" state={(priv?.knownThiefId === p.id || priv?.witnessedThiefId === p.id) ? 'thief' : 'awake'} />} />
                     <div className="disp font-extrabold text-sm sm:text-lg text-[#2B2016] mt-1 leading-tight">{p.name}{isMe ? ` (${d.you})` : ''}</div>
                     <div className={`text-xs sm:text-[13px] font-bold flex items-center justify-center gap-1 ${isMe ? 'text-[#8A7B63]' : p.hasVoted ? 'text-[#2B2016]' : 'italic text-[#8A7B63]'}`}>
@@ -1107,11 +1096,10 @@ export default function App() {
                     </div>
                     {priv?.peeks?.some(x => x.targetId === p.id) && <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-[#2E7CD6] text-white text-xs font-extrabold rounded-full px-2.5 py-0.5 border-2 border-[#2B2016] whitespace-nowrap z-10">{d.peekPill(priv.peeks.find(x => x.targetId === p.id)!.dice)}</span>}
                     {speakingIds.has(p.id) && <span className="absolute top-2 left-2 bg-[#0E7C6B] text-white rounded-full px-1.5 py-0.5 anim-pulse-soft inline-flex"><IcoMic size={12} /></span>}
-                    {(priv?.knownFollowerIds.includes(p.id) || (isMe && priv?.isFollower)) && <span className="absolute top-2 right-2 text-lg">🤝</span>}
+                    {(priv?.knownFollowerIds.includes(p.id) || (isMe && priv?.isFollower)) && <span className="absolute -bottom-2 -right-2 bg-[#0E7C6B] text-white rounded-full p-1 shadow anim-pop inline-flex"><IcoHandshake size={13} /></span>}
                   </button>);
                 })}
-              </div>)}
-            <p className="text-[13px] font-bold text-[#8A7B63] mt-auto pt-3 leading-snug">{d.voteRule}</p>
+              </div>
           </div>
         )}
 
@@ -1173,7 +1161,7 @@ export default function App() {
                       <div className="flex-1 min-w-0">
                         <div className="font-extrabold text-[#2B2016] truncate leading-tight text-sm sm:text-[15px]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</div>
                         <span className={`inline-block text-[10px] font-black text-white rounded-full px-1.5 py-px whitespace-nowrap mt-0.5 ${role === 'thief' ? 'bg-[#C23B32]' : role === 'fallmouse' ? 'bg-[#7C4DBD]' : 'bg-[#2E7CD6]'}`}>
-                          {role === 'thief' ? d.thief : role === 'fallmouse' ? d.fall : d.sleepy}{p.isFollower ? ' 🤝' : ''}
+                          {role === 'thief' ? d.thief : role === 'fallmouse' ? d.fall : d.sleepy}{p.isFollower ? (<span className="inline-flex align-middle ml-1"><IcoHandshake size={13} /></span>) : ''}
                         </span>
                       </div>
                       <div className="flex-none text-center w-8">
@@ -1211,8 +1199,6 @@ export default function App() {
           <aside className="hidden lg:flex flex-col w-[360px] flex-none min-h-0 bg-[#FFF3CF] hard-sm rounded-3xl overflow-hidden">
             <div className="px-4 pt-3.5 pb-3 border-b-2 border-[#E8D9B0]">
               <div className="disp text-xl font-extrabold text-[#2B2016]">{phase === 'day' ? d.chatPanelDay : d.chatTitle}</div>
-              {(phase === 'night' || phase === 'recruit') && <div className="text-xs font-bold text-[#8A7B63]">{d.chatSleepNote}</div>}
-              {phase === 'recruit' && priv?.role === 'thief' && <div className="text-[13px] font-bold text-[#8A7B63] mt-1.5 leading-snug">{d.recruitNote}</div>}
             </div>
             {/* v58.1: at night the wake card lives here, above the chat
                 (design "Bạn thức dậy một mình") — the name buttons are

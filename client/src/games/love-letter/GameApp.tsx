@@ -57,6 +57,34 @@ const CARD_EFFECTS = (d: any): Record<CardKind, string> => ({
   spy: d.effSpy, guard: d.effGuard, priest: d.effPriest, baron: d.effBaron, handmaid: d.effHandmaid,
   prince: d.effPrince, chancellor: d.effChancellor, king: d.effKing, countess: d.effCountess, princess: d.effPrincess,
 });
+/** Uno-hotfix: the remaining emoji that acted as icons are inline SVG
+ *  (letter / shield / speaker), same size as the glyph they replace.
+ *  Reactions + quick-chat text are player-sent content and keep theirs. */
+function IcoLetter({ size = 24, className = 'flex-none' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={className}>
+      <rect x="2" y="5" width="20" height="14" rx="2" fill="#FFFBEF" stroke="#2B2016" strokeWidth="1.5" />
+      <path d="M3.5 7.5 L12 13.5 L20.5 7.5" fill="none" stroke="#DB2777" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function IcoShield({ size = 16, className = 'flex-none' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
+      <path d="M12 2 L20 5 V11 C20 17 16.5 20.5 12 22 C7.5 20.5 4 17 4 11 V5 Z" />
+    </svg>
+  );
+}
+function IcoSpeaker({ muted, size = 18 }: { muted: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="currentColor" stroke="none" />
+      {muted
+        ? <><path d="M16 9.5 21 14.5 M21 9.5 16 14.5" /></>
+        : <><path d="M15.5 8.5a5 5 0 0 1 0 7 M18 6a8.5 8.5 0 0 1 0 12" /></>}
+    </svg>
+  );
+}
 /** Illustrated card face (design v48). The artwork is the design's
  *  flat-style animal portrait per card; the Spy reuses the Spyfall
  *  portrait and the Chancellor panda is drawn in the same style. The
@@ -90,7 +118,7 @@ function LLCardBack({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   return (
     <span className={`relative inline-flex flex-none items-center justify-center rounded-xl border-[3px] border-[#2B2016] ${box}`} style={{ background: '#D63A6B' }}>
       <span className="absolute inset-x-[7px] top-1/2 -translate-y-1/2 h-[46%] bg-white/90 rounded-[50%] rotate-[-24deg]" />
-      <span className="relative disp font-extrabold text-2xl">💌</span>
+      <span className="relative flex items-center justify-center"><IcoLetter size={24} /></span>
     </span>
   );
 }
@@ -168,19 +196,26 @@ function FinalHandRows({ pub, playerName, d }: { pub: Pub; playerName: (id?: str
     .forEach((p, i) => valueRank.set(p.id, i));
   return (
     <div className="mt-1 space-y-0">
-      {rows.map(p => {
+      {rows.map((p, ri) => {
         const card = hands[p.id];
+        // Uno-hotfix: an eliminated player has no final hand in
+        // roundResult.hands — but knockOut() discards their hand
+        // face-up into their discard pile, so the last discard IS the
+        // card they held when eliminated. Show it as the row thumbnail
+        // (no "holds" text: they no longer hold it).
+        const elimCard = !card && !p.inRound ? p.discardPile[p.discardPile.length - 1] : undefined;
+        const thumb = card ?? elimCard;
         const isWinner = pub.roundWinners.includes(p.id);
         return (
-          <div key={p.id} data-testid={isWinner ? 'winner-hand-row' : undefined} data-player-id={p.id} className={`flex items-center gap-2 rounded-2xl px-2 py-0 ${isWinner ? 'bg-[#6B2253] ring-2 ring-[#F5B02E]' : 'bg-[#2A0A1E]/60'} ${!card ? 'opacity-60' : ''}`}>
+          <div key={p.id} data-testid={isWinner ? 'winner-hand-row' : undefined} data-player-id={p.id} className={`flex items-center gap-2 rounded-2xl px-2 py-0 ${isWinner ? 'bg-[#6B2253] ring-2 ring-[#F5B02E]' : 'bg-[#2A0A1E]/60'} ${!thumb ? 'opacity-60' : ''}`}>
             <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={24} fallback={<MouseAvatar seed={p.id} size={24} state={card ? 'awake' : 'dead'} />} /></span>
             <span className="flex-1 min-w-0 text-left">
               <span className="block font-extrabold text-sm truncate text-[#FFFBEF]">{p.name}</span>
               {card && <span className="block font-bold text-xs text-[#F5C6DD]">{d.holdsCard(CARD_NAMES[card.kind], card.value)}</span>}
             </span>
-            {card && (
-              <span className="anim-card-flip inline-block" style={{ animationDelay: stagger(valueRank.get(p.id) ?? 0, 300) }}>
-                <LLCardFace card={card} d={d} size="xxs" />
+            {thumb && (
+              <span className="anim-card-flip inline-block" style={{ animationDelay: stagger(valueRank.get(p.id) ?? ri, 300) }}>
+                <LLCardFace card={thumb} d={d} size="xxs" />
               </span>
             )}
           </div>
@@ -762,7 +797,7 @@ export default function LoveLetterApp() {
           <div className="flex items-center gap-2 px-3 pt-3">
             <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#23233F] border-2 border-[#3D3D63] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
-            <button title={muted ? '🔕' : '🔊'} className="w-11 h-11 push rounded-full bg-[#23233F] border-2 border-[#3D3D63] text-lg flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
+            <button title={muted ? d.soundOff : d.soundOn} aria-label={muted ? d.soundOff : d.soundOn} className="w-11 h-11 push rounded-full bg-[#23233F] border-2 border-[#3D3D63] text-[#FFF3CF] flex items-center justify-center" onClick={toggleMuted}><IcoSpeaker muted={muted} size={20} /></button>
             <span className="inline-flex rounded-full overflow-hidden border-2 border-[#3D3D63] text-sm font-black">
               <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
               <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
@@ -852,7 +887,7 @@ export default function LoveLetterApp() {
         {phase === 'lobby' && (
           <div className="lg:flex-1 lg:flex lg:flex-col lg:min-h-0">
             <div className="flex items-center gap-3 mb-1">
-              <button className="w-11 h-11 flex-none rounded-2xl bg-[#3D1230] border-2 border-[#6B2253] hard-xs push font-extrabold text-xl text-[#FFFBEF]" onClick={() => { location.href = location.pathname; }}>‹</button>
+              <button className="w-11 h-11 flex-none rounded-2xl bg-[#3D1230] border-2 border-[#6B2253] hard-xs push font-extrabold text-xl text-[#FFFBEF]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}>‹</button>
               <div className="min-w-0">
                 <h2 className="disp font-extrabold text-xl sm:text-2xl leading-none">{d.title} · {d.lobby}</h2>
                 <p className="font-bold text-[#F5C6DD] text-sm mt-1 hidden sm:block">{d.waiting}</p>
@@ -1008,7 +1043,7 @@ export default function LoveLetterApp() {
                     <div className="flex items-center gap-2">
                       <span className={`relative flex-none ${p.protected ? 'anim-turn-glow rounded-full' : ''}`}>
                         <PlayerAvatar avatarId={p.avatar} size={36} fallback={<MouseAvatar seed={p.id} size={36} state={p.inRound ? 'awake' : 'dead'} />} />
-                        {p.protected && <span className="absolute -top-1 -right-1 z-10 text-sm leading-none" title="🛡️">🛡️</span>}
+                        {p.protected && <span className="absolute -top-1 -right-1 z-10" title={d.protected} aria-label={d.protected}><IcoShield size={14} /></span>}
                         {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white text-[10px] rounded-full px-1 shadow">🎙️</span>}
                         {/* v60: shared turn dot — gold breathing + arrow on
                          *  the turn player, green tick once they acted. */}
@@ -1030,7 +1065,7 @@ export default function LoveLetterApp() {
                       </div>
                     )}
                     {/* v58.1: Handmaid protection is an EFFECT, not words —
-                     *  the avatar glows gold (anim-turn-glow) with a 🛡️
+                     *  the avatar glows gold (anim-turn-glow) with a shield
                      *  badge. No "ĐƯỢC BẢO VỆ" text anywhere. Out players
                      *  read as dimmed chip + dead avatar, no "BỊ LOẠI"
                      *  line either. */}
@@ -1077,7 +1112,7 @@ export default function LoveLetterApp() {
                     </div>
                   )}
                 </div>
-                {chancellorFx && <div className="flex justify-center mt-1"><span className="inline-flex items-center gap-1 rounded-full bg-[#2A0A1E] border border-[#6B2253] px-2 py-0.5 font-extrabold text-[11px] text-[#F5C6DD]">💌 ↓2</span></div>}
+                {chancellorFx && <div className="flex justify-center mt-1"><span className="inline-flex items-center gap-1 rounded-full bg-[#2A0A1E] border border-[#6B2253] px-2 py-0.5 font-extrabold text-[11px] text-[#F5C6DD]"><IcoLetter size={12} /> ↓2</span></div>}
                 {pub.faceUpRemoved.length > 0 && (
                   <div className="mt-2 text-center">
                     <span className="font-bold text-[#F3C6D8] text-xs">{d.removedFaceUp}: </span>
@@ -1137,7 +1172,7 @@ export default function LoveLetterApp() {
                     const playable = canPlay(c);
                     return (
                       <span key={c.id} className="flex-none anim-card-fall" style={{ animationDelay: stagger(hi) }}>
-                      <button data-testid="hand-card" data-card-id={c.id} disabled={!playable} onClick={(e) => doPlay(c, e.currentTarget)}
+                      <button data-testid="hand-card" data-card-id={c.id} disabled={!playable} onClick={(e) => doPlay(c, e.currentTarget)} aria-label={CARD_NAMES[c.kind]}
                         className={`flex-none rounded-xl transition ${playable ? 'hover:-translate-y-2 cursor-pointer ring-4 ring-[#F5B02E]' : 'cursor-default'} ${optPlayed === c.id ? 'opacity-30 scale-90 pointer-events-none' : ''}`}>
                         <LLCardFace card={c} d={d} size="lg" />
                       </button>
@@ -1300,7 +1335,7 @@ export default function LoveLetterApp() {
                       className={`relative flex flex-col items-center gap-0.5 rounded-2xl px-1.5 py-2 font-extrabold push text-center ${pickTarget === p.id ? 'bg-[#F5B02E] text-[#2B2016] ring-4 ring-[#F5B02E]/50' : 'bg-[#2A0A1E] text-[#FFFBEF] border-2 border-[#6B2253]'} ${p.protected && p.inRound ? 'ring-2 ring-[#F5B02E] shadow-[0_0_12px_rgba(245,176,46,0.6)]' : ''} ${!isValid ? 'opacity-50' : ''}`}>
                       <PlayerAvatar avatarId={p.avatar} size={32} fallback={<MouseAvatar seed={p.id} size={32} state={p.inRound ? 'awake' : 'dead'} />} />
                       <span className="w-full truncate text-[12px] leading-tight">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                      {p.protected && p.inRound && <span className="absolute -top-1.5 -left-1.5 text-base leading-none" aria-label={d.protected}>🛡</span>}
+                      {p.protected && p.inRound && <span className="absolute -top-1.5 -left-1.5" aria-label={d.protected} title={d.protected}><IcoShield size={16} /></span>}
                       {pickTarget === p.id && <span className="absolute -top-1.5 -right-1.5 text-base leading-none">✅</span>}
                     </button>
                   );
@@ -1316,7 +1351,7 @@ export default function LoveLetterApp() {
                         - (pub?.faceUpRemoved ?? []).filter(c => c.kind === k).length
                         - (myHand ?? []).filter(c => c.kind === k).length);
                       return (
-                        <button key={k} data-testid="pick-guess" data-card-kind={k}
+                        <button key={k} data-testid="pick-guess" data-card-kind={k} aria-label={CARD_NAMES[k]}
                           onClick={() => setPickGuess(k)}
                           className={`flex items-center gap-1.5 rounded-xl border-[3px] px-2 py-1 font-extrabold text-xs push ${pickGuess === k ? 'border-[#F5B02E] bg-[#F5B02E] text-[#2B2016]' : 'border-[#2B2016] text-white'}`}
                           style={{ background: pickGuess === k ? undefined : CARD_COLORS[k] }}>
@@ -1344,7 +1379,7 @@ export default function LoveLetterApp() {
               <div className="disp font-extrabold text-xl text-[#2B2016]">{d.chancellorTitle}</div>
               <div className="flex justify-center gap-2 mt-3 flex-wrap">
                 {myHand.map(c => (
-                  <button key={c.id} data-testid="chancellor-keep-pick" data-card-id={c.id}
+                  <button key={c.id} data-testid="chancellor-keep-pick" data-card-id={c.id} aria-label={CARD_NAMES[c.kind]}
                     onClick={() => setKeepPick(c.id)}
                     className={`rounded-xl push transition ${keepPick === c.id ? 'ring-4 ring-[#F5B02E] -translate-y-1' : ''}`}>
                     <LLCardFace card={c} d={d} size="md" />
@@ -1371,7 +1406,6 @@ export default function LoveLetterApp() {
                   ? <span key="face" data-testid="peek-face" className="anim-card-flip inline-block"><LLCardFace card={mySeen.card} d={d} size="lg" /></span>
                   : <span key="back" data-testid="peek-back" className="anim-card-flip inline-block"><LLCardBack size="lg" /></span>}
               </div>
-              <p className="font-bold text-xs text-[#8A7B63] mt-2">{d.peekNote}</p>
               <button className={`${BTN} btn-amber w-full mt-3`} onClick={() => setPeekOpen(false)}>OK</button>
             </div>
           </div>
