@@ -6,8 +6,19 @@
 // 120px; phone is compact 2-column tiles (art + name + players·minutes —
 // no long tag, no "Chơi ngay" button). NO "ĐANG MỞ" / "ĐANG CHƠI ĐƯỢC"
 // pills (repeated identical labels, removed by order 2026-11-28).
+// v60 Hub effects: tiles stagger in 60ms apart (motion.stagger), hover
+// lifts 6px + shadow (.lift-6), tapping a tile slides the whole hall
+// left and fades (anim-hub-exit, 350ms) before the game loads, with a
+// pop cue + tap haptic — both silenced by the shared ct_muted flag.
+// Design files (Sảnh thiết kế lại, 2 live games only) were checked:
+// their hero ("Chọn game nào?" + subtitle), "ĐANG CHƠI ĐƯỢC" badges,
+// long tags and "Chơi ngay" buttons are all superseded by the later
+// PO orders above, so they stay out — the Hub keeps the design's
+// palette, cream tiles and art banners.
 import { useState } from 'react';
 import { t, Lang } from './i18n';
+import { stagger, prefersReducedMotion, haptic } from './motion';
+import { sfx, ensureCtx } from '../transport/sound';
 import { CheeseWedge, MouseAvatar, WolfAvatar, CatAvatar } from './avatars';
 import AvatarPicker from './AvatarPicker';
 import { MyAvatar } from './GameCard';
@@ -108,6 +119,22 @@ export default function Hub() {
   const setL = (l: Lang) => { localStorage.setItem('ct_lang', l); setLang(l); };
   const [showAvatar, setShowAvatar] = useState(false);
   const myName = sessionStorage.getItem('ct_name') || '';
+  // v60: tap = slide transition. Plain left-click plays the exit slide
+  // (350ms) then navigates; reduced motion / modifier-clicks / middle
+  // click navigate immediately, so the link never gets slower or stuck.
+  const [leaving, setLeaving] = useState(false);
+  const muted = (() => { try { return localStorage.getItem('ct_muted') === '1'; } catch { return false; } })();
+  const goTo = (e: React.MouseEvent, id: string) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (leaving) return;
+    try { ensureCtx(); } catch { /* audio is best-effort */ }
+    sfx('pop', muted);
+    haptic('tap', muted);
+    if (prefersReducedMotion()) { location.href = playUrl(id); return; }
+    setLeaving(true);
+    window.setTimeout(() => { location.href = playUrl(id); }, 240);
+  };
   const live = [
     {
       id: 'cheese-thief', name: d.cheeseName, tag: d.cheeseTag, tagWide: d.cheeseTagWide,
@@ -184,7 +211,7 @@ export default function Hub() {
   ];
   const soon: { name: string; tag: string; min: number; max: number; mins: number; icon: React.ReactNode }[] = [];
   return (
-    <div className="min-h-dvh bg-[#15122B] p-3 sm:p-4">
+    <div className={`min-h-dvh bg-[#15122B] p-3 sm:p-4${leaving ? ' anim-hub-exit' : ''}`}>
       <div className="max-w-3xl lg:max-w-6xl mx-auto">
         {/* v58: ONE header row only — logo + avatar/lang. No kicker, no
             hero title, no subtitle (Hải Anh: too many words at the top).
@@ -205,16 +232,19 @@ export default function Hub() {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:gap-4 mt-3 lg:mt-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-3 mt-2 lg:mt-4">
           {live.map((g, gi) => (
-            <a key={g.id} href={playUrl(g.id)} className="card-cream !rounded-[28px] overflow-hidden flex flex-col no-underline anim-enter lift" style={{ animationDelay: `${gi * 70}ms` }}>
-              {/* Compact tile: one art banner (84px phone / 120px laptop) +
+            <a key={g.id} href={playUrl(g.id)} onClick={e => goTo(e, g.id)} className="card-cream !rounded-[28px] overflow-hidden flex flex-col no-underline anim-hub-in lift-6" style={{ animationDelay: stagger(gi) }}>
+              {/* Compact tile: one art banner (64px phone / 88px laptop) +
                   name + players·minutes. No long tag or "Chơi ngay" button
-                  on phone — that layout measured 2427px tall in v57. */}
-              <div className="relative h-[84px] lg:h-[120px] flex-none overflow-hidden">
+                  on phone — that layout measured 2427px tall in v57.
+                  v60: banners shrank 84→64 / 120→88 so all NINE tiles fit
+                  one screen (phone 5 rows, laptop 3 rows) — 92px still
+                  left the laptop page 8px scrollable (scrollHeight 808). */}
+              <div className="relative h-[64px] lg:h-[88px] flex-none overflow-hidden">
                 <img src={g.hubArt} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
               </div>
-              <div className="p-2.5 lg:p-4 flex flex-col flex-1">
+              <div className="p-2.5 lg:p-3 flex flex-col flex-1">
                 <div className="disp text-[15px] lg:text-2xl font-extrabold text-[#2B2016] leading-tight line-clamp-2 min-h-[38px] lg:min-h-0">{g.name}</div>
                 <div className="hidden lg:block mt-2"><p className="font-bold text-[#5C4B33] text-[15px] leading-snug line-clamp-2">{g.tagWide}</p></div>
                 <p className="mt-1 lg:mt-auto lg:pt-3 font-bold text-[#2B2016] text-xs lg:text-[15px] whitespace-nowrap overflow-hidden text-ellipsis">{d.players(g.min, g.max)} · {d.minutesPlain(g.minsWide)}</p>
@@ -223,7 +253,7 @@ export default function Hub() {
           ))}
 
           {soon.map((c, ci) => (
-            <div key={c.name} className="bg-[#1D1D38] border-2 border-[#3D3D63] rounded-[28px] p-3 sm:p-5 flex flex-col opacity-95 anim-enter" style={{ animationDelay: `${(live.length + ci) * 70}ms` }}>
+            <div key={c.name} className="bg-[#1D1D38] border-2 border-[#3D3D63] rounded-[28px] p-3 sm:p-5 flex flex-col opacity-95 anim-hub-in" style={{ animationDelay: stagger(live.length + ci) }}>
               <div className="flex items-start justify-between gap-2">
                 {c.icon}
                 <span className="lg:hidden inline-block border-2 border-[#F5B02E] text-[#F5B02E] text-[10px] font-black rounded-full px-2 py-px whitespace-nowrap">{d.comingSoon}</span>

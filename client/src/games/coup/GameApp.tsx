@@ -89,7 +89,9 @@ function HeroFan({ d, big = false }: { d: any; big?: boolean }) {
   return (
     <div className="flex justify-center items-end mt-5 -space-x-3">
       {kinds.map((k, i) => (
-        <span key={k} className={rots[i]}><CoupCardFace card={{ id: `fan-${k}`, kind: k }} d={d} size={big ? 'lg' : 'md'} /></span>
+        // v60: cards deal in staggered (inner wrapper — the outer span
+        // carries the fan rotation, anim-deal-in would flatten it).
+        <span key={k} className={rots[i]}><span className="anim-deal-in block" style={{ animationDelay: stagger(i) }}><CoupCardFace card={{ id: `fan-${k}`, kind: k }} d={d} size={big ? 'lg' : 'md'} /></span></span>
       ))}
     </div>
   );

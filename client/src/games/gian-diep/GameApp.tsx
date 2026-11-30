@@ -786,10 +786,12 @@ export default function GianDiepApp() {
             </div>
           </div>
           <div className="flex justify-center gap-3 px-4 pb-3 pt-3">
-            {['mouse', 'bear', 'rabbit', 'fox'].map(a => (
+            {['mouse', 'bear', 'rabbit', 'fox'].map((a, i) => (
+              // v60: no card fan on this landing (hero is the spy art) —
+              // the avatar row deals in staggered instead, same 60ms step.
               <img key={a} src={avatarSrc(a)} alt="" width={44} height={44}
-                className="rounded-full border-[3px] border-[#F59E0B] object-cover"
-                style={{ width: 44, height: 44 }} draggable={false} />
+                className="anim-deal-in rounded-full border-[3px] border-[#F59E0B] object-cover"
+                style={{ width: 44, height: 44, animationDelay: stagger(i) }} draggable={false} />
             ))}
           </div>
           {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}

@@ -297,9 +297,13 @@ function CardFan({ d, size = 'md', overlap = '-space-x-6' }: { d: any; size?: 'm
   ];
   return (
     <div className={`flex justify-center items-end ${overlap}`}>
-      {cards.map(c => (
+      {cards.map((c, i) => (
+        // v60: cards deal in staggered (inner wrapper — the outer span
+        // carries the fan rotation, anim-deal-in would flatten it).
         <span key={c.kind} className={c.rot}>
-          <SushiCard kind={c.kind} name={cardShort(d, { id: '', kind: c.kind } as Card)} ability={cardHint(d, { id: '', kind: c.kind } as Card)} size={size} />
+          <span className="anim-deal-in block" style={{ animationDelay: stagger(i) }}>
+            <SushiCard kind={c.kind} name={cardShort(d, { id: '', kind: c.kind } as Card)} ability={cardHint(d, { id: '', kind: c.kind } as Card)} size={size} />
+          </span>
         </span>
       ))}
     </div>
@@ -705,9 +709,11 @@ export default function SushiGoApp() {
                 <h1 className="disp text-[#FFF3CF] font-extrabold text-5xl leading-none mt-2">{d.title}</h1>
                 <p className="text-[#F4EFFF] font-bold mt-2 leading-snug">{d.subtitle}</p>
               </div>
-              {/* lg:mb-3: the outer fan cards are rotated ±12°, so their
-                  corners extend ~4px past the wrap's bottom edge. */}
-              <div className="mt-8 overflow-hidden lg:mt-auto lg:pt-4 lg:mb-3 lg:h-auto lg:overflow-visible">
+              {/* lg:mb-5: the outer cards rotate ±12°, so their corners dip
+                  ~13px past the fan row's bottom edge (flex aligns margin
+                  boxes, not the rotated corners) — mb-3 left the page 1px
+                  scrollable (scrollHeight 801, measured). */}
+              <div className="mt-8 overflow-hidden lg:mt-auto lg:pt-4 lg:mb-5 lg:h-auto lg:overflow-visible">
                 <div className="lg:hidden"><CardFan d={d} size="md" /></div>
                 {/* lg fan stays md: lg cards end ~6px past the fold (diag). */}
                 <div className="hidden lg:block"><CardFan d={d} size="md" overlap="-space-x-6" /></div>

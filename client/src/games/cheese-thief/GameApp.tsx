@@ -1128,7 +1128,7 @@ export default function App() {
                   <h2 className="disp relative text-[#FFF3CF] font-extrabold text-[18px] leading-snug sm:text-3xl sm:leading-tight mt-1">{pub.winner === 'sleepyheads' ? d.sleepyWin : pub.winner === 'fallmouse' ? d.fallWin : d.thiefWin}</h2>
                   <p className="relative text-[#CFC8F5] font-bold mt-0.5 text-sm">{pub.winner === 'sleepyheads' ? d.winSubVillage : pub.winner === 'fallmouse' ? d.winSubFall : d.winSubThief}</p>
                 </div>
-                <div className="relative z-10 flex flex-row flex-wrap justify-center gap-2 mt-1.5 lg:mt-0 flex-none">
+                <div className="relative z-10 flex flex-row flex-wrap justify-center gap-2 mt-1 lg:mt-0 flex-none">
                   <div className="bg-[#FFF3CF] hard rounded-3xl px-2.5 py-0.5 flex items-center gap-2 min-w-0">
                     <PlayerAvatar avatarId={pub.players.find(p => p.id === pub.thiefId)?.avatar} size={28} fallback={<MouseAvatar seed={pub.thiefId || ''} size={28} state="thief" halo="#FFFBef" />} />
                     <div className="min-w-0 text-left">
@@ -1160,7 +1160,7 @@ export default function App() {
                     over (buttons unreachable under overflow-hidden), so
                     rows/header/padding are compacted on mobile — laptop
                     keeps the design sizes via sm:/lg: overrides. */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-1 mt-1 flex-none">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-0.5 sm:gap-1 mt-1 flex-none">
                   {[...pub.players].sort((a, b) => {
                     const w = (p: any) => p.id === pub.thiefId ? 0 : p.id === joined.playerId ? 1 : 2;
                     return w(a) - w(b);
@@ -1168,7 +1168,7 @@ export default function App() {
                     const role = (p as any).role as string | undefined;
                     const votes = pub.voteCounts?.find(v => v.id === p.id)?.count ?? 0;
                     return (
-                    <div key={p.id} id={`result-row-${p.id}`} style={{ animationDelay: stagger(ri) }} className={`anim-slide-up flex items-center gap-2 rounded-2xl hard-sm px-2 py-1 sm:px-2.5 sm:py-1.5 ${p.id === pub.thiefId && caughtAnim ? 'anim-dead-fall' : ''} ${role === 'thief' ? 'bg-[#FDE3E0]' : p.id === joined.playerId ? 'bg-[#FFE9B8]' : 'bg-[#FFFBef]'}`}>
+                    <div key={p.id} id={`result-row-${p.id}`} style={{ animationDelay: stagger(ri) }} className={`anim-slide-up flex items-center gap-2 rounded-2xl hard-sm px-2 py-0.5 sm:px-2.5 sm:py-1.5 ${p.id === pub.thiefId && caughtAnim ? 'anim-dead-fall' : ''} ${role === 'thief' ? 'bg-[#FDE3E0]' : p.id === joined.playerId ? 'bg-[#FFE9B8]' : 'bg-[#FFFBef]'}`}>
                       <PlayerAvatar avatarId={p.avatar} size={28} fallback={<MouseAvatar seed={p.id} size={28} halo="#FFFBef" state={role === 'thief' ? 'thief' : role === 'fallmouse' ? 'dead' : 'awake'} />} />
                       <div className="flex-1 min-w-0">
                         <div className="font-extrabold text-[#2B2016] truncate leading-tight text-sm sm:text-[15px]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</div>
@@ -1184,7 +1184,7 @@ export default function App() {
                     </div>);
                   })}
                 </div>
-                <div className="results-standings grid grid-cols-2 gap-2 mt-1.5 items-start flex-none">
+                <div className="results-standings grid grid-cols-2 gap-2 mt-1 sm:mt-1.5 items-start flex-none">
                   <Standings />
                   <MyRecord />
                 </div>
@@ -1193,7 +1193,7 @@ export default function App() {
                 {/* v58 M37: the 'Diễn biến đêm qua' recap panel is removed per Hải Anh's 2026-11-29 order (all board games) — the design phone screen has none either. The recap data still exists in pub for the host engine; it is simply not rendered. */}
                 {/* Design board-21: results has NO chat button. Chat lives
                     in the lobby (aside on laptop, sheet on phone). */}
-                <div className="flex gap-2 mt-1.5 flex-none">
+                <div className="flex gap-2 mt-1 sm:mt-1.5 flex-none">
                   <button className={`${BTN} flex-1 !bg-[#DCEBFB] text-[#2B2016] !py-1.5 !px-3 whitespace-nowrap text-[15px]`} onClick={shareResult}>
                     {shared ? <span className="inline-flex items-center gap-1.5 justify-center"><IcoCheck size={15} /> {d.shareCopied}</span> : d.shareResults}
                   </button>

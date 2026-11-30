@@ -912,11 +912,15 @@ export default function UnoApp() {
             <p className="text-[#B9BCE0] font-bold mt-2 leading-snug">{d.subtitle}</p>
           </div>
           <div className="flex justify-center lg:justify-start lg:pl-4 items-end mt-5 lg:mt-auto -space-x-3 lg:-space-x-1 lg:-mb-4">
-            <span className="rotate-[-18deg] translate-y-2"><UnoCardFace card={{ id: 'fan-b5', color: 'blue', kind: 'number', value: 5 }} size="xl" /></span>
-            <span className="rotate-[-9deg] translate-y-1"><UnoCardFace card={{ id: 'fan-g9', color: 'green', kind: 'number', value: 9 }} size="xl" /></span>
-            <span className="z-10 -translate-y-1"><UnoCardFace card={{ id: 'fan-r7', color: 'red', kind: 'number', value: 7 }} size="xl" /></span>
-            <span className="rotate-[9deg] translate-y-1"><UnoCardFace card={{ id: 'fan-y2', color: 'yellow', kind: 'draw2' }} size="xl" /></span>
-            <span className="rotate-[18deg] translate-y-2"><UnoCardFace card={{ id: 'fan-w4', color: 'wild', kind: 'wild4' }} size="xl" /></span>
+            {/* v60 (hub step): the landing fan deals in staggered — the
+                in-game hand already did (anim-deal-in + stagger), the
+                landing fan did not. Inner wrapper: the outer span
+                carries the fan rotation, anim-deal-in would flatten it. */}
+            <span className="rotate-[-18deg] translate-y-2"><span className="anim-deal-in block" style={{ animationDelay: stagger(0) }}><UnoCardFace card={{ id: 'fan-b5', color: 'blue', kind: 'number', value: 5 }} size="xl" /></span></span>
+            <span className="rotate-[-9deg] translate-y-1"><span className="anim-deal-in block" style={{ animationDelay: stagger(1) }}><UnoCardFace card={{ id: 'fan-g9', color: 'green', kind: 'number', value: 9 }} size="xl" /></span></span>
+            <span className="z-10 -translate-y-1"><span className="anim-deal-in block" style={{ animationDelay: stagger(2) }}><UnoCardFace card={{ id: 'fan-r7', color: 'red', kind: 'number', value: 7 }} size="xl" /></span></span>
+            <span className="rotate-[9deg] translate-y-1"><span className="anim-deal-in block" style={{ animationDelay: stagger(3) }}><UnoCardFace card={{ id: 'fan-y2', color: 'yellow', kind: 'draw2' }} size="xl" /></span></span>
+            <span className="rotate-[18deg] translate-y-2"><span className="anim-deal-in block" style={{ animationDelay: stagger(4) }}><UnoCardFace card={{ id: 'fan-w4', color: 'wild', kind: 'wild4' }} size="xl" /></span></span>
           </div>
             </div>
           <div className="bg-[#FFF3CF] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 mt-5 lg:mt-0 flex-1 lg:flex-none">

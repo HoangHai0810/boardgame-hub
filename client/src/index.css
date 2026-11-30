@@ -89,6 +89,21 @@ button, a { touch-action: manipulation; }
 .anim-turn-nudge { animation: turnNudge 1.2s ease-in-out infinite; }
 .lift { transition: transform .18s ease, box-shadow .18s ease; }
 .lift:hover { transform: translateY(-3px); }
+/* v60 Hub: tiles lift 6px + a soft shadow on hover (Hải Anh: the tile
+   must feel picked up, not just nudged); tap presses back down. */
+.lift-6 { transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+.lift-6:hover { transform: translateY(-6px); box-shadow: 0 10px 24px rgba(0,0,0,.35), 0 5px 0 var(--ink); }
+.lift-6:active { transform: translateY(-2px) scale(.98); box-shadow: 0 3px 0 var(--ink); }
+/* v60 Hub entrance: same fadeSlide as .anim-enter but `backwards` fill —
+   `both` leaves the final keyframe transform applied forever, which
+   overrides the .lift-6 :hover transform (animations beat transitions),
+   so the hover lift never fired. `backwards` covers the stagger delay
+   and releases the element afterwards, so hover works. */
+.anim-hub-in { animation: fadeSlide var(--dur-base) var(--ease-out) backwards; }
+/* v60 Hub: tap a tile = the whole hall slides left and fades (0.35s,
+   token duration) while the game loads — a scene change, not a jump. */
+@keyframes hubExit { from { transform: translateX(0); opacity: 1 } to { transform: translateX(-28px); opacity: 0 } }
+.anim-hub-exit { animation: hubExit var(--dur-base) var(--ease-out) both; }
 .anim-bob { animation: bob 2.4s ease-in-out infinite; }
 .anim-pop { animation: pop .35s ease-out; }
 .anim-wiggle { animation: wiggle 1.6s ease-in-out infinite; }
@@ -155,9 +170,9 @@ button, a { touch-action: manipulation; }
    (v59 recon) — kept on purpose, game workers may use them later. */
 @media (prefers-reduced-motion: reduce) {
   .stars, .stars2, .anim-bob, .anim-turn-glow, .awake-glow, .anim-wiggle, .anim-floaty, .zzz, .anim-turn-nudge, .anim-pulse-soft, .anim-ek-shake, .anim-arrow-l, .anim-arrow-r, .anim-chop-wobble { animation: none !important; }
-  .anim-award-pop, .anim-card-fall, .anim-pile-shake, .anim-elim-flash, .anim-card-flip, .anim-enter, .anim-dice, .anim-badge-pop, .anim-slide-up, .anim-pop, .anim-fly-arc, .anim-tick-pop, .anim-num-bounce, .fly-ring, .fly-dot, .anim-deal-in, .anim-pass-l, .anim-pass-r, .anim-fly-up-fade, .anim-heart-break, .anim-heart-shard, .anim-clash-l, .anim-clash-r, .anim-deck-spin, .anim-red-flash, .anim-phase-orb, .anim-dead-fall, .anim-hunter-flash { animation: motionFade var(--dur-fast) var(--ease-out) both !important; }
+  .anim-award-pop, .anim-card-fall, .anim-pile-shake, .anim-elim-flash, .anim-card-flip, .anim-enter, .anim-dice, .anim-badge-pop, .anim-slide-up, .anim-pop, .anim-fly-arc, .anim-tick-pop, .anim-num-bounce, .fly-ring, .fly-dot, .anim-deal-in, .anim-pass-l, .anim-pass-r, .anim-fly-up-fade, .anim-heart-break, .anim-heart-shard, .anim-clash-l, .anim-clash-r, .anim-deck-spin, .anim-red-flash, .anim-phase-orb, .anim-dead-fall, .anim-hunter-flash, .anim-hub-exit, .anim-hub-in { animation: motionFade var(--dur-fast) var(--ease-out) both !important; }
   .confetti-piece { animation: none !important; opacity: 0; }
-  .push, .lift { transition-duration: var(--dur-fast) !important; }
+  .push, .lift, .lift-6 { transition-duration: var(--dur-fast) !important; }
 }
 
 /* Night sky: two layers of tiny star dots that twinkle at different rates */

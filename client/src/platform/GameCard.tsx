@@ -191,7 +191,9 @@ export function NoticeBanner({ text, ackLabel, onAck, tone = 'amber' }: {
     : 'bg-[#FFF3CF] border-[#F5B02E] text-[#2B2016]';
   return (
     <div className={`mt-2 border-2 rounded-2xl px-3 py-2 flex items-center gap-2 ${box}`} role="alert">
-      <span className="font-bold text-sm flex-1 leading-snug">⚡ {text}</span>
+      {/* v60 emoji sweep: the lightning-bolt prefix was decoration — the
+          amber/red box + "Đã hiểu" button already signal importance. */}
+      <span className="font-bold text-sm flex-1 leading-snug">{text}</span>
       <button className="disp flex-none px-3 py-2 min-h-[44px] rounded-xl font-extrabold bg-[#F5B02E] text-[#2B2016] border-2 border-[#2B2016] push text-sm" onClick={onAck}>{ackLabel}</button>
     </div>
   );

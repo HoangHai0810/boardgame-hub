@@ -827,18 +827,25 @@ export default function MeoNoApp() {
             <p className="text-[#B9BCE0] font-bold mt-2 leading-snug">{d.subtitle}</p>
           </div>
           <div className="flex justify-center items-end mt-5 -space-x-3 lg:hidden">
-            <span className="rotate-[-12deg] translate-y-1"><MeoCard kind="nope" name={d.cardNope} ability={d.abNope} size="lg" /></span>
-            <span className="z-10"><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size="lg" /></span>
-            <span className="rotate-[12deg] translate-y-1"><MeoCard kind="defuse" name={d.cardDefuse} ability={d.abDefuse} size="lg" /></span>
+            {/* v60 (hub step): the landing fan deals in staggered — the
+                in-game hand already did, the landing fan did not. Inner
+                wrapper: the outer span carries the fan rotation. */}
+            <span className="rotate-[-12deg] translate-y-1"><span className="anim-deal-in block" style={{ animationDelay: stagger(0) }}><MeoCard kind="nope" name={d.cardNope} ability={d.abNope} size="lg" /></span></span>
+            <span className="z-10"><span className="anim-deal-in block" style={{ animationDelay: stagger(1) }}><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size="lg" /></span></span>
+            <span className="rotate-[12deg] translate-y-1"><span className="anim-deal-in block" style={{ animationDelay: stagger(2) }}><MeoCard kind="defuse" name={d.cardDefuse} ability={d.abDefuse} size="lg" /></span></span>
           </div>
           {/* Laptop: the design's 5-card fan, bottom-anchored so the left
-           *  column fills the viewport instead of ending mid-screen (H-4). */}
-          <div className="hidden lg:flex justify-center items-end mt-auto -space-x-2 pt-8 pb-2">
-            <span className="rotate-[-14deg] translate-y-2"><MeoCard kind="nope" name={d.cardNope} ability={d.abNope} size="md" /></span>
-            <span className="rotate-[-7deg]"><MeoCard kind="skip" name={d.cardSkip} ability={d.abSkip} size="md" /></span>
-            <span className="z-10 -translate-y-2"><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size="md" /></span>
-            <span className="rotate-[7deg]"><MeoCard kind="defuse" name={d.cardDefuse} ability={d.abDefuse} size="md" /></span>
-            <span className="rotate-[14deg] translate-y-2"><MeoCard kind="attack" name={d.cardAttack} ability={d.abAttack} size="md" /></span>
+           *  column fills the viewport instead of ending mid-screen (H-4).
+           *  v60: pb-6 — the outer cards rotate ±14° AND translate down
+           *  8px, so their corners dip ~18px past the fan row's bottom
+           *  edge; pb-2 let them poke 6px past the 800px fold (806),
+           *  pb-4 still 2px (802). */}
+          <div className="hidden lg:flex justify-center items-end mt-auto -space-x-2 pt-8 pb-6">
+            <span className="rotate-[-14deg] translate-y-2"><span className="anim-deal-in block" style={{ animationDelay: stagger(0) }}><MeoCard kind="nope" name={d.cardNope} ability={d.abNope} size="md" /></span></span>
+            <span className="rotate-[-7deg]"><span className="anim-deal-in block" style={{ animationDelay: stagger(1) }}><MeoCard kind="skip" name={d.cardSkip} ability={d.abSkip} size="md" /></span></span>
+            <span className="z-10 -translate-y-2"><span className="anim-deal-in block" style={{ animationDelay: stagger(2) }}><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size="md" /></span></span>
+            <span className="rotate-[7deg]"><span className="anim-deal-in block" style={{ animationDelay: stagger(3) }}><MeoCard kind="defuse" name={d.cardDefuse} ability={d.abDefuse} size="md" /></span></span>
+            <span className="rotate-[14deg] translate-y-2"><span className="anim-deal-in block" style={{ animationDelay: stagger(4) }}><MeoCard kind="attack" name={d.cardAttack} ability={d.abAttack} size="md" /></span></span>
           </div>
             </div>
           <div className="bg-[#FFF3CF] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 mt-5 lg:mt-0 lg:flex lg:flex-col lg:justify-center">

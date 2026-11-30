@@ -776,19 +776,22 @@ export default function LoveLetterApp() {
             <p className="text-[#F5C6DD] font-bold mt-2 leading-snug">{d.subtitle}</p>
           </div>
           {/* Deck row (laptop only, v58): face-down cards mid-column, so
-           * the art — not empty plum — carries the stretched column. */}
+           * the art — not empty plum — carries the stretched column.
+           * v60: backs deal in staggered (inner wrapper — the outer span
+           * carries the fan rotation, anim-deal-in would flatten it). */}
           <div aria-hidden className="hidden lg:flex justify-center items-end -space-x-3">
-            <span className="rotate-[-10deg] translate-y-1"><LLCardBack size="md" /></span>
-            <span className="rotate-[-3deg] -translate-y-0.5"><LLCardBack size="md" /></span>
-            <span className="rotate-[3deg] -translate-y-0.5"><LLCardBack size="md" /></span>
-            <span className="rotate-[10deg] translate-y-1"><LLCardBack size="md" /></span>
+            {[0, 1, 2, 3].map(i => (
+              <span key={i} className={['rotate-[-10deg] translate-y-1', 'rotate-[-3deg] -translate-y-0.5', 'rotate-[3deg] -translate-y-0.5', 'rotate-[10deg] translate-y-1'][i]}>
+                <span className="anim-deal-in block" style={{ animationDelay: stagger(i) }}><LLCardBack size="md" /></span>
+              </span>
+            ))}
           </div>
           <div className="flex justify-center items-end mt-5 lg:mt-8 lg:mb-4 lg:scale-150 -space-x-3">
-            <span className="rotate-[-18deg] translate-y-2"><LLCardFace card={{ id: 'fan-spy', kind: 'spy', value: 0 }} d={d} size="md" hideEffect /></span>
-            <span className="rotate-[-9deg] translate-y-1"><LLCardFace card={{ id: 'fan-guard', kind: 'guard', value: 1 }} d={d} size="md" hideEffect /></span>
-            <span className="z-10 -translate-y-1"><LLCardFace card={{ id: 'fan-princess', kind: 'princess', value: 9 }} d={d} size="md" hideEffect /></span>
-            <span className="rotate-[9deg] translate-y-1"><LLCardFace card={{ id: 'fan-chancellor', kind: 'chancellor', value: 6 }} d={d} size="md" hideEffect /></span>
-            <span className="rotate-[18deg] translate-y-2"><LLCardFace card={{ id: 'fan-king', kind: 'king', value: 7 }} d={d} size="md" hideEffect /></span>
+            <span className="rotate-[-18deg] translate-y-2"><span className="anim-deal-in block" style={{ animationDelay: stagger(0) }}><LLCardFace card={{ id: 'fan-spy', kind: 'spy', value: 0 }} d={d} size="md" hideEffect /></span></span>
+            <span className="rotate-[-9deg] translate-y-1"><span className="anim-deal-in block" style={{ animationDelay: stagger(1) }}><LLCardFace card={{ id: 'fan-guard', kind: 'guard', value: 1 }} d={d} size="md" hideEffect /></span></span>
+            <span className="z-10 -translate-y-1"><span className="anim-deal-in block" style={{ animationDelay: stagger(2) }}><LLCardFace card={{ id: 'fan-princess', kind: 'princess', value: 9 }} d={d} size="md" hideEffect /></span></span>
+            <span className="rotate-[9deg] translate-y-1"><span className="anim-deal-in block" style={{ animationDelay: stagger(3) }}><LLCardFace card={{ id: 'fan-chancellor', kind: 'chancellor', value: 6 }} d={d} size="md" hideEffect /></span></span>
+            <span className="rotate-[18deg] translate-y-2"><span className="anim-deal-in block" style={{ animationDelay: stagger(4) }}><LLCardFace card={{ id: 'fan-king', kind: 'king', value: 7 }} d={d} size="md" hideEffect /></span></span>
           </div>
             </div>
           {/* Form sits directly on the plum bg (v57) — no cream panel. */}
