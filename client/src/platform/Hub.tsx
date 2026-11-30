@@ -74,6 +74,18 @@ function SushiIcon({ size = 44 }: { size?: number }) {
   );
 }
 
+/** Saboteur = a pickaxe over gold. Flat icon, readable at 44px. */
+function SaboteurIcon({ size = 44 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
+      <path d="M14 30 Q50 8 86 30 Q82 40 72 34 Q50 20 28 34 Q18 40 14 30 Z" fill="#9CA3AF" stroke="#2B2016" strokeWidth="3" strokeLinejoin="round" />
+      <rect x="45" y="32" width="10" height="56" rx="4" fill="#B45309" stroke="#2B2016" strokeWidth="3" transform="rotate(-12 50 60)" />
+      <circle cx="68" cy="76" r="11" fill="#FFD34D" stroke="#B45309" strokeWidth="3" />
+      <circle cx="82" cy="82" r="7" fill="#F5B02E" stroke="#B45309" strokeWidth="2" />
+    </svg>
+  );
+}
+
 /** Uno banner = two overlapping cards (design: "hai lá bài Uno"). */
 function UnoBanner() {
   const card = (bg: string, sym: string, rot: string, ml: string) => (
@@ -159,6 +171,14 @@ export default function Hub() {
       hubArt: HUB_ART.sushi,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><SushiIcon size={44} /></span>,
       bannerIcon: <SushiIcon size={72} />,
+      bannerArt: undefined,
+    },
+    {
+      id: 'saboteur', name: d.sabName, tag: d.sabTag, tagWide: d.sabTagWide,
+      color: '#B45309', min: 3, max: 10, minsMobile: 30, minsWide: 30,
+      hubArt: HUB_ART.saboteur,
+      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><SaboteurIcon size={44} /></span>,
+      bannerIcon: <SaboteurIcon size={72} />,
       bannerArt: undefined,
     },
   ];
