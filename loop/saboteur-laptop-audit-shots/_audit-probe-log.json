@@ -1,0 +1,134 @@
+{
+  "shots": {
+    "live-role-miner-laptop": true,
+    "live-role-sab-laptop": true,
+    "live-table-laptop": true,
+    "live-break-laptop": true,
+    "live-place-laptop": true,
+    "live-map-select-laptop": true,
+    "live-map-peek-laptop": true
+  },
+  "fits": {
+    "role-miner": {
+      "innerBottom": 690,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "role-sab": {
+      "innerBottom": 690,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "table": {
+      "innerBottom": 690,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "break": {
+      "innerBottom": 750,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "place": {
+      "innerBottom": 786,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "map-select": {
+      "innerBottom": 750,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "map-peek": {
+      "innerBottom": 690,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    }
+  },
+  "roles": [
+    {
+      "name": "Hải",
+      "role": "saboteur"
+    },
+    {
+      "name": "Mít",
+      "role": "miner"
+    },
+    {
+      "name": "Bơ",
+      "role": "miner"
+    },
+    {
+      "name": "Sóc",
+      "role": "miner"
+    },
+    {
+      "name": "Gấu",
+      "role": "saboteur"
+    }
+  ],
+  "breakChips": [
+    {
+      "name": "Hải | Vàng ×0 · | lá 6",
+      "disabled": false,
+      "cls": "flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left\n"
+    },
+    {
+      "name": "Mít | (Bạn) | Vàng ×0 · | lá 6",
+      "disabled": true,
+      "cls": "flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left\n"
+    },
+    {
+      "name": "Bơ | Vàng ×0 · | lá 6",
+      "disabled": false,
+      "cls": "flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left\n"
+    },
+    {
+      "name": "Sóc | Vàng ×0 · | lá 6",
+      "disabled": false,
+      "cls": "flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left\n"
+    },
+    {
+      "name": "Gấu | Vàng ×0 · | lá 6",
+      "disabled": false,
+      "cls": "flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left\n"
+    }
+  ],
+  "breakCard": {
+    "id": "break-pick-0",
+    "kind": "break",
+    "text": "✕ Phá Cuốc"
+  },
+  "place": {
+    "player": "Sóc",
+    "legal": [
+      "cell--1-0",
+      "cell-0--1"
+    ],
+    "legalCount": "2 chỗ đặt được",
+    "deck": "Bộ rút: 35 lá"
+  },
+  "mapPeek": "Chỉ là đá",
+  "turns": 67,
+  "captured": {
+    "gotPlace": true,
+    "gotBreak": true,
+    "gotMap": true,
+    "gotGold": false,
+    "reachedResults": false
+  }
+}

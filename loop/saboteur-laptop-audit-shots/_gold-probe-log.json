@@ -1,0 +1,35 @@
+{
+  "handFit": {
+    "scrollW": 292,
+    "clientW": 292
+  },
+  "roundEnd": {
+    "banner": "Kẻ phá hoại thắng vòng 1!",
+    "nextBtn": "Vòng 2"
+  },
+  "fit-goldfound": {
+    "innerBottom": 505,
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "goldPick": {
+    "order": true
+  },
+  "fit-goldpick": {
+    "innerBottom": 580,
+    "scrollH": 800,
+    "vh": 800,
+    "scrollW": 1280,
+    "vw": 1280
+  },
+  "turns": 88,
+  "picks": 1,
+  "shots": {
+    "shotMoment": true,
+    "shotPick": true,
+    "shotRoundEnd": true,
+    "reachedResults": false
+  }
+}

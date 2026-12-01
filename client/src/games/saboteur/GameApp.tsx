@@ -370,6 +370,16 @@ function MineBoard({ board, legal, targetMode, onCell, peekedGoals, peekFlash, d
               aria-label={cell ? `${cell.kind} ${x},${y}` : `cell ${x},${y}`}>
               {cell?.kind === 'start' && <StartFace />}
               {cell?.kind === 'goal' && <GoalFace cell={cell} peeked={peekedGoals[k]} d={d} />}
+              {/* #19: peek result stays on the goal until the round ends —
+                  not just the ~4s flash. Private: peekedGoals comes from
+                  priv.mySeenGoals only (logic privateState), so nobody
+                  else's page renders this pill. */}
+              {cell?.kind === 'goal' && cell.faceDown && peekedGoals[k] && (
+                <span data-testid={`peek-keep-${x}-${y}`} className={`pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center rounded-full px-1.5 py-0.5 whitespace-nowrap border font-extrabold shadow ${peekedGoals[k] === 'gold' ? 'bg-[#FFD34D] text-[#2B2016] border-[#B45309]' : 'bg-[#4B5563] text-white border-[#1F2937]'}`}>
+                  <span className="text-[10px] leading-tight">{peekedGoals[k] === 'gold' ? d.peekGoldShort : d.peekRockShort}</span>
+                  <span className="text-[8px] leading-tight font-bold opacity-80">{d.peekOnlyYou}</span>
+                </span>
+              )}
               {cell?.kind === 'tunnel' && cell.edges && (
                 <span className="w-full h-full flex items-center justify-center rounded-lg border-2 border-[#2B2016]" style={{ background: 'linear-gradient(165deg, #6B4A26, #3A2A18)' }}>
                   <TunnelSvg edges={cell.edges} deadend={cell.path === 'deadend'} size={26} />
@@ -469,35 +479,75 @@ function LobbyMineArt() {
   );
 }
 
+/** Laptop left-panel copy for the role reveal (design 01/02): the
+ *  panel carries the eyebrow + big title + description, so on laptop
+ *  the right column drops its own "Vai bí mật của bạn" heading to
+ *  avoid repeating the same words. Phone keeps the heading (no panel). */
+const ROLE_PANEL_COPY: Record<'miner' | 'saboteur', Record<Lang, { eyebrow: string; title: string; desc: string }>> = {
+  miner: {
+    vi: { eyebrow: 'VAI BÍ MẬT', title: 'Xem vai của bạn', desc: 'Thợ mỏ hay Kẻ phá hoại? Che màn hình, đừng để ai thấy.' },
+    en: { eyebrow: 'SECRET ROLE', title: 'See your role', desc: 'Miner or Saboteur? Hide your screen, don’t let anyone see.' },
+  },
+  saboteur: {
+    vi: { eyebrow: 'KẺ PHÁ HOẠI', title: 'Bạn là Kẻ phá hoại', desc: 'Giả làm thợ mỏ, làm hỏng đường hầm và không để lộ thân phận.' },
+    en: { eyebrow: 'SABOTEUR', title: 'You are the Saboteur', desc: 'Pretend to be a miner, wreck the tunnel and stay hidden.' },
+  },
+};
+
 /** Full-screen role reveal (design 03/03b): shown once per round when
  *  my role for that round first becomes known. Client-local only —
  *  dismissing it just hides it here; it never blocks anyone else and
- *  touches no engine state. */
-function RoleRevealOverlay({ role, seed, d, onSeen }: { role: 'miner' | 'saboteur'; seed: string; d: any; onSeen: () => void }) {
+ *  touches no engine state.
+ *  Laptop (≥1024px): 2-column layout per the laptop design — dark-brown
+ *  gradient left panel (back-to-hub + eyebrow + big title + description)
+ *  + 520px right column with the role card and the CTA. Phone keeps the
+ *  original single-column overlay. */
+function RoleRevealOverlay({ role, seed, d, lang, onSeen }: { role: 'miner' | 'saboteur'; seed: string; d: any; lang: Lang; onSeen: () => void }) {
   const miner = role === 'miner';
+  const copy = ROLE_PANEL_COPY[role][lang];
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col items-center bg-[#1E1409] px-4 py-6 overflow-auto" data-testid="role-reveal" role="dialog" aria-modal="true">
-      <div className="w-full max-w-md flex flex-col items-center my-auto">
-        <h2 className="disp text-[#FFF3CF] font-extrabold text-2xl text-center leading-tight">{d.roleSecret}</h2>
-        <p className="font-bold text-[#D8CDB4] text-sm text-center mt-1">{d.roleSecretSub}</p>
-        <div className="w-full max-w-[340px] rounded-[28px] border-4 border-white mt-6 px-4 pt-5 pb-6 flex flex-col items-center"
-          style={{ background: miner ? 'linear-gradient(165deg, #F5B02E, #B45309)' : 'linear-gradient(165deg, #7F1D1D, #450A0A)' }}>
-          <p className="disp font-extrabold text-white/90 tracking-[0.2em] text-xs">{d.roleYours}</p>
-          <div className="mt-3"><RoleCat role={role} seed={seed} size={132} /></div>
-          <p className="disp text-white font-extrabold text-4xl mt-3 text-center leading-none">{miner ? d.roleMiner : d.roleSaboteur}</p>
-          <div className="flex items-center gap-2 mt-3">
-            {(['pick', 'lamp', 'cart'] as Tool[]).map(t => (
-              <span key={t} className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-black/25 border-2 border-white/40"><ToolArt tool={t} size={26} /></span>
-            ))}
+    <div className="fixed inset-0 z-[60] bg-[#1E1409] overflow-auto lg:overflow-hidden" data-testid="role-reveal" role="dialog" aria-modal="true">
+      <div className="flex min-h-full flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_520px] lg:h-full">
+        {/* Laptop left panel (design 01/02) — hidden on phone. The back
+          button uses the exact same action as the table's "← Sảnh game"
+          link (location.href = location.pathname). */}
+        <div className="hidden lg:flex flex-col p-8 xl:p-12" style={{ background: 'radial-gradient(circle at 50% 75%, #6B4A26 0%, #1E1409 70%)' }}>
+          <div className="flex-none">
+            <button type="button" className="disp font-extrabold text-sm text-[#FFF3CF] border-2 border-[#FFF3CF]/40 rounded-full px-4 py-2 push" onClick={() => { location.href = location.pathname; }}>
+              {lang === 'vi' ? '‹ Sảnh game' : '‹ Game hub'}
+            </button>
           </div>
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-black/35 text-white font-extrabold text-sm px-4 py-1.5">
-            {miner ? d.roleMinerGoal : d.roleSabGoal} <Nugget size={16} />
-          </span>
+          <div className="flex-1 flex flex-col items-center justify-center text-center px-4">
+            <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{copy.eyebrow}</p>
+            <h2 className="disp text-[#FFF3CF] font-extrabold text-5xl leading-tight mt-3">{copy.title}</h2>
+            <p className="font-bold text-[#D8CDB4] text-base leading-snug mt-3 max-w-md">{copy.desc}</p>
+          </div>
         </div>
-        <span className={`mt-5 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-extrabold border-2 ${miner ? 'border-[#F5B02E] text-[#F5B02E] bg-[#2B1D0E]' : 'border-[#C23B32] text-white bg-[#7F1D1D]'}`}>
-          {miner ? <MinerHat size={22} /> : <SabCap size={22} />} {miner ? d.roleMiner : d.roleSaboteur}
-        </span>
-        <button className={`${BTN} btn-amber w-full max-w-[340px] mt-4 !py-4 !text-lg`} onClick={onSeen}>{d.roleSeenBtn}</button>
+        {/* Right column: 520px on laptop, full width on phone. */}
+        <div className="flex flex-1 flex-col items-center justify-center px-4 py-6 lg:px-6 lg:py-4 lg:border-l lg:border-[#6B4A26]/60">
+          <div className="w-full max-w-md flex flex-col items-center my-auto lg:my-0">
+            <h2 className="disp text-[#FFF3CF] font-extrabold text-2xl text-center leading-tight lg:hidden">{d.roleSecret}</h2>
+            <p className="font-bold text-[#D8CDB4] text-sm text-center mt-1 lg:hidden">{d.roleSecretSub}</p>
+            <div className="w-full max-w-[340px] rounded-[28px] border-4 border-white mt-6 lg:mt-0 px-4 pt-5 pb-6 flex flex-col items-center"
+              style={{ background: miner ? 'linear-gradient(165deg, #F5B02E, #92400E)' : 'linear-gradient(165deg, #7F1D1D, #111827)' }}>
+              <p className="disp font-extrabold text-white/90 tracking-[0.2em] text-xs">{d.roleYours}</p>
+              <div className="mt-3"><RoleCat role={role} seed={seed} size={132} /></div>
+              <p className="disp text-white font-extrabold text-4xl mt-3 text-center leading-none">{miner ? d.roleMiner : d.roleSaboteur}</p>
+              <div className="flex items-center gap-2 mt-3">
+                {(['pick', 'lamp', 'cart'] as Tool[]).map(t => (
+                  <span key={t} className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-black/25 border-2 border-white/40"><ToolArt tool={t} size={26} /></span>
+                ))}
+              </div>
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-black/35 text-white font-extrabold text-sm px-4 py-1.5">
+                {miner ? d.roleMinerGoal : d.roleSabGoal} <Nugget size={16} />
+              </span>
+            </div>
+            <span className={`mt-5 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-extrabold border-2 ${miner ? 'border-[#F5B02E] text-[#F5B02E] bg-[#2B1D0E]' : 'border-[#C23B32] text-white bg-[#7F1D1D]'}`}>
+              {miner ? <MinerHat size={22} /> : <SabCap size={22} />} {miner ? d.roleMiner : d.roleSaboteur}
+            </span>
+            <button className={`${BTN} btn-amber w-full max-w-[340px] mt-4 !py-4 !text-lg`} onClick={onSeen}>{d.roleSeenBtn}</button>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -1099,8 +1149,11 @@ export default function SaboteurApp() {
 
         {(phase === 'playing' || phase === 'goldPick') && pub && (
           <div>
-            {/* header: round + turn + timer */}
-            <div className="flex items-center gap-2">
+            {/* header: round + turn + timer — wraps on phone so the
+                goldPick header (round + picker + deck + timer) never
+                pushes the TimerPill past the right edge (was right:450
+                on a 390px phone). Laptop never wraps: it has room. */}
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="disp font-extrabold text-xl sm:text-2xl leading-none whitespace-nowrap text-[#FFF3CF]">{d.roundOf(pub.round)}</h2>
               <span className={`font-extrabold text-sm whitespace-nowrap ${isMyTurn ? 'text-[#F5B02E]' : 'text-[#D8CDB4]'}`}>
                 {isMyTurn ? d.yourTurn : turnPlayer ? d.turnOf(turnPlayer.name) : ''}
@@ -1117,7 +1170,7 @@ export default function SaboteurApp() {
             </div>
 
             {/* my role + gold: one slim line (gold total is mine only) */}
-            <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+            <div className="flex items-center gap-2 mt-1 lg:mt-1.5 flex-wrap">
               <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-extrabold border-2 ${myRole === 'saboteur' ? 'bg-[#7F1D1D] border-[#C23B32] text-white' : 'bg-[#2B1D0E] border-[#F5B02E] text-[#F5B02E]'}`} data-testid="my-role">
                 {myRole === 'saboteur' ? <SabCap size={20} /> : <MinerHat size={20} />}{myRole === 'saboteur' ? d.roleSaboteur : d.roleMiner}
               </span>
@@ -1133,7 +1186,7 @@ export default function SaboteurApp() {
 
             {/* players strip: avatar, tools, gold count, turn glow — tap to target with break/repair.
                 Phone: chips share the row (flex-1) so 5 fit without swiping. */}
-            <div className="flex gap-1 sm:gap-2 overflow-x-auto pb-1 mt-2">
+            <div className="flex gap-1 sm:gap-2 overflow-x-auto pb-1 mt-1 lg:mt-2">
               {pub.players.map(p => {
                 const isTurn = pub.turn === p.id;
                 const targetable = !!selectedCard && (selectedCard.kind === 'break' || selectedCard.kind === 'repair') && isMyTurn;
@@ -1141,14 +1194,17 @@ export default function SaboteurApp() {
                 const canTarget = targetable && (selectedCard.kind === 'break'
                   ? p.id !== joined?.playerId && !p.broken.includes(selectedCard.tool!)
                   : selectedCard.tools!.some(t => p.broken.includes(t)));
+                // #18: my own chip while holding a break card is visibly
+                // dimmer than the other non-targetable chips (visual only).
+                const isSelfBreak = targetable && selectedCard.kind === 'break' && p.id === joined?.playerId;
                 return (
                   <button key={p.id} type="button" data-testid="player-chip" data-player-id={p.id}
                     disabled={!canTarget}
                     onClick={() => onPlayerTap(p.id)}
                     className={`flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left
                       ${isTurn ? 'bg-[#2B1D0E] border-[#F5B02E]' : 'bg-[#2B1D0E] border-[#6B4A26]'}
-                      ${canTarget ? 'ring-2 ring-[#2E7CD6] cursor-pointer push' : ''}
-                      ${targetable && !canTarget ? 'opacity-50' : ''}`}>
+                      ${canTarget ? 'ring-2 ring-[#F5B02E] cursor-pointer push' : ''}
+                      ${isSelfBreak ? 'opacity-25' : targetable && !canTarget ? 'opacity-50' : ''}`}>
                     {/* Phone: avatar on top, name + count + tools stacked below,
                         so the whole name fits in ~70px. Laptop: row layout. */}
                     <div className="flex flex-col items-center gap-0.5 sm:flex-row sm:items-center sm:gap-2">
@@ -1178,18 +1234,21 @@ export default function SaboteurApp() {
                 Phone: same single column as before. */}
             <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-4 lg:items-start">
               <div className="min-w-0">
-                {/* the mine */}
-                <div className="mt-2" data-testid="mine">
+                {/* the mine — phone: capped at 320px wide so the grid
+                    stays ~30px shorter and the one-column phone stack
+                    (chips + mine + banner + hand) fits 844px; laptop
+                    untouched (lg:max-w-none). */}
+                <div className="mt-1 lg:mt-2 max-w-[320px] lg:max-w-none mx-auto" data-testid="mine">
                   <MineBoard board={pub.board} legal={legal} targetMode={targetMode} onCell={onCellTap} peekedGoals={mySeen} peekFlash={peekFlash} d={d} />
                 </div>
 
                 {/* my-turn banner (#19): full-width gold strip above the hand */}
                 {isMyTurn && phase === 'playing' && (
-                  <div data-testid="my-turn-banner" className="mt-2 rounded-2xl border-2 border-[#F5B02E] bg-[#2B1D0E] px-3 py-2.5 text-center disp font-extrabold text-lg text-[#FFF3CF] shadow-[0_0_18px_rgba(245,176,46,0.35)]">{d.yourTurn}</div>
+                  <div data-testid="my-turn-banner" className="mt-1 lg:mt-2 rounded-2xl border-2 border-[#F5B02E] bg-[#2B1D0E] px-3 py-2 lg:py-2.5 text-center disp font-extrabold text-lg text-[#FFF3CF] shadow-[0_0_18px_rgba(245,176,46,0.35)]">{d.yourTurn}</div>
                 )}
 
                 {/* selection bar: card name + legal-cell count */}
-                <div className="mt-2">
+                <div className="mt-1 lg:mt-2">
                   <p className="font-bold text-sm text-[#D8CDB4] text-center min-h-[20px]">
                     {selectedCard ? `${cardName(d, selectedCard)} — ${cardAbility(d, selectedCard)}` : ''}
                   </p>
@@ -1205,8 +1264,11 @@ export default function SaboteurApp() {
               </div>
 
               {/* my hand — fan on phone, 2-row panel on laptop */}
-              <div className="mt-2 lg:mt-0 lg:rounded-[20px] lg:bg-[#2B1D0E] lg:border-2 lg:border-[#6B4A26] lg:p-3">
-                <div className="flex items-center gap-2 flex-wrap">
+              <div className="mt-1 lg:mt-0 lg:rounded-[20px] lg:bg-[#2B1D0E] lg:border-2 lg:border-[#6B4A26] lg:p-3">
+                {/* #9: buttons sit above the raised selected card (z-20) —
+                    the card's -translate-y-3 lift used to cover half of
+                    "Xoay ↻" and eat its clicks. Zero height change. */}
+                <div className="relative z-20 flex items-center gap-2 flex-wrap">
                   <h3 className="disp font-extrabold text-lg text-[#FFF3CF]">{d.myHand}</h3>
                   <span className="font-bold text-[#D8CDB4] text-sm">{myHand.length} {d.cards}</span>
                   {selectedCard && (
@@ -1228,7 +1290,7 @@ export default function SaboteurApp() {
                     </span>
                   )}
                 </div>
-                <div className="flex w-fit max-w-full mx-auto justify-start items-end mt-1 -space-x-1 sm:-space-x-3 overflow-x-auto pb-1 px-0 sm:px-1 lg:grid lg:grid-cols-3 lg:gap-2 lg:space-x-0 lg:overflow-visible lg:w-full lg:mx-0 lg:px-0 lg:justify-items-center">
+                <div className="relative z-0 flex w-fit max-w-full mx-auto justify-start items-end mt-1 lg:mt-2 -space-x-1 sm:-space-x-3 overflow-x-auto pb-1 px-0 sm:px-1 lg:grid lg:grid-cols-3 lg:gap-2 lg:space-x-0 lg:overflow-visible lg:w-full lg:mx-0 lg:px-0 lg:justify-items-center">
                   {myHand.map(c => {
                     const sel = selected === c.id;
                     return (
@@ -1409,13 +1471,26 @@ export default function SaboteurApp() {
         )}
 
         {showRoleReveal && myRole && (
-          <RoleRevealOverlay role={myRole === 'saboteur' ? 'saboteur' : 'miner'} seed={joined.playerId} d={d} onSeen={() => setRoleDismissedEntry(roleEntry)} />
+          <RoleRevealOverlay role={myRole === 'saboteur' ? 'saboteur' : 'miner'} seed={joined.playerId} d={d} lang={lang} onSeen={() => setRoleDismissedEntry(roleEntry)} />
         )}
         {showGoldMoment && (
-          <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-[#1E1409]/95 px-4" data-testid="gold-found-moment" role="dialog" aria-modal="true">
+          <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-[#1E1409]/60 px-4" data-testid="gold-found-moment" role="dialog" aria-modal="true">
             <div className="flex flex-col items-center">
-              <span className="relative w-[150px] aspect-[5/7] rounded-2xl border-4 border-white flex items-center justify-center" style={{ background: 'linear-gradient(165deg, #FFD34D, #B45309)', boxShadow: '0 0 40px rgba(255,211,77,0.7)' }}>
-                <Nugget size={76} />
+              {/* #24: dynamic round line above the gold card. */}
+              <p data-testid="gold-opened-round" className="disp font-extrabold text-sm text-[#FFD34D] mb-8 px-3 py-1 rounded-full bg-[#1E1409]/80 border border-[#F5B02E]/60">{d.goldOpenedGoal(pub?.round ?? 1)}</p>
+              {/* #25: 5 nuggets popping around the gold card (0.55s,
+                  anim-award-pop collapses to a fade under
+                  prefers-reduced-motion; pointer-events-none so the
+                  "Chia vàng" button is never blocked). */}
+              <span className="relative pointer-events-none">
+                <span className="absolute -left-7 top-2 anim-award-pop" style={{ animationDelay: '0s' }} aria-hidden><Nugget size={20} /></span>
+                <span className="absolute -right-8 top-6 anim-award-pop" style={{ animationDelay: '0.08s' }} aria-hidden><Nugget size={16} /></span>
+                <span className="absolute -left-9 bottom-8 anim-award-pop" style={{ animationDelay: '0.16s' }} aria-hidden><Nugget size={14} /></span>
+                <span className="absolute -right-7 bottom-2 anim-award-pop" style={{ animationDelay: '0.24s' }} aria-hidden><Nugget size={20} /></span>
+                <span className="absolute left-1/2 -translate-x-1/2 -top-7 anim-award-pop" style={{ animationDelay: '0.32s' }} aria-hidden><Nugget size={15} /></span>
+                <span className="relative w-[150px] aspect-[5/7] rounded-2xl border-4 border-white flex items-center justify-center" style={{ background: 'linear-gradient(165deg, #FFD34D, #B45309)', boxShadow: '0 0 40px rgba(255,211,77,0.7)' }}>
+                  <Nugget size={76} />
+                </span>
               </span>
               <p className="disp text-[#FFF3CF] font-extrabold text-3xl text-center mt-6 leading-tight">{d.goldMomentTitle}</p>
               <button className={`${BTN} btn-amber w-full max-w-[340px] mt-6 !py-4 !text-lg`} onClick={() => setGoldDismissedEntry(goldEntry)}>{d.goldMomentBtn}</button>

@@ -1,0 +1,225 @@
+{
+  "shots": {
+    "fixA-role-miner-laptop": true,
+    "fixA-role-sab-laptop": true,
+    "fixA-role-miner-phone": true,
+    "fixA-role-sab-phone": true,
+    "fixA-after-back-hub": true
+  },
+  "fits": {
+    "role-miner-laptop": {
+      "roleReveal": true,
+      "overlayScrollH": 800,
+      "overlayClientH": 800,
+      "docScrollH": 800,
+      "docScrollW": 1280,
+      "vw": 1280,
+      "vh": 800,
+      "cta": {
+        "bottom": 651,
+        "top": 587,
+        "w": 340,
+        "visible": true
+      },
+      "backBtn": {
+        "bottom": 88,
+        "top": 48,
+        "w": 124,
+        "visible": true
+      },
+      "backBtnText": "‹ Sảnh game",
+      "cardBg": "linear-gradient(165deg, rgb(245, 176, 46), rgb(146, 64, 14))",
+      "card": {
+        "bottom": 515,
+        "top": 149,
+        "w": 340,
+        "visible": true
+      },
+      "leftPanel": {
+        "bottom": 800,
+        "top": 0,
+        "w": 760,
+        "visible": true
+      },
+      "leftPanelBg": "radial-gradient(circle at 50% 75%, rgb(107, 74, 38) 0%, rgb(30, 20, 9) 70%)",
+      "rightCol": {
+        "bottom": 800,
+        "top": 0,
+        "w": 520,
+        "visible": true
+      },
+      "h2Visible": true,
+      "h2Text": "Xem vai của bạn",
+      "panelText": "‹ Sảnh game |  | VAI BÍ MẬT |  | Xem vai của bạn |  | Thợ mỏ hay Kẻ phá hoại? Che màn hình, đừng để ai thấy.",
+      "roleText": "‹ Sảnh game |  | VAI BÍ MẬT |  | Xem vai của bạn |  | Thợ mỏ hay Kẻ phá hoại? Che màn hình, đừng để ai thấy. |  | VAI CỦA BẠN |  | Thợ mỏ |  | Đào tới vàng | Thợ mỏ | Đã xem, bắt đầu đào"
+    },
+    "role-sab-laptop": {
+      "roleReveal": true,
+      "overlayScrollH": 800,
+      "overlayClientH": 800,
+      "docScrollH": 800,
+      "docScrollW": 1280,
+      "vw": 1280,
+      "vh": 800,
+      "cta": {
+        "bottom": 651,
+        "top": 587,
+        "w": 340,
+        "visible": true
+      },
+      "backBtn": {
+        "bottom": 88,
+        "top": 48,
+        "w": 124,
+        "visible": true
+      },
+      "backBtnText": "‹ Sảnh game",
+      "cardBg": "linear-gradient(165deg, rgb(127, 29, 29), rgb(17, 24, 39))",
+      "card": {
+        "bottom": 515,
+        "top": 149,
+        "w": 340,
+        "visible": true
+      },
+      "leftPanel": {
+        "bottom": 800,
+        "top": 0,
+        "w": 760,
+        "visible": true
+      },
+      "leftPanelBg": "radial-gradient(circle at 50% 75%, rgb(107, 74, 38) 0%, rgb(30, 20, 9) 70%)",
+      "rightCol": {
+        "bottom": 800,
+        "top": 0,
+        "w": 520,
+        "visible": true
+      },
+      "h2Visible": true,
+      "h2Text": "Bạn là Kẻ phá hoại",
+      "panelText": "‹ Sảnh game |  | KẺ PHÁ HOẠI |  | Bạn là Kẻ phá hoại |  | Giả làm thợ mỏ, làm hỏng đường hầm và không để lộ thân phận.",
+      "roleText": "‹ Sảnh game |  | KẺ PHÁ HOẠI |  | Bạn là Kẻ phá hoại |  | Giả làm thợ mỏ, làm hỏng đường hầm và không để lộ thân phận. |  | VAI CỦA BẠN |  | Kẻ phá hoại |  | Chặn đường, giấu mặt | Kẻ phá hoại | Đã xem, bắt đầu đào"
+    },
+    "role-miner-phone": {
+      "roleReveal": true,
+      "overlayScrollH": 844,
+      "overlayClientH": 844,
+      "docScrollH": 844,
+      "docScrollW": 390,
+      "vw": 390,
+      "vh": 844,
+      "cta": {
+        "bottom": 712,
+        "top": 648,
+        "w": 340,
+        "visible": true
+      },
+      "backBtn": {
+        "bottom": 0,
+        "top": 0,
+        "w": 0,
+        "visible": false
+      },
+      "backBtnText": "‹ Sảnh game",
+      "cardBg": "linear-gradient(165deg, rgb(245, 176, 46), rgb(146, 64, 14))",
+      "card": {
+        "bottom": 576,
+        "top": 210,
+        "w": 340,
+        "visible": true
+      },
+      "leftPanel": {
+        "bottom": 0,
+        "top": 0,
+        "w": 0,
+        "visible": false
+      },
+      "leftPanelBg": "radial-gradient(circle at 50% 75%, rgb(107, 74, 38) 0%, rgb(30, 20, 9) 70%)",
+      "rightCol": {
+        "bottom": 844,
+        "top": 0,
+        "w": 390,
+        "visible": true
+      },
+      "h2Visible": false,
+      "h2Text": "Xem vai của bạn",
+      "panelText": "‹ Sảnh gameVAI BÍ MẬTXem vai của bạnThợ mỏ hay Kẻ phá hoại? Che màn hình, đừng để ai thấy.",
+      "roleText": "Vai bí mật của bạn |  | Đừng cho ai thấy màn hình |  | VAI CỦA BẠN |  | Thợ mỏ |  | Đào tới vàng | Thợ mỏ | Đã xem, bắt đầu đào"
+    },
+    "role-sab-phone": {
+      "roleReveal": true,
+      "overlayScrollH": 844,
+      "overlayClientH": 844,
+      "docScrollH": 844,
+      "docScrollW": 390,
+      "vw": 390,
+      "vh": 844,
+      "cta": {
+        "bottom": 712,
+        "top": 648,
+        "w": 340,
+        "visible": true
+      },
+      "backBtn": {
+        "bottom": 0,
+        "top": 0,
+        "w": 0,
+        "visible": false
+      },
+      "backBtnText": "‹ Sảnh game",
+      "cardBg": "linear-gradient(165deg, rgb(127, 29, 29), rgb(17, 24, 39))",
+      "card": {
+        "bottom": 576,
+        "top": 210,
+        "w": 340,
+        "visible": true
+      },
+      "leftPanel": {
+        "bottom": 0,
+        "top": 0,
+        "w": 0,
+        "visible": false
+      },
+      "leftPanelBg": "radial-gradient(circle at 50% 75%, rgb(107, 74, 38) 0%, rgb(30, 20, 9) 70%)",
+      "rightCol": {
+        "bottom": 844,
+        "top": 0,
+        "w": 390,
+        "visible": true
+      },
+      "h2Visible": false,
+      "h2Text": "Bạn là Kẻ phá hoại",
+      "panelText": "‹ Sảnh gameKẺ PHÁ HOẠIBạn là Kẻ phá hoạiGiả làm thợ mỏ, làm hỏng đường hầm và không để lộ thân phận.",
+      "roleText": "Vai bí mật của bạn |  | Đừng cho ai thấy màn hình |  | VAI CỦA BẠN |  | Kẻ phá hoại |  | Chặn đường, giấu mặt | Kẻ phá hoại | Đã xem, bắt đầu đào"
+    }
+  },
+  "checks": {
+    "backButton": {
+      "url": "http://127.0.0.1:4173/",
+      "hasRoom": false,
+      "revealGone": true,
+      "snippet": "Sảnh Board Game | Bơ | (Tùy chọn) | VI | EN | Chuột Phô Mai |  | Một con chuột trộm phô mai. Đêm xuống, tìm ra kẻ gian. |  | 4–8 người · 10 phút |  | Ma Sói |  | Sói ẩn trong làng. Đêm săn mồi, ngày cả làng bỏ phiếu loại. |  | 6–1"
+    }
+  },
+  "roles": [
+    {
+      "name": "Hải",
+      "role": "miner"
+    },
+    {
+      "name": "Mít",
+      "role": "miner"
+    },
+    {
+      "name": "Bơ",
+      "role": "saboteur"
+    },
+    {
+      "name": "Sóc",
+      "role": "miner"
+    },
+    {
+      "name": "Gấu",
+      "role": "saboteur"
+    }
+  ]
+}

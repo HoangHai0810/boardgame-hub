@@ -1,0 +1,203 @@
+{
+  "shots": {
+    "fixB-place-phone": true,
+    "fixB-map-select-laptop": true,
+    "fixB-map-peek-keep-laptop": true,
+    "fixB-break-laptop": true,
+    "fixB-place-laptop": true,
+    "fixB-gold-laptop": true,
+    "fixB-gold-phone": true
+  },
+  "fits": {
+    "place-phone": {
+      "innerBottom": 803,
+      "scrollH": 844,
+      "vh": 844,
+      "scrollW": 390,
+      "vw": 390
+    },
+    "map-select-laptop": {
+      "innerBottom": 750,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "map-peek-laptop": {
+      "innerBottom": 690,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "break-laptop": {
+      "innerBottom": 750,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "place-laptop": {
+      "innerBottom": 786,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "gold-laptop": {
+      "innerBottom": 505,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "gold-phone": {
+      "innerBottom": 523,
+      "scrollH": 844,
+      "vh": 844,
+      "scrollW": 390,
+      "vw": 390
+    }
+  },
+  "checks": {
+    "placePhone": {
+      "rotateHit": {
+        "btnRect": {
+          "x": 164,
+          "y": 657,
+          "w": 79,
+          "h": 36
+        },
+        "hitTag": "BUTTON",
+        "hitTestId": "rotate-card",
+        "hitText": "Xoay ↻",
+        "selRect": {
+          "x": 13,
+          "y": 685,
+          "w": 64,
+          "h": 90
+        }
+      },
+      "legal": [
+        "cell--1-0",
+        "cell-1-0"
+      ],
+      "rotateClickedLegal": [
+        "cell--1-0",
+        "cell-1-0"
+      ]
+    },
+    "map": {
+      "peekResultAfterFlash": null,
+      "peekKeep": [
+        {
+          "id": "peek-keep-8-0",
+          "text": "Có vàng | Chỉ mình bạn thấy"
+        }
+      ],
+      "othersPeekKeep": [
+        null,
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "break": {
+      "card": {
+        "id": "break-cart-1",
+        "kind": "break",
+        "text": "✕ Phá Xe"
+      },
+      "chips": [
+        {
+          "pid": "s556bks0hzmx4924c8",
+          "name": "Hải | Vàng ×0 · | lá 6",
+          "disabled": false,
+          "opacity": "1",
+          "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 0px, rgb(245, 176, 46) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+          "cls": "flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left\n                      bg-[#2B1D0E] borde"
+        },
+        {
+          "pid": "c5jgc3e0vjhmx4924qr",
+          "name": "Mít | (Bạn) | Vàng ×0 · | lá 6",
+          "disabled": true,
+          "opacity": "0.25",
+          "boxShadow": "none",
+          "cls": "flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left\n                      bg-[#2B1D0E] borde"
+        },
+        {
+          "pid": "jrtyevqoe4rmx4925el",
+          "name": "Bơ | Vàng ×0 · | lá 6",
+          "disabled": false,
+          "opacity": "1",
+          "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 0px, rgb(245, 176, 46) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+          "cls": "flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left\n                      bg-[#2B1D0E] borde"
+        },
+        {
+          "pid": "ny06ar0gl6dmx492605",
+          "name": "Sóc | Vàng ×0 · | lá 6",
+          "disabled": false,
+          "opacity": "1",
+          "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 0px, rgb(245, 176, 46) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+          "cls": "flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left\n                      bg-[#2B1D0E] borde"
+        },
+        {
+          "pid": "xc3zyrqpynmx4926ok",
+          "name": "Gấu | Vàng ×0 · | lá 6",
+          "disabled": false,
+          "opacity": "1",
+          "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 0px, rgb(245, 176, 46) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+          "cls": "flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left\n                      bg-[#2B1D0E] borde"
+        }
+      ]
+    },
+    "place": {
+      "rotateHit": {
+        "btnRect": {
+          "x": 976,
+          "y": 319,
+          "w": 79,
+          "h": 36
+        },
+        "hitTag": "BUTTON",
+        "hitTestId": "rotate-card",
+        "hitText": "Xoay ↻",
+        "selRect": {
+          "x": 902,
+          "y": 351,
+          "w": 84,
+          "h": 118
+        }
+      },
+      "legal": [
+        "cell-0-1",
+        "cell--1-0",
+        "cell-2-0",
+        "cell-0--1"
+      ],
+      "rotateClickedLegal": [
+        "cell-0-1",
+        "cell--1-0",
+        "cell-2-0",
+        "cell-0--1"
+      ]
+    },
+    "gold": {
+      "roundText": "Đã mở lá đích · Vòng 2/3",
+      "nuggets": 5,
+      "bg": "rgba(30, 20, 9, 0.6)",
+      "goalBehind": true,
+      "pageRound": "2"
+    }
+  },
+  "turns": 84,
+  "captured": {
+    "gotPlace": true,
+    "gotPlacePhone": true,
+    "gotBreak": true,
+    "gotMap": true,
+    "gotGold": true,
+    "reachedResults": false
+  }
+}

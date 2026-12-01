@@ -1,0 +1,274 @@
+{
+  "shots": {
+    "final-reveal-sab-laptop": true,
+    "final-reveal-miner-phone": true,
+    "final-map-select-laptop": true,
+    "final-map-peek-keep-laptop": true,
+    "final-break-laptop": true,
+    "final-place-phone": true,
+    "final-place-laptop": true,
+    "final-roundend-laptop": true,
+    "final-roundend-phone": true,
+    "roundEnd": true,
+    "final-gold-laptop": true,
+    "final-gold-phone": true,
+    "final-goldpick-laptop": true,
+    "final-goldpick-phone": true,
+    "goldPick": true,
+    "final-results-laptop": true,
+    "final-results-phone": true
+  },
+  "fits": {
+    "reveal-sab-laptop": {
+      "innerBottom": 800,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "reveal-miner-phone": {
+      "innerBottom": 844,
+      "scrollH": 844,
+      "vh": 844,
+      "scrollW": 390,
+      "vw": 390
+    },
+    "map-select-laptop": {
+      "innerBottom": 750,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "map-peek-laptop": {
+      "innerBottom": 690,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "break-laptop": {
+      "innerBottom": 750,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "place-phone": {
+      "innerBottom": 808,
+      "scrollH": 844,
+      "vh": 844,
+      "scrollW": 390,
+      "vw": 390
+    },
+    "place-laptop": {
+      "innerBottom": 786,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "roundend-laptop": {
+      "innerBottom": 618,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "roundend-phone": {
+      "innerBottom": 831,
+      "scrollH": 844,
+      "vh": 844,
+      "scrollW": 390,
+      "vw": 390
+    },
+    "gold-laptop": {
+      "innerBottom": 580,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "gold-phone": {
+      "innerBottom": 523,
+      "scrollH": 844,
+      "vh": 844,
+      "scrollW": 390,
+      "vw": 390
+    },
+    "goldpick-laptop": {
+      "innerBottom": 580,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "goldpick-phone": {
+      "innerBottom": 523,
+      "scrollH": 844,
+      "vh": 844,
+      "scrollW": 390,
+      "vw": 390
+    },
+    "results-laptop": {
+      "innerBottom": 727,
+      "scrollH": 800,
+      "vh": 800,
+      "scrollW": 1280,
+      "vw": 1280
+    },
+    "results-phone": {
+      "innerBottom": 723,
+      "scrollH": 844,
+      "vh": 844,
+      "scrollW": 390,
+      "vw": 390
+    }
+  },
+  "checks": {
+    "map": {
+      "peekResultAfterFlash": null,
+      "peekKeep": [
+        {
+          "id": "peek-keep-8-0",
+          "text": "Chỉ là đá | Chỉ mình bạn thấy"
+        }
+      ],
+      "othersPeekKeep": [
+        [],
+        [],
+        null,
+        [],
+        []
+      ]
+    },
+    "break": {
+      "card": {
+        "id": "break-pick-2",
+        "kind": "break",
+        "text": "✕ Phá Cuốc"
+      },
+      "chips": [
+        {
+          "pid": "v987v4o3mhmx496764",
+          "name": "Hải | Vàng ×0 · | lá 6",
+          "disabled": false,
+          "opacity": "1",
+          "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 0px, rgb(245, 176, 46) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+          "cls": "flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left\n                      bg-[#2B1D0E] borde"
+        },
+        {
+          "pid": "5y85zuyqc92mx4967l0",
+          "name": "Mít | Vàng ×0 · | lá 6",
+          "disabled": false,
+          "opacity": "1",
+          "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 0px, rgb(245, 176, 46) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+          "cls": "flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left\n                      bg-[#2B1D0E] borde"
+        },
+        {
+          "pid": "b8k8twn4wtmmx496866",
+          "name": "Bơ | Vàng ×0 · | lá 6",
+          "disabled": false,
+          "opacity": "1",
+          "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 0px, rgb(245, 176, 46) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+          "cls": "flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left\n                      bg-[#2B1D0E] borde"
+        },
+        {
+          "pid": "ktpuiqvufoamx4968x7",
+          "name": "Sóc | (Bạn) | Vàng ×0 · | lá 6",
+          "disabled": true,
+          "opacity": "0.25",
+          "boxShadow": "none",
+          "cls": "flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left\n                      bg-[#2B1D0E] borde"
+        },
+        {
+          "pid": "7uvib9nbmdnmx4969lc",
+          "name": "Gấu | Vàng ×0 · | lá 6",
+          "disabled": false,
+          "opacity": "1",
+          "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 0px, rgb(245, 176, 46) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+          "cls": "flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left\n                      bg-[#2B1D0E] borde"
+        }
+      ]
+    },
+    "placePhone": {
+      "rotateHit": {
+        "btnRect": {
+          "x": 164,
+          "y": 662,
+          "w": 79,
+          "h": 36
+        },
+        "hitTag": "BUTTON",
+        "hitTestId": "rotate-card",
+        "hitText": "Xoay ↻",
+        "selRect": {
+          "x": 13,
+          "y": 690,
+          "w": 64,
+          "h": 90
+        }
+      },
+      "legal": [
+        "cell-1-0",
+        "cell-0--1"
+      ],
+      "rotateClickedLegal": [
+        "cell-0-1",
+        "cell--1-0"
+      ]
+    },
+    "place": {
+      "rotateHit": {
+        "btnRect": {
+          "x": 976,
+          "y": 319,
+          "w": 79,
+          "h": 36
+        },
+        "hitTag": "BUTTON",
+        "hitTestId": "rotate-card",
+        "hitText": "Xoay ↻",
+        "selRect": {
+          "x": 902,
+          "y": 351,
+          "w": 84,
+          "h": 118
+        }
+      },
+      "legal": [
+        "cell--1-0",
+        "cell-0--1"
+      ],
+      "rotateClickedLegal": [
+        "cell-1-1",
+        "cell-1-0"
+      ]
+    },
+    "gold": {
+      "roundText": "Đã mở lá đích · Vòng 2/3",
+      "nuggets": 5,
+      "bg": "rgba(30, 20, 9, 0.6)",
+      "goalBehind": true,
+      "pageRound": "2"
+    }
+  },
+  "roles": [
+    "sab",
+    "sab",
+    "sab",
+    "sab",
+    "miner"
+  ],
+  "picks": 3,
+  "turns": 156,
+  "captured": {
+    "gotPlace": true,
+    "gotPlacePhone": true,
+    "gotBreak": true,
+    "gotMap": true,
+    "gotGold": true,
+    "reachedResults": true
+  },
+  "resultsText": "Saboteur\n?\nVI\nEN\n← Sảnh game\nKẾT QUẢ CHUNG CUỘC\n\nHải thắng!\n\nNhiều hạt vàng nhất\n\n1\nHải (Bạn)\n8\n2\nSóc\n6\n3\nBơ\n4\n4\nMít\n0\n5\nGấu\n0\nChơi ván nữa\nVề Phòng Chờ"
+}
