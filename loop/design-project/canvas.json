@@ -1,0 +1,2049 @@
+{
+  "artboards": [
+    {
+      "file": "Uno-Home-woe2.dc.html",
+      "x": -1046,
+      "y": -4082,
+      "w": 390,
+      "h": 844,
+      "title": "Uno 1 · Trang chủ copy",
+      "page": "page-mnf0mq",
+      "is_interactive": true
+    },
+    {
+      "file": "Uno-Lobby-6zx9.dc.html",
+      "x": -576,
+      "y": -4082,
+      "w": 390,
+      "h": 844,
+      "title": "Uno 2 · Phòng chờ copy",
+      "page": "page-mnf0mq",
+      "is_interactive": true
+    },
+    {
+      "file": "Uno-Table-q0c6.dc.html",
+      "x": -106,
+      "y": -4082,
+      "w": 390,
+      "h": 844,
+      "title": "Uno 3 · Bàn chơi — lượt của bạn copy",
+      "page": "page-mnf0mq",
+      "is_interactive": true
+    },
+    {
+      "file": "Uno-Color-ot0n.dc.html",
+      "x": 364,
+      "y": -4082,
+      "w": 390,
+      "h": 844,
+      "title": "Uno 4 · Chọn màu copy",
+      "page": "page-mnf0mq",
+      "is_interactive": true
+    },
+    {
+      "file": "Uno-Results-l4cc.dc.html",
+      "x": -1046,
+      "y": -3118,
+      "w": 390,
+      "h": 960,
+      "title": "Uno 5 · Kết quả copy",
+      "page": "page-mnf0mq"
+    },
+    {
+      "file": "Desktop-Uno-Lobby-a0dd.dc.html",
+      "x": -1046,
+      "y": -1792,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Uno phòng chờ copy",
+      "expand": "fill",
+      "page": "page-mnf0mq"
+    },
+    {
+      "file": "Desktop-Uno-Table-9708.dc.html",
+      "x": 314,
+      "y": -1792,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Uno bàn chơi copy",
+      "expand": "fill",
+      "page": "page-mnf0mq"
+    },
+    {
+      "file": "Desktop-Uno-Results-flj8.dc.html",
+      "x": -1046,
+      "y": -872,
+      "w": 1280,
+      "h": 900,
+      "title": "Laptop · Uno kết quả copy",
+      "expand": "fill",
+      "page": "page-mnf0mq"
+    },
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "1 · Trang chủ",
+      "is_interactive": true
+    },
+    {
+      "file": "Lobby.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "2 · Phòng chờ",
+      "is_interactive": true
+    },
+    {
+      "file": "Role.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "3 · Nhận vai bí mật",
+      "is_interactive": true
+    },
+    {
+      "file": "Night.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "4 · Ban đêm (đang thức)",
+      "is_interactive": true
+    },
+    {
+      "file": "Recruit.dc.html",
+      "x": 0,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "5 · Chiêu mộ đồng minh",
+      "is_interactive": true
+    },
+    {
+      "file": "Day.dc.html",
+      "x": 470,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "6 · Ban ngày — thảo luận",
+      "is_interactive": true
+    },
+    {
+      "file": "Vote.dc.html",
+      "x": 940,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "7 · Bỏ phiếu",
+      "is_interactive": true
+    },
+    {
+      "file": "Results.dc.html",
+      "x": 1410,
+      "y": 964,
+      "w": 390,
+      "h": 1340,
+      "title": "8 · Kết quả"
+    },
+    {
+      "file": "Desktop-Home.dc.html",
+      "x": 0,
+      "y": 2650,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Trang chủ",
+      "expand": "fill"
+    },
+    {
+      "file": "Desktop-Lobby.dc.html",
+      "x": 1360,
+      "y": 2650,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Phòng chờ",
+      "expand": "fill"
+    },
+    {
+      "file": "Desktop-Night.dc.html",
+      "x": 0,
+      "y": 3570,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Ban đêm",
+      "expand": "fill"
+    },
+    {
+      "file": "Desktop-Day.dc.html",
+      "x": 1360,
+      "y": 3570,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Ban ngày",
+      "expand": "fill"
+    },
+    {
+      "file": "Desktop-Results.dc.html",
+      "x": 0,
+      "y": 4490,
+      "w": 1280,
+      "h": 900,
+      "title": "Laptop · Kết quả",
+      "expand": "fill"
+    },
+    {
+      "file": "Desktop-Role.dc.html",
+      "x": 1360,
+      "y": 4490,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Nhận vai bí mật",
+      "expand": "fill"
+    },
+    {
+      "file": "Desktop-Recruit.dc.html",
+      "x": 0,
+      "y": 5510,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Chiêu mộ đồng minh",
+      "expand": "fill"
+    },
+    {
+      "file": "Desktop-Vote.dc.html",
+      "x": 1360,
+      "y": 5510,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Bỏ phiếu",
+      "expand": "fill"
+    },
+    {
+      "file": "Avatar-Pick.dc.html",
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 880,
+      "title": "Chọn avatar",
+      "is_interactive": true
+    },
+    {
+      "file": "Desktop-Avatar-Pick.dc.html",
+      "x": 2400,
+      "y": 0,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Chọn avatar",
+      "expand": "fill"
+    },
+    {
+      "file": "Hub-Home-fon2.dc.html",
+      "x": -1161,
+      "y": -3001,
+      "w": 390,
+      "h": 3420,
+      "title": "Sảnh · Chọn game copy",
+      "page": "page-x95kxy",
+      "is_interactive": true
+    },
+    {
+      "file": "MaSoi-Home-0l1k.dc.html",
+      "x": -691,
+      "y": -3001,
+      "w": 390,
+      "h": 844,
+      "title": "Ma Sói 1 · Trang chủ copy",
+      "page": "page-x95kxy",
+      "is_interactive": true
+    },
+    {
+      "file": "MaSoi-Lobby-jbrp.dc.html",
+      "x": -221,
+      "y": -3001,
+      "w": 390,
+      "h": 844,
+      "title": "Ma Sói 2 · Phòng chờ copy",
+      "page": "page-x95kxy",
+      "is_interactive": true
+    },
+    {
+      "file": "MaSoi-Role-2fhi.dc.html",
+      "x": 249,
+      "y": -3001,
+      "w": 390,
+      "h": 844,
+      "title": "Ma Sói 3 · Nhận vai copy",
+      "page": "page-x95kxy",
+      "is_interactive": true
+    },
+    {
+      "file": "MaSoi-Night-rlmc.dc.html",
+      "x": -1161,
+      "y": -1921,
+      "w": 390,
+      "h": 844,
+      "title": "Ma Sói 4 · Đêm — sói chọn mồi copy",
+      "page": "page-x95kxy",
+      "is_interactive": true
+    },
+    {
+      "file": "MaSoi-Witch-fet7.dc.html",
+      "x": -691,
+      "y": -1921,
+      "w": 390,
+      "h": 844,
+      "title": "Ma Sói 5 · Đêm — Phù thủy copy",
+      "page": "page-x95kxy",
+      "is_interactive": true
+    },
+    {
+      "file": "MaSoi-Day-65tv.dc.html",
+      "x": -221,
+      "y": -1921,
+      "w": 390,
+      "h": 844,
+      "title": "Ma Sói 6 · Trời sáng copy",
+      "page": "page-x95kxy",
+      "is_interactive": true
+    },
+    {
+      "file": "MaSoi-Vote-bht7.dc.html",
+      "x": 249,
+      "y": -1921,
+      "w": 390,
+      "h": 844,
+      "title": "Ma Sói 7 · Bỏ phiếu copy",
+      "page": "page-x95kxy",
+      "is_interactive": true
+    },
+    {
+      "file": "MaSoi-Results-f50x.dc.html",
+      "x": -1161,
+      "y": -957,
+      "w": 390,
+      "h": 1100,
+      "title": "Ma Sói 8 · Kết quả copy",
+      "page": "page-x95kxy"
+    },
+    {
+      "file": "Desktop-Hub-w99t.dc.html",
+      "x": -1161,
+      "y": 663,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Sảnh game copy",
+      "expand": "fill",
+      "page": "page-x95kxy"
+    },
+    {
+      "file": "Desktop-MaSoi-Lobby-sum0.dc.html",
+      "x": 199,
+      "y": 663,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Ma Sói phòng chờ copy",
+      "expand": "fill",
+      "page": "page-x95kxy"
+    },
+    {
+      "file": "Desktop-MaSoi-Night-k7cs.dc.html",
+      "x": -1161,
+      "y": 1583,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Ma Sói ban đêm copy",
+      "expand": "fill",
+      "page": "page-x95kxy"
+    },
+    {
+      "file": "Desktop-MaSoi-Day-jjb9.dc.html",
+      "x": 199,
+      "y": 1583,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Ma Sói trời sáng copy",
+      "expand": "fill",
+      "page": "page-x95kxy"
+    },
+    {
+      "file": "Desktop-MaSoi-Results-sqb0.dc.html",
+      "x": -1161,
+      "y": 2503,
+      "w": 1280,
+      "h": 900,
+      "title": "Laptop · Ma Sói kết quả copy",
+      "expand": "fill",
+      "page": "page-x95kxy"
+    },
+    {
+      "file": "MaSoi-Roles-u01u.dc.html",
+      "x": 719,
+      "y": -3001,
+      "w": 390,
+      "h": 1250,
+      "title": "Ma Sói · Các lá vai copy",
+      "page": "page-x95kxy",
+      "is_interactive": true
+    },
+    {
+      "file": "Meo-Home-g8zu-h5pp.dc.html",
+      "x": -1230,
+      "y": -1857,
+      "w": 390,
+      "h": 844,
+      "title": "Mèo Nổ 1 · Trang chủ copy",
+      "page": "page-yw8r8b",
+      "is_interactive": true
+    },
+    {
+      "file": "Meo-Lobby-ze47-8hx8.dc.html",
+      "x": -760,
+      "y": -1857,
+      "w": 390,
+      "h": 844,
+      "title": "Mèo Nổ 2 · Phòng chờ copy",
+      "page": "page-yw8r8b",
+      "is_interactive": true
+    },
+    {
+      "file": "Meo-Table-mh8c-y9z9.dc.html",
+      "x": -290,
+      "y": -1857,
+      "w": 390,
+      "h": 844,
+      "title": "Mèo Nổ 3 · Bàn chơi copy",
+      "page": "page-yw8r8b",
+      "is_interactive": true
+    },
+    {
+      "file": "Meo-Nope-ua1j-9dto.dc.html",
+      "x": 180,
+      "y": -1857,
+      "w": 390,
+      "h": 844,
+      "title": "Mèo Nổ 4 · Chặn bằng Không! copy",
+      "page": "page-yw8r8b",
+      "is_interactive": true
+    },
+    {
+      "file": "Meo-Explode-g8dm-lip1.dc.html",
+      "x": -1230,
+      "y": -893,
+      "w": 390,
+      "h": 844,
+      "title": "Mèo Nổ 5 · Bốc trúng mèo nổ copy",
+      "page": "page-yw8r8b",
+      "is_interactive": true
+    },
+    {
+      "file": "Meo-Insert-m1u6-7hxh.dc.html",
+      "x": -760,
+      "y": -893,
+      "w": 390,
+      "h": 844,
+      "title": "Mèo Nổ 6 · Nhét mèo nổ lại copy",
+      "page": "page-yw8r8b",
+      "is_interactive": true
+    },
+    {
+      "file": "Meo-Future-urxw-yfop.dc.html",
+      "x": -290,
+      "y": -893,
+      "w": 390,
+      "h": 844,
+      "title": "Mèo Nổ 7 · Xem trước 3 lá copy",
+      "page": "page-yw8r8b",
+      "is_interactive": true
+    },
+    {
+      "file": "Meo-Results-bcqb-ikd0.dc.html",
+      "x": 180,
+      "y": -893,
+      "w": 390,
+      "h": 960,
+      "title": "Mèo Nổ 8 · Kết quả copy",
+      "page": "page-yw8r8b"
+    },
+    {
+      "file": "Desktop-Meo-Lobby-i9vx-1o88.dc.html",
+      "x": -1230,
+      "y": 433,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Mèo Nổ phòng chờ copy",
+      "expand": "fill",
+      "page": "page-yw8r8b"
+    },
+    {
+      "file": "Desktop-Meo-Table-8166-vo1e.dc.html",
+      "x": 130,
+      "y": 433,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Mèo Nổ bàn chơi copy",
+      "expand": "fill",
+      "page": "page-yw8r8b"
+    },
+    {
+      "file": "Desktop-Meo-Results-4hfj-p51c.dc.html",
+      "x": -1230,
+      "y": 1353,
+      "w": 1280,
+      "h": 900,
+      "title": "Laptop · Mèo Nổ kết quả copy",
+      "expand": "fill",
+      "page": "page-yw8r8b"
+    },
+    {
+      "file": "Meo-Guide-n1xa-edre.dc.html",
+      "x": 650,
+      "y": -1857,
+      "w": 390,
+      "h": 1700,
+      "title": "Mèo Nổ 9 · Hướng dẫn lá bài & nhật ký copy",
+      "page": "page-yw8r8b",
+      "is_interactive": true
+    },
+    {
+      "file": "Desktop-Meo-Guide-k2pq-bo1l.dc.html",
+      "x": 130,
+      "y": 1353,
+      "w": 1280,
+      "h": 900,
+      "title": "Laptop · Mèo Nổ hướng dẫn lá bài copy",
+      "expand": "fill",
+      "page": "page-yw8r8b"
+    },
+    {
+      "file": "Join-Invite.dc.html",
+      "x": 1880,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "Vào phòng qua link mời",
+      "is_interactive": true
+    },
+    {
+      "file": "Join-Invite-Error.dc.html",
+      "x": 2350,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "Vào phòng — chưa nhập tên",
+      "is_interactive": true
+    },
+    {
+      "file": "Desktop-Join-Invite.dc.html",
+      "x": 2820,
+      "y": 964,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Vào phòng qua link mời",
+      "expand": "fill"
+    },
+    {
+      "file": "LL-Home.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Love Letter 1 · Trang chủ",
+      "page": "page-ll",
+      "is_interactive": true
+    },
+    {
+      "file": "LL-Lobby.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Love Letter 2 · Phòng chờ",
+      "page": "page-ll",
+      "is_interactive": true
+    },
+    {
+      "file": "LL-Table.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Love Letter 3 · Bàn chơi — lượt của bạn",
+      "page": "page-ll",
+      "is_interactive": true
+    },
+    {
+      "file": "LL-Guess.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Love Letter 4 · Chọn người & đoán bài",
+      "page": "page-ll",
+      "is_interactive": true
+    },
+    {
+      "file": "LL-Results.dc.html",
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 1000,
+      "title": "Love Letter 5 · Kết quả",
+      "page": "page-ll",
+      "is_interactive": true
+    },
+    {
+      "file": "LL-Guide.dc.html",
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 1560,
+      "title": "Love Letter 6 · 8 lá bài",
+      "page": "page-ll",
+      "is_interactive": true
+    },
+    {
+      "file": "Desktop-LL-Lobby.dc.html",
+      "x": 0,
+      "y": 1300,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Love Letter phòng chờ",
+      "expand": "fill",
+      "page": "page-ll"
+    },
+    {
+      "file": "Desktop-LL-Table.dc.html",
+      "x": 1360,
+      "y": 1300,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Love Letter bàn chơi",
+      "expand": "fill",
+      "page": "page-ll"
+    },
+    {
+      "file": "Desktop-LL-Results.dc.html",
+      "x": 2720,
+      "y": 1300,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Love Letter kết quả",
+      "expand": "fill",
+      "page": "page-ll"
+    },
+    {
+      "file": "SP-Home.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Gián điệp 1 · Trang chủ",
+      "page": "page-spy",
+      "is_interactive": true
+    },
+    {
+      "file": "SP-Lobby.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Gián điệp 2 · Phòng chờ",
+      "page": "page-spy",
+      "is_interactive": true
+    },
+    {
+      "file": "SP-Role.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Gián điệp 3 · Thẻ địa điểm",
+      "page": "page-spy",
+      "is_interactive": true
+    },
+    {
+      "file": "SP-Spy.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Gián điệp 3b · Thẻ gián điệp",
+      "page": "page-spy",
+      "is_interactive": true
+    },
+    {
+      "file": "SP-Round.dc.html",
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Gián điệp 4 · Hỏi đáp",
+      "page": "page-spy",
+      "is_interactive": true
+    },
+    {
+      "file": "SP-SpyRound.dc.html",
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Gián điệp 4b · Hỏi đáp (gián điệp)",
+      "page": "page-spy",
+      "is_interactive": true
+    },
+    {
+      "file": "SP-Vote.dc.html",
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Gián điệp 5 · Bỏ phiếu",
+      "page": "page-spy",
+      "is_interactive": true
+    },
+    {
+      "file": "SP-Results.dc.html",
+      "x": 3290,
+      "y": 0,
+      "w": 390,
+      "h": 1000,
+      "title": "Gián điệp 6 · Kết quả",
+      "page": "page-spy",
+      "is_interactive": true
+    },
+    {
+      "file": "Desktop-SP-Lobby.dc.html",
+      "x": 0,
+      "y": 1300,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Gián điệp phòng chờ",
+      "expand": "fill",
+      "page": "page-spy"
+    },
+    {
+      "file": "Desktop-SP-Round.dc.html",
+      "x": 1360,
+      "y": 1300,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Gián điệp hỏi đáp",
+      "expand": "fill",
+      "page": "page-spy"
+    },
+    {
+      "file": "Desktop-SP-Results.dc.html",
+      "x": 2720,
+      "y": 1300,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Gián điệp kết quả",
+      "expand": "fill",
+      "page": "page-spy"
+    },
+    {
+      "file": "CP-Home.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Coup 1 · Trang chủ",
+      "page": "page-cp",
+      "is_interactive": true
+    },
+    {
+      "file": "CP-Lobby.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Coup 2 · Phòng chờ",
+      "page": "page-cp",
+      "is_interactive": true
+    },
+    {
+      "file": "CP-Table.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Coup 3 · Bàn chơi — lượt của bạn",
+      "page": "page-cp",
+      "is_interactive": true
+    },
+    {
+      "file": "CP-Respond.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Coup 4 · Thách thức tuyên bố",
+      "page": "page-cp",
+      "is_interactive": true
+    },
+    {
+      "file": "CP-Block.dc.html",
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Coup 5 · Bị ám sát — chặn hay không",
+      "page": "page-cp",
+      "is_interactive": true
+    },
+    {
+      "file": "CP-Reveal.dc.html",
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Coup 6 · Lật bài khi bị thách thức",
+      "page": "page-cp",
+      "is_interactive": true
+    },
+    {
+      "file": "CP-Lose.dc.html",
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Coup 7 · Chọn lá mất",
+      "page": "page-cp",
+      "is_interactive": true
+    },
+    {
+      "file": "CP-Results.dc.html",
+      "x": 3290,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Coup 8 · Kết quả",
+      "page": "page-cp",
+      "is_interactive": true
+    },
+    {
+      "file": "CP-Guide.dc.html",
+      "x": 3760,
+      "y": 0,
+      "w": 390,
+      "h": 1700,
+      "title": "Coup 9 · 5 nhân vật & cách chơi",
+      "page": "page-cp",
+      "is_interactive": true
+    },
+    {
+      "file": "Desktop-CP-Lobby.dc.html",
+      "x": 0,
+      "y": 2060,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Coup phòng chờ",
+      "expand": "fill",
+      "page": "page-cp"
+    },
+    {
+      "file": "Desktop-CP-Table.dc.html",
+      "x": 1360,
+      "y": 2060,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Coup bàn chơi",
+      "expand": "fill",
+      "page": "page-cp"
+    },
+    {
+      "file": "Desktop-CP-Results.dc.html",
+      "x": 2720,
+      "y": 2060,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Coup kết quả",
+      "expand": "fill",
+      "page": "page-cp"
+    },
+    {
+      "file": "CP-Exchange.dc.html",
+      "x": 4230,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Coup 10 · Trao đổi bài",
+      "page": "page-cp",
+      "is_interactive": true
+    },
+    {
+      "file": "CP-Target.dc.html",
+      "x": 4700,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Coup 11 · Chọn mục tiêu đảo chính",
+      "page": "page-cp",
+      "is_interactive": true
+    },
+    {
+      "file": "SG-Home.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Sushi Go! 1 · Trang chủ",
+      "page": "page-sg",
+      "is_interactive": true
+    },
+    {
+      "file": "SG-Lobby.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Sushi Go! 2 · Phòng chờ",
+      "page": "page-sg",
+      "is_interactive": true
+    },
+    {
+      "file": "SG-Pick.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Sushi Go! 3 · Chọn lá (chuyền phải)",
+      "page": "page-sg",
+      "is_interactive": true
+    },
+    {
+      "file": "SG-Chopsticks.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Sushi Go! 4 · Dùng đũa chọn 2 lá",
+      "page": "page-sg",
+      "is_interactive": true
+    },
+    {
+      "file": "SG-Wait.dc.html",
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Sushi Go! 5 · Đã chọn, chờ",
+      "page": "page-sg",
+      "is_interactive": true
+    },
+    {
+      "file": "SG-RoundEnd.dc.html",
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Sushi Go! 6 · Hết vòng",
+      "page": "page-sg",
+      "is_interactive": true
+    },
+    {
+      "file": "SG-Results.dc.html",
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Sushi Go! 7 · Kết quả",
+      "page": "page-sg",
+      "is_interactive": true
+    },
+    {
+      "file": "SG-Guide.dc.html",
+      "x": 3290,
+      "y": 0,
+      "w": 390,
+      "h": 1480,
+      "title": "Sushi Go! 8 · 12 loại lá",
+      "page": "page-sg",
+      "is_interactive": true
+    },
+    {
+      "file": "Desktop-SG-Lobby.dc.html",
+      "x": 0,
+      "y": 1300,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Sushi Go! phòng chờ",
+      "expand": "fill",
+      "page": "page-sg"
+    },
+    {
+      "file": "Desktop-SG-Table.dc.html",
+      "x": 1360,
+      "y": 1300,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Sushi Go! bàn chơi",
+      "expand": "fill",
+      "page": "page-sg"
+    },
+    {
+      "file": "Desktop-SG-Results.dc.html",
+      "x": 2720,
+      "y": 1300,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Sushi Go! kết quả",
+      "expand": "fill",
+      "page": "page-sg"
+    },
+    {
+      "file": "Desktop-MaSoi-Home.dc.html",
+      "x": 1559,
+      "y": 663,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Ma Sói tạo phòng",
+      "expand": "fill",
+      "page": "page-x95kxy"
+    },
+    {
+      "file": "Desktop-Uno-Home.dc.html",
+      "x": 1674,
+      "y": -1792,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Uno tạo phòng",
+      "page": "page-mnf0mq"
+    },
+    {
+      "file": "Desktop-Meo-Home.dc.html",
+      "x": 1490,
+      "y": 1353,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Mèo Nổ tạo phòng",
+      "page": "page-yw8r8b"
+    },
+    {
+      "file": "Desktop-LL-Home.dc.html",
+      "x": 4080,
+      "y": 1300,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Love Letter tạo phòng",
+      "page": "page-ll"
+    },
+    {
+      "file": "Desktop-SP-Home.dc.html",
+      "x": 4080,
+      "y": 1300,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Gián điệp tạo phòng",
+      "page": "page-spy"
+    },
+    {
+      "file": "Desktop-CP-Home.dc.html",
+      "x": 4080,
+      "y": 2060,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Coup tạo phòng",
+      "page": "page-cp"
+    },
+    {
+      "file": "Desktop-SG-Home.dc.html",
+      "x": 4080,
+      "y": 1300,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Sushi Go! tạo phòng",
+      "page": "page-sg"
+    },
+    {
+      "file": "Desktop-CP-Respond.dc.html",
+      "x": 0,
+      "y": 2960,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Coup · Thách thức",
+      "page": "page-cp"
+    },
+    {
+      "file": "Desktop-CP-Reveal.dc.html",
+      "x": 1360,
+      "y": 2960,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Coup · Lật bài",
+      "page": "page-cp"
+    },
+    {
+      "file": "Desktop-CP-Lose.dc.html",
+      "x": 2720,
+      "y": 2960,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Coup · Chọn lá mất",
+      "page": "page-cp"
+    },
+    {
+      "file": "Desktop-CP-Guide.dc.html",
+      "x": 4080,
+      "y": 2960,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Coup · Cách chơi",
+      "page": "page-cp"
+    },
+    {
+      "file": "Desktop-SP-Role.dc.html",
+      "x": 0,
+      "y": 2200,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Gián điệp · Thẻ địa điểm",
+      "page": "page-spy"
+    },
+    {
+      "file": "Desktop-SP-Spy.dc.html",
+      "x": 1360,
+      "y": 2200,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Gián điệp · Thẻ gián điệp",
+      "page": "page-spy"
+    },
+    {
+      "file": "Desktop-SP-Vote.dc.html",
+      "x": 2720,
+      "y": 2200,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Gián điệp · Bỏ phiếu",
+      "page": "page-spy"
+    },
+    {
+      "file": "Desktop-LL-Guess.dc.html",
+      "x": 0,
+      "y": 2200,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Love Letter · Chọn người & đoán bài",
+      "page": "page-ll"
+    },
+    {
+      "file": "Desktop-LL-Guide.dc.html",
+      "x": 1360,
+      "y": 2200,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Love Letter · 8 lá bài",
+      "page": "page-ll"
+    },
+    {
+      "file": "Desktop-SG-RoundEnd.dc.html",
+      "x": 0,
+      "y": 2200,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Sushi Go! · Hết vòng",
+      "page": "page-sg"
+    },
+    {
+      "file": "Desktop-SG-Guide.dc.html",
+      "x": 1360,
+      "y": 2200,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Sushi Go! · 12 loại lá",
+      "page": "page-sg"
+    },
+    {
+      "file": "SB-Home.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Saboteur 1 · Trang chủ",
+      "page": "page-sab",
+      "is_interactive": true
+    },
+    {
+      "file": "SB-Lobby.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Saboteur 2 · Phòng chờ",
+      "page": "page-sab",
+      "is_interactive": true
+    },
+    {
+      "file": "SB-Role.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Saboteur 3 · Vai: Thợ mỏ",
+      "page": "page-sab",
+      "is_interactive": true
+    },
+    {
+      "file": "SB-Role-Sab.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Saboteur 3b · Vai: Kẻ phá hoại",
+      "page": "page-sab",
+      "is_interactive": true
+    },
+    {
+      "file": "SB-Table.dc.html",
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Saboteur 4 · Bàn chơi (lượt bạn)",
+      "page": "page-sab",
+      "is_interactive": true
+    },
+    {
+      "file": "SB-Place.dc.html",
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Saboteur 5 · Đặt lá đường",
+      "page": "page-sab",
+      "is_interactive": true
+    },
+    {
+      "file": "SB-Break.dc.html",
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Saboteur 6 · Phá dụng cụ",
+      "page": "page-sab",
+      "is_interactive": true
+    },
+    {
+      "file": "SB-Map.dc.html",
+      "x": 0,
+      "y": 1400,
+      "w": 390,
+      "h": 844,
+      "title": "Saboteur 7 · Xem bản đồ",
+      "page": "page-sab",
+      "is_interactive": true
+    },
+    {
+      "file": "SB-Reveal.dc.html",
+      "x": 470,
+      "y": 1400,
+      "w": 390,
+      "h": 844,
+      "title": "Saboteur 8 · Tìm thấy vàng",
+      "page": "page-sab",
+      "is_interactive": true
+    },
+    {
+      "file": "SB-GoldPick.dc.html",
+      "x": 940,
+      "y": 1400,
+      "w": 390,
+      "h": 844,
+      "title": "Saboteur 9 · Chia vàng",
+      "page": "page-sab",
+      "is_interactive": true
+    },
+    {
+      "file": "SB-RoundEnd.dc.html",
+      "x": 1410,
+      "y": 1400,
+      "w": 390,
+      "h": 844,
+      "title": "Saboteur 10 · Hết vòng",
+      "page": "page-sab",
+      "is_interactive": true
+    },
+    {
+      "file": "SB-Results.dc.html",
+      "x": 1880,
+      "y": 1400,
+      "w": 390,
+      "h": 844,
+      "title": "Saboteur 11 · Kết quả",
+      "page": "page-sab",
+      "is_interactive": true
+    },
+    {
+      "file": "SB-Guide.dc.html",
+      "x": 2350,
+      "y": 1400,
+      "w": 390,
+      "h": 1300,
+      "title": "Saboteur 12 · Cách chơi",
+      "page": "page-sab",
+      "is_interactive": true
+    },
+    {
+      "file": "Desktop-SB-Home.dc.html",
+      "x": 0,
+      "y": 3000,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Saboteur tạo phòng",
+      "expand": "fill",
+      "page": "page-sab"
+    },
+    {
+      "file": "Desktop-SB-Lobby.dc.html",
+      "x": 1360,
+      "y": 3000,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Saboteur phòng chờ",
+      "expand": "fill",
+      "page": "page-sab"
+    },
+    {
+      "file": "Desktop-SB-Table.dc.html",
+      "x": 2720,
+      "y": 3000,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Saboteur bàn chơi",
+      "expand": "fill",
+      "page": "page-sab"
+    },
+    {
+      "file": "Desktop-SB-GoldPick.dc.html",
+      "x": 4080,
+      "y": 3000,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Saboteur chia vàng",
+      "expand": "fill",
+      "page": "page-sab"
+    },
+    {
+      "file": "Desktop-SB-RoundEnd.dc.html",
+      "x": 0,
+      "y": 3900,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Saboteur hết vòng",
+      "expand": "fill",
+      "page": "page-sab"
+    },
+    {
+      "file": "Desktop-SB-Results.dc.html",
+      "x": 1360,
+      "y": 3900,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Saboteur kết quả",
+      "expand": "fill",
+      "page": "page-sab"
+    },
+    {
+      "file": "Desktop-SB-Guide.dc.html",
+      "x": 2720,
+      "y": 3900,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Saboteur cách chơi",
+      "expand": "fill",
+      "page": "page-sab"
+    },
+    {
+      "file": "TR-Home.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Resistance 1 · Trang chủ",
+      "page": "page-tr",
+      "is_interactive": true
+    },
+    {
+      "file": "TR-Lobby.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Resistance 2 · Phòng chờ",
+      "page": "page-tr",
+      "is_interactive": true
+    },
+    {
+      "file": "TR-Role.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Resistance 3 · Vai: Kháng chiến",
+      "page": "page-tr",
+      "is_interactive": true
+    },
+    {
+      "file": "TR-Role-Spy.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Resistance 3b · Vai: Điệp viên",
+      "page": "page-tr",
+      "is_interactive": true
+    },
+    {
+      "file": "TR-Table.dc.html",
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Resistance 4 · Bàn chơi",
+      "page": "page-tr",
+      "is_interactive": true
+    },
+    {
+      "file": "TR-Pick.dc.html",
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Resistance 5 · Chọn đội (Leader)",
+      "page": "page-tr",
+      "is_interactive": true
+    },
+    {
+      "file": "TR-Vote.dc.html",
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Resistance 6 · Bỏ phiếu",
+      "page": "page-tr",
+      "is_interactive": true
+    },
+    {
+      "file": "TR-VoteReveal.dc.html",
+      "x": 0,
+      "y": 1400,
+      "w": 390,
+      "h": 844,
+      "title": "Resistance 7 · Lật phiếu",
+      "page": "page-tr",
+      "is_interactive": true
+    },
+    {
+      "file": "TR-Mission.dc.html",
+      "x": 470,
+      "y": 1400,
+      "w": 390,
+      "h": 844,
+      "title": "Resistance 8 · Nhiệm vụ (Kháng chiến)",
+      "page": "page-tr",
+      "is_interactive": true
+    },
+    {
+      "file": "TR-Mission-Spy.dc.html",
+      "x": 940,
+      "y": 1400,
+      "w": 390,
+      "h": 844,
+      "title": "Resistance 8b · Nhiệm vụ (Điệp viên)",
+      "page": "page-tr",
+      "is_interactive": true
+    },
+    {
+      "file": "TR-MissionResult.dc.html",
+      "x": 1410,
+      "y": 1400,
+      "w": 390,
+      "h": 844,
+      "title": "Resistance 9 · Kết quả nhiệm vụ",
+      "page": "page-tr",
+      "is_interactive": true
+    },
+    {
+      "file": "TR-Results.dc.html",
+      "x": 1880,
+      "y": 1400,
+      "w": 390,
+      "h": 844,
+      "title": "Resistance 10 · Kết quả",
+      "page": "page-tr",
+      "is_interactive": true
+    },
+    {
+      "file": "TR-Guide.dc.html",
+      "x": 2350,
+      "y": 1400,
+      "w": 390,
+      "h": 1900,
+      "title": "Resistance 11 · Cách chơi",
+      "page": "page-tr",
+      "is_interactive": true
+    },
+    {
+      "file": "Desktop-TR-Home.dc.html",
+      "x": 0,
+      "y": 3400,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Resistance tạo phòng",
+      "expand": "fill",
+      "page": "page-tr"
+    },
+    {
+      "file": "Desktop-TR-Lobby.dc.html",
+      "x": 1360,
+      "y": 3400,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Resistance phòng chờ",
+      "expand": "fill",
+      "page": "page-tr"
+    },
+    {
+      "file": "Desktop-TR-Table.dc.html",
+      "x": 2720,
+      "y": 3400,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Resistance bàn chơi",
+      "expand": "fill",
+      "page": "page-tr"
+    },
+    {
+      "file": "Desktop-TR-VoteReveal.dc.html",
+      "x": 4080,
+      "y": 3400,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Resistance lật phiếu",
+      "expand": "fill",
+      "page": "page-tr"
+    },
+    {
+      "file": "Desktop-TR-Results.dc.html",
+      "x": 0,
+      "y": 4300,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Resistance kết quả",
+      "expand": "fill",
+      "page": "page-tr"
+    },
+    {
+      "file": "Desktop-TR-Guide.dc.html",
+      "x": 1360,
+      "y": 4300,
+      "w": 1280,
+      "h": 800,
+      "title": "Laptop · Resistance cách chơi",
+      "expand": "fill",
+      "page": "page-tr"
+    },
+    {
+      "file": "Desktop-CP-Block.dc.html",
+      "x": 0,
+      "y": 3860,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Coup · Block",
+      "page": "page-cp"
+    },
+    {
+      "file": "Desktop-CP-Exchange.dc.html",
+      "x": 1360,
+      "y": 3860,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Coup · Exchange",
+      "page": "page-cp"
+    },
+    {
+      "file": "Desktop-CP-Target.dc.html",
+      "x": 2720,
+      "y": 3860,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Coup · Target",
+      "page": "page-cp"
+    },
+    {
+      "file": "Desktop-MaSoi-Role.dc.html",
+      "x": 0,
+      "y": 3503,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Ma Sói · Role",
+      "page": "page-x95kxy"
+    },
+    {
+      "file": "Desktop-MaSoi-Roles.dc.html",
+      "x": 1360,
+      "y": 3503,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Ma Sói · Roles",
+      "page": "page-x95kxy"
+    },
+    {
+      "file": "Desktop-MaSoi-Vote.dc.html",
+      "x": 2720,
+      "y": 3503,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Ma Sói · Vote",
+      "page": "page-x95kxy"
+    },
+    {
+      "file": "Desktop-MaSoi-Witch.dc.html",
+      "x": 0,
+      "y": 4463,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Ma Sói · Witch",
+      "page": "page-x95kxy"
+    },
+    {
+      "file": "Desktop-Meo-Explode.dc.html",
+      "x": 0,
+      "y": 2353,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Mèo Nổ · Explode",
+      "page": "page-yw8r8b"
+    },
+    {
+      "file": "Desktop-Meo-Future.dc.html",
+      "x": 1360,
+      "y": 2353,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Mèo Nổ · Future",
+      "page": "page-yw8r8b"
+    },
+    {
+      "file": "Desktop-Meo-Insert.dc.html",
+      "x": 2720,
+      "y": 2353,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Mèo Nổ · Insert",
+      "page": "page-yw8r8b"
+    },
+    {
+      "file": "Desktop-Meo-Nope.dc.html",
+      "x": 0,
+      "y": 3313,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Mèo Nổ · Nope",
+      "page": "page-yw8r8b"
+    },
+    {
+      "file": "Desktop-SB-Break.dc.html",
+      "x": 0,
+      "y": 4800,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Saboteur · Break",
+      "page": "page-sab"
+    },
+    {
+      "file": "Desktop-SB-Map.dc.html",
+      "x": 1360,
+      "y": 4800,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Saboteur · Map",
+      "page": "page-sab"
+    },
+    {
+      "file": "Desktop-SB-Place.dc.html",
+      "x": 2720,
+      "y": 4800,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Saboteur · Place",
+      "page": "page-sab"
+    },
+    {
+      "file": "Desktop-SB-Reveal.dc.html",
+      "x": 0,
+      "y": 5760,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Saboteur · Reveal",
+      "page": "page-sab"
+    },
+    {
+      "file": "Desktop-SB-Role-Sab.dc.html",
+      "x": 1360,
+      "y": 5760,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Saboteur · Role-Sab",
+      "page": "page-sab"
+    },
+    {
+      "file": "Desktop-SB-Role.dc.html",
+      "x": 2720,
+      "y": 5760,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Saboteur · Role",
+      "page": "page-sab"
+    },
+    {
+      "file": "Desktop-SG-Chopsticks.dc.html",
+      "x": 0,
+      "y": 3100,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Sushi Go! · Chopsticks",
+      "page": "page-sg"
+    },
+    {
+      "file": "Desktop-SG-Pick.dc.html",
+      "x": 1360,
+      "y": 3100,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Sushi Go! · Pick",
+      "page": "page-sg"
+    },
+    {
+      "file": "Desktop-SG-Wait.dc.html",
+      "x": 2720,
+      "y": 3100,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Sushi Go! · Wait",
+      "page": "page-sg"
+    },
+    {
+      "file": "Desktop-SP-SpyRound.dc.html",
+      "x": 0,
+      "y": 3100,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Gián điệp · SpyRound",
+      "page": "page-spy"
+    },
+    {
+      "file": "Desktop-TR-Mission-Spy.dc.html",
+      "x": 0,
+      "y": 5200,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · The Resistance · Mission-Spy",
+      "page": "page-tr"
+    },
+    {
+      "file": "Desktop-TR-Mission.dc.html",
+      "x": 1360,
+      "y": 5200,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · The Resistance · Mission",
+      "page": "page-tr"
+    },
+    {
+      "file": "Desktop-TR-MissionResult.dc.html",
+      "x": 2720,
+      "y": 5200,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · The Resistance · MissionResult",
+      "page": "page-tr"
+    },
+    {
+      "file": "Desktop-TR-Pick.dc.html",
+      "x": 0,
+      "y": 6160,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · The Resistance · Pick",
+      "page": "page-tr"
+    },
+    {
+      "file": "Desktop-TR-Role-Spy.dc.html",
+      "x": 1360,
+      "y": 6160,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · The Resistance · Role-Spy",
+      "page": "page-tr"
+    },
+    {
+      "file": "Desktop-TR-Role.dc.html",
+      "x": 2720,
+      "y": 6160,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · The Resistance · Role",
+      "page": "page-tr"
+    },
+    {
+      "file": "Desktop-Uno-Color.dc.html",
+      "x": 0,
+      "y": 128,
+      "w": 1280,
+      "h": 860,
+      "title": "Laptop · Uno · Color",
+      "page": "page-mnf0mq"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "title",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 1800,
+      "text": "Chuột Phô Mai — điện thoại",
+      "kind": "title1"
+    },
+    {
+      "id": "titleDesktop",
+      "x": 0,
+      "y": 2390,
+      "w": 240,
+      "maxW": 2640,
+      "text": "Chuột Phô Mai — laptop",
+      "kind": "title1"
+    },
+    {
+      "id": "note-ndwqam",
+      "x": -1046,
+      "y": -4342,
+      "w": 240,
+      "maxW": 1800,
+      "text": "Uno — điện thoại",
+      "kind": "title1",
+      "page": "page-mnf0mq"
+    },
+    {
+      "id": "note-6nle8r",
+      "x": -1046,
+      "y": -2052,
+      "w": 240,
+      "maxW": 2640,
+      "text": "Uno — laptop",
+      "kind": "title1",
+      "page": "page-mnf0mq"
+    },
+    {
+      "id": "note-fuev7j",
+      "x": -1161,
+      "y": -3261,
+      "w": 240,
+      "maxW": 1800,
+      "text": "Sảnh Board Game và Ma Sói — điện thoại",
+      "kind": "title1",
+      "page": "page-x95kxy"
+    },
+    {
+      "id": "note-giga37",
+      "x": -1161,
+      "y": 403,
+      "w": 240,
+      "maxW": 2640,
+      "text": "Sảnh Board Game và Ma Sói — laptop",
+      "kind": "title1",
+      "page": "page-x95kxy"
+    },
+    {
+      "id": "note-ndwzgu",
+      "x": -1230,
+      "y": -2117,
+      "w": 240,
+      "maxW": 1800,
+      "text": "Mèo Nổ — điện thoại",
+      "kind": "title1",
+      "page": "page-yw8r8b"
+    },
+    {
+      "id": "note-96mqt7",
+      "x": -1230,
+      "y": 173,
+      "w": 240,
+      "maxW": 2640,
+      "text": "Mèo Nổ — laptop",
+      "kind": "title1",
+      "page": "page-yw8r8b"
+    },
+    {
+      "id": "note-llm",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 3000,
+      "text": "Love Letter — điện thoại",
+      "kind": "title1",
+      "page": "page-ll"
+    },
+    {
+      "id": "note-lld",
+      "x": 0,
+      "y": 1040,
+      "w": 240,
+      "maxW": 3000,
+      "text": "Love Letter — laptop",
+      "kind": "title1",
+      "page": "page-ll"
+    },
+    {
+      "id": "note-spm",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 3000,
+      "text": "Ai là Gián Điệp? — điện thoại",
+      "kind": "title1",
+      "page": "page-spy"
+    },
+    {
+      "id": "note-spd",
+      "x": 0,
+      "y": 1040,
+      "w": 240,
+      "maxW": 3000,
+      "text": "Ai là Gián Điệp? — laptop",
+      "kind": "title1",
+      "page": "page-spy"
+    },
+    {
+      "id": "note-cpm",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 3000,
+      "text": "Coup — điện thoại",
+      "kind": "title1",
+      "page": "page-cp"
+    },
+    {
+      "id": "note-cpd",
+      "x": 0,
+      "y": 1800,
+      "w": 240,
+      "maxW": 3000,
+      "text": "Coup — laptop",
+      "kind": "title1",
+      "page": "page-cp"
+    },
+    {
+      "id": "note-sgm",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 3000,
+      "text": "Sushi Go! — điện thoại",
+      "kind": "title1",
+      "page": "page-sg"
+    },
+    {
+      "id": "note-sgd",
+      "x": 0,
+      "y": 1040,
+      "w": 240,
+      "maxW": 3000,
+      "text": "Sushi Go! — laptop",
+      "kind": "title1",
+      "page": "page-sg"
+    },
+    {
+      "id": "note-sabm",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 3000,
+      "text": "Saboteur — điện thoại",
+      "kind": "title1",
+      "page": "page-sab"
+    },
+    {
+      "id": "note-sabd",
+      "x": 0,
+      "y": 2740,
+      "w": 240,
+      "maxW": 3000,
+      "text": "Saboteur — laptop",
+      "kind": "title1",
+      "page": "page-sab"
+    },
+    {
+      "id": "note-trm",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 3000,
+      "text": "The Resistance — điện thoại",
+      "kind": "title1",
+      "page": "page-tr"
+    },
+    {
+      "id": "note-trd",
+      "x": 0,
+      "y": 3140,
+      "w": 240,
+      "maxW": 3000,
+      "text": "The Resistance — laptop",
+      "kind": "title1",
+      "page": "page-tr"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Chuột phô mai"
+    },
+    {
+      "id": "page-mnf0mq",
+      "name": "Uno"
+    },
+    {
+      "id": "page-x95kxy",
+      "name": "Ma sói"
+    },
+    {
+      "id": "page-yw8r8b",
+      "name": "Mèo nổ"
+    },
+    {
+      "id": "page-ll",
+      "name": "Love Letter"
+    },
+    {
+      "id": "page-spy",
+      "name": "Ai là gián điệp"
+    },
+    {
+      "id": "page-cp",
+      "name": "Coup"
+    },
+    {
+      "id": "page-sg",
+      "name": "Sushi Go!"
+    },
+    {
+      "id": "page-sab",
+      "name": "Saboteur"
+    },
+    {
+      "id": "page-tr",
+      "name": "The Resistance"
+    }
+  ]
+}

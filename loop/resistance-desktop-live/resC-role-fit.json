@@ -1,0 +1,27 @@
+{
+  "roles": {
+    "Hải": "res",
+    "Mít": "spy",
+    "Bơ": "res",
+    "Na": "res",
+    "Táo": "spy"
+  },
+  "fits": {
+    "role-res-laptop": {
+      "sh": 800,
+      "ch": 800,
+      "ih": 800,
+      "cardText": null
+    },
+    "role-spy-laptop": {
+      "sh": 800,
+      "ch": 800,
+      "ih": 800,
+      "cardText": null
+    }
+  },
+  "shot": {
+    "res": true,
+    "spy": true
+  }
+}

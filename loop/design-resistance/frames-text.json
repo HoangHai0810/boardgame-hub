@@ -1,0 +1,146 @@
+{
+ "nav": {
+  "buttons": [],
+  "links": [],
+  "selects": 0,
+  "sections": [
+   "Resistance 1 · Trang chủ",
+   "Resistance 2 · Phòng chờ",
+   "Resistance 3 · Vai: Kháng chiến",
+   "Resistance 3b · Vai: Điệp viên",
+   "Resistance 4 · Bàn chơi",
+   "Resistance 5 · Chọn đội (Leader)",
+   "Resistance 6 · Bỏ phiếu",
+   "Resistance 7 · Lật phiếu",
+   "Resistance 8 · Nhiệm vụ (Kháng chiến)",
+   "Resistance 8b · Nhiệm vụ (Điệp viên)",
+   "Resistance 9 · Kết quả nhiệm vụ",
+   "Resistance 10 · Kết quả",
+   "Resistance 11 · Cách chơi",
+   "Laptop · Resistance tạo phòng",
+   "Laptop · Resistance phòng chờ",
+   "Laptop · Resistance bàn chơi",
+   "Laptop · Resistance lật phiếu",
+   "Laptop · Resistance kết quả",
+   "Laptop · Resistance cách chơi"
+  ],
+  "iframes": [
+   {
+    "t": "Resistance 1 · Trang chủ",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Resistance 2 · Phòng chờ",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Resistance 3 · Vai: Kháng chiến",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Resistance 3b · Vai: Điệp viên",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Resistance 4 · Bàn chơi",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Resistance 5 · Chọn đội (Leader)",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Resistance 6 · Bỏ phiếu",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Resistance 7 · Lật phiếu",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Resistance 8 · Nhiệm vụ (Kháng chiến)",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Resistance 8b · Nhiệm vụ (Điệp viên)",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Resistance 9 · Kết quả nhiệm vụ",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Resistance 10 · Kết quả",
+    "w": "390",
+    "h": "844"
+   },
+   {
+    "t": "Resistance 11 · Cách chơi",
+    "w": "390",
+    "h": "1900"
+   },
+   {
+    "t": "Laptop · Resistance tạo phòng",
+    "w": "1280",
+    "h": "800"
+   },
+   {
+    "t": "Laptop · Resistance phòng chờ",
+    "w": "1280",
+    "h": "800"
+   },
+   {
+    "t": "Laptop · Resistance bàn chơi",
+    "w": "1280",
+    "h": "800"
+   },
+   {
+    "t": "Laptop · Resistance lật phiếu",
+    "w": "1280",
+    "h": "800"
+   },
+   {
+    "t": "Laptop · Resistance kết quả",
+    "w": "1280",
+    "h": "800"
+   },
+   {
+    "t": "Laptop · Resistance cách chơi",
+    "w": "1280",
+    "h": "800"
+   }
+  ]
+ },
+ "texts": {
+  "Resistance 1 · Trang chủ": "VI\nEN\nSUY LUẬN ẨN VAI · 5–10 NGƯỜI\nThe Resistance\n\nĐiệp viên ẩn mình giữa bạn. Thắng 3 nhiệm vụ để thắng cả ván.\n\nThành công\nThất bại\nTÊN CỦA BẠN\nTạo phòng mới\nHOẶC VÀO PHÒNG\nVào phòng\nXem cách chơi và số đội mỗi nhiệm vụ",
+  "Resistance 2 · Phòng chờ": "Phòng chờ\nThe Resistance · 5–10 người\nMÃ PHÒNG\nK7QX2\nChép link\nHải (Bạn)\nChủ phòng\nMít\nBơ\nSóc\nGấu\nThỏ\nCú\n7 người\n4 Kháng chiến · 3 Điệp viên\nThời gian mỗi pha\n30s\n60s\n90s\nTự do\nBắt đầu ván\nCần ít nhất 5 người.",
+  "Resistance 3 · Vai: Kháng chiến": "Vai bí mật của bạn\nĐừng cho ai thấy màn hình\nTHẺ BÍ MẬT\nKháng chiến\nĐã xem, vào ván",
+  "Resistance 3b · Vai: Điệp viên": "Vai bí mật của bạn\nĐừng cho ai thấy màn hình\nTHẺ BÍ MẬT\nĐiệp viên\nĐồng đội điệp viên\nMít\nCú\nĐã xem, vào ván",
+  "Resistance 4 · Bàn chơi": "Nhiệm vụ 3/5\nĐiệp viên cần thắng 3\n48s\n2\n3\n3\n3\n4\n×2\n4\n5\n4\nTừ chối liên tiếp\n2/5\nHải\nMít\nBơ\nSóc\nGấu\nThỏ\nCú\nBơ đang chọn đội…\nNhiệm vụ 1 thành công\nNhiệm vụ 2 thất bại · 1 lá\nĐội của Gấu bị từ chối · 4 đồng ý, 3 từ chối\nKháng chiến\nChat",
+  "Resistance 5 · Chọn đội (Leader)": "Chọn đội\nBạn là Leader · đội 3 người\n37s\n2\n3\n3\n3\n4\n×2\n4\n5\n4\nChọn 3 người đi nhiệm vụ\nHải (Bạn)\nMít\nBơ\nSóc\nGấu\nThỏ\nCú\nĐề cử đội này\nĐã chọn 3/3",
+  "Resistance 6 · Bỏ phiếu": "Bỏ phiếu\nBơ đề cử đội này\n24s\n2\n3\n3\n3\n4\n×2\n4\n5\n4\nHải\nGấu\nCú\nĐồng ý\nTừ chối\nĐã bỏ phiếu 4/7 · phiếu lật cùng lúc\nTừ chối liên tiếp\n2/5",
+  "Resistance 7 · Lật phiếu": "Kết quả bỏ phiếu\nĐội: Hải, Gấu, Cú\nHải\nMít\nBơ\nSóc\nGấu\nThỏ\nCú\n4\nđồng ý\n3\ntừ chối\nĐội được duyệt\nLàm nhiệm vụ",
+  "Resistance 8 · Nhiệm vụ (Kháng chiến)": "Nhiệm vụ 3\nBạn đang trong đội\n19s\n2\n3\n3\n3\n4\n×2\n4\n5\n4\nChọn 1 lá, chỉ mình bạn biết\nThành công\nThất bại\nKháng chiến chỉ được chọn Thành công.\nChơi lá Thành công",
+  "Resistance 8b · Nhiệm vụ (Điệp viên)": "Nhiệm vụ 3\nBạn đang trong đội\n19s\n2\n3\n3\n3\n4\n×2\n4\n5\n4\nChọn 1 lá, chỉ mình bạn biết\nThành công\nThất bại\nĐiệp viên được chọn Thành công hoặc Thất bại.\nChơi lá Thất bại",
+  "Resistance 9 · Kết quả nhiệm vụ": "Kết quả nhiệm vụ 3\nChỉ lộ số lá, không lộ người\n2\n3\n3\n4\n×2\n4\n5\n4\nThành công\nThất bại\nThành công\nTHẤT BẠI\n1 lá Thất bại\nKháng chiến 1\nĐiệp viên 2\nTiếp tục",
+  "Resistance 10 · Kết quả": "Kết quả\nVán 1\nĐiệp viên thắng!\n3 nhiệm vụ thất bại\n2\n3\n3\n×2\n4\n4\nHải\nKháng chiến\nMít\nĐiệp viên\nBơ\nKháng chiến\nSóc\nĐiệp viên\nGấu\nKháng chiến\nThỏ\nKháng chiến\nCú\nĐiệp viên\nChơi ván tiếp\nVề phòng chờ",
+  "Resistance 11 · Cách chơi": "Cách chơi\nThe Resistance · 5 nhiệm vụ\nHai phe\nKháng chiến\nThắng 3 nhiệm vụ. Không biết ai là điệp viên.\nĐiệp viên\nPhá 3 nhiệm vụ. Biết nhau.\nNgười chơi\tKháng chiến\tĐiệp viên\n5\t3\t2\n6\t4\t2\n7\t4\t3\n8\t5\t3\n9\t6\t3\n10\t6\t4\nMỗi nhiệm vụ\n1\nĐề cử\nLeader chọn đội đi nhiệm vụ.\n2\nBỏ phiếu\nCả bàn đồng ý hoặc từ chối, lật cùng lúc. Hoà là từ chối.\n3\nNhiệm vụ\nĐội chơi úp 1 lá. Kháng chiến chỉ được Thành công; điệp viên được Thất bại.\nLá nhiệm vụ\nThành công\nThất bại\nChỉ lộ số lá Thất bại, không lộ người chơi. Một lá Thất bại là hỏng nhiệm vụ (nhiệm vụ 4 cần 2 lá khi từ 7 người).\nSố người mỗi đội\nNgười\tNV1\tNV2\tNV3\tNV4\tNV5\n5\t2\t3\t2\t3\t3\n6\t2\t3\t4\t3\t4\n7\t2\t3\t3\t4*\t4\n8\t3\t4\t4\t5*\t5\n9\t3\t4\t4\t5*\t5\n10\t3\t4\t4\t5*\t5\n* Cần 2 lá Thất bại\nTừ chối 5 lần\n5/5\n5 đội liên tiếp bị từ chối trong một nhiệm vụ: Điệp viên thắng cả ván.",
+  "Laptop · Resistance tạo phòng": "Sảnh game\nSUY LUẬN ẨN VAI · 5–10 NGƯỜI\nThe Resistance\n\nĐiệp viên ẩn mình giữa bạn. Thắng 3 nhiệm vụ để thắng cả ván.\n\nThành công\nThất bại\nVI\nEN\nCách chơi\nVào cuộc nào!\nTạo phòng và gửi mã cho bạn bè, hoặc nhập mã để vào.\nTÊN CỦA BẠN\nTạo phòng mới\nHOẶC VÀO PHÒNG CỦA BẠN BÈ\nVào phòng\n5–10 người\n~30 phút\nĐiệp viên biết nhau",
+  "Laptop · Resistance phòng chờ": "SUY LUẬN ẨN VAI · 5–10 NGƯỜI\nThe Resistance\n1\n2\n2\n3\n3\n3\n4\n×2\n4\n5\n4\nThành công\nThất bại\nPhòng chờ\nMÃ PHÒNG\nK7QX2\nChép link\nHải (Bạn)\nChủ phòng\nMít\nBơ\nSóc\nGấu\nThỏ\nCú\n7 người\n4 Kháng chiến · 3 Điệp viên\nThời gian mỗi pha\n30s\n60s\n90s\nTự do\nBắt đầu ván\nCách chơi",
+  "Laptop · Resistance bàn chơi": "Nhiệm vụ 3/5\nĐiệp viên cần thắng 3\n48s\n2\n3\n3\n3\n4\n×2\n4\n5\n4\nTừ chối liên tiếp\n2/5\nHải\nMít\nBơ\nSóc\nGấu\nThỏ\nCú\nBơ đang chọn đội…\nDiễn biến\nKháng chiến\nNhiệm vụ 1 thành công\nNhiệm vụ 2 thất bại · 1 lá\nĐội của Gấu bị từ chối · 4 đồng ý, 3 từ chối\nBơ đang chọn đội cho nhiệm vụ 3\nChat\nCách chơi",
+  "Laptop · Resistance lật phiếu": "BỎ PHIẾU · ĐỘI CỦA BƠ: HẢI, GẤU, CÚ\nKết quả bỏ phiếu\nHải\nMít\nBơ\nSóc\nGấu\nThỏ\nCú\n4\nđồng ý\nĐội được duyệt\n3\ntừ chối\nLàm nhiệm vụ",
+  "Laptop · Resistance kết quả": "KẾT QUẢ · VÁN 1\nĐiệp viên thắng!\n3 nhiệm vụ thất bại\n2\n3\n3\n×2\n4\n4\nChơi ván tiếp\nVề phòng chờ\nHải\nKháng chiến\nMít\nĐiệp viên\nBơ\nKháng chiến\nSóc\nĐiệp viên\nGấu\nKháng chiến\nThỏ\nKháng chiến\nCú\nĐiệp viên",
+  "Laptop · Resistance cách chơi": "Sảnh game\nCÁCH CHƠI\nAi là điệp viên?\n\nĐề cử đội, bỏ phiếu, rồi cùng làm nhiệm vụ. Một lá Thất bại là đủ để lộ có kẻ phá.\n\nThành công\nThất bại\nCách chơi\nThe Resistance · 5 nhiệm vụ\nHai phe\nKháng chiến\nThắng 3 nhiệm vụ. Không biết ai là điệp viên.\nĐiệp viên\nPhá 3 nhiệm vụ. Biết nhau.\nNgười chơi\tKháng chiến\tĐiệp viên\n5\t3\t2\n6\t4\t2\n7\t4\t3\n8\t5\t3\n9\t6\t3\n10\t6\t4\nMỗi nhiệm vụ\n1\nĐề cử\nLeader chọn đội đi nhiệm vụ.\n2\nBỏ phiếu\nCả bàn đồng ý hoặc từ chối, lật cùng lúc. Hoà là từ chối.\n3\nNhiệm vụ\nĐội chơi úp 1 lá. Kháng chiến chỉ được Thành công; điệp viên được Thất bại.\nLá nhiệm vụ\nThành công\nThất bại\nChỉ lộ số lá Thất bại, không lộ người chơi. Một lá Thất bại là hỏng nhiệm vụ (nhiệm vụ 4 cần 2 lá khi từ 7 người).\nSố người mỗi đội\nNgười\tNV1\tNV2\tNV3\tNV4\tNV5\n5\t2\t3\t2\t3\t3\n6\t2\t3\t4\t3\t4\n7\t2\t3\t3\t4*\t4\n8\t3\t4\t4\t5*\t5\n9\t3\t4\t4\t5*\t5\n10\t3\t4\t4\t5*\t5\n* Cần 2 lá Thất bại\nTừ chối 5 lần\n5/5\n5 đội liên tiếp bị từ chối trong một nhiệm vụ: Điệp viên thắng cả ván."
+ }
+}

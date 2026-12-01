@@ -1,0 +1,158 @@
+{
+ "screens": [
+  "Desktop-TR-Role.dc.html",
+  "Desktop-TR-Role-Spy.dc.html",
+  "Desktop-TR-Pick.dc.html",
+  "Desktop-TR-Mission.dc.html",
+  "Desktop-TR-Mission-Spy.dc.html",
+  "Desktop-TR-MissionResult.dc.html"
+ ],
+ "texts": {
+  "Desktop-TR-Role.dc.html": "Sảnh game\nVAI BÍ MẬT\nXem vai của bạn\n\nPhe Kháng chiến hay Gián điệp? Giữ kín cho đến khi đúng lúc.\n\nVai bí mật của bạn\nĐừng cho ai thấy màn hình\nTHẺ BÍ MẬT\nKháng chiến\nĐã xem, vào ván",
+  "Desktop-TR-Role-Spy.dc.html": "Sảnh game\nGIÁN ĐIỆP\nBạn là Gián điệp\n\nBiết đồng bọn, phá nhiệm vụ mà không bị bắt.\n\nVai bí mật của bạn\nĐừng cho ai thấy màn hình\nTHẺ BÍ MẬT\nĐiệp viên\nĐồng đội điệp viên\nMít\nCú\nĐã xem, vào ván",
+  "Desktop-TR-Pick.dc.html": "Sảnh game\nCHỌN ĐỘI\nChọn đội đi nhiệm vụ\n\nTrưởng đội chọn người, cả nhóm bỏ phiếu duyệt.\n\nChọn đội\nBạn là Leader · đội 3 người\n37s\n2\n3\n3\n3\n4\n×2\n4\n5\n4\nChọn 3 người đi nhiệm vụ\nHải (Bạn)\nMít\nBơ\nSóc\nGấu\nThỏ\nCú\nĐề cử đội này\nĐã chọn 3/3",
+  "Desktop-TR-Mission.dc.html": "Sảnh game\nNHIỆM VỤ\nThành công hay thất bại\n\nMỗi thành viên úp một lá kết quả.\n\nNhiệm vụ 3\nBạn đang trong đội\n19s\n2\n3\n3\n3\n4\n×2\n4\n5\n4\nChọn 1 lá, chỉ mình bạn biết\nThành công\nThất bại\nKháng chiến chỉ được chọn Thành công.\nChơi lá Thành công",
+  "Desktop-TR-Mission-Spy.dc.html": "Sảnh game\nNHIỆM VỤ\nGián điệp: phá hay giả vờ\n\nBạn được phép chọn thất bại.\n\nNhiệm vụ 3\nBạn đang trong đội\n19s\n2\n3\n3\n3\n4\n×2\n4\n5\n4\nChọn 1 lá, chỉ mình bạn biết\nThành công\nThất bại\nĐiệp viên được chọn Thành công hoặc Thất bại.\nChơi lá Thất bại",
+  "Desktop-TR-MissionResult.dc.html": "Sảnh game\nKẾT QUẢ\nKết quả nhiệm vụ\n\nLá được trộn và lật ra, không biết ai đã bỏ.\n\nKết quả nhiệm vụ 3\nChỉ lộ số lá, không lộ người\n2\n3\n3\n4\n×2\n4\n5\n4\nThành công\nThất bại\nThành công\nTHẤT BẠI\n1 lá Thất bại\nKháng chiến 1\nĐiệp viên 2\nTiếp tục"
+ },
+ "structure": {
+  "Desktop-TR-Role.dc.html": {
+   "label": "Nhận vai (Kháng chiến)",
+   "title": "Laptop · The Resistance — Vai kháng chiến",
+   "rootW": null,
+   "rootH": null,
+   "rootBottom": null,
+   "scrollH": 860,
+   "scrollW": 1280,
+   "vh": 800,
+   "links": [
+    {
+     "text": "Sảnh game",
+     "href": "Desktop-Hub-w99t.dc.html"
+    },
+    {
+     "text": "",
+     "href": "TR-Lobby.dc.html"
+    },
+    {
+     "text": "Đã xem, vào ván",
+     "href": "TR-Table.dc.html"
+    }
+   ],
+   "buttons": []
+  },
+  "Desktop-TR-Role-Spy.dc.html": {
+   "label": "Nhận vai (Điệp viên)",
+   "title": "Laptop · The Resistance — Vai điệp viên",
+   "rootW": null,
+   "rootH": null,
+   "rootBottom": null,
+   "scrollH": 860,
+   "scrollW": 1280,
+   "vh": 800,
+   "links": [
+    {
+     "text": "Sảnh game",
+     "href": "Desktop-Hub-w99t.dc.html"
+    },
+    {
+     "text": "",
+     "href": "TR-Lobby.dc.html"
+    },
+    {
+     "text": "Đã xem, vào ván",
+     "href": "TR-Table.dc.html"
+    }
+   ],
+   "buttons": []
+  },
+  "Desktop-TR-Pick.dc.html": {
+   "label": "Chọn đội",
+   "title": "Laptop · The Resistance — Chọn đội",
+   "rootW": null,
+   "rootH": null,
+   "rootBottom": null,
+   "scrollH": 860,
+   "scrollW": 1280,
+   "vh": 800,
+   "links": [
+    {
+     "text": "Sảnh game",
+     "href": "Desktop-Hub-w99t.dc.html"
+    },
+    {
+     "text": "",
+     "href": "TR-Table.dc.html"
+    },
+    {
+     "text": "Đề cử đội này",
+     "href": "TR-Vote.dc.html"
+    }
+   ],
+   "buttons": []
+  },
+  "Desktop-TR-Mission.dc.html": {
+   "label": "Nhiệm vụ (Kháng chiến)",
+   "title": "Laptop · The Resistance — Làm nhiệm vụ",
+   "rootW": null,
+   "rootH": null,
+   "rootBottom": null,
+   "scrollH": 860,
+   "scrollW": 1280,
+   "vh": 800,
+   "links": [
+    {
+     "text": "Sảnh game",
+     "href": "Desktop-Hub-w99t.dc.html"
+    },
+    {
+     "text": "Chơi lá Thành công",
+     "href": "TR-MissionResult.dc.html"
+    }
+   ],
+   "buttons": []
+  },
+  "Desktop-TR-Mission-Spy.dc.html": {
+   "label": "Nhiệm vụ (Điệp viên)",
+   "title": "Laptop · The Resistance — Làm nhiệm vụ (điệp viên)",
+   "rootW": null,
+   "rootH": null,
+   "rootBottom": null,
+   "scrollH": 860,
+   "scrollW": 1280,
+   "vh": 800,
+   "links": [
+    {
+     "text": "Sảnh game",
+     "href": "Desktop-Hub-w99t.dc.html"
+    },
+    {
+     "text": "Chơi lá Thất bại",
+     "href": "TR-MissionResult.dc.html"
+    }
+   ],
+   "buttons": []
+  },
+  "Desktop-TR-MissionResult.dc.html": {
+   "label": "Kết quả nhiệm vụ",
+   "title": "Laptop · The Resistance — Kết quả nhiệm vụ",
+   "rootW": null,
+   "rootH": null,
+   "rootBottom": null,
+   "scrollH": 860,
+   "scrollW": 1280,
+   "vh": 800,
+   "links": [
+    {
+     "text": "Sảnh game",
+     "href": "Desktop-Hub-w99t.dc.html"
+    },
+    {
+     "text": "Tiếp tục",
+     "href": "TR-Results.dc.html"
+    }
+   ],
+   "buttons": []
+  }
+ }
+}
