@@ -1,0 +1,113 @@
+{
+  "fits": {
+    "mission-res-phone": {
+      "bottom": 836,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "mission-spy-phone": {
+      "bottom": 836,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    }
+  },
+  "gameScores": [
+    {
+      "game": 1,
+      "winner": "res",
+      "score": "3-1",
+      "spiesRevealed": [
+        "Bơ Điệp viên",
+        "Na Điệp viên"
+      ]
+    },
+    {
+      "game": 2,
+      "winner": "res",
+      "score": "3-1",
+      "spiesRevealed": [
+        "Bơ Điệp viên",
+        "Na Điệp viên"
+      ]
+    },
+    {
+      "game": 3,
+      "winner": "res",
+      "score": "3-0",
+      "spiesRevealed": [
+        "Bơ Điệp viên",
+        "Táo Điệp viên"
+      ]
+    }
+  ],
+  "playAgainAttempts": [
+    {
+      "game": 1,
+      "clickRes": "clicked",
+      "restarted": true
+    },
+    {
+      "game": 2,
+      "clickRes": "clicked",
+      "restarted": true
+    }
+  ],
+  "results": [
+    {
+      "n": "room created",
+      "ok": true
+    },
+    {
+      "n": "all 5 joined",
+      "ok": true
+    },
+    {
+      "n": "game started (mission 1) — no 20s stall",
+      "ok": true
+    },
+    {
+      "n": "play-again restarts game 1",
+      "ok": true
+    },
+    {
+      "n": "play-again restarts game 2",
+      "ok": true
+    },
+    {
+      "n": "mission res phone shot captured",
+      "ok": true
+    },
+    {
+      "n": "mission spy phone shot captured",
+      "ok": true
+    },
+    {
+      "n": "proposals happened",
+      "ok": true
+    },
+    {
+      "n": "votes were cast",
+      "ok": true
+    },
+    {
+      "n": "mission cards were played",
+      "ok": true
+    },
+    {
+      "n": "games completed",
+      "ok": true
+    },
+    {
+      "n": "mission res phone fits <=844",
+      "ok": true
+    },
+    {
+      "n": "mission spy phone fits <=844",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,419 @@
+{
+  "fits": {
+    "role-res-phone": {
+      "sh": 844,
+      "ch": 844,
+      "ih": 844
+    },
+    "role-spy-laptop": {
+      "ctaBottom": 675,
+      "ctaText": "Đã xem, vào ván",
+      "vh": 800,
+      "docSH": 800
+    },
+    "role-res-laptop": {
+      "ctaBottom": 639,
+      "ctaText": "Đã xem, vào ván",
+      "vh": 800,
+      "docSH": 800
+    },
+    "table-phone": {
+      "bottom": 791,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "propose-phone": {
+      "bottom": 791,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "vote-laptop": {
+      "bottom": 752,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "vote-phone": {
+      "bottom": 795,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "reveal-reject-laptop": {
+      "ctaBottom": 680,
+      "ctaText": "Tiếp tục",
+      "vh": 800,
+      "docSH": 800
+    },
+    "reveal-reject-phone": {
+      "sh": 844,
+      "ch": 844,
+      "ih": 844
+    },
+    "propose-laptop": {
+      "bottom": 643,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "reveal-approve-laptop": {
+      "ctaBottom": 680,
+      "ctaText": "Làm nhiệm vụ",
+      "vh": 800,
+      "docSH": 800
+    },
+    "reveal-approve-phone": {
+      "sh": 844,
+      "ch": 844,
+      "ih": 844
+    },
+    "mission-res-laptop": {
+      "bottom": 514,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "mission-spy-laptop": {
+      "bottom": 514,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "mres-laptop": {
+      "ctaBottom": 595,
+      "ctaText": "Tiếp tục",
+      "vh": 800,
+      "docSH": 800
+    },
+    "mres-phone": {
+      "sh": 844,
+      "ch": 844,
+      "ih": 844
+    },
+    "mission-res-phone": {
+      "bottom": 832,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "results-phone": {
+      "bottom": 812,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "results-laptop": {
+      "bottom": 758,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "role-spy-phone": {
+      "sh": 844,
+      "ch": 844,
+      "ih": 844
+    },
+    "table-laptop": {
+      "bottom": 544,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "mission-spy-phone": {
+      "bottom": 832,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    }
+  },
+  "howtoScroll": {
+    "phone-p0": {
+      "sh": 551,
+      "ch": 551,
+      "page": "0"
+    },
+    "phone-p1": {
+      "sh": 517,
+      "ch": 517,
+      "page": "1"
+    },
+    "laptop-p0": {
+      "sh": 528,
+      "ch": 528,
+      "page": "0"
+    },
+    "laptop-p1": {
+      "sh": 493,
+      "ch": 493,
+      "page": "1"
+    }
+  },
+  "shots": {
+    "tablePhone": true,
+    "tableLaptop": true,
+    "roleResPhone": true,
+    "roleResLaptop": true,
+    "roleSpyPhone": true,
+    "roleSpyLaptop": true,
+    "proposePhone": true,
+    "proposeLaptop": true,
+    "votePhone": true,
+    "voteLaptop": true,
+    "revealRejectPhone": true,
+    "revealRejectLaptop": true,
+    "revealApprovePhone": true,
+    "revealApproveLaptop": true,
+    "missionResPhone": true,
+    "missionResLaptop": true,
+    "missionSpyPhone": true,
+    "missionSpyLaptop": true,
+    "mresPhone": true,
+    "mresLaptop": true,
+    "resultsPhone": true,
+    "resultsLaptop": true
+  },
+  "results": [
+    {
+      "n": "howto modal opens (phone)",
+      "ok": true
+    },
+    {
+      "n": "howto modal opens (laptop)",
+      "ok": true
+    },
+    {
+      "n": "howto page 0 fits without inner scroll (phone)",
+      "ok": true
+    },
+    {
+      "n": "howto page 1 fits without inner scroll (phone)",
+      "ok": true
+    },
+    {
+      "n": "howto page 0 fits without inner scroll (laptop)",
+      "ok": true
+    },
+    {
+      "n": "howto page 1 fits without inner scroll (laptop)",
+      "ok": true
+    },
+    {
+      "n": "howto has role table + reject-5 section",
+      "ok": true
+    },
+    {
+      "n": "room created",
+      "ok": true
+    },
+    {
+      "n": "all 5 joined",
+      "ok": true
+    },
+    {
+      "n": "game started (mission 1)",
+      "ok": true
+    },
+    {
+      "n": "proposals happened",
+      "ok": true
+    },
+    {
+      "n": "votes were cast",
+      "ok": true
+    },
+    {
+      "n": "a team was rejected (vote track works)",
+      "ok": true
+    },
+    {
+      "n": "vote reveal overlay shown",
+      "ok": true
+    },
+    {
+      "n": "vote reveal overlay has 5 flip cards",
+      "ok": true
+    },
+    {
+      "n": "vote team card with avatars shown",
+      "ok": true
+    },
+    {
+      "n": "mission result overlay shown",
+      "ok": true
+    },
+    {
+      "n": "mission result overlay has team-size cards",
+      "ok": true
+    },
+    {
+      "n": "mission cards were played (select+confirm)",
+      "ok": true
+    },
+    {
+      "n": "select-then-confirm flow verified (confirm disabled->enabled)",
+      "ok": true
+    },
+    {
+      "n": "Fail card locked for Resistance",
+      "ok": true
+    },
+    {
+      "n": "at least one mission failed",
+      "ok": true
+    },
+    {
+      "n": "at least one mission succeeded",
+      "ok": true
+    },
+    {
+      "n": "results track (5 slots) present",
+      "ok": true
+    },
+    {
+      "n": "results role pills present",
+      "ok": true
+    },
+    {
+      "n": "mission spy phone shot captured (Part A gap)",
+      "ok": true
+    },
+    {
+      "n": "mission res phone shot captured",
+      "ok": true
+    },
+    {
+      "n": "vote reveal rejected phone+laptop captured",
+      "ok": true
+    },
+    {
+      "n": "vote reveal approved phone+laptop captured",
+      "ok": true
+    },
+    {
+      "n": "mission result phone+laptop captured",
+      "ok": true
+    },
+    {
+      "n": "missions progressed",
+      "ok": true
+    },
+    {
+      "n": "role overlay res phone+laptop captured",
+      "ok": true
+    },
+    {
+      "n": "role overlay spy phone+laptop captured",
+      "ok": true
+    },
+    {
+      "n": "role laptop hero visible (res: Xem vai của bạn)",
+      "ok": true
+    },
+    {
+      "n": "role laptop hero visible (spy: Bạn là Gián điệp)",
+      "ok": true
+    },
+    {
+      "n": "propose laptop screen (2-col) shown to leader",
+      "ok": true
+    },
+    {
+      "n": "propose laptop vertical list has 5 rows",
+      "ok": true
+    },
+    {
+      "n": "propose laptop hero visible (Chọn đội đi nhiệm vụ)",
+      "ok": true
+    },
+    {
+      "n": "propose laptop shot captured",
+      "ok": true
+    },
+    {
+      "n": "mission laptop screen (2-col) shown",
+      "ok": true
+    },
+    {
+      "n": "mission laptop hero visible (res)",
+      "ok": true
+    },
+    {
+      "n": "mission laptop hero visible (spy)",
+      "ok": true
+    },
+    {
+      "n": "mission result laptop hero visible (Kết quả nhiệm vụ)",
+      "ok": true
+    },
+    {
+      "n": "role res laptop CTA fits <=800",
+      "ok": true
+    },
+    {
+      "n": "role spy laptop CTA fits <=800",
+      "ok": true
+    },
+    {
+      "n": "mission result laptop CTA fits <=800",
+      "ok": true
+    },
+    {
+      "n": "vote reveal laptop CTA fits <=800",
+      "ok": true
+    },
+    {
+      "n": "propose laptop fits <=800",
+      "ok": true
+    },
+    {
+      "n": "propose phone fits <=844",
+      "ok": true
+    },
+    {
+      "n": "mission res laptop fits <=800",
+      "ok": true
+    },
+    {
+      "n": "mission spy laptop fits <=800",
+      "ok": true
+    },
+    {
+      "n": "mission res phone still fits <=844 (Part B: 836)",
+      "ok": true
+    },
+    {
+      "n": "mission spy phone fits <=844",
+      "ok": true
+    },
+    {
+      "n": "table laptop fits <=800",
+      "ok": true
+    },
+    {
+      "n": "results phone fits <=844 (Part D fix)",
+      "ok": true
+    },
+    {
+      "n": "results laptop fits <=800 (Part D fix)",
+      "ok": true
+    },
+    {
+      "n": "games completed",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "fits": {
+    "landing-phone": {
+      "bottom": 749,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "landing-laptop": {
+      "bottom": 792,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "lobby-phone": {
+      "bottom": 674,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "lobby-laptop": {
+      "bottom": 789,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "reveal-spy-laptop": {
+      "bottom": 487,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "reveal-res-laptop": {
+      "bottom": 487,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "table-phone": {
+      "bottom": 795,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "table-laptop": {
+      "bottom": 487,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "propose-phone": {
+      "bottom": 795,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "vote-laptop": {
+      "bottom": 630,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "vote-phone": {
+      "bottom": 824,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "propose-laptop": {
+      "bottom": 710,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "mission-laptop": {
+      "bottom": 614,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "mission-result-phone": {
+      "bottom": 695,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "mission-result-laptop": {
+      "bottom": 524,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "mission-phone": {
+      "bottom": 812,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    }
+  },
+  "results": [
+    [
+      "hub shows The Resistance live",
+      true
+    ],
+    [
+      "landing title fits one line on phone",
+      true
+    ],
+    [
+      "landing has no generic 2-5 hero",
+      true
+    ],
+    [
+      "help modal opens on phone",
+      true
+    ],
+    [
+      "help modal opens on laptop",
+      true
+    ],
+    [
+      "room created",
+      true
+    ],
+    [
+      "all 5 joined",
+      true
+    ],
+    [
+      "lobby defaults turn timer 60s",
+      true
+    ],
+    [
+      "lobby shows role split 3 KC / 2 DV (design 02)",
+      true
+    ],
+    [
+      "lobby role-split testid present",
+      true
+    ],
+    [
+      "game started (mission 1)",
+      true
+    ],
+    [
+      "exactly 2 spies at 5p",
+      true
+    ],
+    [
+      "role reveal overlay shown",
+      true
+    ],
+    [
+      "role reveal dismisses (client-local)",
+      true
+    ],
+    [
+      "exactly 2 spies at 5p",
+      true
+    ],
+    [
+      "proposals happened",
+      true
+    ],
+    [
+      "votes were cast",
+      true
+    ],
+    [
+      "a team was rejected (vote track works)",
+      true
+    ],
+    [
+      "vote reveal was shown",
+      true
+    ],
+    [
+      "mission cards were played",
+      true
+    ],
+    [
+      "at least one mission failed",
+      true
+    ],
+    [
+      "at least one mission succeeded",
+      true
+    ],
+    [
+      "role cards were dealt",
+      true
+    ],
+    [
+      "missions progressed",
+      true
+    ]
+  ]
+}

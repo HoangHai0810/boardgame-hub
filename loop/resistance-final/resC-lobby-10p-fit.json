@@ -1,0 +1,18 @@
+{
+  "fits": {
+    "lobby-10p-phone": {
+      "bottom": 894,
+      "vh": 844,
+      "sh": 894,
+      "sw": 390,
+      "iw": 390
+    },
+    "lobby-10p-laptop": {
+      "bottom": 953,
+      "vh": 800,
+      "sh": 953,
+      "sw": 1280,
+      "iw": 1280
+    }
+  }
+}

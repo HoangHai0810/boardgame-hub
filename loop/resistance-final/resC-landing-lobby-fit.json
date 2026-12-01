@@ -1,0 +1,32 @@
+{
+  "fits": {
+    "landing-phone": {
+      "bottom": 749,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "landing-laptop": {
+      "bottom": 792,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "lobby-phone": {
+      "bottom": 465,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "lobby-laptop": {
+      "bottom": 643,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    }
+  }
+}

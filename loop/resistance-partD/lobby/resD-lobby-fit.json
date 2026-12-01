@@ -1,0 +1,88 @@
+{
+  "fits": {
+    "lobby-2p-phone": {
+      "bottom": 461,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "lobby-2p-laptop": {
+      "bottom": 639,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "lobby-6p-phone": {
+      "bottom": 574,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "lobby-6p-laptop": {
+      "bottom": 687,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "lobby-7p-phone": {
+      "bottom": 604,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "lobby-7p-laptop": {
+      "bottom": 717,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "lobby-8p-phone": {
+      "bottom": 634,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "lobby-8p-laptop": {
+      "bottom": 747,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "lobby-9p-phone": {
+      "bottom": 664,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "lobby-9p-laptop": {
+      "bottom": 777,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "lobby-10p-phone": {
+      "bottom": 694,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "lobby-10p-laptop": {
+      "bottom": 781,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    }
+  }
+}

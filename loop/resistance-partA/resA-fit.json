@@ -1,0 +1,247 @@
+{
+  "fits": {
+    "landing-phone": {
+      "bottom": 749,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "landing-laptop": {
+      "bottom": 792,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "lobby-phone": {
+      "bottom": 674,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "lobby-laptop": {
+      "bottom": 789,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "reveal-spy-laptop": {
+      "bottom": 487,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "reveal-res-laptop": {
+      "bottom": 487,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "table-phone": {
+      "bottom": 795,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "table-laptop": {
+      "bottom": 487,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "propose-phone": {
+      "bottom": 795,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "vote-laptop": {
+      "bottom": 630,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "vote-phone": {
+      "bottom": 824,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "propose-laptop": {
+      "bottom": 710,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "mission-laptop": {
+      "bottom": 614,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "mission-result-phone": {
+      "bottom": 695,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "mission-result-laptop": {
+      "bottom": 524,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    },
+    "mission-phone": {
+      "bottom": 812,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "results-phone": {
+      "bottom": 831,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    },
+    "results-laptop": {
+      "bottom": 719,
+      "vh": 800,
+      "sh": 800,
+      "sw": 1280,
+      "iw": 1280
+    }
+  },
+  "shots": {
+    "proposePhone": true,
+    "proposeLaptop": true,
+    "votePhone": true,
+    "voteLaptop": true,
+    "revealPhone": false,
+    "revealLaptop": false,
+    "missionPhone": true,
+    "missionLaptop": true,
+    "missionResult": true
+  },
+  "results": [
+    {
+      "n": "hub shows The Resistance live",
+      "ok": true
+    },
+    {
+      "n": "landing title fits one line on phone",
+      "ok": true
+    },
+    {
+      "n": "landing has no generic 2-5 hero",
+      "ok": true
+    },
+    {
+      "n": "help modal opens on phone",
+      "ok": true
+    },
+    {
+      "n": "help modal opens on laptop",
+      "ok": true
+    },
+    {
+      "n": "room created",
+      "ok": true
+    },
+    {
+      "n": "all 5 joined",
+      "ok": true
+    },
+    {
+      "n": "lobby defaults turn timer 60s",
+      "ok": true
+    },
+    {
+      "n": "lobby shows role split 3 KC / 2 DV (design 02)",
+      "ok": true
+    },
+    {
+      "n": "lobby role-split testid present",
+      "ok": true
+    },
+    {
+      "n": "game started (mission 1)",
+      "ok": true
+    },
+    {
+      "n": "exactly 2 spies at 5p",
+      "ok": true
+    },
+    {
+      "n": "role reveal overlay shown",
+      "ok": true
+    },
+    {
+      "n": "role reveal dismisses (client-local)",
+      "ok": true
+    },
+    {
+      "n": "exactly 2 spies at 5p",
+      "ok": true
+    },
+    {
+      "n": "proposals happened",
+      "ok": true
+    },
+    {
+      "n": "votes were cast",
+      "ok": true
+    },
+    {
+      "n": "a team was rejected (vote track works)",
+      "ok": true
+    },
+    {
+      "n": "vote reveal was shown",
+      "ok": true
+    },
+    {
+      "n": "mission cards were played",
+      "ok": true
+    },
+    {
+      "n": "at least one mission failed",
+      "ok": true
+    },
+    {
+      "n": "at least one mission succeeded",
+      "ok": true
+    },
+    {
+      "n": "role cards were dealt",
+      "ok": true
+    },
+    {
+      "n": "missions progressed",
+      "ok": true
+    },
+    {
+      "n": "results reached",
+      "ok": true
+    },
+    {
+      "n": "results reveal exactly 2 spies (5p)",
+      "ok": true
+    }
+  ]
+}

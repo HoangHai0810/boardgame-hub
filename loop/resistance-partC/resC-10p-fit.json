@@ -1,0 +1,48 @@
+{
+  "fit": {
+    "bottom": 779,
+    "vh": 800,
+    "ctaBottom": 737,
+    "countBottom": 763,
+    "docSH": 800
+  },
+  "leader": "Táo",
+  "results": [
+    {
+      "n": "room created",
+      "ok": true
+    },
+    {
+      "n": "all 10 joined",
+      "ok": true
+    },
+    {
+      "n": "game started (mission 1)",
+      "ok": true
+    },
+    {
+      "n": "leader page found (propose laptop screen present)",
+      "ok": true
+    },
+    {
+      "n": "propose laptop vertical list has 10 rows",
+      "ok": true
+    },
+    {
+      "n": "propose laptop hero visible",
+      "ok": true
+    },
+    {
+      "n": "propose laptop 10p fits <=800 (container bottom)",
+      "ok": true
+    },
+    {
+      "n": "propose laptop 10p CTA fits <=800",
+      "ok": true
+    },
+    {
+      "n": "propose laptop 10p \"Đã chọn\" line fits <=800",
+      "ok": true
+    }
+  ]
+}

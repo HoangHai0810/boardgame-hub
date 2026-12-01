@@ -1,0 +1,50 @@
+{
+  "fits": {
+    "role-spy-phone": {
+      "sh": 844,
+      "ch": 844,
+      "ih": 844
+    },
+    "mission-spy-phone": {
+      "bottom": 836,
+      "vh": 844,
+      "sh": 844,
+      "sw": 390,
+      "iw": 390
+    }
+  },
+  "results": [
+    {
+      "n": "room created by phone host",
+      "ok": true
+    },
+    {
+      "n": "all 5 joined",
+      "ok": true
+    },
+    {
+      "n": "game started (mission 1)",
+      "ok": true
+    },
+    {
+      "n": "role spy phone captured",
+      "ok": true
+    },
+    {
+      "n": "mission spy phone captured",
+      "ok": true
+    },
+    {
+      "n": "mission spy phone fits <=844",
+      "ok": true
+    },
+    {
+      "n": "at least one mission failed",
+      "ok": true
+    },
+    {
+      "n": "games completed",
+      "ok": true
+    }
+  ]
+}
