@@ -1248,6 +1248,17 @@ export default function SushiGoApp() {
                     });
                   })()}
                 </div>
+                <div className="mt-3 rounded-2xl px-3 py-2 border-2 border-[#7A3A2C] bg-[#432019] text-[#FFF3CF]">
+                  <div className="disp font-extrabold text-base">{d.standings}</div>
+                  <div className="mt-1 space-y-1">
+                    {[...pub.players].filter(p => p.wins > 0).sort((a, b) => b.wins - a.wins || b.score - a.score).map(p => (
+                      <div key={p.id} className="flex items-center justify-between font-bold text-sm">
+                        <span className="truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
+                        <span><RollingNumber value={p.wins} ms={450} /></span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
                 {joined.isHost ? (
                   <div className="flex gap-2 mt-3">
                     <button className={`${BTN} btn-amber flex-1`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
