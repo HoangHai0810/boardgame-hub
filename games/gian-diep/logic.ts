@@ -34,64 +34,64 @@ export const VOTE_MS = 30000;
 export const REVEAL_MS = 30000;
 
 export interface LocName { vi: string; en: string }
-export interface LocationDef { icon: string; name: LocName; roles: LocName[] }
+export interface LocationDef { name: LocName; roles: LocName[] }
 export const LOCATIONS: LocationDef[] = [
-  { icon: '🏖️', name: { vi: 'Bãi biển', en: 'Beach' }, roles: [
+  { name: { vi: 'Bãi biển', en: 'Beach' }, roles: [
     { vi: 'Du khách', en: 'Tourist' }, { vi: 'Cứu hộ', en: 'Lifeguard' },
     { vi: 'Người bán dừa', en: 'Coconut seller' }, { vi: 'Thợ lặn', en: 'Diver' },
     { vi: 'Nhiếp ảnh gia', en: 'Photographer' }, { vi: 'Chủ quán bar biển', en: 'Beach bar owner' },
     { vi: 'Trẻ em chơi cát', en: 'Kid building sandcastles' } ] },
-  { icon: '🏥', name: { vi: 'Bệnh viện', en: 'Hospital' }, roles: [
+  { name: { vi: 'Bệnh viện', en: 'Hospital' }, roles: [
     { vi: 'Bác sĩ', en: 'Doctor' }, { vi: 'Y tá', en: 'Nurse' },
     { vi: 'Bệnh nhân', en: 'Patient' }, { vi: 'Dược sĩ', en: 'Pharmacist' },
     { vi: 'Bảo vệ', en: 'Security guard' }, { vi: 'Người nhà bệnh nhân', en: "Patient's family" },
     { vi: 'Lao công', en: 'Cleaner' } ] },
-  { icon: '🏫', name: { vi: 'Trường học', en: 'School' }, roles: [
+  { name: { vi: 'Trường học', en: 'School' }, roles: [
     { vi: 'Giáo viên', en: 'Teacher' }, { vi: 'Học sinh', en: 'Student' },
     { vi: 'Hiệu trưởng', en: 'Principal' }, { vi: 'Bảo vệ', en: 'Security guard' },
     { vi: 'Lao công', en: 'Cleaner' }, { vi: 'Phụ huynh', en: 'Parent' },
     { vi: 'Thủ thư', en: 'Librarian' } ] },
-  { icon: '🍽️', name: { vi: 'Nhà hàng', en: 'Restaurant' }, roles: [
+  { name: { vi: 'Nhà hàng', en: 'Restaurant' }, roles: [
     { vi: 'Đầu bếp', en: 'Chef' }, { vi: 'Bồi bàn', en: 'Waiter' },
     { vi: 'Thực khách', en: 'Diner' }, { vi: 'Quản lý', en: 'Manager' },
     { vi: 'Thu ngân', en: 'Cashier' }, { vi: 'Người giao hàng', en: 'Delivery rider' },
     { vi: 'Rửa bát', en: 'Dishwasher' } ] },
-  { icon: '✈️', name: { vi: 'Sân bay', en: 'Airport' }, roles: [
+  { name: { vi: 'Sân bay', en: 'Airport' }, roles: [
     { vi: 'Phi công', en: 'Pilot' }, { vi: 'Tiếp viên', en: 'Flight attendant' },
     { vi: 'Hành khách', en: 'Passenger' }, { vi: 'Nhân viên soi chiếu', en: 'Security screener' },
     { vi: 'Nhân viên mặt đất', en: 'Ground staff' }, { vi: 'Tài xế xe đẩy', en: 'Cart driver' },
     { vi: 'Người đón khách', en: 'Greeter' } ] },
-  { icon: '🚆', name: { vi: 'Ga tàu', en: 'Train station' }, roles: [
+  { name: { vi: 'Ga tàu', en: 'Train station' }, roles: [
     { vi: 'Lái tàu', en: 'Train driver' }, { vi: 'Nhân viên bán vé', en: 'Ticket seller' },
     { vi: 'Hành khách', en: 'Passenger' }, { vi: 'Nhân viên soát vé', en: 'Ticket inspector' },
     { vi: 'Người bán hàng rong', en: 'Street vendor' }, { vi: 'Bảo vệ', en: 'Security guard' },
     { vi: 'Lao công', en: 'Cleaner' } ] },
-  { icon: '🎬', name: { vi: 'Rạp chiếu phim', en: 'Cinema' }, roles: [
+  { name: { vi: 'Rạp chiếu phim', en: 'Cinema' }, roles: [
     { vi: 'Khán giả', en: 'Moviegoer' }, { vi: 'Nhân viên bán vé', en: 'Ticket seller' },
     { vi: 'Nhân viên bán bỏng ngô', en: 'Popcorn seller' }, { vi: 'Người soát vé', en: 'Usher' },
     { vi: 'Quản lý rạp', en: 'Cinema manager' }, { vi: 'Lao công', en: 'Cleaner' },
     { vi: 'Diễn viên', en: 'Actor' } ] },
-  { icon: '🌳', name: { vi: 'Công viên', en: 'Park' }, roles: [
+  { name: { vi: 'Công viên', en: 'Park' }, roles: [
     { vi: 'Người chạy bộ', en: 'Jogger' }, { vi: 'Người bán kem', en: 'Ice-cream seller' },
     { vi: 'Người làm vườn', en: 'Gardener' }, { vi: 'Trẻ em chơi đùa', en: 'Playing kid' },
     { vi: 'Người chụp ảnh', en: 'Photographer' }, { vi: 'Bảo vệ', en: 'Security guard' },
     { vi: 'Người câu cá', en: 'Angler' } ] },
-  { icon: '🛒', name: { vi: 'Siêu thị', en: 'Supermarket' }, roles: [
+  { name: { vi: 'Siêu thị', en: 'Supermarket' }, roles: [
     { vi: 'Khách mua hàng', en: 'Shopper' }, { vi: 'Thu ngân', en: 'Cashier' },
     { vi: 'Nhân viên kho', en: 'Warehouse staff' }, { vi: 'Bảo vệ', en: 'Security guard' },
     { vi: 'Quản lý', en: 'Manager' }, { vi: 'Người giao hàng', en: 'Delivery rider' },
     { vi: 'Lao công', en: 'Cleaner' } ] },
-  { icon: '🏨', name: { vi: 'Khách sạn', en: 'Hotel' }, roles: [
+  { name: { vi: 'Khách sạn', en: 'Hotel' }, roles: [
     { vi: 'Lễ tân', en: 'Receptionist' }, { vi: 'Khách lưu trú', en: 'Guest' },
     { vi: 'Nhân viên dọn phòng', en: 'Housekeeper' }, { vi: 'Quản lý', en: 'Manager' },
     { vi: 'Đầu bếp', en: 'Chef' }, { vi: 'Bảo vệ', en: 'Security guard' },
     { vi: 'Người giao hành lý', en: 'Bellhop' } ] },
-  { icon: '🏢', name: { vi: 'Văn phòng', en: 'Office' }, roles: [
+  { name: { vi: 'Văn phòng', en: 'Office' }, roles: [
     { vi: 'Giám đốc', en: 'Director' }, { vi: 'Nhân viên kế toán', en: 'Accountant' },
     { vi: 'Lập trình viên', en: 'Programmer' }, { vi: 'Lễ tân', en: 'Receptionist' },
     { vi: 'Lao công', en: 'Cleaner' }, { vi: 'Thực tập sinh', en: 'Intern' },
     { vi: 'Bảo vệ', en: 'Security guard' } ] },
-  { icon: '🏋️', name: { vi: 'Phòng tập gym', en: 'Gym' }, roles: [
+  { name: { vi: 'Phòng tập gym', en: 'Gym' }, roles: [
     { vi: 'Huấn luyện viên', en: 'Trainer' }, { vi: 'Hội viên', en: 'Member' },
     { vi: 'Lễ tân', en: 'Receptionist' }, { vi: 'Nhân viên dọn dẹp', en: 'Cleaner' },
     { vi: 'Quản lý', en: 'Manager' }, { vi: 'Người bán đồ uống', en: 'Drinks seller' },

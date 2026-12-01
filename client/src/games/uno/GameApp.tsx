@@ -5,7 +5,7 @@ import { t, Lang, type Dict } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { RollingNumber, flyTo, shake, haptic, stagger, TurnDot, prefersReducedMotion } from '../../platform/motion';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
-import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
+import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, IcoCheck, IcoClose, IcoSpeaker } from '../../platform/ui';
 import { MouseAvatar } from '../../platform/avatars';
 import { PlayerAvatar, fanLayout, fanFrameH } from '../../platform/GameCard';
 import { isPlayable, MIN_PLAYERS, MAX_PLAYERS, COLORS } from '../../../../games/uno/logic';
@@ -950,7 +950,7 @@ export default function UnoApp() {
             <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#221D45] border-2 border-[#3A3366] rounded-full px-3 py-2.5 push whitespace-nowrap" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
             <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#221D45] border-2 border-[#3A3366] rounded-full px-3 py-2.5 push whitespace-nowrap" onClick={() => setShowHelp(true)}>{d.how}</button>
-            <button aria-label={muted ? d.soundOn : d.soundOff} title={muted ? d.soundOn : d.soundOff} className="w-11 h-11 push rounded-full bg-[#221D45] border-2 border-[#3A3366] text-lg flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
+            <button aria-label={muted ? d.soundOn : d.soundOff} title={muted ? d.soundOn : d.soundOff} className="w-11 h-11 push rounded-full bg-[#221D45] border-2 border-[#3A3366] text-[#FFF3CF] flex items-center justify-center" onClick={toggleMuted}><IcoSpeaker muted={muted} size={19} /></button>
             <span className="inline-flex rounded-full overflow-hidden border-2 border-[#3A3366] text-sm font-black">
               <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#221D45] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
               <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#221D45] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
@@ -998,7 +998,7 @@ export default function UnoApp() {
                 onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
             </div>
             {joinMode && (<p className="text-center mt-3"><button className="font-bold text-sm text-[#8A7B63] underline" onClick={() => setForceCreate(true)}>＋ {d.create}</button></p>)}
-            {status && <p className="text-center font-bold mt-3">{status} <button className="text-red-500 font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}>{d.cancelConnect}</button></p>}
+            {status && <p className="text-center font-bold mt-3">{status} <button className="text-red-500 font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
             {error && <><p className="text-center font-bold text-red-600 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
             {!status && !error && <><p className="text-center text-[#8A7B63] font-bold text-sm mt-4 lg:hidden">{d.landingFoot}</p><p className="hidden lg:block text-center text-[#8A7B63] font-bold text-sm mt-4">{d.landingFootLaptop}</p></>}
             <p className="text-center mt-3">
@@ -1064,7 +1064,7 @@ export default function UnoApp() {
                     {joined.isHost && p.id !== joined.playerId && (
                       <span role="button" aria-label={(p as any).isBot ? d.removeBot : d.kick} title={(p as any).isBot ? d.removeBot : d.kick}
                         onClick={() => { if ((p as any).isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}
-                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-100 text-red-600 text-[11px] font-extrabold flex items-center justify-center cursor-pointer hover:bg-red-200">✖</span>)}
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-100 text-red-600 flex items-center justify-center cursor-pointer hover:bg-red-200"><IcoClose size={10} /></span>)}
                   </div>
                 ))}
                 {Array.from({ length: Math.max(0, MAX_PLAYERS - pub!.players.length) }).map((_, i) => (
@@ -1131,7 +1131,7 @@ export default function UnoApp() {
               {eventBanner && (
                 <div data-testid="event-banner" className={`rounded-2xl border-2 px-3 py-2 mb-2 flex items-center gap-2 hard-xs ${eventBanner.tone === 'win' ? 'bg-[#DFF5E3] border-[#0E7C6B]' : 'bg-[#FBE3E0] border-[#C23B32]'}`}>
                   <span className="font-bold text-sm flex-1 text-[#2B2016]">{eventBanner.text}</span>
-                  <button aria-label={d.dismiss} title={d.dismiss} className="flex-none font-extrabold text-[#8A7B63] px-1" onClick={() => setEventBanner(null)}>✕</button>
+                  <button aria-label={d.dismiss} title={d.dismiss} className="flex-none text-[#8A7B63] px-1 flex items-center" onClick={() => setEventBanner(null)}><IcoClose size={15} /></button>
                 </div>
               )}
               {/* opponents — cream cards, avatar above name, count badge */}
@@ -1252,7 +1252,7 @@ export default function UnoApp() {
                     <button data-testid="uno-bell" aria-label="UNO" title="UNO" onClick={doCallUno}
                       className={`relative w-16 h-16 rounded-full border-[3px] border-[#2B2016] hard push flex items-center justify-center animate-pulse ${pub.unoPending === joined.playerId && pub.unoArmed !== joined.playerId ? 'anim-turn-glow' : ''} ${pub.unoArmed === joined.playerId ? 'bg-[#0E7C6B] text-white' : 'bg-[#F5B02E] text-[#2B2016]'}`}>
                       <BellIcon size={34} />
-                      {pub.unoArmed === joined.playerId && <span className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-white border-2 border-[#2B2016] text-[#0E7C6B] font-black text-sm flex items-center justify-center">✓</span>}
+                      {pub.unoArmed === joined.playerId && <span className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-white border-2 border-[#2B2016] text-[#0E7C6B] flex items-center justify-center"><IcoCheck size={13} /></span>}
                     </button>
                   )}
                 </div>
@@ -1274,7 +1274,7 @@ export default function UnoApp() {
                   reduced motion anim-badge-pop degrades to a fade. */}
               {unoPop && (
                 <span data-testid="uno-success-pop" aria-hidden="true" className="pointer-events-none fixed z-50" style={{ left: unoPop.x, top: unoPop.y, transform: 'translate(-50%,-50%)' }}>
-                  <span className="anim-badge-pop flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-[#2B2016] bg-[#0E7C6B] font-black text-4xl text-white" style={{ boxShadow: '0 3px 0 rgba(43,32,22,0.9), 0 8px 18px rgba(0,0,0,0.35)' }}>✓</span>
+                  <span className="anim-badge-pop flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-[#2B2016] bg-[#0E7C6B] text-white" style={{ boxShadow: '0 3px 0 rgba(43,32,22,0.9), 0 8px 18px rgba(0,0,0,0.35)' }}><IcoCheck size={34} /></span>
                 </span>
               )}
 

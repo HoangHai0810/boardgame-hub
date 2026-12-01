@@ -5,7 +5,7 @@ import { t, Lang } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { RollingNumber, flyTo, shake, haptic, stagger, TurnDot, prefersReducedMotion } from '../../platform/motion';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
-import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
+import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, IcoCard, IcoCheck, IcoClose, IcoDice, IcoLink, IcoMic, IcoSpinner } from '../../platform/ui';
 import { MouseAvatar } from '../../platform/avatars';
 import { PlayerAvatar } from '../../platform/GameCard';
 import { legalActions, MIN_PLAYERS, MAX_PLAYERS, BLOCK_CHARS, NEEDS_TARGET, MUST_COUP_AT, ACTION_CHAR } from '../../../../games/coup/logic';
@@ -790,7 +790,7 @@ export default function CoupApp() {
   );
   const chatPreviewBar = pub && lastChat && (
     <button className="lg:hidden w-full text-left bg-[#2A1A47] border-2 border-[#4B2F7A] rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
-      <span className={`font-bold text-sm ${TXT_MUTED} shrink-0`}>💬 {lastChat.fromName}: </span>
+      <span className={`font-bold text-sm ${TXT_MUTED} shrink-0`}>{lastChat.fromName}: </span>
       <span className={`font-bold text-sm truncate flex-1 ${TXT}`}>{chatPreview(d, lastChat.text, COUP_REACTIONS)}</span>
       {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
     </button>
@@ -854,7 +854,7 @@ export default function CoupApp() {
                 onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
             </div>
             {joinMode && (<p className="text-center mt-3"><button className={`font-bold text-sm ${TXT_MUTED} underline`} onClick={() => setForceCreate(true)}>＋ {d.create}</button></p>)}
-            {status && <p className={`text-center font-bold mt-3 ${TXT}`}>{status} <button className="text-red-400 font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}>{d.cancelConnect}</button></p>}
+            {status && <p className={`text-center font-bold mt-3 ${TXT}`}>{status} <button className="text-red-400 font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
             {error && <><p className="text-center font-bold text-red-400 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
             {!status && !error && <p className={`text-center ${TXT_MUTED} font-bold text-sm mt-4`}>{d.landingFoot}</p>}
             <p className="text-center mt-3">
@@ -874,7 +874,7 @@ export default function CoupApp() {
         <TopBar logo={<IcoCrown size={24} />} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
         {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
-        {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">🔄 {d.statusMigrating}</div>}
+        {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center"><IcoSpinner size={15} /> {d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border-2 border-red-400 rounded-2xl px-3 py-2 mb-2 font-bold text-red-700 text-center">{error}</div><RetryDefaultButton d={d} /></>}
 
         {phase === 'lobby' && (
@@ -904,7 +904,7 @@ export default function CoupApp() {
                 <div className="disp font-extrabold text-3xl tracking-[0.18em] text-[#FFFDF6] leading-none mt-1" data-testid="room-code">{pub!.roomCode}</div>
               </div>
               <span className="flex-1" />
-              <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=coup&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? `✅ ${d.copied}` : `🔗 ${d.copyLink}`}</button>
+              <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=coup&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? <span className="inline-flex items-center gap-1"><IcoCheck size={13} /> {d.copied}</span> : <span className="inline-flex items-center gap-1"><IcoLink size={13} /> {d.copyLink}</span>}</button>
             </div>
             <div className="mt-2">
               <div className={`${PANEL} p-3`}>
@@ -924,7 +924,7 @@ export default function CoupApp() {
                       {joined.isHost && p.id !== joined.playerId && (
                         <span role="button" title={d.kick}
                           onClick={() => { getNet().kick(p.id); }}
-                          className="flex-none text-xs bg-red-500/20 text-red-300 font-bold rounded-full px-2 py-1 cursor-pointer hover:bg-red-500/30">✖ {d.kick}</span>)}
+                          className="flex-none inline-flex items-center gap-1 text-xs bg-red-500/20 text-red-300 font-bold rounded-full px-2 py-1 cursor-pointer hover:bg-red-500/30"><IcoClose size={11} /> {d.kick}</span>)}
                     </div>
                   ))}
                   {6 - pub!.players.length > 0 && (
@@ -955,7 +955,7 @@ export default function CoupApp() {
                   <p className={`font-bold text-sm ${TXT_MUTED} mt-2 flex items-center gap-1`}><IcoClock size={14} /> {d.secondsUnit(pub!.config.turnSeconds)}</p>
                 )}
                 <div className="flex flex-wrap gap-1.5 mt-2">
-                  <span className="px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs">🃏 {d.deckInfo}</span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs"><IcoCard size={13} /> {d.deckInfo}</span>
                   <span className="px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs">👥 {d.startInfo}</span>
                 </div>
                 {joined.isHost ? (
@@ -1017,7 +1017,7 @@ export default function CoupApp() {
                          *  pops once they have answered (pending.passed).
                          *  No "Lượt của X" text anywhere. */}
                         <span className="absolute -top-1.5 -right-1.5 z-10"><TurnDot state={pub.turn === p.id ? 'turn' : passedIds.includes(p.id) ? 'done' : 'idle'} size={20} label={pub.turn === p.id ? d.turnOf(p.name) : undefined} /></span>
-                        {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white text-[10px] rounded-full px-1 shadow">🎙️</span>}
+                        {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white rounded-full px-1 py-0.5 shadow flex items-center"><IcoMic size={10} /></span>}
                       </span>
                       <span className="min-w-0">
                         <span className={`block font-extrabold text-sm truncate ${TXT} max-w-[96px]`}>{p.name}{!p.connected ? ` (${d.offline})` : ''}</span>
@@ -1146,8 +1146,8 @@ export default function CoupApp() {
                         {respondHandStrip}
                         {canChallengeNow ? (
                           <div className="flex flex-wrap gap-1.5 mt-2">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#C23B32]/25 border-2 border-[#C23B32] px-2.5 py-1 text-xs font-extrabold text-[#F87171]">❌ {d.wrong} · {d.you} −1 lá</span>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#0E7C6B]/25 border-2 border-[#0E7C6B] px-2.5 py-1 text-xs font-extrabold text-[#34D399]">✅ {d.right} · {playerName(pendingAction.actorId)} −1 lá</span>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#C23B32]/25 border-2 border-[#C23B32] px-2.5 py-1 text-xs font-extrabold text-[#F87171]"><IcoClose size={11} /> {d.wrong} · {d.you} −1 lá</span>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#0E7C6B]/25 border-2 border-[#0E7C6B] px-2.5 py-1 text-xs font-extrabold text-[#34D399]"><IcoCheck size={11} /> {d.right} · {playerName(pendingAction.actorId)} −1 lá</span>
                           </div>
                         ) : canBlockNow ? (
                           <div className="flex flex-wrap gap-1.5 mt-2">
@@ -1277,7 +1277,7 @@ export default function CoupApp() {
                        *  36px already set it), so results still fit. */}
                       <span className="flex-1 min-w-0">
                         <span className="block leading-tight break-words">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{p.id === pub.winner ? <> <IcoCrown size={12} className="inline-block align-[-0.1em]" /></> : ''}</span>
-                        <span className={`block text-xs font-bold ${TXT_MUTED} mt-0.5`}>{p.eliminated ? d.out : `🃏 ${p.handCount}`} · <IcoCoin size={12} className="inline-block align-[-0.1em]" /> {p.coins}{pub.stats && pub.stats[pid] ? ` · 🎲 ${pub.stats[pid].actions}` : ''}</span>
+                        <span className={`block text-xs font-bold ${TXT_MUTED} mt-0.5`}>{p.eliminated ? d.out : <span className="inline-flex items-center gap-1"><IcoCard size={12} /> {p.handCount}</span>} · <IcoCoin size={12} className="inline-block align-[-0.1em]" /> {p.coins}{pub.stats && pub.stats[pid] ? <span className="inline-flex items-center gap-1"> · <IcoDice size={12} /> {pub.stats[pid].actions}</span> : ''}</span>
                       </span>
                     </div>
                   );
@@ -1287,7 +1287,7 @@ export default function CoupApp() {
                 <div className="flex flex-wrap gap-1.5 mt-3">
                   <span className="px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs">🎯 {d.statChallengeWins} {pub.stats[joined.playerId].challengeWins}</span>
                   <span className="px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs">🤥 {d.statBluffs} {pub.stats[joined.playerId].bluffs}</span>
-                  <span className="px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs">🎲 {d.statTurns(pub.stats[joined.playerId].actions)}</span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs"><IcoDice size={13} /> {d.statTurns(pub.stats[joined.playerId].actions)}</span>
                 </div>
               )}
             </div>
@@ -1320,9 +1320,9 @@ export default function CoupApp() {
                     <PlayerAvatar avatarId={p.avatar} size={32} fallback={<MouseAvatar seed={p.id} size={32} state="awake" />} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{p.name}</span>
-                      <span className={`block text-xs font-bold ${pickTarget === p.id ? 'text-[#5C4B33]' : TXT_FAINT}`}><IcoCoin size={12} className="inline-block align-[-0.1em]" /> {p.coins} · 🃏 {p.handCount}</span>
+                      <span className={`flex items-center gap-1 text-xs font-bold ${pickTarget === p.id ? 'text-[#5C4B33]' : TXT_FAINT}`}><IcoCoin size={12} className="inline-block align-[-0.1em]" /> {p.coins} · <IcoCard size={12} /> {p.handCount}</span>
                     </span>
-                    {pickTarget === p.id && <span className="text-lg">✅</span>}
+                    {pickTarget === p.id && <span className="flex-none w-6 h-6 rounded-full bg-[#0E7C6B] text-white flex items-center justify-center border-2 border-[#2B2016]"><IcoCheck size={13} /></span>}
                   </button>
                 ))}
               </div>
@@ -1371,7 +1371,7 @@ export default function CoupApp() {
                         <CoupCardFace card={c} d={d} size="lg" />
                       </span>
                       <span className="block font-extrabold text-xs text-[#FFFDF6] mt-1">{CARD_NAMES[c.kind]}</span>
-                      {sel && <span className="block font-extrabold text-xs text-[#F87171] mt-0.5">{d.loseSelected}</span>}
+                      {sel && <span className="flex items-center gap-1 font-extrabold text-xs text-[#F87171] mt-0.5"><IcoClose size={11} /> {d.loseSelected}</span>}
                     </button>
                   );
                 })}

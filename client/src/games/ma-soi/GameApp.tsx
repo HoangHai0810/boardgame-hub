@@ -5,7 +5,7 @@ import { t, Lang } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { RollingNumber, flyTo, shake, haptic, stagger, TurnDot } from '../../platform/motion';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
-import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
+import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, IcoCheck, IcoClose } from '../../platform/ui';
 import { WolfAvatar, MouseAvatar, RoleIcon, ROLE_STRONG, MoonVillage } from '../../platform/avatars';
 import { RoleCard, PlayerAvatar } from '../../platform/GameCard';
 import { roleTable, effectiveRoleConfig, MIN_PLAYERS, MAX_PLAYERS } from '../../../../games/ma-soi/logic';
@@ -385,7 +385,7 @@ export default function MaSoiApp() {
     // v60: phiếu bay từ lá của mình tới lá người bị bầu (flyTo, không chờ
     // hạ cánh mới gửi — phiếu gửi ngay, hiệu ứng chỉ là visual).
     void flyTo(document.getElementById(`vote-card-${joined?.playerId}`), document.getElementById(`vote-card-${targetId}`),
-      <span className="inline-flex w-8 h-8 rounded-full bg-[#C23B32] border-2 border-[#2B2016] items-center justify-center text-white font-extrabold">✓</span>);
+      <span className="inline-flex w-8 h-8 rounded-full bg-[#C23B32] border-2 border-[#2B2016] items-center justify-center text-white"><IcoCheck size={16} /></span>);
     sfx('vote', muted); haptic('play', muted);
     setOptVote(targetId);
     pendingRef.current.vote = { kind: 'vote', targetId };
@@ -457,7 +457,7 @@ export default function MaSoiApp() {
                 onClick={() => onPick?.(p.id)}
                 style={{ animationDelay: stagger(pi) }}
                 className={`anim-slide-up relative rounded-[20px] ${compact ? 'p-1' : 'p-1.5'} text-center hard-sm ${deadAnimIds.includes(p.id) ? 'anim-dead-fall' : ''} ${dead ? 'bg-[#EFEFEF] opacity-70' : voted ? 'bg-[#FFFBef]' : isMe ? 'bg-[#EFE7D3]' : 'bg-white'} ${canPick ? 'hover:scale-[1.03] transition cursor-pointer' : 'cursor-default'}`}>
-                {voted && <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#0E7C6B] text-white disp font-extrabold text-sm flex items-center justify-center border-2 border-[#2B2016] anim-badge-pop">✓</span>}
+                {voted && <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#0E7C6B] text-white flex items-center justify-center border-2 border-[#2B2016] anim-badge-pop"><IcoCheck size={13} /></span>}
                 <span className="mx-auto block w-fit"><PlayerAvatar avatarId={p.avatar} size={vAv} fallback={isWolfCard ? <WolfAvatar seed={p.id} size={vAv} state="wolf" /> : <MouseAvatar seed={p.id} size={vAv} state={dead ? 'dead' : 'awake'} />} /></span>
                 <span className={`block font-extrabold truncate ${compact ? 'text-sm' : 'text-[15px]'} leading-tight mt-0.5 ${dead ? 'line-through text-gray-500' : 'text-[#2B2016]'}`}>{p.name}{isMe ? ` (${d.you})` : ''}</span>
                 <span className={`flex items-center justify-center gap-1 font-bold text-[#8A7B63] whitespace-nowrap overflow-hidden text-ellipsis leading-tight ${compact ? 'text-[11px]' : 'text-xs'}`}>
@@ -484,7 +484,7 @@ export default function MaSoiApp() {
                 {joined?.isHost && !isMe && (
                   <span role="button" title={(p as any).isBot ? d.removeBot : d.kick} aria-label={(p as any).isBot ? d.removeBot : d.kick}
                     onClick={() => { if ((p as any).isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}
-                    className="inline-block whitespace-nowrap text-xs bg-red-100 text-red-600 font-bold rounded-full px-2 py-0.5 mt-0.5 cursor-pointer hover:bg-red-200">✖ {(p as any).isBot ? d.removeBot : d.kick}</span>)}
+                    className="inline-flex items-center gap-1 whitespace-nowrap text-xs bg-red-100 text-red-600 font-bold rounded-full px-2 py-0.5 mt-0.5 cursor-pointer hover:bg-red-200"><IcoClose size={10} /> {(p as any).isBot ? d.removeBot : d.kick}</span>)}
               </div>
             );
           }
@@ -574,7 +574,7 @@ export default function MaSoiApp() {
                 onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
             </div>
             {joinMode && (<p className="text-center mt-3"><button className="font-bold text-sm text-[#8A7B63] underline" onClick={() => setForceCreate(true)}>＋ {d.create}</button></p>)}
-            {status && <p className="text-center font-bold mt-3">{status} <button className="text-red-500 font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}>{d.cancelConnect}</button></p>}
+            {status && <p className="text-center font-bold mt-3">{status} <button className="text-red-500 font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
             {error && <><p className="text-center font-bold text-red-600 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
             {!status && !error && <p className="text-center text-[#8A7B63] font-bold text-sm mt-4">{d.landingFoot}</p>}
             <p className="text-center mt-3">
@@ -786,7 +786,7 @@ export default function MaSoiApp() {
                 </div>
               </div>
               <span className="flex-1" />
-              <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=ma-soi&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? `✓ ${d.copied}` : d.copyLink}</button>
+              <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=ma-soi&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? <span className="inline-flex items-center gap-1"><IcoCheck size={13} /> {d.copied}</span> : d.copyLink}</button>
             </div>
             <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4 mt-2">
               <div className="lg:card-cream lg:p-5">
@@ -1159,7 +1159,7 @@ export default function MaSoiApp() {
                 )}
                 <div className="col-span-2 lg:col-span-1 flex gap-2 lg:flex-col">
                   <button className="disp flex-1 px-3 py-1.5 rounded-2xl font-extrabold hard push bg-[#FFFBef] text-[#2B2016] whitespace-nowrap" onClick={doShare}>
-                    {shareCopied ? '✓ ' + d.copied : d.shareResults}
+                    {shareCopied ? <span className="inline-flex items-center gap-1"><IcoCheck size={13} /> {d.copied}</span> : d.shareResults}
                   </button>
                   {joined.isHost ? (
                     <button className="disp flex-1 px-3 py-1.5 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] whitespace-nowrap" onClick={() => getNet().playAgain()}>{d.playAgain}</button>

@@ -10,14 +10,54 @@ import type { Lang } from './i18n';
 function IcoHeadphones({ size = 20 }: { size?: number }) {
   return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="2.5" y="13" width="5" height="7" rx="2" fill="currentColor" stroke="none" /><rect x="16.5" y="13" width="5" height="7" rx="2" fill="currentColor" stroke="none" /></svg>);
 }
-function IcoMic({ size = 20 }: { size?: number }) {
+export function IcoMic({ size = 20 }: { size?: number }) {
   return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>);
 }
-function IcoSpeaker({ size = 20, muted = false }: { size?: number; muted?: boolean }) {
+export function IcoSpeaker({ size = 20, muted = false }: { size?: number; muted?: boolean }) {
   return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="currentColor" stroke="none" />{muted ? <path d="M16 9l5 6M21 9l-5 6" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" />}</svg>);
 }
 function IcoChat({ size = 18 }: { size?: number }) {
   return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg>);
+}
+
+/** Shared status glyphs (2026-12-01 cleanup sweep): text ✓/✕ and emoji
+ *  indicators (🔊✅🔗👁❤🏆🃏…) became SVG so every game draws the same
+ *  strokes. currentColor throughout — callers set the colour. */
+export function IcoCheck({ size = 18 }: { size?: number }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5" /></svg>);
+}
+export function IcoClose({ size = 18 }: { size?: number }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>);
+}
+export function IcoEye({ size = 18 }: { size?: number }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none" /></svg>);
+}
+export function IcoHeart({ size = 16 }: { size?: number }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z" /></svg>);
+}
+export function IcoTrophy({ size = 16 }: { size?: number }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" /><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M12 14v3M8 21h8M9.5 18h5" /></svg>);
+}
+export function IcoCard({ size = 16 }: { size?: number }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5" /><path d="M12 8.5 14.5 12 12 15.5 9.5 12Z" fill="currentColor" stroke="none" /></svg>);
+}
+export function IcoLink({ size = 16 }: { size?: number }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg>);
+}
+export function IcoSpinner({ size = 18 }: { size?: number }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" className="animate-spin inline-block"><path d="M12 3a9 9 0 1 1-6.4 2.6" /></svg>);
+}
+export function IcoDice({ size = 16 }: { size?: number }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" /><circle cx="8.2" cy="8.2" r="1.5" fill="currentColor" stroke="none" /><circle cx="15.8" cy="8.2" r="1.5" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" /><circle cx="8.2" cy="15.8" r="1.5" fill="currentColor" stroke="none" /><circle cx="15.8" cy="15.8" r="1.5" fill="currentColor" stroke="none" /></svg>);
+}
+export function IcoEquals({ size = 16 }: { size?: number }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14" /></svg>);
+}
+export function IcoSwap({ size = 16 }: { size?: number }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h13M13.5 4.5 17 8l-3.5 3.5M20 16H7M10.5 12.5 7 16l3.5 3.5" /></svg>);
+}
+export function IcoRedraw({ size = 16 }: { size?: number }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4.5h-4.5" /></svg>);
 }
 
 const BTN = 'disp px-5 py-3 rounded-2xl font-extrabold hard push disabled:opacity-40';
@@ -41,7 +81,7 @@ export function TopBar({ d, lang, muted, onToggleMuted, onHelp, onToggleLang, vo
                 ? <button title={d.voiceMicOn} aria-label={d.voiceMicOn} className={chipCls} onClick={voice.onMic}><IcoMic /></button>
                 : voice.mic === 'busy'
                   ? <button title={d.voiceMicOn} aria-label={d.voiceMicOn} className={`${chipCls} !bg-[#F5B02E] !text-[#2B2016] anim-pulse-soft`} onClick={voice.onMic}><IcoMic /></button>
-                  : <button title={voice.muted ? d.voiceUnmute : d.voiceMute} aria-label={voice.muted ? d.voiceUnmute : d.voiceMute} className={`${chipCls} relative ${voice.muted ? '!bg-[#C23B32] !text-white' : '!bg-[#0E7C6B] !text-white'}`} onClick={voice.onMic}><IcoMic />{voice.muted && <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-white text-[#C23B32] text-[11px] leading-none font-extrabold flex items-center justify-center border-2 border-[#C23B32]">✕</span>}</button>}
+                  : <button title={voice.muted ? d.voiceUnmute : d.voiceMute} aria-label={voice.muted ? d.voiceUnmute : d.voiceMute} className={`${chipCls} relative ${voice.muted ? '!bg-[#C23B32] !text-white' : '!bg-[#0E7C6B] !text-white'}`} onClick={voice.onMic}><IcoMic />{voice.muted && <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-white text-[#C23B32] leading-none flex items-center justify-center border-2 border-[#C23B32]"><IcoClose size={11} /></span>}</button>}
             </>)}
         <button aria-label={d.sound ?? (lang === 'vi' ? 'Âm thanh' : 'Sound')} title={d.sound ?? (lang === 'vi' ? 'Âm thanh' : 'Sound')} className={chipCls} onClick={onToggleMuted}><IcoSpeaker muted={muted} /></button>
         <button title={d.help} aria-label={d.help} className={`${chipCls} disp font-extrabold`} onClick={onHelp}>?</button>
@@ -158,7 +198,7 @@ export function ChatSheet({ open, onClose, chat, myId, d, onChat, reactions = DE
       <div className="relative w-full max-w-3xl mx-auto h-[62%] bg-[#FFF3CF] border-t-[3px] border-x-[3px] border-[#2B2016] rounded-t-[28px] p-3 flex flex-col anim-slide-up shadow-2xl">
         <div className="flex items-center justify-between mb-1">
           <span className="disp font-extrabold text-lg text-[#2B2016] inline-flex items-center gap-2"><IcoChat size={18} /> {d.chatTitle ?? 'Chat'}</span>
-          <button className="bg-white hard-xs push rounded-full w-11 h-11 font-extrabold text-[#2B2016] flex items-center justify-center" onClick={onClose} title={closeLabel} aria-label={closeLabel}>✕</button>
+          <button className="bg-white hard-xs push rounded-full w-11 h-11 text-[#2B2016] flex items-center justify-center" onClick={onClose} title={closeLabel} aria-label={closeLabel}><IcoClose size={18} /></button>
         </div>
         <ChatPanel chat={chat} myId={myId} d={d} height="flex" onChat={onChat} reactions={reactions} readOnly={readOnly} quickRow={quickRow} />
       </div>

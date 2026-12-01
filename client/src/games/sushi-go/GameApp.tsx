@@ -5,7 +5,7 @@ import { t, Lang } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { RollingNumber, flyTo, haptic, stagger, TurnDot } from '../../platform/motion';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
-import { TopBar, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
+import { TopBar, ChatSheet, chatPreview, RetryDefaultButton, IcoCheck, IcoClose } from '../../platform/ui';
 import { CatAvatar } from '../../platform/avatars';
 import { PlayerAvatar } from '../../platform/GameCard';
 import { MIN_PLAYERS, MAX_PLAYERS } from '../../../../games/sushi-go/logic';
@@ -348,7 +348,7 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div className={`${PANEL_CLS} relative max-w-lg w-full max-h-[85vh] overflow-auto text-[#FFF3CF] p-4 sm:p-5`} onClick={e => e.stopPropagation()}>
-        <button className="absolute right-3 top-3 w-9 h-9 rounded-full bg-[#2B1512] border-2 border-[#7A3A2C] text-[#FFF3CF] font-extrabold text-lg push" onClick={onClose} aria-label={d.close} title={d.close}>✕</button>
+        <button className="absolute right-3 top-3 w-9 h-9 rounded-full bg-[#2B1512] border-2 border-[#7A3A2C] text-[#FFF3CF] flex items-center justify-center push" onClick={onClose} aria-label={d.close} title={d.close}><IcoClose size={16} /></button>
         <h2 className="text-2xl font-extrabold mb-1 pr-10">{d.how}</h2>
         <p className="font-bold text-sm text-[#D8CDB4] mb-3">{d.howSub}</p>
         <ol className="space-y-2 text-left text-[15px] leading-snug list-decimal pl-5 marker:font-extrabold marker:text-[#F5B02E]">
@@ -767,7 +767,7 @@ export default function SushiGoApp() {
                   onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
               </div>
               {joinMode && (<p className="text-center mt-3"><button className="font-bold text-sm text-[#D8CDB4] underline" onClick={() => setForceCreate(true)}>＋ {d.create}</button></p>)}
-              {status && <p className="text-center font-bold mt-3">{status} <button className="text-[#FF8A80] font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}>{d.cancelConnect}</button></p>}
+              {status && <p className="text-center font-bold mt-3">{status} <button className="text-[#FF8A80] font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
               {error && <><p className="text-center font-bold text-[#FF8A80] mt-3">{error}</p><RetryDefaultButton d={d} /></>}
               <p className="text-center mt-4">
                 <button className="font-bold text-sm text-[#FFF3CF] underline" onClick={() => setShowHelp(true)}>{d.howLink}</button>
@@ -821,7 +821,7 @@ export default function SushiGoApp() {
                   <div className="disp font-extrabold text-3xl tracking-[0.18em] text-[#FFF3CF] leading-none mt-1" data-testid="room-code">{pub!.roomCode}</div>
                 </div>
                 <span className="flex-1" />
-                <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm flex items-center gap-1.5" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=sushi-go&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? `✓ ${d.copied}` : <><IcoLink /> {d.copyLink}</>}</button>
+                <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm flex items-center gap-1.5" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=sushi-go&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? <><IcoCheck size={14} /> {d.copied}</> : <><IcoLink /> {d.copyLink}</>}</button>
               </div>
 
               <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-4 mt-2">
@@ -847,7 +847,7 @@ export default function SushiGoApp() {
                         {joined.isHost && p.id !== joined.playerId && (
                           <button title={p.isBot ? d.removeBot : d.kick} aria-label={p.isBot ? d.removeBot : d.kick}
                             onClick={() => { if (p.isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}
-                            className="flex-none w-8 h-8 rounded-full bg-[#7F1D1D] text-[#FF8A80] font-extrabold push">✖</button>)}
+                            className="flex-none w-8 h-8 rounded-full bg-[#7F1D1D] text-[#FF8A80] flex items-center justify-center push"><IcoClose size={14} /></button>)}
                       </div>
                     ))}
                   </div>
@@ -1068,8 +1068,8 @@ export default function SushiGoApp() {
                       </button>
                       {chopAvailable && (
                         <button data-testid="chopsticks-toggle" aria-pressed={useChop} onClick={toggleChop}
-                          className={`disp px-5 py-3 rounded-2xl font-extrabold hard push ${useChop ? 'bg-[#0E7C6B] text-white' : 'bg-[#432019] border-2 border-[#7A3A2C] text-[#FFF3CF]'}`}>
-                          {d.useChopsticks}{useChop ? ' ✓' : ''}
+                          className={`disp px-5 py-3 rounded-2xl font-extrabold hard push inline-flex items-center gap-1.5 ${useChop ? 'bg-[#0E7C6B] text-white' : 'bg-[#432019] border-2 border-[#7A3A2C] text-[#FFF3CF]'}`}>
+                          {d.useChopsticks}{useChop && <IcoCheck size={15} />}
                         </button>
                       )}
                     </div>
@@ -1108,8 +1108,8 @@ export default function SushiGoApp() {
               </button>
               {chopAvailable && (
                 <button data-testid="chopsticks-toggle-lg" aria-pressed={useChop} onClick={toggleChop}
-                  className={`disp px-5 py-3 rounded-2xl font-extrabold hard push ${useChop ? 'bg-[#0E7C6B] text-white' : 'bg-[#432019] border-2 border-[#7A3A2C] text-[#FFF3CF]'}`}>
-                  {d.useChopsticks}{useChop ? ' ✓' : ''}
+                  className={`disp px-5 py-3 rounded-2xl font-extrabold hard push inline-flex items-center gap-1.5 ${useChop ? 'bg-[#0E7C6B] text-white' : 'bg-[#432019] border-2 border-[#7A3A2C] text-[#FFF3CF]'}`}>
+                  {d.useChopsticks}{useChop && <IcoCheck size={15} />}
                 </button>
               )}
               {useChop && chopAvailable && (

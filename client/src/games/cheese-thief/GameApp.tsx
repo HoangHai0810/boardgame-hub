@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createNet, Net } from '../../transport/net';
 import { Pub, Priv } from './hostEngine';
-import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
+import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, IcoCheck, IcoClose } from '../../platform/ui';
 import { t, Lang } from './i18n';
 import { HOUR_MS } from '../../../../games/cheese-thief/logic';
 import { sfx, ensureCtx } from '../../transport/sound';
@@ -30,7 +30,6 @@ const IcoMic = ({ size = 14 }: { size?: number }) => (<svg {...ICO} width={size}
 // Uno-hotfix (5): handshake SVG thay emoji 🤝 (đồng minh).
 const IcoHandshake = ({ size = 18 }: { size?: number }) => (<svg {...ICO} width={size} height={size}><path d="m11 17 2 2a1 1 0 1 0 3-3" /><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /><path d="m21 3 1 11h-2" /><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /><path d="M3 4h8" /></svg>);
 const IcoTrophy = ({ size = 16 }: { size?: number }) => (<svg {...ICO} width={size} height={size}><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" /><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M12 14v3M8 21h8M9.5 18h5" /></svg>);
-const IcoCheck = ({ size = 18 }: { size?: number }) => (<svg {...ICO} width={size} height={size} strokeWidth={3}><path d="M4 12.5 9.5 18 20 6.5" /></svg>);
 const IcoPlate = ({ size = 74 }: { size?: number }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#F3D9AE" strokeWidth="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4.5" /></svg>);
 // Landing-only speaker icon (platform's IcoSpeaker is not exported):
 // same glyph shape as TopBar's, so the landing icon row reads identically.
@@ -676,7 +675,7 @@ export default function App() {
               {status && <p className="mt-3 text-center text-sky-700 font-bold">{localizeMsg(status)}</p>}
               {(status === 'STATUS_CREATING' || status.startsWith('STATUS_CONNECTING:')) && (
                 <button className="block mx-auto mt-2.5 bg-white hard-xs push rounded-full px-5 py-2 font-extrabold text-[#C23B32]"
-                  onClick={() => { getNet().cancelConnect(); setStatus(''); }}>{d.cancelConnect}</button>
+                  onClick={() => { getNet().cancelConnect(); setStatus(''); }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button>
               )}
               {error && <><p className="mt-3 text-center text-red-600 font-bold">{localizeMsg(error)}</p><RetryDefaultButton d={d} /></>}
             </div>
@@ -690,7 +689,7 @@ export default function App() {
     <div className="min-h-screen bg-[#15122B] text-white flex flex-col items-center justify-center gap-5 p-6 text-center">
       <div className="text-2xl font-bold">{status ? localizeMsg(status) : d.connecting}</div>
       <button className="bg-white hard-xs push rounded-full px-5 py-2 font-extrabold text-[#C23B32]"
-        onClick={() => { try { sessionStorage.removeItem('ct_guest_session:cheese-thief'); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}>{d.cancelConnect}</button>
+        onClick={() => { try { sessionStorage.removeItem('ct_guest_session:cheese-thief'); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button>
     </div>
   );
 
@@ -751,7 +750,7 @@ export default function App() {
         {connLost && joined && <div className="bg-red-500 text-white text-center font-bold text-sm rounded-full px-4 py-1 mb-2 anim-pulse-soft shadow">{d.connLost}</div>}
         {migrating && joined && <div className="bg-amber-500 text-white text-center font-bold text-sm rounded-full px-4 py-1 mb-2 anim-pulse-soft shadow">{d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border border-red-400 text-red-700 rounded-2xl px-4 py-2 mb-3 font-bold">{localizeMsg(error)}
-          <button aria-label={d.close} title={d.close} className="float-right w-9 h-9 -mt-1.5 -mr-1.5 flex items-center justify-center text-lg leading-none" onClick={() => setError('')}>✕</button></div><RetryDefaultButton d={d} /></>}
+          <button aria-label={d.close} title={d.close} className="float-right w-9 h-9 -mt-1.5 -mr-1.5 flex items-center justify-center" onClick={() => setError('')}><IcoClose size={16} /></button></div><RetryDefaultButton d={d} /></>}
 
         {/* Persistent secret info — your role & dice stay visible all game */}
         {priv?.role && (phase === 'night' || phase === 'recruit' || phase === 'day' || phase === 'voting') && (
@@ -810,7 +809,7 @@ export default function App() {
                   {speakingIds.has(p.id) && <span className="absolute -bottom-2 left-2 bg-[#0E7C6B] text-white rounded-full px-1.5 py-0.5 shadow anim-pulse-soft inline-flex"><IcoMic size={12} /></span>}
                   {isHost && p.id !== joined.playerId && (
                     <button title={(p as any).isBot ? d.removeBot : d.kick} aria-label={(p as any).isBot ? d.removeBot : d.kick} className="absolute -top-2 -right-2 w-11 h-11 flex items-center justify-center"
-                      onClick={() => { if ((p as any).isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}><span className="bg-[#C23B32] text-white text-[11px] font-black rounded-full w-6 h-6 border-2 border-[#2B2016] leading-none flex items-center justify-center">✕</span></button>)}
+                      onClick={() => { if ((p as any).isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}><span className="bg-[#C23B32] text-white rounded-full w-6 h-6 border-2 border-[#2B2016] flex items-center justify-center"><IcoClose size={12} /></span></button>)}
                 </div>
               ))}
               {Array.from({ length: Math.max(0, 8 - pub.players.length) }).map((_, i) => (
@@ -1084,10 +1083,10 @@ export default function App() {
                   const myPick = (priv?.myVote || optVote) === p.id;
                   return (
                   <button key={p.id} id={`ct-vote-card-${p.id}`} aria-label={isMe ? p.name : d.voteFor(p.name)} disabled={isMe || !!(priv?.myVote || optVote)}
-                    onClick={() => { void flyTo(document.getElementById(`ct-vote-card-${joined.playerId}`), document.getElementById(`ct-vote-card-${p.id}`), <span className="inline-flex w-8 h-8 rounded-full bg-[#C23B32] border-2 border-[#2B2016] items-center justify-center text-white font-extrabold">✓</span>); haptic('play', muted); setOptVote(p.id); pendingRef.current.vote = p.id; getNet().vote(p.id); }}
+                    onClick={() => { void flyTo(document.getElementById(`ct-vote-card-${joined.playerId}`), document.getElementById(`ct-vote-card-${p.id}`), <span className="inline-flex w-8 h-8 rounded-full bg-[#C23B32] border-2 border-[#2B2016] items-center justify-center text-white"><IcoCheck size={16} /></span>); haptic('play', muted); setOptVote(p.id); pendingRef.current.vote = p.id; getNet().vote(p.id); }}
                     style={{ animationDelay: stagger(vi) }}
                     className={`anim-slide-up relative rounded-3xl px-2 pt-2 pb-2 sm:px-3 sm:pt-4 sm:pb-3 text-center ${isMe ? 'bg-[#FFE9B8] border-[2.5px] border-[#2B2016] shadow-[0_4px_0_#2B2016]' : 'card-cream push cursor-pointer'}`}>
-                    {myPick && <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#0E7C6B] text-white disp font-extrabold text-sm flex items-center justify-center border-2 border-[#2B2016] anim-badge-pop">✓</span>}
+                    {myPick && <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#0E7C6B] text-white flex items-center justify-center border-2 border-[#2B2016] anim-badge-pop"><IcoCheck size={13} /></span>}
                     <PlayerAvatar avatarId={p.avatar} size={48} fallback={<MouseAvatar seed={p.id} size={48} halo="#FFF3CF" state={(priv?.knownThiefId === p.id || priv?.witnessedThiefId === p.id) ? 'thief' : 'awake'} />} />
                     <div className="disp font-extrabold text-sm sm:text-lg text-[#2B2016] mt-1 leading-tight">{p.name}{isMe ? ` (${d.you})` : ''}</div>
                     <div className={`text-xs sm:text-[13px] font-bold flex items-center justify-center gap-1 ${isMe ? 'text-[#8A7B63]' : p.hasVoted ? 'text-[#2B2016]' : 'italic text-[#8A7B63]'}`}>

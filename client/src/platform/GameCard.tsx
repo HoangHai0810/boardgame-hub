@@ -72,17 +72,6 @@ export function fanFrameH(n: number, cardH: number, k: number) {
   return 36 + cardH + Math.min(Math.round(mid * mid * k), 11);
 }
 
-/** One background colour + one mark per cat variant (Hải Anh 2026-11-29:
- *  Tacocat / Rainbow-Ralphing / Cattermelon / Overweight Bikini /
- *  Hairy Potato — a pair-steal matches on the variant, so variants must
- *  read apart at a glance). Used as the fallback when no `tint` is passed. */
-export const MEO_CAT_VARIANT_COLORS: Record<string, string> = {
-  tacocat: '#B45309', rainbow: '#DB2777', cattermelon: '#15803D', bikini: '#7C4DBD', potato: '#8A7B63',
-};
-const MEO_CAT_VARIANT_MARK: Record<string, string> = {
-  tacocat: '🌮', rainbow: '🌈', cattermelon: '🍉', bikini: '👙', potato: '🥔',
-};
-
 /** A Mèo Nổ card in the real-card style. `name`/`ability` come from i18n
  *  (card names stay English per Hải Anh's v40 decision). Cat cards show
  *  their NAME ONLY — no ability box on the card; the ability text lives
@@ -93,8 +82,8 @@ const MEO_CAT_VARIANT_MARK: Record<string, string> = {
  *  pops above the fan and the box is fully readable. The box allows 3
  *  lines (v60 hotfix): the longest abilities need a 3rd line at md/sm
  *  width, and a 2-line clamp cut Defuse mid-word on phones. */
-export function MeoCard({ kind, name, ability, size = 'md', tint, variant, hideAbility = false, hideBottomName = false, tag }: {
-  kind: string; name: string; ability: string; size?: 'sm' | 'md' | 'lg'; tint?: string; variant?: string; hideAbility?: boolean; hideBottomName?: boolean; tag?: string;
+export function MeoCard({ kind, name, ability, size = 'md', tint, hideAbility = false, hideBottomName = false, tag }: {
+  kind: string; name: string; ability: string; size?: 'sm' | 'md' | 'lg'; tint?: string; hideAbility?: boolean; hideBottomName?: boolean; tag?: string;
 }) {
   const w = size === 'lg' ? 'w-[118px]' : size === 'sm' ? 'w-[72px]' : 'w-[100px]';
   const artH = size === 'lg' ? 'h-[92px]' : size === 'sm' ? 'h-[58px]' : 'h-[72px]';
@@ -102,8 +91,7 @@ export function MeoCard({ kind, name, ability, size = 'md', tint, variant, hideA
   // lg header (H-3): let long names wrap to 2 lines instead of truncating.
   const nameCls = size === 'sm' ? 'text-[10px]' : size === 'lg' ? 'text-[10px]' : 'text-[11px]';
   const abCls = size === 'sm' ? 'text-[9px] leading-[1.15]' : 'text-[10px] leading-[1.25]';
-  const color = tint ?? (kind === 'cat' && variant ? MEO_CAT_VARIANT_COLORS[variant] : undefined) ?? MEO_CARD_COLORS[kind] ?? '#8A7B63';
-  const mark = kind === 'cat' && variant ? MEO_CAT_VARIANT_MARK[variant] : null;
+  const color = tint ?? MEO_CARD_COLORS[kind] ?? '#8A7B63';
   return (
     <span className={`relative inline-flex flex-none flex-col overflow-hidden rounded-xl border-[3px] border-[#2B2016] ${w}`} style={{ background: color, boxShadow: CARD_SHADOW }}>
       <span className="flex items-center gap-1 px-1.5 pt-1 pb-0.5">
@@ -112,7 +100,6 @@ export function MeoCard({ kind, name, ability, size = 'md', tint, variant, hideA
       </span>
       <span className={`relative block mx-1.5 rounded-lg overflow-hidden border-2 border-white/70 ${artH}`}>
         <img src={CAT_ART[kind] ?? CAT_ART.cat} alt={name} className="w-full h-full object-cover" draggable={false} />
-        {mark && <span className="absolute bottom-0.5 left-0.5 text-base leading-none drop-shadow-[0_1px_0_rgba(0,0,0,0.6)]" aria-hidden>{mark}</span>}
       </span>
       {kind !== 'cat' && !hideAbility && (
         <span className={`mx-1.5 mt-1 mb-1 rounded-md bg-[#FFFBef] text-[#2B2016] font-bold text-center px-1 py-0.5 line-clamp-3 ${abCls}`}>{ability}</span>
@@ -137,6 +124,22 @@ const ROLE_GRADIENTS: Record<string, string> = {
   seer: 'linear-gradient(165deg,#8B5CF6,#312E81)',
   hunter: 'linear-gradient(165deg,#84CC16,#3F6212)',
 };
+/** Per-role header badge for RoleCard (2026-12-01 cleanup: the generic
+ *  ◉ text glyph became a role-specific mark in the KindGlyph idiom —
+ *  a role card's badge must read as ITS role, never a generic dot). */
+export function RoleGlyph({ artKey, size = 20 }: { artKey: string; size?: number }) {
+  const ink = '#FFFBef';
+  const sw = 7;
+  const common = { width: size, height: size, viewBox: '0 0 100 100', 'aria-hidden': true } as const;
+  if (artKey === 'wolf') return (<svg {...common}><path d="M64 10 A42 42 0 1 0 90 64 A33 33 0 0 1 64 10 Z" fill={ink} strokeLinejoin="round" /></svg>);
+  if (artKey === 'seer') return (<svg {...common}><path d="M8 50 Q50 8 92 50 Q50 92 8 50 Z" fill="none" stroke={ink} strokeWidth={sw} strokeLinejoin="round" /><circle cx="50" cy="50" r="17" fill={ink} /><circle cx="50" cy="50" r="7" fill="#312E81" /></svg>);
+  if (artKey === 'guardian') return (<svg {...common}><path d="M50 8 L86 22 V52 Q86 76 50 92 Q14 76 14 52 V22 Z" fill="none" stroke={ink} strokeWidth={sw + 1} strokeLinejoin="round" /><path d="M34 50 L46 62 L68 36" fill="none" stroke={ink} strokeWidth={sw + 1} strokeLinecap="round" strokeLinejoin="round" /></svg>);
+  if (artKey === 'witch') return (<svg {...common}><path d="M42 10 h16 M46 10 v22 L30 62 a20 20 0 1 0 40 0 L54 32 V10" fill="none" stroke={ink} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" /><circle cx="44" cy="66" r="5" fill={ink} /><circle cx="58" cy="74" r="3.5" fill={ink} /></svg>);
+  if (artKey === 'hunter') return (<svg {...common}><path d="M16 28 Q50 52 84 28" fill="none" stroke={ink} strokeWidth={sw + 1} strokeLinecap="round" /><path d="M16 28 L84 28 M50 28 V82" stroke={ink} strokeWidth={sw} strokeLinecap="round" /><path d="M40 74 L50 88 L60 74" fill="none" stroke={ink} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" /></svg>);
+  if (artKey === 'thief') return (<svg {...common}><path d="M10 38 Q50 24 90 38 Q88 62 66 64 Q56 64 50 56 Q44 64 34 64 Q12 62 10 38 Z" fill={ink} strokeLinejoin="round" /><circle cx="34" cy="46" r="5.5" fill="#2B2016" /><circle cx="66" cy="46" r="5.5" fill="#2B2016" /></svg>);
+  if (artKey === 'mouse') return (<svg {...common}><path d="M12 72 L88 72 L88 34 Q50 50 12 72 Z" fill={ink} strokeLinejoin="round" /><circle cx="66" cy="58" r="7" fill="#2B2016" opacity="0.35" /><circle cx="42" cy="64" r="4.5" fill="#2B2016" opacity="0.35" /><circle cx="80" cy="46" r="4" fill="#2B2016" opacity="0.35" /></svg>);
+  return (<svg {...common}><path d="M78 14 Q34 20 22 58 Q18 78 22 86 Q30 82 48 76 Q84 62 80 18 Q80 14 78 14 Z" fill="none" stroke={ink} strokeWidth={sw} strokeLinejoin="round" /><path d="M26 82 Q44 52 72 24" fill="none" stroke={ink} strokeWidth={sw - 1} strokeLinecap="round" /></svg>);
+}
 export function RoleCard({ color, title, sub, artKey, ability, size = 'md' }: {
   color: string; title: string; sub: string; artKey: string; ability: string; size?: 'md' | 'lg';
 }) {
@@ -145,7 +148,7 @@ export function RoleCard({ color, title, sub, artKey, ability, size = 'md' }: {
   return (
     <span className={`relative inline-flex flex-none flex-col overflow-hidden rounded-2xl border-4 border-white ${w}`} style={{ background: bg, boxShadow: CARD_SHADOW }}>
       <span className="flex items-center gap-2 px-3 pt-2.5 pb-1.5">
-        <span className="flex-none w-8 h-8 rounded-full bg-white/25 border-2 border-white/70 flex items-center justify-center text-white text-lg">◉</span>
+        <span className="flex-none w-8 h-8 rounded-full bg-white/25 border-2 border-white/70 flex items-center justify-center"><RoleGlyph artKey={artKey} size={20} /></span>
         <span className="min-w-0">
           <span className="block disp font-extrabold text-white text-lg leading-none uppercase tracking-wide truncate">{title}</span>
           <span className="block font-bold text-white/85 text-[11px] tracking-[0.14em] uppercase mt-0.5">{sub}</span>

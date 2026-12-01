@@ -5,7 +5,7 @@ import { t, Lang } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { flyTo, shake, haptic, stagger, TurnDot, RollingNumber } from '../../platform/motion';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
-import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
+import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, IcoCheck, IcoClose } from '../../platform/ui';
 import { CatAvatar } from '../../platform/avatars';
 import { MeoCard, PlayerAvatar, fanLayout, fanFrameH } from '../../platform/GameCard';
 import { MIN_PLAYERS, MAX_PLAYERS, NOPE_MS } from '../../../../games/meo-no/logic';
@@ -875,7 +875,7 @@ export default function MeoNoApp() {
                 onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
             </div>
             {joinMode && (<p className="text-center mt-3"><button className="font-bold text-sm text-[#8A7B63] underline" onClick={() => setForceCreate(true)}>{d.create}</button></p>)}
-            {status && <p className="text-center font-bold mt-3">{status} <button className="text-red-500 font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}>{d.cancelConnect}</button></p>}
+            {status && <p className="text-center font-bold mt-3">{status} <button className="text-red-500 font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
             {error && <><p className="text-center font-bold text-red-600 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
             {!status && !error && <p className="text-center text-[#8A7B63] font-bold text-sm mt-4">{d.landingFoot}</p>}
             <p className="text-center mt-3">
@@ -929,7 +929,7 @@ export default function MeoNoApp() {
                 </div>
               </div>
               <span className="flex-1" />
-              <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(pub!.roomCode); setCodeCopied(true); setTimeout(() => setCodeCopied(false), 1500); } catch { /* ignore */ } }}>{codeCopied ? `✓ ${d.copied}` : d.copyCode}</button>
+              <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(pub!.roomCode); setCodeCopied(true); setTimeout(() => setCodeCopied(false), 1500); } catch { /* ignore */ } }}>{codeCopied ? <span className="inline-flex items-center gap-1"><IcoCheck size={13} /> {d.copied}</span> : d.copyCode}</button>
             </div>
 
             <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4 mt-1.5">
@@ -949,7 +949,7 @@ export default function MeoNoApp() {
                       {joined.isHost && p.id !== joined.playerId && (
                         <span role="button" title={p.isBot ? d.removeBot : d.kick} aria-label={p.isBot ? d.removeBot : d.kick}
                           onClick={() => { if (p.isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}
-                          className="inline-block whitespace-nowrap text-xs bg-red-100 text-red-600 font-bold rounded-full px-2 py-0.5 mt-1 cursor-pointer hover:bg-red-200">✖ {p.isBot ? d.removeBot : d.kick}</span>)}
+                          className="inline-flex items-center gap-1 whitespace-nowrap text-xs bg-red-100 text-red-600 font-bold rounded-full px-2 py-0.5 mt-1 cursor-pointer hover:bg-red-200"><IcoClose size={10} /> {p.isBot ? d.removeBot : d.kick}</span>)}
                     </div>
                   ))}
                   {MAX_PLAYERS - pub!.players.length > 0 && (
@@ -1362,7 +1362,7 @@ export default function MeoNoApp() {
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#15122B]/95">
             <div className="w-full max-w-md text-[#FFF3CF]">
               <div className="bg-[#0E7C6B] rounded-2xl px-4 py-3 hard-sm">
-                <div className="disp font-extrabold text-lg">✓ {d.defusedOk}</div>
+                <div className="disp font-extrabold text-lg flex items-center gap-1.5"><IcoCheck size={18} /> {d.defusedOk}</div>
                 <div className="font-bold text-sm">{d.defusedSub}</div>
               </div>
               <h2 className="disp font-extrabold text-3xl mt-4">{d.reinsertTitle}</h2>

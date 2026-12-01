@@ -5,7 +5,7 @@ import { t, Lang } from './i18n';
 import { RollingNumber, flyTo, shake, haptic, stagger, TurnDot, prefersReducedMotion } from '../../platform/motion';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
-import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
+import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, IcoClose } from '../../platform/ui';
 import { MouseAvatar } from '../../platform/avatars';
 import { PlayerAvatar } from '../../platform/GameCard';
 import { SPY_ART, CLOCHE_ART, avatarSrc } from '../../platform/art';
@@ -33,8 +33,8 @@ function Sunburst({ amber = false }: { amber?: boolean }) {
 }
 
 /** Mint line icons for the 12 locations, one per location index
- *  (LOCATIONS in logic.ts only carries an emoji — the design shows
- *  small mint glyphs above each location name). */
+ *  (the design shows small mint glyphs above each location name;
+ *  logic.ts carries no icon data — glyphs live here, keyed by index). */
 const LOC_ICONS: string[][] = [
   ['M12 4a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8Z', 'M12 12v8', 'M8 20h8'], // beach — umbrella
   ['M4 4h16v16H4z', 'M12 8v8', 'M8 12h8'], // hospital — cross
@@ -776,7 +776,7 @@ export default function GianDiepApp() {
                   onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
               </div>
               {joinMode && (<p className="text-center mt-3"><button className="font-bold text-sm text-[#99F6E4] underline" onClick={() => setForceCreate(true)}>＋ {d.create}</button></p>)}
-              {status && <p className="text-center font-bold mt-3">{status} <button className="text-[#FCA5A5] font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}>{d.cancelConnect}</button></p>}
+              {status && <p className="text-center font-bold mt-3">{status} <button className="text-[#FCA5A5] font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
               {error && <><p className="text-center font-bold text-[#FCA5A5] mt-3">{error}</p><RetryDefaultButton d={d} /></>}
               {!status && !error && <p className="text-center text-[#99F6E4] font-bold text-sm mt-2">{d.landingFoot}</p>}
               <p className="text-center mt-2">
@@ -886,7 +886,7 @@ export default function GianDiepApp() {
                       {joined.isHost && p.id !== joined.playerId && (
                         <span role="button" title={p.isBot ? d.removeBot : d.kick} aria-label={p.isBot ? d.removeBot : d.kick}
                           onClick={() => { if (p.isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}
-                          className="flex-none text-[11px] bg-[#7F1D1D] text-[#FECACA] font-bold rounded-full px-1.5 py-0.5 cursor-pointer">✖<span className="hidden sm:inline"> {p.isBot ? d.removeBot : d.kick}</span></span>)}
+                          className="flex-none inline-flex items-center gap-1 text-[11px] bg-[#7F1D1D] text-[#FECACA] font-bold rounded-full px-1.5 py-0.5 cursor-pointer"><IcoClose size={10} /><span className="hidden sm:inline"> {p.isBot ? d.removeBot : d.kick}</span></span>)}
                     </div>
                   ))}
                 </div>

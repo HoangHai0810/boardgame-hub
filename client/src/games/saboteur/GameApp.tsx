@@ -4,7 +4,7 @@ import { Pub, Priv } from './hostEngine';
 import { t, Lang } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
-import { TopBar, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
+import { TopBar, ChatSheet, chatPreview, RetryDefaultButton, IcoCheck, IcoClose, IcoEye, IcoLink, IcoMic, IcoSpeaker, IcoSpinner } from '../../platform/ui';
 import { CatAvatar, MouseAvatar, WolfAvatar } from '../../platform/avatars';
 import { PlayerAvatar } from '../../platform/GameCard';
 import { MIN_PLAYERS, MAX_PLAYERS, legalCellsOnBoard, effCardEdges } from '../../../../games/saboteur/logic';
@@ -187,7 +187,7 @@ function PathCardFace({ card, rotated = false, size = 'md' }: { card: PathCard; 
   return (
     <span className={`relative inline-flex flex-none flex-col items-center justify-center overflow-hidden rounded-xl border-[3px] border-[#2B2016] ${w} aspect-[5/7]`} style={{ background: 'linear-gradient(165deg, #6B4A26, #3A2A18)', boxShadow: '0 3px 0 rgba(43,32,22,0.9), 0 10px 22px rgba(0,0,0,0.35)' }}>
       <TunnelSvg edges={edges} deadend={card.path === 'deadend'} size={size === 'lg' ? 62 : size === 'sm' ? 34 : size === 'fan' ? 38 : 44} />
-      {card.path === 'deadend' && <span className="absolute right-1 top-1 rounded-full bg-[#C23B32] text-white text-[10px] font-extrabold w-5 h-5 flex items-center justify-center border-2 border-[#2B2016]">✕</span>}
+      {card.path === 'deadend' && <span className="absolute right-1 top-1 rounded-full bg-[#C23B32] text-white w-5 h-5 flex items-center justify-center border-2 border-[#2B2016]"><IcoClose size={11} /></span>}
     </span>
   );
 }
@@ -218,13 +218,13 @@ function ActionCardFace({ card, size = 'md', d, showName = true }: { card: Actio
       {card.kind === 'break' && card.tool && (
         <span className="relative flex items-center justify-center">
           <ToolArt tool={card.tool} size={art} />
-          <span className="absolute -right-1 -bottom-1 rounded-full bg-white text-[#C23B32] text-sm font-black w-6 h-6 flex items-center justify-center border-2 border-[#2B2016]">✕</span>
+          <span className="absolute -right-1 -bottom-1 rounded-full bg-white text-[#C23B32] w-6 h-6 flex items-center justify-center border-2 border-[#2B2016]"><IcoClose size={13} /></span>
         </span>
       )}
       {card.kind === 'repair' && card.tools && (
         <span className="flex items-center">
           {card.tools.map(t => <span key={t} className={card.tools!.length > 1 ? '-mx-1' : ''}><ToolArt tool={t} size={card.tools!.length > 1 ? art * 0.75 : art} /></span>)}
-          <span className="absolute right-1 top-1 rounded-full bg-white text-[#0E7C6B] text-sm font-black w-6 h-6 flex items-center justify-center border-2 border-[#2B2016]">✓</span>
+          <span className="absolute right-1 top-1 rounded-full bg-white text-[#0E7C6B] w-6 h-6 flex items-center justify-center border-2 border-[#2B2016]"><IcoCheck size={13} /></span>
         </span>
       )}
       {card.kind === 'map' && (
@@ -282,7 +282,7 @@ function GoalFace({ cell, peeked, d }: { cell: BoardCell; peeked?: 'gold' | 'roc
     return (
       <span className={`relative w-full h-full flex flex-col items-center justify-center rounded-lg border-2 border-[#2B2016] ${peeked === 'gold' ? 'ring-2 ring-[#FFD34D] shadow-[0_0_14px_3px_rgba(255,211,77,0.8)]' : peeked === 'rock' ? 'ring-2 ring-[#9CA3AF]' : ''}`} style={{ background: 'linear-gradient(165deg, #4A3220, #241708)' }}>
         <span className="disp font-extrabold text-[#F5B02E] leading-none" style={{ fontSize: 'clamp(14px, 2.2vw, 22px)' }}>?</span>
-        {peeked && <span className="absolute right-0.5 top-0.5 text-[10px] leading-none">👁️</span>}
+        {peeked && <span className="absolute right-0.5 top-0.5 leading-none text-[#FFD34D]"><IcoEye size={12} /></span>}
       </span>
     );
   }
@@ -296,7 +296,7 @@ function GoalFace({ cell, peeked, d }: { cell: BoardCell; peeked?: 'gold' | 'roc
   }
   return (
     <span className="relative w-full h-full flex flex-col items-center justify-center rounded-lg border-2 border-[#2B2016]" style={{ background: 'linear-gradient(165deg, #6B7280, #374151)' }}>
-      <span className="text-lg leading-none">🪨</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 6 9 12 4l7 3 2 8-4 4H8L4 19Z" fill="#9CA3AF" stroke="#2B2016" strokeWidth="1.6" strokeLinejoin="round" /><path d="M6 9l6 3 7-5M12 12v6" fill="none" stroke="#4B5563" strokeWidth="1.4" strokeLinejoin="round" /></svg>
       <span className="disp font-extrabold text-white leading-none" style={{ fontSize: 'clamp(8px, 1.4vw, 12px)' }}>{d.goalRock}</span>
     </span>
   );
@@ -591,7 +591,7 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div className={`${PANEL_CLS} relative max-w-lg w-full max-h-[85vh] overflow-auto text-[#FFF3CF] p-4 sm:p-5`} onClick={e => e.stopPropagation()}>
-        <button className="absolute right-3 top-3 w-9 h-9 rounded-full bg-[#1E1409] border-2 border-[#6B4A26] text-[#FFF3CF] font-extrabold text-lg push" onClick={onClose} aria-label={d.close} title={d.close}>✕</button>
+        <button className="absolute right-3 top-3 w-9 h-9 rounded-full bg-[#1E1409] border-2 border-[#6B4A26] text-[#FFF3CF] flex items-center justify-center push" onClick={onClose} aria-label={d.close} title={d.close}><IcoClose size={16} /></button>
         <h2 className="text-2xl font-extrabold mb-1 pr-10">{d.how}</h2>
         <p className="font-bold text-sm text-[#D8CDB4] mb-3">{d.howSub}</p>
 
@@ -974,7 +974,7 @@ export default function SaboteurApp() {
 
   const chatPreviewBar = pub && lastChat && (
     <button className="lg:hidden w-full text-left bg-[#2B1D0E] border-2 border-[#6B4A26] rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
-      <span className="font-bold text-sm text-[#D8CDB4] shrink-0">💬 {lastChat.fromName}: </span>
+      <span className="font-bold text-sm text-[#D8CDB4] shrink-0">{lastChat.fromName}: </span>
       <span className="font-bold text-sm truncate flex-1 text-[#FFF3CF]">{chatPreview(d, lastChat.text, SABOTEUR_REACTIONS)}</span>
       {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
     </button>
@@ -988,7 +988,7 @@ export default function SaboteurApp() {
           <div className="flex items-center gap-2 px-3 pt-3">
             <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#2B1D0E] border-2 border-[#6B4A26] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
-            <button title={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} aria-label={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} className="w-11 h-11 push rounded-full bg-[#2B1D0E] border-2 border-[#6B4A26] text-lg flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
+            <button title={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} aria-label={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} className="w-11 h-11 push rounded-full bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF] flex items-center justify-center" onClick={toggleMuted}><IcoSpeaker muted={muted} size={19} /></button>
             <span className="inline-flex rounded-full overflow-hidden border-2 border-[#6B4A26] text-sm font-black">
               <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#2B1D0E] text-[#D8CDB4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
               <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#2B1D0E] text-[#D8CDB4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
@@ -1029,7 +1029,7 @@ export default function SaboteurApp() {
                   onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
               </div>
               {joinMode && (<p className="text-center mt-3"><button className="font-bold text-sm text-[#D8CDB4] underline" onClick={() => setForceCreate(true)}>＋ {d.create}</button></p>)}
-              {status && <p className="text-center font-bold mt-3">{status} <button className="text-[#FF8A80] font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}>{d.cancelConnect}</button></p>}
+              {status && <p className="text-center font-bold mt-3">{status} <button className="text-[#FF8A80] font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
               {error && <><p className="text-center font-bold text-[#FF8A80] mt-3">{error}</p><RetryDefaultButton d={d} /></>}
               <p className="text-center mt-4">
                 <button className="font-bold text-sm text-[#FFF3CF] underline" onClick={() => setShowHelp(true)}>{d.howLink}</button>
@@ -1053,7 +1053,7 @@ export default function SaboteurApp() {
         {phase !== 'lobby' && (<TopBar logo={<PickaxeIcon size={28} />} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone="navy" />)}
         {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
-        {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">🔄 {d.statusMigrating}</div>}
+        {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center"><IcoSpinner size={15} /> {d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border-2 border-red-400 rounded-2xl px-3 py-2 mb-2 font-bold text-red-700 text-center">{error}</div><RetryDefaultButton d={d} /></>}
 
         {phase === 'lobby' && (
@@ -1075,7 +1075,7 @@ export default function SaboteurApp() {
                   <p className="font-bold text-[#D8CDB4] text-sm mt-0.5">{d.lobbySub(MIN_PLAYERS, MAX_PLAYERS)}</p>
                 </div>
                 <span className="flex-1" />
-                <button title={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} aria-label={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} className="w-9 h-9 flex-none push rounded-full bg-[#2B1D0E] border-2 border-[#6B4A26] text-base flex items-center justify-center" onClick={toggleMuted}>{muted ? '🔕' : '🔊'}</button>
+                <button title={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} aria-label={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} className="w-9 h-9 flex-none push rounded-full bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF] flex items-center justify-center" onClick={toggleMuted}><IcoSpeaker muted={muted} size={16} /></button>
                 <button className="w-9 h-9 flex-none rounded-full bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF] font-extrabold text-lg push" onClick={() => setShowHelp(true)} title={d.cardGuide} aria-label={d.cardGuide}>?</button>
                 <span className="hidden sm:block font-bold text-[#D8CDB4] text-sm">{connected}/{MAX_PLAYERS}</span>
               </div>
@@ -1085,7 +1085,7 @@ export default function SaboteurApp() {
                   <div className="disp font-extrabold text-3xl tracking-[0.18em] text-[#FFF3CF] leading-none mt-1" data-testid="room-code">{pub!.roomCode}</div>
                 </div>
                 <span className="flex-1" />
-                <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=saboteur&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? `✅ ${d.copied}` : `🔗 ${d.copyLink}`}</button>
+                <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=saboteur&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? <span className="inline-flex items-center gap-1"><IcoCheck size={14} /> {d.copied}</span> : <span className="inline-flex items-center gap-1"><IcoLink size={14} /> {d.copyLink}</span>}</button>
               </div>
 
               <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-4 mt-2">
@@ -1103,7 +1103,7 @@ export default function SaboteurApp() {
                         {joined.isHost && p.id !== joined.playerId && (
                           <button title={d.kick} aria-label={d.kick}
                             onClick={() => { getNet().kick(p.id); }}
-                            className="flex-none w-8 h-8 rounded-full bg-[#7F1D1D] text-[#FF8A80] font-extrabold push">✖</button>)}
+                            className="flex-none w-8 h-8 rounded-full bg-[#7F1D1D] text-[#FF8A80] flex items-center justify-center push"><IcoClose size={14} /></button>)}
                       </div>
                     ))}
                   </div>
@@ -1210,7 +1210,7 @@ export default function SaboteurApp() {
                     <div className="flex flex-col items-center gap-0.5 sm:flex-row sm:items-center sm:gap-2">
                       <span className="relative flex-none">
                         <SabAvatar playerId={p.id} avatarId={p.avatar} size={28} />
-                        {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white text-[10px] rounded-full px-1 shadow">🎙️</span>}
+                        {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white rounded-full px-1 py-0.5 shadow flex items-center"><IcoMic size={10} /></span>}
                       </span>
                       <span className="block min-w-0 w-full sm:flex-1">
                         <span className="flex items-baseline justify-center sm:justify-start gap-1 min-w-0 font-extrabold text-[11px] sm:text-sm text-[#FFF3CF]"><span className="truncate min-w-0">{p.name}</span>{p.id === joined.playerId && <span className="flex-none">({d.you})</span>}{!p.connected && <span className="flex-none">({d.offline})</span>}</span>
@@ -1221,7 +1221,7 @@ export default function SaboteurApp() {
                       {(['pick', 'lamp', 'cart'] as Tool[]).map(t => (
                         <span key={t} className={`relative inline-flex rounded-lg border p-0 sm:border-2 sm:p-0.5 ${p.broken.includes(t) ? 'bg-[#7F1D1D] border-[#C23B32]' : 'bg-[#1E1409] border-[#6B4A26]'}`} title={toolName(d, t)}>
                           <span className={`inline-block w-4 h-4 sm:w-5 sm:h-5 [&>svg]:w-full [&>svg]:h-full ${p.broken.includes(t) ? 'opacity-40' : ''}`}><ToolArt tool={t} size={20} /></span>
-                          {p.broken.includes(t) && <span className="absolute inset-0 flex items-center justify-center text-[#FF8A80] font-black text-sm leading-none">✕</span>}
+                          {p.broken.includes(t) && <span className="absolute inset-0 flex items-center justify-center text-[#FF8A80]"><IcoClose size={13} /></span>}
                         </span>
                       ))}
                     </div>
@@ -1340,7 +1340,7 @@ export default function SaboteurApp() {
                         {idx > 0 && <span className="text-[#F5B02E] font-black">›</span>}
                         <span className={`flex flex-col items-center ${done ? 'opacity-50' : ''}`}>
                           <span className={cur ? 'rounded-full ring-2 ring-[#F5B02E]' : ''}><SabAvatar playerId={id} avatarId={gpPlayer?.avatar} size={30} /></span>
-                          <span className="text-[11px] font-extrabold text-[#FFF3CF] max-w-[52px] truncate">{gpPlayer?.name}{done ? ' ✓' : ''}</span>
+                          <span className="inline-flex items-center gap-0.5 text-[11px] font-extrabold text-[#FFF3CF] max-w-[52px] truncate">{gpPlayer?.name}{done && <IcoCheck size={10} />}</span>
                         </span>
                       </span>
                     );
