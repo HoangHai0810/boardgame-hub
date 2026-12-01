@@ -1,0 +1,219 @@
+{
+  "phone": {
+    "tag": "phone",
+    "vw": 390,
+    "vh": 844,
+    "names": [
+      "Mít",
+      "Bơ",
+      "Na",
+      "Sóc"
+    ],
+    "spy": "Mít",
+    "local": "Bơ",
+    "asker": "Mít",
+    "target": "Bơ",
+    "mLocal": {
+      "scrollHeight": 844,
+      "vh": 844,
+      "innerBottom": 633,
+      "innerClass": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+      "gridCols": 4,
+      "locTiles": 12,
+      "lastTileBottom": 621,
+      "crossed": [
+        "Bệnh viện",
+        "Siêu thị"
+      ],
+      "picked": [],
+      "buttons": [
+        {
+          "testid": "accuse-btn",
+          "text": "Tố cáo một người",
+          "bottom": 436,
+          "visible": true
+        }
+      ],
+      "timerText": []
+    },
+    "mSpy": {
+      "scrollHeight": 844,
+      "vh": 844,
+      "innerBottom": 629,
+      "innerClass": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+      "gridCols": 4,
+      "locTiles": 12,
+      "lastTileBottom": 617,
+      "crossed": [],
+      "picked": [
+        "Nhà hàng"
+      ],
+      "buttons": [
+        {
+          "testid": "accuse-btn",
+          "text": "Tố cáo",
+          "bottom": 410,
+          "visible": true
+        },
+        {
+          "testid": "guess-btn",
+          "text": "Đoán địa điểm",
+          "bottom": 410,
+          "visible": true
+        }
+      ],
+      "timerText": []
+    },
+    "dLocal": {
+      "hasBack": true,
+      "backSnippet": [
+        "← Sảnh game"
+      ],
+      "hasRecentAsks": false,
+      "hasYourCard": false,
+      "hasSpyBanner": false,
+      "hasRoleLine": false,
+      "hasGuessHint": false,
+      "roundLine": "Vòng 1/5",
+      "turnLine": "Đến lượt bạn hỏi!",
+      "fullText": "?\nEN\n← Sảnh game\nBãi biển · Du khách\nẨn\nVòng 1/5\nĐến lượt bạn hỏi!\n7:52\n25s\nMít hỏi Bạn: “Bạn thường làm gì ở đây?”\nMít\nBơ (Bạn)\nNa\nSóc\nTố cáo một người\nBãi biển\nBệnh viện\nTrường học\nNhà hàng\nSân bay\nGa tàu\nRạp phim\nCông viên\nSiêu thị\nKhách sạn\nVăn phòng\nPhòng gym"
+    },
+    "dSpy": {
+      "hasBack": true,
+      "backSnippet": [
+        "← Sảnh game"
+      ],
+      "hasRecentAsks": false,
+      "hasYourCard": false,
+      "hasSpyBanner": true,
+      "hasRoleLine": false,
+      "hasGuessHint": true,
+      "roundLine": "Vòng 1/5",
+      "turnLine": "Đến lượt Bơ hỏi",
+      "fullText": "?\nEN\n← Sảnh game\nBẠN LÀ GIÁN ĐIỆP\nẨn\nVòng 1/5\nĐến lượt Bơ hỏi\n7:52\n25s\nBạn hỏi Bơ: “Bạn thường làm gì ở đây?”\nMít (Bạn)\nBơ\nNa\nSóc\nTố cáo\nĐoán địa điểm\n\nĐoán địa điểm\n\nBãi biển\nBệnh viện\nTrường học\nNhà hàng\nSân bay\nGa tàu\nRạp phim\nCông viên\nSiêu thị\nKhách sạn\nVăn phòng\nPhòng gym"
+    },
+    "locLabels": [
+      "Bãi biển",
+      "Bệnh viện",
+      "Trường học",
+      "Nhà hàng",
+      "Sân bay",
+      "Ga tàu",
+      "Rạp chiếu phim",
+      "Công viên",
+      "Siêu thị",
+      "Khách sạn",
+      "Văn phòng",
+      "Phòng tập gym"
+    ]
+  },
+  "laptop": {
+    "tag": "laptop",
+    "vw": 1280,
+    "vh": 800,
+    "names": [
+      "Mít",
+      "Bơ",
+      "Na",
+      "Sóc",
+      "Hải"
+    ],
+    "spy": "Sóc",
+    "local": "Hải",
+    "asker": "Mít",
+    "target": "Bơ",
+    "mLocal": {
+      "scrollHeight": 800,
+      "vh": 800,
+      "innerBottom": 645,
+      "innerClass": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+      "gridCols": 3,
+      "locTiles": 12,
+      "lastTileBottom": 580,
+      "crossed": [
+        "Bệnh viện",
+        "Siêu thị"
+      ],
+      "picked": [],
+      "buttons": [
+        {
+          "testid": "accuse-btn",
+          "text": "Tố cáo một người",
+          "bottom": 395,
+          "visible": true
+        }
+      ],
+      "timerText": []
+    },
+    "mSpy": {
+      "scrollHeight": 800,
+      "vh": 800,
+      "innerBottom": 645,
+      "innerClass": "max-w-3xl lg:max-w-6xl mx-auto px-3 py-3",
+      "gridCols": 3,
+      "locTiles": 12,
+      "lastTileBottom": 605,
+      "crossed": [],
+      "picked": [
+        "Nhà hàng"
+      ],
+      "buttons": [
+        {
+          "testid": "accuse-btn",
+          "text": "Tố cáo",
+          "bottom": 398,
+          "visible": true
+        },
+        {
+          "testid": "guess-btn",
+          "text": "Đoán địa điểm",
+          "bottom": 398,
+          "visible": true
+        }
+      ],
+      "timerText": []
+    },
+    "dLocal": {
+      "hasBack": true,
+      "backSnippet": [
+        "← Sảnh game"
+      ],
+      "hasRecentAsks": true,
+      "hasYourCard": true,
+      "hasSpyBanner": false,
+      "hasRoleLine": false,
+      "hasGuessHint": false,
+      "roundLine": "Vòng 1/5",
+      "turnLine": "Đến lượt Bơ hỏi",
+      "fullText": "Ai là Gián Điệp?\n?\nVI\nEN\n← Sảnh game\nPhòng tập gym · Bảo vệ\nVòng 1/5\nĐến lượt Bơ hỏi\n7:52\n25s\nMít hỏi Bơ: “Bạn thường làm gì ở đây?”\nMít\n0 điểm\nBơ\n0 điểm\nNa\n0 điểm\nSóc\n0 điểm\nHải (Bạn)\n0 điểm\nTố cáo một người\nBãi biển\nBệnh viện\nTrường học\nNhà hàng\nSân bay\nGa tàu\nRạp phim\nCông viên\nSiêu thị\nKhách sạn\nVăn phòng\nPhòng gym\nThẻ của bạn\nPhòng tập gym\nVai của bạn: Bảo vệ\nCâu hỏi gần đây\nMít → Bơ: “Bạn thường làm gì ở đây?”\nChat\n\nChưa có tin nhắn — chào cả phòng đi!\n\n🕵️\n😏\n🤔\n👍\n😱\n👀\n🔥\n😹\nTôi nghĩ đó là gián điệp! 🕵️\nChỗ này tôi hay tới lắm 😏\nHỏi khó thế! 🤔\nTin tôi đi, tôi không phải gián điệp 👍\n➤"
+    },
+    "dSpy": {
+      "hasBack": true,
+      "backSnippet": [
+        "← Sảnh game"
+      ],
+      "hasRecentAsks": true,
+      "hasYourCard": true,
+      "hasSpyBanner": true,
+      "hasRoleLine": false,
+      "hasGuessHint": true,
+      "roundLine": "Vòng 1/5",
+      "turnLine": "Đến lượt Bơ hỏi",
+      "fullText": "Ai là Gián Điệp?\n?\nVI\nEN\n← Sảnh game\nBẠN LÀ GIÁN ĐIỆP\nVòng 1/5\nĐến lượt Bơ hỏi\n7:52\n25s\nMít hỏi Bơ: “Bạn thường làm gì ở đây?”\nMít\n0 điểm\nBơ\n0 điểm\nNa\n0 điểm\nSóc (Bạn)\n0 điểm\nHải\n0 điểm\nTố cáo\nĐoán địa điểm\n\nĐoán địa điểm\n\nBãi biển\nBệnh viện\nTrường học\nNhà hàng\nSân bay\nGa tàu\nRạp phim\nCông viên\nSiêu thị\nKhách sạn\nVăn phòng\nPhòng gym\nThẻ của bạn\nBẠN LÀ GIÁN ĐIỆP\nCâu hỏi gần đây\nMít → Bơ: “Bạn thường làm gì ở đây?”\nChat\n\nChưa có tin nhắn — chào cả phòng đi!\n\n🕵️\n😏\n🤔\n👍\n😱\n👀\n🔥\n😹\nTôi nghĩ đó là gián điệp! 🕵️\nChỗ này tôi hay tới lắm 😏\nHỏi khó thế! 🤔\nTin tôi đi, tôi không phải gián điệp 👍\n➤"
+    },
+    "locLabels": [
+      "Bãi biển",
+      "Bệnh viện",
+      "Trường học",
+      "Nhà hàng",
+      "Sân bay",
+      "Ga tàu",
+      "Rạp chiếu phim",
+      "Công viên",
+      "Siêu thị",
+      "Khách sạn",
+      "Văn phòng",
+      "Phòng tập gym"
+    ]
+  }
+}

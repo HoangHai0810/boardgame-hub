@@ -1,0 +1,58 @@
+{
+ "Desktop-Meo-Explode.dc.html": {
+  "measure": {
+   "title": "Laptop · Mèo Nổ — Trúng mèo nổ",
+   "scrollH": 860,
+   "scrollW": 1280,
+   "bodyScrollH": 860,
+   "innerBottom": 860,
+   "innerHeight": 860,
+   "vh": 800,
+   "vw": 1280,
+   "overflowX": false
+  },
+  "text": "Sảnh game\nKHÔNG!\nChặn 1 lá hành động khi cửa sổ Không! đang mở.\nBỎ LƯỢT\nKết thúc lượt mà không cần bốc bài.\nMÈO NỔ\nBốc trúng là bị loại, trừ khi bạn có Gỡ bom.\nGỠ BOM\nHuỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài.\nTẤN CÔNG\nKết thúc lượt. Người kế tiếp phải bốc 2 lần.\nTRÚNG BOM\nMèo nổ!\n\nKhông có Gỡ bom là bị loại khỏi ván.\n\nBẠN VỪA BỐC ĐƯỢC\nMÈO NỔ!\nMÈO NỔ\nTIẾNG TÍCH TẮC CUỐI CÙNG\nBốc trúng là bị loại, trừ khi bạn có Gỡ bom.\nMÈO NỔ\nKhông gỡ được thì bạn bị loại khỏi ván.\nNhưng bạn đang có lá Gỡ bom.\nDùng Gỡ bom, rồi nhét mèo nổ lại chồng bài ở chỗ bạn muốn.\nGỡ bom!\nKhông có Gỡ bom — xem cảnh bị loại"
+ },
+ "Desktop-Meo-Future.dc.html": {
+  "measure": {
+   "title": "Laptop · Mèo Nổ — Xem trước",
+   "scrollH": 860,
+   "scrollW": 1280,
+   "bodyScrollH": 860,
+   "innerBottom": 860,
+   "innerHeight": 860,
+   "vh": 800,
+   "vw": 1280,
+   "overflowX": false
+  },
+  "text": "Sảnh game\nKHÔNG!\nChặn 1 lá hành động khi cửa sổ Không! đang mở.\nBỎ LƯỢT\nKết thúc lượt mà không cần bốc bài.\nMÈO NỔ\nBốc trúng là bị loại, trừ khi bạn có Gỡ bom.\nGỠ BOM\nHuỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài.\nTẤN CÔNG\nKết thúc lượt. Người kế tiếp phải bốc 2 lần.\nNHÌN TRƯỚC\nXem 3 lá tiếp theo\n\nChỉ bạn thấy chồng bài sắp bốc.\n\nCHỈ MÌNH BẠN THẤY\n3 lá trên cùng\n\nLá bên trái là lá sẽ được bốc đầu tiên.\n\nTẤN CÔNG\nKết thúc lượt. Người kế tiếp phải bốc 2 lần.\nLá 1\nMÈO NỔ\nBốc trúng là bị loại, trừ khi bạn có Gỡ bom.\nLá 2 · nguy hiểm\nMÈO THƯỜNG\nKhông có tác dụng riêng. Chỉ để giữ trên tay.\nLá 3\nLá thứ 2 là mèo nổ. Hãy cân nhắc Bỏ lượt hoặc Xáo bài.\nMàn này không tự đóng. Đọc xong rồi bấm; bạn xem lại được trong Nhật ký.\nĐã rõ, quay lại bàn"
+ },
+ "Desktop-Meo-Insert.dc.html": {
+  "measure": {
+   "title": "Laptop · Mèo Nổ — Nhét mèo nổ lại",
+   "scrollH": 860,
+   "scrollW": 1280,
+   "bodyScrollH": 860,
+   "innerBottom": 860,
+   "innerHeight": 860,
+   "vh": 800,
+   "vw": 1280,
+   "overflowX": false
+  },
+  "text": "Sảnh game\nKHÔNG!\nChặn 1 lá hành động khi cửa sổ Không! đang mở.\nBỎ LƯỢT\nKết thúc lượt mà không cần bốc bài.\nMÈO NỔ\nBốc trúng là bị loại, trừ khi bạn có Gỡ bom.\nGỠ BOM\nHuỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài.\nTẤN CÔNG\nKết thúc lượt. Người kế tiếp phải bốc 2 lần.\nGỠ BOM\nNhét mèo nổ lại\n\nChọn vị trí giấu mèo nổ trong chồng bài.\n\nGỡ bom thành công\nGỡ bom đã dùng · bạn vẫn còn trong ván\nNhét mèo nổ vào đâu?\n\nChỉ bạn thấy lựa chọn này. Người khác sẽ không biết nó nằm ở đâu.\n\n1\nTrên cùng\nNgười kế tiếp bốc trúng ngay\n2\nLá thứ 2\nNổ sau một lượt\n3\nLá thứ 3\nNổ sau hai lượt\n9\nGiữa chồng\nKhó đoán nhất\n17\nDưới đáy\nAn toàn lâu nhất\nChồng đang có 17 lá. Màn này ở lại đến khi bạn chọn xong, rồi lượt chuyển cho người kế."
+ },
+ "Desktop-Meo-Nope.dc.html": {
+  "measure": {
+   "title": "Laptop · Mèo Nổ — Cửa sổ Không!",
+   "scrollH": 860,
+   "scrollW": 1280,
+   "bodyScrollH": 860,
+   "innerBottom": 860,
+   "innerHeight": 860,
+   "vh": 800,
+   "vw": 1280,
+   "overflowX": false
+  },
+  "text": "Sảnh game\nKHÔNG!\nChặn 1 lá hành động khi cửa sổ Không! đang mở.\nBỎ LƯỢT\nKết thúc lượt mà không cần bốc bài.\nMÈO NỔ\nBốc trúng là bị loại, trừ khi bạn có Gỡ bom.\nGỠ BOM\nHuỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài.\nTẤN CÔNG\nKết thúc lượt. Người kế tiếp phải bốc 2 lần.\nKHÔNG!\nHủy hành động\n\nMột lá Không! có thể chặn bất kỳ lá nào.\n\nMÍT VỪA ĐÁNH BÀI\nXin bài từ bạn\n\nXin bài: Mít chọn một người, người đó phải đưa một lá do chính họ chọn. Nếu bạn không chặn, bạn phải đưa Mít một lá.\n\nXIN BÀI\nChọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn.\nChặn lại?\nCòn 8 giây\nBạn đang có 1 lá Không!. Đánh ra để huỷ lá Xin bài của Mít. Người khác vẫn có thể Không! lại lá của bạn.\nKHÔNG!\nĐể nó qua\nCửa sổ giữ mở 8 giây và sự kiện này lưu trong Nhật ký.\nLuật các lá"
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "got": true,
+ "peekSeen": 1,
+ "draws": 14,
+ "fitPhone": {
+  "bottom": 623,
+  "vh": 844,
+  "sh": 844
+ },
+ "fitLaptop": {
+  "bottom": 626,
+  "vh": 800,
+  "sh": 800
+ },
+ "vw": 390,
+ "cardBoxes": [
+  {
+   "left": 10,
+   "right": 128,
+   "top": 341,
+   "bottom": 551
+  },
+  {
+   "left": 136,
+   "right": 254,
+   "top": 341,
+   "bottom": 551
+  },
+  {
+   "left": 262,
+   "right": 380,
+   "top": 341,
+   "bottom": 551
+  }
+ ],
+ "textPhone": "?\nEN\n← Sảnh game\n?\n0\nBình\n8\nBot An\n4\nBot Bình\n0\nBot Chi\n6\nSEE THE FUTURE\nXem 3 lá trên cùng.\nSEE THE FUTURE\nLá vừa đánh\nChồng còn 6 lá · 2 mèo nổ\nNguy cơ nổ ~33%\nMÈO DƯA HẤU\nMÈO BÉO\nMÈO BÁNH KẸP\nFAVOR\nXin 1\nFAVOR\nXin 1\nATTACK\nBốc 2\nSHUFFLE\nXáo\nMÈO KHOAI TÂY\nĐánh lá đã chọn\nBốc bài\n\nCHỈ MÌNH BẠN THẤY\n\n3 lá trên cùng\n\nChỉ mình bạn thấy. Lá bên trái là lá sẽ được bốc đầu tiên.\n\nMÈO BÁNH KẸP\nMÈO BÁNH KẸP\nLá 1\nSEE THE FUTURE\nXem 3 lá trên cùng.\nSEE THE FUTURE\nLá 2\nNOPE\nChặn 1 lá hành động.\nNOPE\nLá 3\nĐã rõ, quay lại bàn"
+}

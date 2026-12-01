@@ -1,0 +1,25 @@
+Sảnh game
+CÁC VAI
+Danh sách vai
+
+Mỗi vai một khả năng, dân làng và sói đối đầu.
+
+← Quay lại
+BỘ VAI
+Các lá vai trong làng
+SÓI
+PHE SÓI
+Mỗi đêm cùng bầy chọn một người để cắn. Ban ngày hãy giả làm dân làng.
+SÓI
+DÂN LÀNG
+PHE DÂN LÀNG
+Không có năng lực đặc biệt. Dùng lá phiếu và đôi mắt để tìm ra sói.
+DÂN LÀNG
+TIÊN TRI
+PHE DÂN LÀNG
+Mỗi đêm soi một người và biết người đó có phải sói không. Giữ bí mật, sói sẽ tìm giết bạn đầu tiên.
+TIÊN TRI
+PHÙ THỦY
+PHE DÂN LÀNG
+Có 1 bình cứu và 1 bình độc, mỗi loại chỉ dùng một lần trong cả ván.
+PHÙ THỦY

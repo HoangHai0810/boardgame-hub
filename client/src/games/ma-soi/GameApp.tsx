@@ -859,6 +859,7 @@ export default function MaSoiApp() {
         {phase === 'roleReveal' && (
           <div className="max-w-md mx-auto text-center">
             <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.revealKicker}</p>
+            <p className="text-[#B9BCE0] font-bold text-sm mt-1">{d.revealCover}</p>
             <div className="mt-4 anim-card-flip flex justify-center">
               <RoleCard
                 color={ROLE_STRONG[priv?.myRole ?? 'villager']}

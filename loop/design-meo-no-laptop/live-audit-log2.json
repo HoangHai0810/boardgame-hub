@@ -1,0 +1,49 @@
+{
+ "fit": {
+  "explode-laptop": {
+   "bottom": 625,
+   "vh": 800,
+   "sh": 800
+  },
+  "explode-phone": {
+   "bottom": 686,
+   "vh": 844,
+   "sh": 844
+  },
+  "insert-laptop": {
+   "bottom": 668,
+   "vh": 800,
+   "sh": 800
+  },
+  "insert-phone": {
+   "bottom": 716,
+   "vh": 844,
+   "sh": 844
+  }
+ },
+ "texts": {
+  "explode-laptop": "Mèo Nổ\n?\nVI\nEN\n← Sảnh game\n?\n8\nAn\n7\nBot An\n7\nBot Bình\n7\nBot Chi\n17\n?\nLá vừa đánh\nChồng còn 17 lá · 3 mèo nổ\nNguy cơ nổ ~18%\nDEFUSE\nGỡ\nSHUFFLE\nXáo\nMÈO DƯA HẤU\nFAVOR\nXin 1\nNOPE\nChặn\nFAVOR\nXin 1\nMÈO BÉO\nĐánh lá đã chọn\nBốc bài\nChat\n\nChưa có tin nhắn — chào cả phòng đi!\n\n💣\n😱\n🙏\n🤔\n👍\n🐱\n🔥\n😹\nMèo nổ kìa! 💣\nAi có NOPE không? 🙏\nĐừng Tấn công tôi mà! 😱\nLượt tôi, chờ tí 🤔\n➤\n\nBẠN VỪA BỐC ĐƯỢC\n\nBẠN VỪA BỐC ĐƯỢC MÈO NỔ!\nEXPLODING KITTEN\nBốc trúng là nổ, trừ khi có Gỡ bom\nEXPLODING KITTEN\n\nKhông gỡ được thì bạn bị loại khỏi ván. Nhưng bạn đang có lá Gỡ bom.\n\nDùng Gỡ bom rồi nhét mèo lại chồng bài ở chỗ bạn muốn.\n\nGỡ bom!",
+  "explode-phone": "?\nEN\n← Sảnh game\n?\n7\nBình\n7\nBot An\n7\nBot Bình\n7\nBot Chi\n17\n?\nLá vừa đánh\nChồng còn 17 lá · 3 mèo nổ\nNguy cơ nổ ~18%\nDEFUSE\nGỡ\nSHUFFLE\nXáo\nMÈO DƯA HẤU\nFAVOR\nXin 1\nATTACK\nBốc 2\nMÈO BÉO\nSHUFFLE\nXáo\nMÈO CẦU VỒNG\nĐánh lá đã chọn\nBốc bài",
+  "reinsertOptions": [
+   "1 Trên cùng Người kế tiếp bốc trúng ngay",
+   "2 Lá thứ 2 Nổ sau một lượt",
+   "3 Lá thứ 3 Nổ sau hai lượt",
+   "9 Giữa chồng Khó đoán nhất",
+   "18 Dưới đáy An toàn lâu nhất"
+  ],
+  "insert-laptop": "Mèo Nổ\n?\nVI\nEN\n← Sảnh game\n?\n8\nAn\n7\nBot An\n7\nBot Bình\n7\nBot Chi\n17\nDEFUSE\nGỡ bom, nhét lại chồng bài.\nDEFUSE\nLá vừa đánh\nChồng còn 17 lá · 3 mèo nổ\nNguy cơ nổ ~18%\nSHUFFLE\nXáo\nMÈO DƯA HẤU\nFAVOR\nXin 1\nNOPE\nChặn\nFAVOR\nXin 1\nMÈO BÉO\nĐánh lá đã chọn\nBốc bài\nChat\n\nChưa có tin nhắn — chào cả phòng đi!\n\n💣\n😱\n🙏\n🤔\n👍\n🐱\n🔥\n😹\nMèo nổ kìa! 💣\nAi có NOPE không? 🙏\nĐừng Tấn công tôi mà! 😱\nLượt tôi, chờ tí 🤔\n➤\n✓ Gỡ bom thành công\nGỡ bom đã dùng · bạn vẫn còn trong ván\nNhét mèo nổ vào đâu?\n\nChỉ mình bạn thấy.\n\n1\nTrên cùng\nNgười kế tiếp bốc trúng ngay\n2\nLá thứ 2\nNổ sau một lượt\n3\nLá thứ 3\nNổ sau hai lượt\n9\nGiữa chồng\nKhó đoán nhất\n18\nDưới đáy\nAn toàn lâu nhất\n\nChồng đang có 17 lá. Chọn vị trí rồi lượt chuyển cho người kế.",
+  "insert-phone": "?\nEN\n← Sảnh game\n?\n6\nBình\n7\nBot An\n7\nBot Bình\n7\nBot Chi\n17\nDEFUSE\nGỡ bom, nhét lại chồng bài.\nDEFUSE\nLá vừa đánh\nChồng còn 17 lá · 3 mèo nổ\nNguy cơ nổ ~18%\nDEFUSE\nGỡ\nSHUFFLE\nXáo\nMÈO DƯA HẤU\nFAVOR\nXin 1\nATTACK\nBốc 2\nMÈO BÉO\nSHUFFLE\nXáo\nMÈO CẦU VỒNG\nĐánh lá đã chọn\nBốc bài"
+ },
+ "counts": {
+  "draws": 4,
+  "defuseSeen": 1,
+  "reinsertSeen": 1,
+  "peekSeen": 0,
+  "got": {
+   "explodeDefuse": true,
+   "insert": true,
+   "futurePhone": false
+  },
+  "reachedResults": false
+ }
+}

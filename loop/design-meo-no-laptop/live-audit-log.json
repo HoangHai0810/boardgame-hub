@@ -1,0 +1,179 @@
+{
+ "fit": {
+  "landingPhone": {
+   "bottom": 795,
+   "vh": 844,
+   "sh": 844
+  },
+  "landingLaptop": {
+   "bottom": 800,
+   "vh": 800,
+   "sh": 800
+  },
+  "lobby5Phone": {
+   "bottom": 835,
+   "vh": 844,
+   "sh": 844
+  },
+  "lobby5Laptop": {
+   "bottom": 476,
+   "vh": 800,
+   "sh": 800
+  },
+  "tablePhone": {
+   "bottom": 686,
+   "vh": 844,
+   "sh": 844
+  },
+  "tableLaptop": {
+   "bottom": 642,
+   "vh": 800,
+   "sh": 800
+  },
+  "nope-phone": {
+   "bottom": 683,
+   "vh": 844,
+   "sh": 844
+  },
+  "nope-laptop": {
+   "bottom": 642,
+   "vh": 800,
+   "sh": 800
+  },
+  "tableMidPhone": {
+   "bottom": 705,
+   "vh": 844,
+   "sh": 844
+  },
+  "tableMidLaptop": {
+   "bottom": 662,
+   "vh": 800,
+   "sh": 800
+  },
+  "explode-laptop": {
+   "bottom": 631,
+   "vh": 800,
+   "sh": 800
+  },
+  "explode-phone": {
+   "bottom": 648,
+   "vh": 844,
+   "sh": 844
+  },
+  "future-laptop": {
+   "bottom": 589,
+   "vh": 800,
+   "sh": 800
+  },
+  "future-phone": {
+   "bottom": 648,
+   "vh": 844,
+   "sh": 844
+  }
+ },
+ "states": {},
+ "texts": {
+  "lobbyPhone": "?\nEN\n‹\nMèo Nổ · Phòng chờ\nMÃ PHÒNG\nU\nF\nJ\nG\nY\nSao chép\nNgười chơi\n2/5 · cần ít nhất 2\nAn (Bạn)\nChủ phòng\nBình\n✖ Đuổi\nCòn 3 chỗ trống\nThêm bot\nRời phòng\nLuật chơi\nCho phép dùng NOPE\nNgười khác có thể chặn lá bạn vừa đánh\nHiện số lá của mọi người\nAi cũng thấy ai đang còn bao nhiêu lá\nGiới hạn 30s mỗi lượt\nHết giờ tự bốc bài\n▶ Chia bài, bắt đầu!\n\nCòn nhận thêm 3 người · cần tối thiểu 2 người",
+  "lobbyHasAddBot": true,
+  "tablePhone": "?\nEN\n← Sảnh game\n?\n7\nBình\n7\nBot An\n7\nBot Bình\n7\nBot Chi\n19\n?\nLá vừa đánh\nChồng còn 19 lá · 4 mèo nổ\nNguy cơ nổ ~21%\nDEFUSE\nGỡ\nATTACK\nBốc 2\nFAVOR\nXin 1\nSKIP\nBỏ\nMÈO BÁNH KẸP\nATTACK\nBốc 2\nMÈO KHOAI TÂY\nĐánh lá đã chọn\nBốc bài",
+  "tableLaptop": "Mèo Nổ\n?\nVI\nEN\n← Sảnh game\n?\n7\nAn\n7\nBot An\n7\nBot Bình\n7\nBot Chi\n19\n?\nLá vừa đánh\nChồng còn 19 lá · 4 mèo nổ\nNguy cơ nổ ~21%\nDEFUSE\nGỡ\nMÈO BÁNH KẸP\nMÈO BÁNH KẸP\nSHUFFLE\nXáo\nSKIP\nBỏ\nSHUFFLE\nXáo\nNOPE\nChặn\nĐánh lá đã chọn\nBốc bài\nChat\n\nChưa có tin nhắn — chào cả phòng đi!\n\n💣\n😱\n🙏\n🤔\n👍\n🐱\n🔥\n😹\nMèo nổ kìa! 💣\nAi có NOPE không? 🙏\nĐừng Tấn công tôi mà! 😱\nLượt tôi, chờ tí 🤔\n➤",
+  "hand-phone": [
+   {
+    "kind": "defuse",
+    "variant": "",
+    "text": "DEFUSE Gỡ"
+   },
+   {
+    "kind": "attack",
+    "variant": "",
+    "text": "ATTACK Bốc 2"
+   },
+   {
+    "kind": "favor",
+    "variant": "",
+    "text": "FAVOR Xin 1"
+   },
+   {
+    "kind": "skip",
+    "variant": "",
+    "text": "SKIP Bỏ"
+   },
+   {
+    "kind": "cat",
+    "variant": "tacocat",
+    "text": "MÈO BÁNH KẸP"
+   },
+   {
+    "kind": "attack",
+    "variant": "",
+    "text": "ATTACK Bốc 2"
+   },
+   {
+    "kind": "cat",
+    "variant": "potato",
+    "text": "MÈO KHOAI TÂY"
+   }
+  ],
+  "hand-laptop": [
+   {
+    "kind": "defuse",
+    "variant": "",
+    "text": "DEFUSE Gỡ"
+   },
+   {
+    "kind": "cat",
+    "variant": "tacocat",
+    "text": "MÈO BÁNH KẸP"
+   },
+   {
+    "kind": "cat",
+    "variant": "tacocat",
+    "text": "MÈO BÁNH KẸP"
+   },
+   {
+    "kind": "shuffle",
+    "variant": "",
+    "text": "SHUFFLE Xáo"
+   },
+   {
+    "kind": "skip",
+    "variant": "",
+    "text": "SKIP Bỏ"
+   },
+   {
+    "kind": "shuffle",
+    "variant": "",
+    "text": "SHUFFLE Xáo"
+   },
+   {
+    "kind": "nope",
+    "variant": "",
+    "text": "NOPE Chặn"
+   }
+  ],
+  "nope-phone": "?\nEN\n← Sảnh game\n?\n7\nBình\n7\nBot An\n7\nBot Bình\n7\nBot Chi\n19\n?\nLá vừa đánh\nChồng còn 19 lá · 4 mèo nổ\nNguy cơ nổ ~21%\nDEFUSE\nGỡ\nFAVOR\nXin 1\nSKIP\nBỏ\nMÈO BÁNH KẸP\nATTACK\nBốc 2\nMÈO KHOAI TÂY\nĐánh lá đã chọn\nBốc bài",
+  "nope-laptop": "Mèo Nổ\n?\nVI\nEN\n← Sảnh game\n?\n6\nAn\n7\nBot An\n7\nBot Bình\n7\nBot Chi\n19\n?\nLá vừa đánh\nChồng còn 19 lá · 4 mèo nổ\nNguy cơ nổ ~21%\nDEFUSE\nGỡ\nMÈO BÁNH KẸP\nMÈO BÁNH KẸP\nSHUFFLE\nXáo\nSKIP\nBỏ\nSHUFFLE\nXáo\nNOPE\nChặn\nĐánh lá đã chọn\nBốc bài\nChat\n\nChưa có tin nhắn — chào cả phòng đi!\n\n💣\n😱\n🙏\n🤔\n👍\n🐱\n🔥\n😹\nMèo nổ kìa! 💣\nAi có NOPE không? 🙏\nĐừng Tấn công tôi mà! 😱\nLượt tôi, chờ tí 🤔\n➤",
+  "explode-laptop": "Mèo Nổ\n?\nVI\nEN\n← Sảnh game\n?\n0\nAn\n6\nBot An\n6\nBot Bình\n6\nBot Chi\n8\nMÈO BÁNH KẸP\nMÈO BÁNH KẸP\nLá vừa đánh\nChồng còn 8 lá · 3 mèo nổ\nNguy cơ nổ ~38%\nMÈO KHOAI TÂY\nMÈO DƯA HẤU\nSEE THE FUTURE\nXem 3\nĐánh lá đã chọn\nBốc bài\nChat\n\nChưa có tin nhắn — chào cả phòng đi!\n\n💣\n😱\n🙏\n🤔\n👍\n🐱\n🔥\n😹\nMèo nổ kìa! 💣\nAi có NOPE không? 🙏\nĐừng Tấn công tôi mà! 😱\nLượt tôi, chờ tí 🤔\n➤\nAn đã nổ\nMÈO BÁNH KẸP\nMÈO BÁNH KẸP",
+  "explode-phone": "?\nEN\n← Sảnh game\nđã nổ — Xem tiếp ván\n?\n3\nBình\n6\nBot An\n6\nBot Bình\n6\nBot Chi\n8\nMÈO BÁNH KẸP\nMÈO BÁNH KẸP\nLá vừa đánh\nChồng còn 8 lá · 3 mèo nổ\nNguy cơ nổ ~38%\n\n…\n\nĐánh lá đã chọn\nBốc bài\nAn đã nổ\nMÈO BÁNH KẸP\nMÈO BÁNH KẸP\nMÈO NỔ!\nEXPLODING KITTEN\nBốc trúng là nổ, trừ khi có Gỡ bom\nEXPLODING KITTEN\n\nBạn bị loại — ở lại xem nhé.\n\nXem tiếp ván",
+  "peekCards": [],
+  "future-laptop": "Mèo Nổ\n?\nVI\nEN\n← Sảnh game\n?\n0\nAn\n6\nBot An\n6\nBot Bình\n6\nBot Chi\n8\nSEE THE FUTURE\nXem 3 lá trên cùng.\nSEE THE FUTURE\nLá vừa đánh\nChồng còn 8 lá · 3 mèo nổ\nNguy cơ nổ ~38%\nMÈO KHOAI TÂY\nMÈO DƯA HẤU\nĐánh lá đã chọn\nBốc bài\nChat\n\nChưa có tin nhắn — chào cả phòng đi!\n\n💣\n😱\n🙏\n🤔\n👍\n🐱\n🔥\n😹\nMèo nổ kìa! 💣\nAi có NOPE không? 🙏\nĐừng Tấn công tôi mà! 😱\nLượt tôi, chờ tí 🤔\n➤\nSEE THE FUTURE\nXem 3 lá trên cùng.\nSEE THE FUTURE\n\nCHỈ MÌNH BẠN THẤY\n\n3 lá trên cùng\n\nChỉ mình bạn thấy. Lá bên trái là lá sẽ được bốc đầu tiên.\n\nMÈO BÉO\nMÈO BÉO\nLá 1\nMÈO BÉO\nMÈO BÉO\nLá 2\nFAVOR\nXin 1 lá của 1 người.\nFAVOR\nLá 3\nĐã rõ, quay lại bàn",
+  "future-phone": "?\nEN\n← Sảnh game\nđã nổ — Xem tiếp ván\n?\n2\nBình\n6\nBot An\n6\nBot Bình\n6\nBot Chi\n8\nSEE THE FUTURE\nXem 3 lá trên cùng.\nSEE THE FUTURE\nLá vừa đánh\nChồng còn 8 lá · 3 mèo nổ\nNguy cơ nổ ~38%\n\n…\n\nĐánh lá đã chọn\nBốc bài\nSEE THE FUTURE\nXem 3 lá trên cùng.\nSEE THE FUTURE\nMÈO NỔ!\nEXPLODING KITTEN\nBốc trúng là nổ, trừ khi có Gỡ bom\nEXPLODING KITTEN\n\nBạn bị loại — ở lại xem nhé.\n\nXem tiếp ván"
+ },
+ "counts": {
+  "playedCards": 10,
+  "draws": 12,
+  "defuseSeen": 1,
+  "nopeSeen": 51,
+  "nopeClicks": 1,
+  "peekSeen": 1,
+  "reinsertSeen": 0,
+  "got": {
+   "explode": true,
+   "future": true,
+   "insert": false,
+   "nope": true,
+   "explodeNoDefuse": true
+  },
+  "reachedResults": true
+ }
+}

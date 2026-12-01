@@ -1,0 +1,74 @@
+Ma Sói
+?
+VI
+EN
+‹
+Ma Sói · Phòng chờ
+
+Đang chờ chủ phòng bắt đầu…
+
+6
+V
+P
+E
+G
+Người chơi
+6/12 · cần ít nhất 6
+An (Bạn)
+Chủ phòng
+Binh
+✖ Đuổi
+Chi
+✖ Đuổi
+Dung
+✖ Đuổi
+Ha
+✖ Đuổi
+Khanh
+✖ Đuổi
+Đang chờ…
+Đang chờ…
+Đang chờ…
+Đang chờ…
+Đang chờ…
+Đang chờ…
+
+Chạm vào người chơi để đuổi.
+
+Thêm bot
+Vai trong ván này (6 người)
+SÓI ×2
+TIÊN TRI ×1
+BẢO VỆ ×1
+DÂN LÀNG ×2
+Cài đặt vai
+Sói:
+2
+3
+PHÙ THỦY
+THỢ SĂN
+Thời gian thảo luận:
+1:00
+2:00
+3:00
+▶ Bắt đầu ván chơiRời phòng
+Cách chơi
+Mỗi người nhận một vai bí mật: Sói, Dân làng, Tiên tri, Bảo vệ, Phù thủy hoặc Thợ săn.
+Ban đêm, từng vai hành động theo lượt: sói chọn nạn nhân, tiên tri soi một người, bảo vệ chọn người che chở, phù thủy có thể cứu hoặc hạ độc.
+Sáng ra, cả làng biết ai đã chết đêm qua rồi thảo luận và bỏ phiếu loại một người.
+Sói thắng khi số sói bằng số dân còn sống. Dân thắng khi loại hết sói.
+Chết rồi vẫn được xem ván đấu, nhưng không được chat hay bỏ phiếu nữa.
+Các lá vai trong làng (6)
+SÓI
+×2
+Mỗi đêm, cùng đồng bọn chọn một người để ăn thịt. Ban ngày giả vờ là dân làng và lái phiếu bầu sang người khác.
+TIÊN TRI
+×1
+Mỗi đêm soi một người và biết được người đó có phải sói không. Giữ bí mật — sói sẽ tìm giết bạn đầu tiên.
+BẢO VỆ
+×1
+Mỗi đêm bảo vệ một người khỏi sói. Không được bảo vệ cùng một người hai đêm liên tiếp.
+DÂN LÀNG
+×2
+Không có năng lực đặc biệt. Dùng óc suy luận ban ngày để tìm sói — phiếu bầu của bạn là vũ khí duy nhất.
+OK
