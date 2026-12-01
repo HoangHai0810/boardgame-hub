@@ -1089,18 +1089,12 @@ export default function CoupApp() {
                *  the old in-flow bar. */}
               {(iRespond || iChallengeBlock) && (
                 <div className="fixed inset-0 z-50 flex items-end lg:items-center justify-center gap-4 p-3 pointer-events-none">
-                  {/* v58 RCT-1: laptop hero panel beside the sheet (the
-                   *  phone keeps the bottom sheet alone). */}
-                  <div className="hidden lg:flex pointer-events-auto w-[280px] flex-none flex-col justify-center bg-[#2A1A47] border-[3px] border-[#4B2F7A] rounded-[24px] shadow-[0_8px_0_#16082E] p-5">
-                    <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px] text-center">{d.challenge.toUpperCase()}</p>
-                    <h3 className="disp font-extrabold text-3xl leading-tight text-center text-[#FFFDF6] mt-2">{d.heroChallengeTitle}</h3>
-                    <p className="font-bold text-sm text-[#D9C8FF] text-center leading-snug mt-2">{d.heroChallengeBody}</p>
-                    <div className="flex justify-center items-end mt-4 -space-x-2">
-                      {(['duke', 'assassin', 'captain', 'ambassador', 'contessa'] as CharKind[]).map(k => (
-                        <span key={k}><CoupCardFace card={{ id: `hero-${k}`, kind: k }} d={d} size="sm" /></span>
-                      ))}
-                    </div>
-                  </div>
+                  {/* Laptop hero "Có dám tố không?" đã gỡ (audit coup-laptop
+                   *  2026-12-01): khe 17px giữa thẻ hero và modal để lộ
+                   *  mảnh chữ của bàn phía sau, trông như chữ bị cắt ở
+                   *  mép modal; dời/thu hẹp không dời được khe khỏi chữ
+                   *  nền. Nội dung thẻ đã có tương đương trong modal
+                   *  (chip ❌ Sai/✅ Đúng + "Cần có lá đó"). */}
                   <div data-testid="respond-bar" className="pointer-events-auto w-full max-w-md bg-[#2A1A47] border-[3px] border-[#F5B02E] rounded-[24px] shadow-[0_8px_0_#16082E] p-4 anim-slide-up max-h-[92dvh] overflow-y-auto">
                     {iChallengeBlock && pendingBlocker ? (
                       <>
@@ -1160,14 +1154,18 @@ export default function CoupApp() {
                             <span className="inline-flex items-center gap-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] px-2.5 py-1 text-xs font-extrabold text-[#D9C8FF]">{d.blockStakes}</span>
                           </div>
                         ) : null}
-                        <div className="flex flex-wrap gap-2 mt-2">
+                        {/* v60 laptop fix: 3 nút xếp DỌC full-width — xếp 1 hàng
+                         *  làm nhãn "Chặn — tôi là Contessa" bị cắt (audit
+                         *  coup-laptop 2026-12-01). Dọc tốn thêm ~2 hàng
+                         *  nhưng modal vẫn vừa 800px. */}
+                        <div className="flex flex-col gap-2 mt-3">
                           {canChallengeNow && (
-                            <button data-testid="respond-challenge" disabled={migrating} className={`${BTN} bg-[#C23B32] text-white flex-1 min-w-[120px] whitespace-nowrap text-[15px]`} onClick={() => doRespond('challenge')}><IcoSword size={15} className="inline-block align-[-0.15em]" /> {iAmTarget && pendingAction.kind === 'assassinate' ? d.challengeName(playerName(pendingAction.actorId)) : d.challenge}</button>
+                            <button data-testid="respond-challenge" disabled={migrating} className={`${BTN} bg-[#C23B32] text-white w-full text-[15px]`} onClick={() => doRespond('challenge')}><IcoSword size={15} className="inline-block align-[-0.15em]" /> {iAmTarget && pendingAction.kind === 'assassinate' ? d.challengeName(playerName(pendingAction.actorId)) : d.challenge}</button>
                           )}
                           {canBlockNow && blockChars.map(c => (
-                            <button key={c} data-testid="respond-block" data-block-char={c} disabled={migrating} className={`${BTN} bg-[#F5B02E] text-[#2B2016] flex-1 min-w-[120px] whitespace-nowrap text-[13px]`} onClick={() => doRespond('block', c)}><IcoShield size={13} className="inline-block align-[-0.15em]" /> {d.blockAs(CARD_NAMES[c])}</button>
+                            <button key={c} data-testid="respond-block" data-block-char={c} disabled={migrating} className={`${BTN} bg-[#F5B02E] text-[#2B2016] w-full text-[15px]`} onClick={() => doRespond('block', c)}><IcoShield size={13} className="inline-block align-[-0.15em]" /> {d.blockAs(CARD_NAMES[c])}</button>
                           ))}
-                          <button data-testid="respond-pass" disabled={migrating} className={`${BTN} bg-[#1A0F2E] border-2 border-[#4B2F7A] text-[#D9C8FF] flex-1 min-w-[120px] whitespace-nowrap text-[15px]`} onClick={() => doRespond('pass')}>{iAmTarget && pendingAction.kind === 'assassinate' ? d.acceptHit : d.pass}</button>
+                          <button data-testid="respond-pass" disabled={migrating} className={`${BTN} bg-[#1A0F2E] border-2 border-[#4B2F7A] text-[#D9C8FF] w-full text-[15px]`} onClick={() => doRespond('pass')}>{iAmTarget && pendingAction.kind === 'assassinate' ? d.acceptHit : d.pass}</button>
                         </div>
                       </>
                     ) : null}
@@ -1328,13 +1326,19 @@ export default function CoupApp() {
                   </button>
                 ))}
               </div>
+              {/* Dòng số học sau Coup — hiện ngay khi mở modal, kể cả
+               *  chưa chọn mục tiêu (audit coup-laptop §3.3): một dòng
+               *  duy nhất, N = xu hiện tại − 7. */}
+              {actionPick === 'coup' && (
+                <p data-testid="coup-coins-left" className={`font-bold text-[13px] ${TXT_MUTED} mt-2`}>{d.coupCoinsLeft(Math.max(0, (pub!.players.find(p => p.id === joined.playerId)?.coins ?? 0) - 7))}</p>
+              )}
               <div className="flex gap-2 mt-3">
-                <button data-testid="pick-confirm" className={`${BTN} bg-[#BE123C] text-white flex-1`} disabled={!pickTarget || migrating} onClick={() => { if (pickTarget) doDeclare(actionPick, pickTarget); }}>{pickTarget ? d.confirmTargetNamed(ACTION_NAMES(d)[actionPick], playerName(pickTarget)) : d.confirmTarget}</button>
+                {/* Chưa chọn mục tiêu: disabled + nền tối hẳn (chỉ
+                 *  opacity-40 trên nền đỏ #BE123C vẫn trông như đang
+                 *  bật — audit coup-laptop §3.6). */}
+                <button data-testid="pick-confirm" className={`${BTN} bg-[#BE123C] text-white flex-1 disabled:bg-[#3A1F33] disabled:text-[#8A7FB8]`} disabled={!pickTarget || migrating} onClick={() => { if (pickTarget) doDeclare(actionPick, pickTarget); }}>{pickTarget ? d.confirmTargetNamed(ACTION_NAMES(d)[actionPick], playerName(pickTarget)) : d.confirmTarget}</button>
                 <button className={`px-3 py-2 rounded-2xl font-bold text-sm bg-[#1A0F2E] border-2 border-[#4B2F7A] ${TXT_MUTED} push`} onClick={() => setActionPick(null)}>{d.cancelPick}</button>
               </div>
-              {actionPick === 'coup' && pickTarget && (
-                <p className={`font-bold text-[13px] ${TXT_MUTED} mt-2`}>{d.coupAftermath(Math.max(0, (pub!.players.find(p => p.id === joined.playerId)?.coins ?? 0) - 7), playerName(pickTarget))}</p>
-              )}
             </div>
           </div>
         )}
@@ -1385,7 +1389,9 @@ export default function CoupApp() {
             <div className={`${PANEL} max-w-sm w-full text-center max-h-[85vh] overflow-auto p-4 sm:p-5 ${TXT}`}>
               <div className="disp font-extrabold text-xl">{d.exchangeTitle}</div>
               <p className="font-extrabold text-sm mt-1">{d.keepCount(keepCount)} · {d.exchangePicked(keepPick.length, keepCount)}</p>
-              <div className="flex justify-center gap-2 mt-3 flex-wrap">
+              {/* Lưới 2×2 (audit coup-laptop §2.3): 4 lá xếp 3+1 trước đây,
+               *  lá thứ 4 lẻ một hàng dưới. */}
+              <div className="grid grid-cols-2 gap-2 mt-3 w-fit mx-auto">
                 {myHand.map((c, i) => {
                   const sel = keepPick.includes(c.id);
                   const isNew = i >= keepCount;
