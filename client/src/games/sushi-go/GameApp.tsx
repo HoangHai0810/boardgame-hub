@@ -828,7 +828,12 @@ export default function SushiGoApp() {
                 <div className={`${PANEL_CLS} p-2.5 text-[#FFF3CF]`}>
                   <div className="flex items-baseline justify-between gap-2">
                     <h3 className="disp font-extrabold text-xl">{d.players}</h3>
-                    <span className="font-bold text-[#D8CDB4] text-sm">{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
+                    <span className="flex items-center gap-2">
+                      {joined.isHost && pub!.players.length < MAX_PLAYERS && (
+                        <button data-testid="add-bot" className="disp font-extrabold text-xs bg-[#2B1512] border-2 border-[#7A3A2C] text-[#F5B02E] rounded-full px-2.5 py-1 push" onClick={() => { getNet().nightAction('addBot'); }}>+ {d.addBot}</button>
+                      )}
+                      <span className="font-bold text-[#D8CDB4] text-sm">{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
+                    </span>
                   </div>
                   {/* v60: compact rows — smaller avatar + name, host shown
                       by the crown icon (B-01 margin for 5 players). */}
@@ -838,9 +843,10 @@ export default function SushiGoApp() {
                         <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={32} fallback={<CatAvatar seed={p.id} size={32} />} /></span>
                         <span className="flex-1 min-w-0 font-bold truncate text-sm text-[#FFF3CF]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{!p.connected && <span className="text-[#FF8A80]"> • {d.offline}</span>}</span>
                         {p.isHost && <span className="flex-none flex items-center gap-1 bg-[#F5B02E] text-[#2B2016] text-xs font-extrabold leading-tight rounded-full px-2 py-0.5" title={d.host} aria-label={d.host}><IcoCrown size={12} /> {d.host}</span>}
+                        {p.isBot && <span className="flex-none bg-[#7A3A2C] text-[#D8CDB4] text-xs font-extrabold leading-tight rounded-full px-2 py-0.5">{d.botTag}</span>}
                         {joined.isHost && p.id !== joined.playerId && (
-                          <button title={d.kick} aria-label={d.kick}
-                            onClick={() => { getNet().kick(p.id); }}
+                          <button title={p.isBot ? d.removeBot : d.kick} aria-label={p.isBot ? d.removeBot : d.kick}
+                            onClick={() => { if (p.isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}
                             className="flex-none w-8 h-8 rounded-full bg-[#7F1D1D] text-[#FF8A80] font-extrabold push">✖</button>)}
                       </div>
                     ))}

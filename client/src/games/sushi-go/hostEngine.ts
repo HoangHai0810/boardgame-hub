@@ -10,8 +10,9 @@
 // without knowing Sushi Go from Uno, Ma Sói or Cheese Thief.
 import {
   GameState, Player, createGame, startGame, startRound, publicState, privateState,
-  pickCards, autoPick, maybeResolve, advanceAfterRoundEnd, MIN_PLAYERS, MAX_PLAYERS,
+  pickCards, autoPick, maybeResolve, advanceAfterRoundEnd, addBot, removeBot, MIN_PLAYERS, MAX_PLAYERS,
 } from '../../../../games/sushi-go/logic';
+import { botPick } from '../../../../games/sushi-go/bots';
 import type { Config } from '../../../../games/sushi-go/logic';
 
 export type Pub = ReturnType<typeof publicState>;
@@ -30,13 +31,41 @@ export class HostEngine {
   state: GameState;
   timers: ReturnType<typeof setTimeout>[] = [];
   lastChat = new Map<string, number>();
+  /** Bot picks already scheduled (one key per turn). driveBots() re-runs
+   *  after every broadcast, so without this a bot would collect a new
+   *  timer on every state change. */
+  private botPending = new Set<string>();
   constructor(code: string, private hooks: EngineHooks) { this.state = createGame(code); }
   private later(ms: number, fn: () => void) { this.timers.push(setTimeout(fn, ms)); }
-  private clear() { this.timers.forEach(clearTimeout); this.timers = []; }
+  private clear() { this.timers.forEach(clearTimeout); this.timers = []; this.botPending.clear(); }
   broadcast() {
     const pub = publicState(this.state);
     this.hooks.sendPub(pub);
-    for (const p of this.state.players) this.hooks.sendPriv(p.id, privateState(this.state, p));
+    // Bots live inside the engine — they read the state directly and have
+    // no connection to send a private snapshot to.
+    for (const p of this.state.players) if (!p.isBot) this.hooks.sendPriv(p.id, privateState(this.state, p));
+    this.driveBots();
+  }
+  /** Make sure every bot that owes a pick has one scheduled. Called
+   *  after every broadcast, so a bot whose timer was wiped by a phase
+   *  transition is simply re-scheduled. Delays are human-like on
+   *  purpose: an instant bot betrays that it is a bot. */
+  private driveBots() {
+    const s = this.state;
+    if (s.phase !== 'playing') return;
+    for (const b of s.players) {
+      if (!b.isBot || !b.connected || s.picks[b.id] || !b.hand.length) continue;
+      const key = `pick:${s.round}:${s.turnCount}:${b.id}`;
+      if (this.botPending.has(key)) continue;
+      this.botPending.add(key);
+      this.later(900 + Math.random() * 1600, () => {
+        this.botPending.delete(key);
+        const st = this.state;
+        if (st.phase !== 'playing' || st.picks[b.id] || !b.hand.length) return;
+        const pick = botPick(st, b);
+        if (pick.cardIds.length && pickCards(st, b, pick.cardIds, pick.useChopsticks)) this.sync();
+      });
+    }
   }
   private sync() { this.armTimers(); this.broadcast(); }
   /** The pick clock re-arms from pickEndsAt after every broadcast; on
@@ -96,7 +125,7 @@ export class HostEngine {
    *  deadline lives in the state itself, so the successor engine simply
    *  re-schedules whatever the dead host had pending. */
   resumeTimers() {
-    if (this.state.phase === 'playing') this.armTimers();
+    if (this.state.phase === 'playing') { this.armTimers(); this.driveBots(); }
   }
   /** Stop a superseded engine (its room migrated to a successor host). */
   dispose() { this.clear(); }
@@ -126,6 +155,16 @@ export class HostEngine {
         // After round 3 this finishes the game (puddings + winners) from
         // the round-3 breakdown instead of dealing a round 4 (M4).
         if (advanceAfterRoundEnd(s)) this.sync();
+        break;
+      }
+      case 'addBot': {
+        if (!player.isHost || s.phase !== 'lobby') return;
+        if (addBot(s)) this.broadcast();
+        break;
+      }
+      case 'removeBot': {
+        if (!player.isHost || s.phase !== 'lobby' || !msg.targetId) return;
+        if (removeBot(s, String(msg.targetId))) this.broadcast();
         break;
       }
       case 'pickCards': {

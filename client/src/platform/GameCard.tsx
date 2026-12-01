@@ -154,8 +154,12 @@ export function RoleCard({ color, title, sub, artKey, ability, size = 'md' }: {
       <span className="block mx-2.5 rounded-xl overflow-hidden border-2 border-white/80 aspect-[3/2]">
         <img src={ROLE_ART[artKey] ?? ROLE_ART.villager} alt={title} className="w-full h-full object-cover" draggable={false} />
       </span>
-      <span className="block mx-2.5 mt-2 mb-1 rounded-xl bg-[#FFFBef] text-[#2B2016] font-bold text-center text-[13px] leading-snug px-2.5 py-2">{ability}</span>
-      <span className="block text-right pr-3 pb-1.5 text-[11px] font-extrabold text-white/75 uppercase tracking-wide" style={{ transform: 'rotate(180deg)', transformOrigin: 'center' }}>{title}</span>
+      <span className="block mx-2.5 mt-2 mb-2.5 rounded-xl bg-[#FFFBef] text-[#2B2016] font-bold text-center text-[13px] leading-snug px-2.5 py-2">{ability}</span>
+      {/* No rotated bottom name strip: on a secret reveal card (one
+          viewer, held upright) the duplicated upside-down title read as
+          a defect — Vietnamese diacritics pointed down and clipped on
+          the card's bottom edge (Ma Sói reveal, 2026-12-01). The title
+          already sits large at the top. */}
       <span className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(115deg, rgba(255,255,255,.34), rgba(255,255,255,0) 55%)' }} />
     </span>
   );

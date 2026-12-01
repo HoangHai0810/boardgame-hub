@@ -1184,7 +1184,12 @@ export default function ResistanceApp() {
                 <div className={`${PANEL} ${lobbyCrowded ? 'p-1.5' : 'p-2.5'}`}>
                   <div className="flex items-baseline justify-between gap-2">
                     <h3 className={`disp font-extrabold ${lobbyCrowded ? 'text-lg' : 'text-xl'} ${TXT}`}>{d.players}</h3>
-                    <span className={`font-bold ${TXT_MUTED} text-sm`}>{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
+                    <span className="flex items-center gap-2">
+                      {joined.isHost && pub!.players.length < MAX_PLAYERS && (
+                        <button data-testid="add-bot" className="disp font-extrabold text-xs bg-[#1B2A45] border-2 border-[#33415E] text-[#7DB4F5] rounded-full px-2.5 py-1 push" onClick={() => { getNet().nightAction('addBot'); }}>+ {d.addBot}</button>
+                      )}
+                      <span className={`font-bold ${TXT_MUTED} text-sm`}>{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
+                    </span>
                   </div>
                   <div className={lobbyCrowded ? 'flex flex-col gap-0.5 my-1' : 'flex flex-col gap-1 my-1.5 lg:gap-1 lg:my-1'}>
                     {pub!.players.map(p => (
@@ -1195,10 +1200,11 @@ export default function ResistanceApp() {
                           {!p.connected && <span className="text-red-400 text-xs font-bold">{d.offline}</span>}
                         </span>
                         {p.isHost && <span className="flex-none inline-flex items-center gap-0.5 text-xs font-extrabold bg-[#F5B02E] text-[#2B2016] rounded-full px-2 py-1"><IcoCrown size={12} /> {d.host}</span>}
+                        {p.isBot && <span className="flex-none text-xs font-extrabold bg-[#33415E] text-[#A8B8D0] rounded-full px-2 py-1">{d.botTag}</span>}
                         {joined.isHost && p.id !== joined.playerId && (
-                          <span role="button" title={d.kick}
-                            onClick={() => { getNet().kick(p.id); }}
-                            className="flex-none text-xs bg-red-500/20 text-red-300 font-bold rounded-full px-2 py-1 cursor-pointer hover:bg-red-500/30 inline-flex items-center gap-1"><IcoCross size={11} /> {d.kick}</span>)}
+                          <span role="button" title={p.isBot ? d.removeBot : d.kick}
+                            onClick={() => { if (p.isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}
+                            className="flex-none text-xs bg-red-500/20 text-red-300 font-bold rounded-full px-2 py-1 cursor-pointer hover:bg-red-500/30 inline-flex items-center gap-1"><IcoCross size={11} /> {p.isBot ? d.removeBot : d.kick}</span>)}
                       </div>
                     ))}
                     {10 - pub!.players.length > 0 && (

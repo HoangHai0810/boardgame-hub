@@ -18,7 +18,8 @@
 // which needs at least two Fails. Only the NUMBER of Fail cards is
 // revealed, never who played them. First side to three missions wins.
 // Plot cards ("The Plot Thickens"), the Targeting and Blind Spies
-// variants, and Avalon roles are NOT in v1.
+// variants, and Avalon roles are NOT in v1. Engine-side bots
+// (bots.ts) can fill seats so a table can start short-handed.
 export type Role = 'resistance' | 'spy';
 export type Phase = 'lobby' | 'playing' | 'results';
 export type Stage = 'propose' | 'vote' | 'mission';
@@ -63,6 +64,9 @@ export const DEFAULT_CONFIG: Config = { turnSeconds: 60 };
 export interface Player {
   id: string; name: string; avatar?: string; isHost: boolean; connected: boolean;
   role: Role | null;
+  /** Engine-side bot (added by the host in the lobby; always connected,
+   *  counts toward the 5-player minimum so a table can start short). */
+  isBot?: boolean;
 }
 
 export interface ChatMsg { fromId: string; fromName: string; text: string; ts: number }
@@ -146,6 +150,36 @@ function pushFeed(s: GameState, e: FeedEntry): void {
 
 function armClock(s: GameState): void {
   s.turnEndsAt = s.config.turnSeconds > 0 ? Date.now() + s.config.turnSeconds * 1000 : null;
+}
+
+/** Bot names (Vietnamese first names — the UI badges them BOT). */
+export const BOT_NAMES = ['An', 'Bình', 'Chi', 'Dũng', 'Hà', 'Khánh', 'Linh', 'Minh', 'Ngọc', 'Phúc', 'Quân', 'Trang'];
+
+/** Monotonic suffix so two bots added in the same millisecond (or with
+ *  a seeded rng in tests) can never share an id. */
+let botSeq = 0;
+
+/** Add an engine-side bot to the lobby (host only). Returns the bot, or
+ *  null when the room is full. Bots are always "connected" and count
+ *  toward the minimum player count, so a table can start short-handed
+ *  (The Resistance needs 5 — the steepest barrier on the hub). */
+export function addBot(s: GameState, rng: () => number = Math.random): Player | null {
+  if (s.players.length >= MAX_PLAYERS) return null;
+  const used = new Set(s.players.map(p => p.name));
+  const name = BOT_NAMES.find(n => !used.has(`Bot ${n}`)) ?? `Bot ${s.players.length + 1}`;
+  const bot: Player = {
+    id: `bot-${(botSeq++).toString(36)}${Math.floor(rng() * 1e9).toString(36)}${Date.now().toString(36)}`,
+    name: `Bot ${name}`, isHost: false, connected: true, role: null, isBot: true,
+  };
+  s.players.push(bot);
+  return bot;
+}
+
+export function removeBot(s: GameState, id: string): boolean {
+  const p = s.players.find(x => x.id === id);
+  if (!p || !p.isBot) return false;
+  s.players = s.players.filter(x => x.id !== id);
+  return true;
 }
 
 /** Set up a fresh game: shuffle roles per the official table, pick a
@@ -370,6 +404,7 @@ export function publicState(s: GameState) {
     chat: s.chat,
     players: s.players.map(p => ({
       id: p.id, name: p.name, avatar: p.avatar ?? null, isHost: p.isHost, connected: p.connected,
+      isBot: !!p.isBot,
       role: results ? p.role : null,
     })),
   };

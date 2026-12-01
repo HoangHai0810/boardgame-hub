@@ -40,6 +40,9 @@ export const DEFAULT_CONFIG: Config = { pickSeconds: 30, passRightRound2: false 
 
 export interface Player {
   id: string; name: string; avatar?: string; isHost: boolean; connected: boolean;
+  /** Engine-side bot (added by the host in the lobby; always connected,
+   *  counts toward the minimum player count). */
+  isBot?: boolean;
   hand: Card[];
   /** Cards kept face-up this round (puddings go to `puddings` instead). */
   tableau: Card[];
@@ -142,6 +145,36 @@ function placeCard(p: Player, card: Card, avail: { n: number }): void {
 
 /** Deal a fresh round from the deck (one shuffled deck serves all 3
  *  rounds; leftovers are ignored at game end, per the rulebook). */
+
+/** Bot names (Vietnamese first names — the UI badges them BOT). */
+export const BOT_NAMES = ['An', 'Bình', 'Chi', 'Dũng', 'Hà', 'Khánh', 'Linh', 'Minh', 'Ngọc', 'Phúc', 'Quân', 'Trang'];
+
+/** Monotonic suffix so two bots added in the same millisecond (or with
+ *  a seeded rng in tests) can never share an id. */
+let botSeq = 0;
+
+/** Add an engine-side bot to the lobby (host only). Returns the bot, or
+ *  null when the room is full. Bots are always "connected" and count
+ *  toward the minimum player count, so a table can start short-handed. */
+export function addBot(s: GameState, rng: () => number = Math.random): Player | null {
+  if (s.players.length >= MAX_PLAYERS) return null;
+  const used = new Set(s.players.map(p => p.name));
+  const name = BOT_NAMES.find(n => !used.has(`Bot ${n}`)) ?? `Bot ${s.players.length + 1}`;
+  const bot: Player = {
+    id: `bot-${(botSeq++).toString(36)}${Math.floor(rng() * 1e9).toString(36)}${Date.now().toString(36)}`,
+    name: `Bot ${name}`, isHost: false, connected: true, isBot: true,
+    hand: [], tableau: [], dipped: [], puddings: [], score: 0, wins: 0,
+  };
+  s.players.push(bot);
+  return bot;
+}
+
+export function removeBot(s: GameState, id: string): boolean {
+  const p = s.players.find(x => x.id === id);
+  if (!p || !p.isBot) return false;
+  s.players = s.players.filter(x => x.id !== id);
+  return true;
+}
 export function startRound(s: GameState, rng: () => number = Math.random): void {
   const n = dealCount(s.players.length);
   for (const p of s.players) {
@@ -410,6 +443,7 @@ export function publicState(s: GameState) {
     chat: s.chat,
     players: s.players.map(p => ({
       id: p.id, name: p.name, avatar: p.avatar ?? null, isHost: p.isHost, connected: p.connected,
+      isBot: !!p.isBot,
       handCount: p.hand.length,
       tableau: p.tableau, dipped: p.dipped,
       puddingCount: p.puddings.length,

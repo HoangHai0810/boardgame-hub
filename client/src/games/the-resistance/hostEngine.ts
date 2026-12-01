@@ -12,8 +12,10 @@
 import {
   GameState, Player, createGame, startGame, publicState, privateState,
   proposeTeam, vote, playMission, autoStep, markVoted, markPlayed,
+  addBot, removeBot,
   MIN_PLAYERS, MAX_PLAYERS,
 } from '../../../../games/the-resistance/logic';
+import { botProposeTeam, botVote, botMissionCard } from '../../../../games/the-resistance/bots';
 import type { VoteChoice, MissionCard } from '../../../../games/the-resistance/logic';
 
 export type Pub = ReturnType<typeof publicState>;
@@ -32,18 +34,81 @@ export class HostEngine {
   state: GameState;
   timers: ReturnType<typeof setTimeout>[] = [];
   lastChat = new Map<string, number>();
+  /** Bot actions already scheduled (one key per decision). driveBots()
+   *  re-runs after every broadcast, so without this a bot would collect
+   *  a new timer on every state change. Keys are scoped to the mission /
+   *  stage / round, so a fresh decision always gets a fresh key. */
+  private botPending = new Set<string>();
+  private botPhaseKey = '';
   constructor(code: string, private hooks: EngineHooks) { this.state = createGame(code); }
   private later(ms: number, fn: () => void) { this.timers.push(setTimeout(fn, ms)); }
-  private clear() { this.timers.forEach(clearTimeout); this.timers = []; }
+  private clear() { this.timers.forEach(clearTimeout); this.timers = []; this.botPending.clear(); }
   broadcast() {
     const pub = publicState(this.state);
     this.hooks.sendPub(pub);
-    for (const p of this.state.players) this.hooks.sendPriv(p.id, privateState(this.state, p));
+    // Bots live inside the engine — they read the state directly and have
+    // no connection to send a private snapshot to.
+    for (const p of this.state.players) if (!p.isBot) this.hooks.sendPriv(p.id, privateState(this.state, p));
+    this.driveBots();
   }
-  /** Broadcast + re-arm the phase timer (the only timer this game has). */
+  /** Broadcast + re-arm the phase timer (the only timer this game has).
+   *  The phase timer arms first: arming clears pending timers, and the
+   *  broadcast's driveBots() then re-schedules every bot action owed. */
   private sync() {
-    this.broadcast();
     this.armTurnTimer();
+    this.broadcast();
+  }
+  /** Schedule one bot decision (guarded by botPending). The delay is
+   *  human-like on purpose: an instant bot betrays that it is a bot. */
+  private scheduleBot(key: string, ms: number, fn: () => void) {
+    if (this.botPending.has(key)) return;
+    this.botPending.add(key);
+    this.later(ms, () => { this.botPending.delete(key); fn(); });
+  }
+  private botDelay(min: number, spread: number) { return min + Math.random() * spread; }
+
+  /** Make sure every bot that owes an action has one scheduled. Called
+   *  after every broadcast, so a bot whose timer was wiped by a phase
+   *  transition is simply re-scheduled. */
+  private driveBots() {
+    const s = this.state;
+    const phaseKey = `${s.phase}:${s.stage ?? ''}:${s.missionIndex}:${s.rejectCount}:${s.round}`;
+    if (phaseKey !== this.botPhaseKey) { this.botPhaseKey = phaseKey; this.botPending.clear(); }
+    if (s.phase !== 'playing') return;
+    const bots = s.players.filter(p => p.isBot && p.connected);
+    if (!bots.length) return;
+    if (s.stage === 'propose') {
+      const b = bots.find(p => p.id === s.leaderId);
+      if (b) this.scheduleBot(`propose:${s.round}:${s.missionIndex}:${s.rejectCount}:${b.id}`, this.botDelay(1600, 1600), () => this.botPropose(b));
+    } else if (s.stage === 'vote') {
+      for (const b of bots) {
+        if (s.votes[b.id]) continue;
+        this.scheduleBot(`vote:${s.round}:${s.missionIndex}:${s.rejectCount}:${b.id}`, this.botDelay(1200, 2200), () => this.botCastVote(b));
+      }
+    } else if (s.stage === 'mission') {
+      for (const b of bots) {
+        if (!(s.proposedTeam ?? []).includes(b.id) || s.missionPlays[b.id]) continue;
+        this.scheduleBot(`mission:${s.round}:${s.missionIndex}:${b.id}`, this.botDelay(1500, 1800), () => this.botPlayCard(b));
+      }
+    }
+  }
+
+  /** One bot action, run through the same validated logic a human's
+   *  tap goes through. */
+  private botPropose(b: Player) {
+    const s = this.state;
+    if (s.phase !== 'playing' || s.stage !== 'propose' || s.leaderId !== b.id) return;
+    if (proposeTeam(s, b, botProposeTeam(s, b))) this.sync();
+  }
+  private botCastVote(b: Player) {
+    const s = this.state;
+    if (s.phase !== 'playing' || s.stage !== 'vote' || s.votes[b.id]) return;
+    if (vote(s, b, botVote(s, b))) this.sync();
+  }
+  private botPlayCard(b: Player) {
+    const s = this.state;
+    if (s.phase !== 'playing' || s.stage !== 'mission' || s.missionPlays[b.id]) return;
+    if (playMission(s, b, botMissionCard(s, b))) this.sync();
   }
   private armTurnTimer() {
     this.clear();
@@ -66,7 +131,7 @@ export class HostEngine {
    *  phase deadline lives in the state itself, so the successor engine
    *  simply re-schedules whatever the dead host had pending. */
   resumeTimers() {
-    if (this.state.phase === 'playing') this.armTurnTimer();
+    if (this.state.phase === 'playing') { this.armTurnTimer(); this.driveBots(); }
   }
   /** Stop a superseded engine (its room migrated to a successor host). */
   dispose() { this.clear(); }
@@ -88,6 +153,16 @@ export class HostEngine {
         this.clear();
         startGame(s);
         this.sync();
+        break;
+      }
+      case 'addBot': {
+        if (!player.isHost || s.phase !== 'lobby') return;
+        if (addBot(s)) this.broadcast();
+        break;
+      }
+      case 'removeBot': {
+        if (!player.isHost || s.phase !== 'lobby' || !msg.targetId) return;
+        if (removeBot(s, String(msg.targetId))) this.broadcast();
         break;
       }
       case 'proposeTeam':
