@@ -1,0 +1,78 @@
+{
+ "shots": {
+  "pick": true,
+  "chop": true,
+  "wait": true,
+  "pickPhone": true
+ },
+ "fits": {
+  "pick": {
+   "scrollH": 800,
+   "vh": 800,
+   "innerBottom": 800
+  },
+  "wait": {
+   "scrollH": 800,
+   "vh": 800,
+   "innerBottom": 800
+  },
+  "pickPhone": {
+   "scrollH": 844,
+   "vh": 844,
+   "innerBottom": 844
+  },
+  "chopsticks": {
+   "scrollH": 800,
+   "vh": 800,
+   "innerBottom": 800
+  }
+ },
+ "picks": 57,
+ "chopDrafted": 3,
+ "chopUses": 1,
+ "rounds": [
+  1,
+  2,
+  3
+ ],
+ "diags": {
+  "pickPanelTag": [
+   {
+    "text": "3 điểm — ×3 nếu chấm wasabi.",
+    "scrollW": 100,
+    "clientW": 100,
+    "clipped": false,
+    "lines": 2
+   }
+  ],
+  "chopRings": [
+   {
+    "kind": "salmon",
+    "ring4": true,
+    "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 0px, rgb(245, 176, 46) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+    "rect": "86x116@86,665"
+   },
+   {
+    "kind": "pudding",
+    "ring4": true,
+    "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 0px, rgb(245, 176, 46) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+    "rect": "86x116@197,665"
+   }
+  ],
+  "chopPanelTag": [
+   {
+    "text": "2 điểm — ×3 nếu chấm wasabi.",
+    "scrollW": 100,
+    "clientW": 100,
+    "clipped": false,
+    "lines": 2
+   }
+  ]
+ },
+ "texts": {
+  "pick": "Sushi Go!\n?\nVI\nEN\n← Sảnh game\nVòng 1/3\n29s\nMít\n0 điểm · \n×0\n—\nBơ\n0 điểm · \n×0\n—\n\nMón đã gom · 0 điểm · \n×0 —\n\nMực\n3\n3đ·×3\nMaki\n2\nnhất+6·nhì+3\nĐũa\nchọn 2 lá\nDumpling\n1→15đ\nMực\n3\n3đ·×3\nMaki\n1\nnhất+6·nhì+3\nCá hồi\n2\n2đ·×3\nSashimi\n3 lá=10đ\nCá hồi\n2\n2đ·×3\nLá đang chọn\nMực\n3\n3 điểm — ×3 nếu chấm wasabi.\n\nSquid Nigiri — 3 điểm — ×3 nếu chấm wasabi.\n\nChọn lá này\nChat\nNhắn tin cho bàn…",
+  "wait": "Sushi Go!\n?\nVI\nEN\n← Sảnh game\nVòng 1/3\n27s\nMít\n0 điểm · \n×0\n—\nBơ\n0 điểm · \n×0\n—\n\nMón đã gom · 0 điểm · \n×0 —\n\nMực\n3\n3đ·×3\nĐã chọn Squid Nigiri\nKhi đủ người, cả bàn lật bài và chuyển tay cùng lúc.\nLá đã chọn\nMực\n3\n3 điểm — ×3 nếu chấm wasabi.\n\nĐã chọn Squid Nigiri\n\nChọn lá này\nChat\nNhắn tin cho bàn…",
+  "pickPhone": "?\nEN\n← Sảnh game\nVòng 1/3\n26s\nHải\n0 điểm · \n×0\n—\nMít\n0 điểm · \n×0\n—\n\nMón đã gom · 0 điểm · \n×0 —\n\nSalmon Nigiri — 2 điểm — ×3 nếu chấm wasabi.\n?\nCá hồi\n2\n2đ·×3\nDumpling\n1→15đ\nTempura\n2 lá=5đ\nCá hồi\n2\n2đ·×3\nMực\n3\n3đ·×3\nTempura\n2 lá=5đ\nSashimi\n3 lá=10đ\nDumpling\n1→15đ\nTempura\n2 lá=5đ\nChọn lá này",
+  "chopsticks": "Sushi Go!\n?\nVI\nEN\n← Sảnh game\nVòng 3/3\n27s\nMít\n25 điểm · \n×3\n×1\n×1\nBơ\n24 điểm · \n×0\n×1\n×1\nMón đã gom\n38 điểm · \n×0 · 2 lá\n×1\n×1\nĐã chọn 2/2 lá — đũa sẽ quay lại tay bạn.\nCá hồi\n2\n2đ·×3\nPudding\nnhiều+6·ít−6\nMaki\n2\nnhất+6·nhì+3\nMaki\n2\nnhất+6·nhì+3\nDumpling\n1→15đ\nMaki\n3\nnhất+6·nhì+3\nDumpling\n1→15đ\nLá đang chọn\nCá hồi\n2\n2 điểm — ×3 nếu chấm wasabi.\n\nSalmon Nigiri — 2 điểm — ×3 nếu chấm wasabi.\n\nChọn 2 lá\nDùng đũa ✓\nHủy, chọn 1 lá\nChat\nNhắn tin cho bàn…"
+ }
+}

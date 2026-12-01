@@ -255,8 +255,13 @@ function cardHint(d: any, card: Card): string {
 /** All 12 kinds, for the card guide. */
 const ALL_KINDS: Kind[] = ['tempura', 'sashimi', 'dumpling', 'maki1', 'maki2', 'maki3', 'salmon', 'squid', 'egg', 'pudding', 'wasabi', 'chopsticks'];
 /** A Sushi Go! card in the real-card style (MeoCard's shape, SVG art).
- *  v60: names always fit (short names + no truncation at 10–11px);
- *  the ability strip is one 11px line of ×/numbers, never wrapped. */
+ *  v60: names always fit (short names + no truncation at 10–11px).
+ *  L1 fix (2026-12-01): the lg/xl panel cards show the FULL ability text
+ *  ("1 điểm — ×3 nếu chấm wasabi.", "1/2/3/4/5+ lá = 1/3/6/10/15 điểm."),
+ *  which never fits one 11px nowrap line in a 118px card — the old
+ *  whitespace-nowrap + overflow-hidden clipped it mid-word ("…nếu c…").
+ *  Panel cards now wrap at 10px, up to 3 lines. Grid/md/sm cards keep
+ *  the short hint on one nowrap line (their strings are ≤12 chars). */
 function SushiCard({ kind, name, ability, size = 'md', dipped = false }: {
   kind: Kind; name: string; ability: string; size?: 'sm' | 'md' | 'lg' | 'grid' | 'xl'; dipped?: boolean;
 }) {
@@ -264,7 +269,10 @@ function SushiCard({ kind, name, ability, size = 'md', dipped = false }: {
   const artH = size === 'lg' ? 'h-[92px]' : size === 'xl' ? 'h-[108px]' : size === 'sm' ? 'h-[58px]' : size === 'grid' ? 'h-[64px]' : 'h-[72px]';
   const nameCls = size === 'grid' ? 'text-[10px]' : size === 'sm' ? 'text-[9px]' : 'text-[11px]';
   const showMiniIcon = size !== 'sm' && size !== 'grid';
-  const abCls = size === 'sm' ? 'text-[9px] leading-[1.15]' : 'text-[11px] leading-[1.2] whitespace-nowrap';
+  const abCls = size === 'sm' ? 'text-[9px] leading-[1.15]'
+    : (size === 'lg' || size === 'xl') ? 'text-[10px] leading-[1.25]'
+    : 'text-[11px] leading-[1.2] whitespace-nowrap';
+  const abClamp = size === 'grid' ? '' : (size === 'lg' || size === 'xl') ? 'line-clamp-3' : 'line-clamp-2';
   const badge = cardBadge(kind);
   const badgeCls = size === 'sm' ? 'w-4 h-4 text-[9px]' : 'w-5 h-5 text-[10px]';
   return (
@@ -280,7 +288,7 @@ function SushiCard({ kind, name, ability, size = 'md', dipped = false }: {
       </span>
       {/* v60: grid strips run edge-to-edge (mx-0.5) so the 12-char
           11px hints ("nhất+6·nhì+3") fit without clipping. */}
-      <span className={`${size === 'grid' ? 'mx-0.5 px-0.5' : 'mx-1.5 px-1'} mt-1 mb-1 rounded-md bg-[#FFFBef] text-[#2B2016] font-bold text-center py-0.5 ${abCls} ${size === 'grid' ? '' : 'line-clamp-2'}`}>{ability}</span>
+      <span className={`${size === 'grid' ? 'mx-0.5 px-0.5' : 'mx-1.5 px-1'} mt-1 mb-1 rounded-md bg-[#FFFBef] text-[#2B2016] font-bold text-center py-0.5 ${abCls} ${abClamp}`}>{ability}</span>
     </span>
   );
 }
@@ -1044,7 +1052,12 @@ export default function SushiGoApp() {
                       {myHand.length === 0 && <p className="font-bold text-[#D8CDB4] py-6 col-span-4">…</p>}
                     </div>
                     <div className="flex gap-2 mt-1.5 lg:hidden">
-                      <button data-testid="confirm-pick-btn" className={`${BTN} btn-amber flex-1 ${confirmReady ? 'anim-turn-glow' : ''}`} disabled={!confirmReady} onClick={doConfirmPick}>
+                      {/* L4 fix (2026-12-01): this phone copy used to share the
+                          testid "confirm-pick-btn" with the laptop button, and
+                          querySelector returned this hidden (rect 0x0) copy
+                          first at laptop viewports. Phone copy is now
+                          "-phone"; the laptop button owns "confirm-pick-btn". */}
+                      <button data-testid="confirm-pick-btn-phone" className={`${BTN} btn-amber flex-1 ${confirmReady ? 'anim-turn-glow' : ''}`} disabled={!confirmReady} onClick={doConfirmPick}>
                         {maxSelect === 2 ? d.confirmPick2 : d.confirmPick}
                       </button>
                       {chopAvailable && (
@@ -1081,7 +1094,10 @@ export default function SushiGoApp() {
                   );
                 })()}
               </div>
-              <button data-testid="confirm-pick-btn-lg" className={`${BTN} btn-amber w-full ${confirmReady ? 'anim-turn-glow' : ''}`} disabled={!confirmReady} onClick={doConfirmPick}>
+              {/* L4 fix (2026-12-01): this visible laptop button owns the
+                  canonical testid "confirm-pick-btn" (was "-lg"); the hidden
+                  phone twin is now "confirm-pick-btn-phone". */}
+              <button data-testid="confirm-pick-btn" className={`${BTN} btn-amber w-full ${confirmReady ? 'anim-turn-glow' : ''}`} disabled={!confirmReady} onClick={doConfirmPick}>
                 {maxSelect === 2 ? d.confirmPick2 : d.confirmPick}
               </button>
               {chopAvailable && (
