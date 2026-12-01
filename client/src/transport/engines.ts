@@ -12,6 +12,7 @@ import { HostEngine as LoveLetterEngine } from '../games/love-letter/hostEngine'
 import { HostEngine as CoupEngine } from '../games/coup/hostEngine';
 import { HostEngine as SushiGoEngine } from '../games/sushi-go/hostEngine';
 import { HostEngine as SaboteurEngine } from '../games/saboteur/hostEngine';
+import { HostEngine as ResistanceEngine } from '../games/the-resistance/hostEngine';
 
 export interface EngineLike {
   state: any;
@@ -36,6 +37,7 @@ export const ENGINES: Record<string, EngineCtor> = {
   'coup': CoupEngine as unknown as EngineCtor,
   'sushi-go': SushiGoEngine as unknown as EngineCtor,
   'saboteur': SaboteurEngine as unknown as EngineCtor,
+  'the-resistance': ResistanceEngine as unknown as EngineCtor,
 };
 
 export function engineFor(gameId: string): EngineCtor | null {

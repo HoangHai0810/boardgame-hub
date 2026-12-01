@@ -97,6 +97,20 @@ function SaboteurIcon({ size = 44 }: { size?: number }) {
   );
 }
 
+/** The Resistance = a mask over a mission slot. Flat icon, readable at 44px. */
+function ResistanceIcon({ size = 44 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
+      <rect x="12" y="14" width="76" height="30" rx="8" fill="#2E7CD6" stroke="#2B2016" strokeWidth="3" />
+      <path d="M30 29 L38 37 L50 25" fill="none" stroke="#FFF" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M62 23 L74 35 M74 23 L62 35" stroke="#FFF" strokeWidth="4" strokeLinecap="round" />
+      <path d="M22 62 Q50 46 78 62 L76 76 Q70 84 50 84 Q30 84 24 76 Z" fill="#1B2A45" stroke="#2B2016" strokeWidth="3" strokeLinejoin="round" />
+      <circle cx="40" cy="68" r="4" fill="#F5B02E" />
+      <circle cx="60" cy="68" r="4" fill="#F5B02E" />
+    </svg>
+  );
+}
+
 /** Uno banner = two overlapping cards (design: "hai lá bài Uno"). */
 function UnoBanner() {
   const card = (bg: string, sym: string, rot: string, ml: string) => (
@@ -206,6 +220,14 @@ export default function Hub() {
       hubArt: HUB_ART.saboteur,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><SaboteurIcon size={44} /></span>,
       bannerIcon: <SaboteurIcon size={72} />,
+      bannerArt: undefined,
+    },
+    {
+      id: 'the-resistance', name: d.resName, tag: d.resTag, tagWide: d.resTagWide, tagWideFull: d.resTagWideFull ?? d.resTagWide,
+      color: '#2E7CD6', min: 5, max: 10, minsMobile: 30, minsWide: 30,
+      hubArt: HUB_ART.resistance,
+      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#0E1A2E] border-2 border-[#2B2016] flex-none"><ResistanceIcon size={44} /></span>,
+      bannerIcon: <ResistanceIcon size={72} />,
       bannerArt: undefined,
     },
   ];

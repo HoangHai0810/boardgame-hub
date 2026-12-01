@@ -43,6 +43,7 @@ export const HUB_ART: Record<string, string> = {
   coup: ART('hub-coup.svg'),
   sushi: ART('hub-sushi.svg'),
   saboteur: ART('hub-saboteur.svg'),
+  resistance: ART('hub-the-resistance.svg'),
 };
 
 /** Spyfall art (design v48): the spy portrait + the restaurant cloche. */
