@@ -801,7 +801,7 @@ export default function ResistanceApp() {
                       <span className={`flex-none w-7 h-7 rounded-full flex items-center justify-center font-extrabold text-sm ${m.result === 'success' ? 'bg-[#2E7CD6] text-white' : m.result === 'fail' ? 'bg-[#C23B32] text-white' : 'bg-[#33415E] text-white'}`}>
                         {m.result === 'success' ? <IcoCheck size={14} /> : m.result === 'fail' ? <IcoCross size={14} /> : i + 1}
                       </span>
-                      <span className="flex-1 min-w-0 font-bold text-sm truncate">{m.team.map(playerName).join(', ')}</span>
+                      <span className="flex-1 min-w-0 font-bold text-sm leading-snug">{m.team.map(playerName).join(', ')}</span>
                       <span className={`flex-none font-extrabold text-xs ${m.result === 'success' ? 'text-[#7DB4F5]' : 'text-[#F87171]'}`}>
                         {m.result === 'success' ? d.missionSuccess : m.result === 'fail' ? d.missionFail : '—'}
                         {m.fails !== null && m.fails !== undefined ? ` (${d.failsCount(m.fails)})` : ''}
