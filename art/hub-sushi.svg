@@ -1,45 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
-  <rect width="480" height="360" fill="#DE5B49"/>
-  <circle cx="70" cy="60" r="46" fill="#C94A38" opacity="0.55"/>
-  <circle cx="420" cy="310" r="60" fill="#C94A38" opacity="0.45"/>
-  <circle cx="430" cy="46" r="26" fill="#F5B02E" opacity="0.8"/>
-  <!-- wooden board -->
-  <rect x="52" y="108" width="376" height="164" rx="26" fill="#8A5A2B"/>
-  <rect x="64" y="120" width="352" height="140" rx="18" fill="#A9713D"/>
+  <rect width="480" height="360" fill="#5C3418"/>
+  <circle cx="240" cy="190" r="170" fill="#6E421F" opacity="0.6"/>
+  <circle cx="70" cy="60" r="50" fill="#7A4A22" opacity="0.5"/>
+  <!-- sparkles -->
+  <path d="M64 150 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#FFD34D"/>
+  <path d="M424 140 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#FFD34D"/>
   <!-- plate -->
-  <ellipse cx="240" cy="196" rx="168" ry="62" fill="#FFFBEB"/>
-  <ellipse cx="240" cy="192" rx="156" ry="54" fill="#FFF3CF"/>
-  <!-- maki rolls -->
-  <g>
-    <circle cx="120" cy="180" r="26" fill="#1F2937"/>
-    <circle cx="120" cy="180" r="19" fill="#FFFBEB"/>
-    <circle cx="120" cy="180" r="10" fill="#FB923C"/>
-    <circle cx="120" cy="180" r="4" fill="#65A30D"/>
-    <circle cx="168" cy="210" r="26" fill="#1F2937"/>
-    <circle cx="168" cy="210" r="19" fill="#FFFBEB"/>
-    <circle cx="168" cy="210" r="10" fill="#FB923C"/>
-    <circle cx="168" cy="210" r="4" fill="#65A30D"/>
+  <ellipse cx="240" cy="292" rx="196" ry="40" fill="#FFFBEB" stroke="#2B2016" stroke-width="5"/>
+  <ellipse cx="240" cy="286" rx="168" ry="30" fill="#FFF3CF"/>
+  <!-- maki rolls (left) -->
+  <g stroke="#2B2016" stroke-width="5">
+    <circle cx="108" cy="212" r="52" fill="#1F2937"/>
+    <circle cx="108" cy="212" r="38" fill="#FFFBEB"/>
+    <circle cx="108" cy="212" r="20" fill="#F9A8D4"/>
+    <circle cx="108" cy="212" r="8" fill="#65A30D" stroke="none"/>
+    <circle cx="172" cy="238" r="44" fill="#1F2937"/>
+    <circle cx="172" cy="238" r="32" fill="#FFFBEB"/>
+    <circle cx="172" cy="238" r="16" fill="#65A30D"/>
+    <circle cx="172" cy="238" r="7" fill="#FFFBEB" stroke="none"/>
   </g>
-  <!-- nigiri -->
-  <g>
-    <rect x="205" y="172" width="66" height="26" rx="8" fill="#FFFBEB" stroke="#D6C9A8" stroke-width="2"/>
-    <rect x="201" y="152" width="74" height="24" rx="10" fill="#FB923C"/>
-    <path d="M216 154 L224 174 M238 154 L246 174 M260 154 L268 174" stroke="#FFEDD5" stroke-width="4" stroke-linecap="round"/>
-    <rect x="288" y="172" width="66" height="26" rx="8" fill="#FFFBEB" stroke="#D6C9A8" stroke-width="2"/>
-    <rect x="284" y="152" width="74" height="24" rx="10" fill="#F9A8D4"/>
-    <path d="M300 154 L308 174 M322 154 L330 174 M344 154 L352 174" stroke="#FCE7F3" stroke-width="4" stroke-linecap="round"/>
+  <!-- salmon nigiri (center) -->
+  <g stroke="#2B2016" stroke-width="5" stroke-linejoin="round">
+    <path d="M196 268 q-4 -34 30 -40 l84 -6 q34 0 38 26 q2 22 -24 26 l-96 4 q-28 0 -32 -10 Z" fill="#FFFBEB"/>
+    <path d="M190 232 q-2 -40 44 -50 l78 -8 q40 -2 46 30 q4 30 -30 38 l-104 10 q-32 2 -34 -20 Z" fill="#FB923C"/>
   </g>
-  <!-- tempura shrimp -->
-  <path d="M368 214 Q374 178 404 172 Q430 170 434 196 Q436 210 422 214 Q396 220 376 218 Z" fill="#F59E0B" stroke="#B45309" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M386 180 Q390 196 386 210 M402 176 Q406 194 402 212" fill="none" stroke="#FDE68A" stroke-width="3" stroke-linecap="round"/>
-  <!-- wasabi + ginger -->
-  <path d="M96 224 Q108 210 122 220 Q130 232 118 240 Q102 244 94 234 Z" fill="#65A30D" stroke="#3F6212" stroke-width="2"/>
-  <path d="M140 228 L158 216 L172 230 L158 242 Z" fill="#F9A8D4" stroke="#BE185D" stroke-width="2"/>
-  <!-- chopsticks -->
-  <g stroke-linecap="round">
-    <rect x="96" y="286" width="300" height="9" rx="4.5" fill="#5C3A1E" transform="rotate(-4 240 290)"/>
-    <rect x="96" y="300" width="300" height="9" rx="4.5" fill="#7A4A22" transform="rotate(-4 240 304)"/>
+  <path d="M232 192 q14 26 10 52 M272 184 q16 26 12 54 M312 178 q16 24 14 50" fill="none" stroke="#FFEDD5" stroke-width="8" stroke-linecap="round"/>
+  <!-- wasabi (right) -->
+  <g stroke="#2B2016" stroke-width="5" stroke-linejoin="round">
+    <path d="M352 262 q-6 -44 30 -58 q34 -12 52 16 q14 26 -6 44 q-36 20 -76 -2 Z" fill="#65A30D"/>
+    <path d="M382 206 q10 -16 26 -14 q-2 14 -14 20 q-10 4 -12 -6 Z" fill="#84CC16"/>
   </g>
-  <!-- steam -->
-  <path d="M220 96 Q228 84 222 72 M252 96 Q260 82 254 68" fill="none" stroke="#FFFBEB" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+  <!-- pudding cup (top right) -->
+  <g stroke="#2B2016" stroke-width="5" stroke-linejoin="round">
+    <path d="M330 128 l10 44 q2 10 14 10 l40 0 q12 0 14 -10 l10 -44 Z" fill="#FDE68A"/>
+    <ellipse cx="374" cy="128" rx="44" ry="12" fill="#F59E0B"/>
+    <circle cx="374" cy="116" r="9" fill="#C23B32"/>
+  </g>
 </svg>

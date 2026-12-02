@@ -1,40 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
-  <rect width="480" height="360" fill="#2B1D0E"/>
-  <circle cx="70" cy="60" r="46" fill="#6B4A26" opacity="0.55"/>
-  <circle cx="420" cy="310" r="60" fill="#6B4A26" opacity="0.45"/>
-  <circle cx="430" cy="46" r="26" fill="#F5B02E" opacity="0.8"/>
-  <!-- mine tunnel opening -->
-  <path d="M60 300 L60 150 Q60 90 130 78 L350 78 Q420 90 420 150 L420 300 Z" fill="#1E1409"/>
-  <path d="M60 300 L60 150 Q60 90 130 78 L350 78 Q420 90 420 150 L420 300 Z" fill="none" stroke="#6B4A26" stroke-width="6"/>
-  <!-- wooden beams -->
-  <rect x="96" y="84" width="18" height="216" fill="#8A5A2B"/>
-  <rect x="366" y="84" width="18" height="216" fill="#8A5A2B"/>
-  <rect x="96" y="84" width="288" height="18" fill="#8A5A2B"/>
-  <rect x="150" y="84" width="14" height="216" fill="#A9713D" opacity="0.6"/>
-  <rect x="316" y="84" width="14" height="216" fill="#A9713D" opacity="0.6"/>
-  <!-- lantern glow -->
-  <circle cx="240" cy="150" r="58" fill="#F5B02E" opacity="0.18"/>
-  <path d="M228 118 h24 v12 h-24 Z" fill="#9CA3AF" stroke="#2B2016" stroke-width="3"/>
-  <path d="M222 130 h36 l5 34 Q261 176 240 176 Q219 176 217 164 Z" fill="#FDE68A" stroke="#2B2016" stroke-width="3"/>
-  <circle cx="240" cy="148" r="9" fill="#F59E0B" stroke="#B45309" stroke-width="3"/>
-  <!-- rails -->
-  <path d="M150 300 L190 210 M330 300 L290 210" stroke="#9CA3AF" stroke-width="6" stroke-linecap="round"/>
-  <path d="M168 258 h144 M178 282 h124" stroke="#9CA3AF" stroke-width="5" stroke-linecap="round"/>
-  <!-- gold nuggets pile -->
-  <g>
-    <circle cx="205" cy="272" r="20" fill="#FFD34D" stroke="#B45309" stroke-width="3"/>
-    <circle cx="232" cy="262" r="22" fill="#F5B02E" stroke="#B45309" stroke-width="3"/>
-    <circle cx="262" cy="274" r="18" fill="#FFD34D" stroke="#B45309" stroke-width="3"/>
-    <circle cx="218" cy="244" r="14" fill="#FFD34D" stroke="#B45309" stroke-width="3"/>
-    <circle cx="246" cy="240" r="13" fill="#F5B02E" stroke="#B45309" stroke-width="3"/>
+  <rect width="480" height="360" fill="#4A2C10"/>
+  <circle cx="80" cy="70" r="70" fill="#5D3A18" opacity="0.7"/>
+  <circle cx="420" cy="300" r="80" fill="#3A2208" opacity="0.7"/>
+  <circle cx="240" cy="190" r="150" fill="#6B4416" opacity="0.35"/>
+  <!-- sparkles -->
+  <path d="M70 120 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z" fill="#FFD34D"/>
+  <path d="M410 90 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#FFD34D"/>
+  <path d="M390 200 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z" fill="#F5B02E"/>
+  <!-- path card (left) -->
+  <g transform="rotate(-6 100 250)">
+    <rect x="62" y="196" width="76" height="108" rx="12" fill="#E8D9B0" stroke="#2B2016" stroke-width="5"/>
+    <path d="M88 196 h24 v34 h28 v24 h-28 v50 h-24 v-50 h-26 v-24 h26 Z" fill="#8A5A2B"/>
   </g>
+  <!-- card back (right) -->
+  <g transform="rotate(10 392 268)">
+    <rect x="356" y="214" width="72" height="104" rx="12" fill="#7A4A22" stroke="#2B2016" stroke-width="5"/>
+    <rect x="368" y="226" width="48" height="80" rx="8" fill="none" stroke="#E8D9B0" stroke-width="4"/>
+    <path d="M384 286 v-24 q8 -12 16 0 v24 Z" fill="#E8D9B0"/>
+  </g>
+  <!-- gold nuggets -->
+  <g stroke="#B45309" stroke-width="5" stroke-linejoin="round">
+    <path d="M168 300 q-8 -34 22 -44 q26 -8 38 14 q10 20 -4 32 q-26 14 -56 -2 Z" fill="#FFD34D"/>
+    <path d="M222 310 q-4 -30 24 -38 q28 -6 36 16 q6 20 -12 28 q-28 8 -48 -6 Z" fill="#F5B02E"/>
+    <path d="M196 272 q-2 -26 20 -32 q20 -4 28 12 q6 16 -8 24 q-22 8 -40 -4 Z" fill="#FFE08A"/>
+    <path d="M250 268 q2 -20 20 -24 q18 -2 22 14 q2 14 -12 20 q-18 4 -30 -10 Z" fill="#FFD34D"/>
+    <path d="M150 316 q0 -16 16 -20 q14 -2 18 10 q2 12 -10 16 q-14 2 -24 -6 Z" fill="#F5B02E"/>
+  </g>
+  <path d="M212 252 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#FFF3CF"/>
+  <path d="M262 288 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 Z" fill="#FFF3CF"/>
   <!-- pickaxe -->
-  <g transform="rotate(-24 120 250)">
-    <path d="M88 236 Q120 218 152 236 Q148 244 140 240 Q120 230 100 240 Q92 244 88 236 Z" fill="#9CA3AF" stroke="#2B2016" stroke-width="3"/>
-    <rect x="116" y="236" width="9" height="56" rx="4" fill="#B45309" stroke="#2B2016" stroke-width="3"/>
+  <g transform="rotate(38 250 170)">
+    <rect x="240" y="118" width="20" height="168" rx="9" fill="#B45309" stroke="#2B2016" stroke-width="5"/>
+    <path d="M150 128 Q250 62 350 128 Q340 146 318 134 Q250 92 182 134 Q160 146 150 128 Z" fill="#9CA3AF" stroke="#2B2016" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M168 124 Q250 78 332 124" fill="none" stroke="#D1D5DB" stroke-width="6" stroke-linecap="round"/>
   </g>
-  <!-- rock rubble -->
-  <circle cx="330" cy="286" r="12" fill="#6B7280" stroke="#2B2016" stroke-width="2"/>
-  <circle cx="352" cy="292" r="9" fill="#78716C" stroke="#2B2016" stroke-width="2"/>
-  <circle cx="140" cy="290" r="10" fill="#78716C" stroke="#2B2016" stroke-width="2"/>
 </svg>

@@ -104,6 +104,10 @@ button, a { touch-action: manipulation; }
    token duration) while the game loads — a scene change, not a jump. */
 @keyframes hubExit { from { transform: translateX(0); opacity: 1 } to { transform: translateX(-28px); opacity: 0 } }
 .anim-hub-exit { animation: hubExit var(--dur-base) var(--ease-out) both; }
+/* Hub room-code entry: a wrong/empty code shakes the field once
+   (effect over words — the red border + this shake say "not found"). */
+@keyframes codeShake { 0%,100%{ transform: translateX(0) } 20%{ transform: translateX(-6px) } 40%{ transform: translateX(5px) } 60%{ transform: translateX(-4px) } 80%{ transform: translateX(2px) } }
+.anim-code-shake { animation: codeShake .32s ease-in-out; }
 .anim-bob { animation: bob 2.4s ease-in-out infinite; }
 .anim-pop { animation: pop .35s ease-out; }
 .anim-wiggle { animation: wiggle 1.6s ease-in-out infinite; }
@@ -170,7 +174,7 @@ button, a { touch-action: manipulation; }
    (v59 recon) — kept on purpose, game workers may use them later. */
 @media (prefers-reduced-motion: reduce) {
   .stars, .stars2, .anim-bob, .anim-turn-glow, .awake-glow, .anim-wiggle, .anim-floaty, .zzz, .anim-turn-nudge, .anim-pulse-soft, .anim-ek-shake, .anim-arrow-l, .anim-arrow-r, .anim-chop-wobble { animation: none !important; }
-  .anim-award-pop, .anim-card-fall, .anim-pile-shake, .anim-elim-flash, .anim-card-flip, .anim-enter, .anim-dice, .anim-badge-pop, .anim-slide-up, .anim-pop, .anim-fly-arc, .anim-tick-pop, .anim-num-bounce, .fly-ring, .fly-dot, .anim-deal-in, .anim-pass-l, .anim-pass-r, .anim-fly-up-fade, .anim-heart-break, .anim-heart-shard, .anim-clash-l, .anim-clash-r, .anim-deck-spin, .anim-red-flash, .anim-phase-orb, .anim-dead-fall, .anim-hunter-flash, .anim-hub-exit, .anim-hub-in { animation: motionFade var(--dur-fast) var(--ease-out) both !important; }
+  .anim-award-pop, .anim-card-fall, .anim-pile-shake, .anim-elim-flash, .anim-card-flip, .anim-enter, .anim-dice, .anim-badge-pop, .anim-slide-up, .anim-pop, .anim-fly-arc, .anim-tick-pop, .anim-num-bounce, .fly-ring, .fly-dot, .anim-deal-in, .anim-pass-l, .anim-pass-r, .anim-fly-up-fade, .anim-heart-break, .anim-heart-shard, .anim-clash-l, .anim-clash-r, .anim-deck-spin, .anim-red-flash, .anim-phase-orb, .anim-dead-fall, .anim-hunter-flash, .anim-hub-exit, .anim-hub-in, .anim-code-shake { animation: motionFade var(--dur-fast) var(--ease-out) both !important; }
   .confetti-piece { animation: none !important; opacity: 0; }
   .push, .lift, .lift-6 { transition-duration: var(--dur-fast) !important; }
 }

@@ -4,7 +4,15 @@ export type Lang = 'vi' | 'en';
 
 const vi = {
   hubKicker: 'CHƠI CÙNG NHAU · KHÔNG CẦN CÀI ĐẶT',
-  hubTitle: 'Chọn game nào?',
+  hubTitle: 'Sảnh game',
+  playTogether: 'Chơi cùng',
+  gameCount: (n: number) => `${n} game`,
+  roomCodePh: 'Nhập mã phòng',
+  joinRoom: 'Vào',
+  newBadge: 'MỚI',
+  cold: 'LẠNH',
+  hot: 'NÓNG',
+  roomNotFound: 'Không tìm thấy phòng này',
   hubSub: 'Tạo phòng, gửi link cho bạn bè, chơi ngay trên trình duyệt. Điện thoại hay máy tính đều được.',
   hubSubWide: 'Tạo phòng, gửi mã cho bạn bè, chơi ngay trên điện thoại hoặc laptop.',
   cheeseName: 'Chuột Phô Mai',
@@ -68,7 +76,15 @@ const vi = {
 
 const en: typeof vi = {
   hubKicker: 'PLAY TOGETHER · NOTHING TO INSTALL',
-  hubTitle: 'Pick a game?',
+  hubTitle: 'Game Lobby',
+  playTogether: 'Play together',
+  gameCount: (n: number) => `${n} games`,
+  roomCodePh: 'Enter room code',
+  joinRoom: 'Join',
+  newBadge: 'NEW',
+  cold: 'COLD',
+  hot: 'HOT',
+  roomNotFound: 'Room not found',
   hubSub: 'Create a room, share the link, play right in the browser. Phone or computer, both work.',
   hubSubWide: 'Create a room, share the code, play right on your phone or laptop.',
   cheeseName: 'Cheese Mouse',

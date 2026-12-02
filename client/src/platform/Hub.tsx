@@ -1,145 +1,172 @@
-// Sảnh Board Game — the platform front door. One card per game in the
-// registry; live games open, the rest are visible placeholders so the
-// platform direction is obvious before the next game lands.
-// v58 compact hub (Hải Anh: minimal text, one screen, no scroll): header is
-// ONE row (logo + avatar/lang, no kicker/hero/subtitle); laptop banners
-// 120px; phone is compact 2-column tiles (art + name + players·minutes —
-// no long tag, no "Chơi ngay" button). NO "ĐANG MỞ" / "ĐANG CHƠI ĐƯỢC"
-// pills (repeated identical labels, removed by order 2026-11-28).
-// v60 Hub effects: tiles stagger in 60ms apart (motion.stagger), hover
-// lifts 6px + shadow (.lift-6), tapping a tile slides the whole hall
-// left and fades (anim-hub-exit, 350ms) before the game loads, with a
-// pop cue + tap haptic — both silenced by the shared ct_muted flag.
-// Design files (Sảnh thiết kế lại, 2 live games only) were checked:
-// their hero ("Chọn game nào?" + subtitle), "ĐANG CHƠI ĐƯỢC" badges,
-// long tags and "Chơi ngay" buttons are all superseded by the later
-// PO orders above, so they stay out — the Hub keeps the design's
-// palette, cream tiles and art banners.
-import { useState } from 'react';
+// Sảnh game — the platform front door, WePlay-style (design 2026-12-02
+// 17:38, hub-weplay/brief.md): one big art tile per game — illustration
+// fills the tile, name top-left, player-count chip bottom-left. No
+// descriptions, no long chips, no status labels, no "Chơi ngay" buttons:
+// tapping the tile enters the game. Wavelength (newest) is the feature
+// tile with a MỚI badge; phone scrolls lightly (~1100px, a browse
+// screen), laptop fits one screen incl. 125% zoom.
+// Room-code entry resolves the code to its game before navigating:
+// device memory first (ct_room_players / guest sessions), then a live
+// probe — MQTT wildcard sub on ct1/+/<code>/pub (the retained public
+// state names the game in its topic), PeerJS host-id probe in ?net=peer
+// mode, Cheese Thief directly in ?server= mode (server is CT-only).
+// Probes load mqtt/peerjs lazily so the hall shell stays light.
+import { useRef, useState } from 'react';
 import { t, Lang } from './i18n';
 import { stagger, prefersReducedMotion, haptic } from './motion';
 import { sfx, ensureCtx } from '../transport/sound';
-import { CheeseWedge, MouseAvatar, WolfAvatar, CatAvatar } from './avatars';
 import AvatarPicker from './AvatarPicker';
 import { MyAvatar } from './GameCard';
-import { CAT_ART, HUB_ART, ROLE_ART } from './art';
+import { HUB_ART } from './art';
+import { GAME_IDS } from './games';
+import { IcoClose, IcoSpinner } from './ui';
 
 function playUrl(id: string) {
   const q = new URLSearchParams(location.search);
   q.set('game', id);
   return location.pathname + '?' + q.toString();
 }
+function roomUrl(id: string, code: string) {
+  const q = new URLSearchParams(location.search);
+  q.set('game', id);
+  q.set('room', code);
+  return location.pathname + '?' + q.toString();
+}
 
-const CHIP_DARK = 'inline-block bg-[#23233F] text-[#B9BCE0] text-xs font-bold rounded-full px-2.5 py-1 border border-[#3D3D63]';
-
-/** Uno = two overlapping cards; Spy = an eye. Flat lavender line icons for
- *  the dark coming-soon cards. */
-function UnoIcon({ size = 44 }: { size?: number }) {
+/** Two-heads people glyph for the player-count chip. */
+function UsersIcon({ size = 13 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
-      <rect x="14" y="22" width="52" height="68" rx="10" fill="none" stroke="#B9BCE0" strokeWidth="6" transform="rotate(-8 40 56)" />
-      <rect x="36" y="14" width="52" height="68" rx="10" fill="#F5B02E" stroke="#2B2016" strokeWidth="3" transform="rotate(8 62 48)" />
-      <text x="62" y="62" textAnchor="middle" fontSize="30" fontWeight="800" fill="#2B2016" transform="rotate(8 62 48)">7</text>
-    </svg>
-  );
-}
-function SpyIcon({ size = 44 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
-      <path d="M8 50 Q50 12 92 50 Q50 88 8 50 Z" fill="none" stroke="#B9BCE0" strokeWidth="6" strokeLinejoin="round" />
-      <circle cx="50" cy="50" r="18" fill="none" stroke="#B9BCE0" strokeWidth="6" />
-      <circle cx="50" cy="50" r="7" fill="#B9BCE0" />
-    </svg>
-  );
-}
-/** Love Letter = a sealed envelope. Flat line icon, readable at 44px. */
-function LetterIcon({ size = 44 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
-      <rect x="12" y="26" width="76" height="52" rx="8" fill="#FFF3CF" stroke="#2B2016" strokeWidth="3" />
-      <path d="M14 30 L50 58 L86 30" fill="none" stroke="#2B2016" strokeWidth="3" strokeLinejoin="round" />
-      <circle cx="50" cy="56" r="11" fill="#D63A6B" stroke="#2B2016" strokeWidth="3" />
-      <path d="M50 61 C46 58 44 55 44 52 C44 49 47 48 50 50 C53 48 56 49 56 52 C56 55 54 58 50 61 Z" fill="#FFF3CF" />
-    </svg>
-  );
-}
-/** Coup = a gold crown. Flat line icon, readable at 44px. */
-function CoupIcon({ size = 44 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
-      <path d="M16 66 L24 30 L38 50 L50 24 L62 50 L76 30 L84 66 Z" fill="#C99327" stroke="#2B2016" strokeWidth="3" strokeLinejoin="round" />
-      <rect x="16" y="66" width="68" height="12" rx="4" fill="#C99327" stroke="#2B2016" strokeWidth="3" />
-      <circle cx="50" cy="72" r="4" fill="#C23B32" stroke="#2B2016" strokeWidth="2" />
-    </svg>
-  );
-}
-/** Sushi Go! = a salmon nigiri on rice. Flat icon, readable at 44px. */
-function SushiIcon({ size = 44 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
-      <rect x="14" y="58" width="72" height="26" rx="8" fill="#FFFBEB" stroke="#D6C9A8" strokeWidth="3" />
-      <path d="M20 64 h60 M20 72 h60 M20 80 h60" stroke="#E5DCC0" strokeWidth="2" />
-      <rect x="12" y="34" width="76" height="26" rx="11" fill="#FB923C" stroke="#B45309" strokeWidth="3" />
-      <path d="M28 38 L36 58 M48 38 L56 58 M68 38 L76 58" stroke="#FFEDD5" strokeWidth="4" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <circle cx="9" cy="8" r="3.4" />
+      <path d="M3 20c.7-3.4 3-5 6-5s5.3 1.6 6 5Z" />
+      <circle cx="17" cy="9" r="2.7" />
+      <path d="M15.6 15.2c2.4.3 4.2 1.9 4.9 4.8h-3.4c-.4-1.9-1-3.4-1.5-4.8Z" />
     </svg>
   );
 }
 
-/** Saboteur = a pickaxe over gold. Flat icon, readable at 44px. */
-function SaboteurIcon({ size = 44 }: { size?: number }) {
+/** Wavelength feature art: the cream dial with 2/3/4 wedges and the red
+ *  needle. Inline SVG so the numerals render in the page display font
+ *  and the dial scales cleanly from the phone strip to the 2×2 tile. */
+function DialArt() {
+  const cx = 240, cy = 262, R = 228, r0 = 138;
+  const P = (r: number, deg: number): [number, number] => [
+    cx + r * Math.cos((deg * Math.PI) / 180),
+    cy - r * Math.sin((deg * Math.PI) / 180),
+  ];
+  const sector = (a0: number, a1: number) => {
+    const [x1, y1] = P(R, a0), [x2, y2] = P(R, a1), [x3, y3] = P(r0, a1), [x4, y4] = P(r0, a0);
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} A${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L${x3.toFixed(1)} ${y3.toFixed(1)} A${r0} ${r0} 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z`;
+  };
+  const wedges = [
+    { a0: 152, a1: 128, fill: '#F5C02E', label: '2', at: 140 },
+    { a0: 126, a1: 104, fill: '#F08A1D', label: '3', at: 115 },
+    { a0: 102, a1: 78, fill: '#E4572E', label: '4', at: 90 },
+    { a0: 76, a1: 54, fill: '#F08A1D', label: '3', at: 65 },
+    { a0: 52, a1: 28, fill: '#F5C02E', label: '2', at: 40 },
+  ];
+  const [nx, ny] = P(218, 34);
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
-      <path d="M14 30 Q50 8 86 30 Q82 40 72 34 Q50 20 28 34 Q18 40 14 30 Z" fill="#9CA3AF" stroke="#2B2016" strokeWidth="3" strokeLinejoin="round" />
-      <rect x="45" y="32" width="10" height="56" rx="4" fill="#B45309" stroke="#2B2016" strokeWidth="3" transform="rotate(-12 50 60)" />
-      <circle cx="68" cy="76" r="11" fill="#FFD34D" stroke="#B45309" strokeWidth="3" />
-      <circle cx="82" cy="82" r="7" fill="#F5B02E" stroke="#B45309" strokeWidth="2" />
+    <svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" aria-hidden>
+      <path d={`M${cx - R} ${cy} A${R} ${R} 0 0 1 ${cx + R} ${cy} Z`} fill="#FFF6E0" stroke="#0D0824" strokeWidth="6" />
+      {wedges.map(w => (
+        <path key={w.at} d={sector(w.a0, w.a1)} fill={w.fill} stroke="#0D0824" strokeWidth="3" />
+      ))}
+      {wedges.map(w => {
+        const [lx, ly] = P(183, w.at);
+        return (
+          <text key={w.at} x={lx} y={ly} textAnchor="middle" dominantBaseline="central" fontSize="30" fontWeight="800" fill="#2B2016" className="disp">
+            {w.label}
+          </text>
+        );
+      })}
+      <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="#C23B32" strokeWidth="8" strokeLinecap="round" />
+      <circle cx={nx} cy={ny} r="14" fill="#C23B32" stroke="#FFF6E0" strokeWidth="4" />
+      <circle cx={cx} cy={cy} r="15" fill="#2B2016" />
+      <circle cx={cx} cy={cy} r="6.5" fill="#F5B02E" />
     </svg>
   );
 }
 
-/** The Resistance = a mask over a mission slot. Flat icon, readable at 44px. */
-function ResistanceIcon({ size = 44 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
-      <rect x="12" y="14" width="76" height="30" rx="8" fill="#2E7CD6" stroke="#2B2016" strokeWidth="3" />
-      <path d="M30 29 L38 37 L50 25" fill="none" stroke="#FFF" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M62 23 L74 35 M74 23 L62 35" stroke="#FFF" strokeWidth="4" strokeLinecap="round" />
-      <path d="M22 62 Q50 46 78 62 L76 76 Q70 84 50 84 Q30 84 24 76 Z" fill="#1B2A45" stroke="#2B2016" strokeWidth="3" strokeLinejoin="round" />
-      <circle cx="40" cy="68" r="4" fill="#F5B02E" />
-      <circle cx="60" cy="68" r="4" fill="#F5B02E" />
-    </svg>
-  );
+/** Which game has this device already played this code in? */
+function resolveLocal(code: string): string | null {
+  try {
+    const all = JSON.parse(localStorage.getItem('ct_room_players') || '{}') as Record<string, unknown>;
+    for (const k of Object.keys(all)) {
+      const [g, cc] = k.split(':');
+      if (cc === code && GAME_IDS.has(g)) return g;
+    }
+    for (const g of GAME_IDS) {
+      const raw = sessionStorage.getItem(`ct_guest_session:${g}`);
+      if (!raw) continue;
+      const s = JSON.parse(raw) as { code?: string };
+      if (String(s?.code || '').toUpperCase() === code) return g;
+    }
+  } catch { /* storage unavailable — fall through to the live probe */ }
+  return null;
 }
 
-/** Wavelength = a semicircle dial with target wedges. Flat icon, readable at 44px. */
-function WavelengthIcon({ size = 44 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
-      <path d="M8 82 A42 42 0 0 1 92 82 Z" fill="#FFF6E0" stroke="#2B2016" strokeWidth="3" />
-      <path d="M38 44 A42 42 0 0 1 62 44 L56 66 A26 26 0 0 0 44 66 Z" fill="#E4572E" stroke="#2B2016" strokeWidth="2" />
-      <path d="M62 44 A42 42 0 0 1 74 52 L64 70 A26 26 0 0 0 56 66 Z" fill="#F2A03D" stroke="#2B2016" strokeWidth="2" />
-      <path d="M26 52 A42 42 0 0 1 38 44 L44 66 A26 26 0 0 0 36 70 Z" fill="#F2A03D" stroke="#2B2016" strokeWidth="2" />
-      <line x1="50" y1="82" x2="66" y2="46" stroke="#C23B32" strokeWidth="5" strokeLinecap="round" />
-      <circle cx="50" cy="82" r="5" fill="#2B2016" />
-      <circle cx="66" cy="46" r="4.5" fill="#C23B32" stroke="#FFF6E0" strokeWidth="1.6" />
-    </svg>
-  );
+/** MQTT probe: walk the room's deterministic broker order, subscribe to
+ *  ct1/+/<code>/pub — the retained public state answers immediately and
+ *  its topic names the game. */
+async function probeMqtt(code: string): Promise<string | null> {
+  const { brokerOrder } = await import('../transport/brokers');
+  const mqtt = (await import('mqtt')).default;
+  for (const url of brokerOrder(code)) {
+    const found = await new Promise<string | null>((resolve) => {
+      let client: ReturnType<typeof mqtt.connect> | null = null;
+      let done = false;
+      const finish = (v: string | null) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        try { client?.end(true); } catch { /* already gone */ }
+        resolve(v);
+      };
+      const timer = setTimeout(() => finish(null), 2600);
+      try {
+        client = mqtt.connect(url, {
+          connectTimeout: 2500,
+          reconnectPeriod: 0,
+          clientId: 'hub-probe-' + Math.random().toString(36).slice(2, 10),
+        });
+      } catch { finish(null); return; }
+      client.on('connect', () => client?.subscribe(`ct1/+/${code}/pub`, { qos: 1 }));
+      client.on('message', (topic: string) => {
+        const m = topic.match(/^ct1\/([^/]+)\//);
+        if (m && GAME_IDS.has(m[1])) finish(m[1]);
+      });
+      client.on('error', () => finish(null));
+    });
+    if (found) return found;
+  }
+  return null;
 }
 
-/** Uno banner = two overlapping cards (design: "hai lá bài Uno"). */
-function UnoBanner() {
-  const card = (bg: string, sym: string, rot: string, ml: string) => (
-    <span className={`relative inline-flex flex-none w-[54px] h-[78px] rounded-lg border-[3px] border-white items-center justify-center ${rot} ${ml}`} style={{ background: bg, boxShadow: '0 3px 0 rgba(43,32,22,0.9)' }}>
-      <span className="absolute inset-x-[6px] top-1/2 -translate-y-1/2 h-[46%] bg-white rounded-[50%] rotate-[-24deg]" />
-      <span className="relative disp font-extrabold text-2xl" style={{ color: bg }}>{sym}</span>
-    </span>
-  );
-  return (
-    <span className="inline-flex items-center">
-      {card('#C23B32', '7', 'rotate-[-10deg]', '')}
-      {card('#F5B02E', '+2', 'rotate-[10deg] translate-y-1', '-ml-2')}
-    </span>
-  );
+/** PeerJS probe (?net=peer): try every game's host id in parallel; the
+ *  one that opens is the room's game. The bare connection is dropped
+ *  before any join message, so no player is added. */
+async function probePeer(code: string): Promise<string | null> {
+  const { default: Peer } = await import('peerjs');
+  return new Promise<string | null>((resolve) => {
+    let done = false;
+    const peer = new Peer();
+    const finish = (v: string | null) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      try { peer.destroy(); } catch { /* already gone */ }
+      resolve(v);
+    };
+    const timer = setTimeout(() => finish(null), 5000);
+    peer.on('open', () => {
+      for (const g of GAME_IDS) {
+        const conn = peer.connect(`ct-${g}-v1-${code}`, { reliable: true });
+        conn.on('open', () => finish(g));
+      }
+    });
+    peer.on('error', () => { /* peer-unavailable for the other 10 ids */ });
+  });
 }
 
 export default function Hub() {
@@ -147,10 +174,8 @@ export default function Hub() {
   const d = t(lang);
   const setL = (l: Lang) => { localStorage.setItem('ct_lang', l); setLang(l); };
   const [showAvatar, setShowAvatar] = useState(false);
-  const myName = sessionStorage.getItem('ct_name') || '';
-  // v60: tap = slide transition. Plain left-click plays the exit slide
-  // (350ms) then navigates; reduced motion / modifier-clicks / middle
-  // click navigate immediately, so the link never gets slower or stuck.
+  // Tap = slide transition (v60): plain left-click plays the exit slide
+  // then navigates; reduced motion / modifier clicks navigate at once.
   const [leaving, setLeaving] = useState(false);
   const muted = (() => { try { return localStorage.getItem('ct_muted') === '1'; } catch { return false; } })();
   const goTo = (e: React.MouseEvent, id: string) => {
@@ -164,163 +189,159 @@ export default function Hub() {
     setLeaving(true);
     window.setTimeout(() => { location.href = playUrl(id); }, 240);
   };
-  const live = [
-    {
-      id: 'cheese-thief', name: d.cheeseName, tag: d.cheeseTag, tagWide: d.cheeseTagWide, tagWideFull: d.cheeseTagWideFull ?? d.cheeseTagWide,
-      color: '#F5B02E', min: 4, max: 8, minsMobile: 10, minsWide: 10,
-      hubArt: HUB_ART.cheese,
-      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><MouseAvatar seed="hub-thief" size={48} state="thief" /></span>,
-      bannerIcon: <CheeseWedge size={72} />,
-      bannerArt: ROLE_ART.thief,
-    },
-    {
-      id: 'ma-soi', name: d.wolfName, tag: d.wolfTag, tagWide: d.wolfTagWide, tagWideFull: d.wolfTagWideFull ?? d.wolfTagWide,
-      color: '#C23B32', min: 6, max: 12, minsMobile: 20, minsWide: 20,
-      hubArt: HUB_ART.wolf,
-      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#E8E8E8] border-2 border-[#2B2016] flex-none"><WolfAvatar seed="hub-wolf" size={48} state="wolf" /></span>,
-      bannerIcon: <WolfAvatar seed="hub-wolf" size={72} state="wolf" />,
-      bannerArt: ROLE_ART.wolf,
-    },
-    {
-      id: 'uno', name: d.unoName, tag: d.unoTag, tagWide: d.unoTagWide, tagWideFull: d.unoTagWide,
-      color: '#2E7CD6', min: 2, max: 10, minsMobile: 15, minsWide: 15,
-      hubArt: HUB_ART.uno,
-      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#15122B] border-2 border-[#2B2016] flex-none"><UnoIcon size={44} /></span>,
-      bannerIcon: <UnoBanner />,
-      bannerArt: undefined,
-    },
-    {
-      id: 'meo-no', name: d.meoName, tag: d.meoTag, tagWide: d.meoTagWide, tagWideFull: d.meoTagWideFull ?? d.meoTagWide,
-      color: '#F08A1D', min: 2, max: 5, minsMobile: 10, minsWide: 10,
-      hubArt: HUB_ART.meo,
-      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><CatAvatar seed="hub-cat" size={48} /></span>,
-      bannerIcon: <CatAvatar seed="hub-cat" size={72} />,
-      bannerArt: CAT_ART.exploding,
-    },
-    {
-      id: 'gian-diep', name: d.spyName, tag: d.spyTag, tagWide: d.spyTagWide, tagWideFull: d.spyTagWide,
-      color: '#7C4DBD', min: 3, max: 8, minsMobile: 30, minsWide: 30,
-      hubArt: HUB_ART.spy,
-      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#15122B] border-2 border-[#2B2016] flex-none"><SpyIcon size={44} /></span>,
-      bannerIcon: <SpyIcon size={72} />,
-      bannerArt: undefined,
-    },
-    {
-      id: 'love-letter', name: d.loveName, tag: d.loveTag, tagWide: d.loveTagWide, tagWideFull: d.loveTagWideFull ?? d.loveTagWide,
-      color: '#D63A6B', min: 2, max: 6, minsMobile: 20, minsWide: 20,
-      hubArt: HUB_ART.love,
-      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><LetterIcon size={44} /></span>,
-      bannerIcon: <LetterIcon size={72} />,
-      bannerArt: undefined,
-    },
-    {
-      id: 'coup', name: d.coupName, tag: d.coupTag, tagWide: d.coupTagWide, tagWideFull: d.coupTagWideFull ?? d.coupTagWide,
-      color: '#C99327', min: 2, max: 6, minsMobile: 15, minsWide: 15,
-      hubArt: HUB_ART.coup,
-      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><CoupIcon size={44} /></span>,
-      bannerIcon: <CoupIcon size={72} />,
-      bannerArt: undefined,
-    },
-    {
-      id: 'sushi-go', name: d.sushiName, tag: d.sushiTag, tagWide: d.sushiTagWide, tagWideFull: d.sushiTagWideFull ?? d.sushiTagWide,
-      color: '#DE5B49', min: 2, max: 5, minsMobile: 20, minsWide: 20,
-      hubArt: HUB_ART.sushi,
-      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><SushiIcon size={44} /></span>,
-      bannerIcon: <SushiIcon size={72} />,
-      bannerArt: undefined,
-    },
-    {
-      id: 'saboteur', name: d.sabName, tag: d.sabTag, tagWide: d.sabTagWide, tagWideFull: d.sabTagWideFull ?? d.sabTagWide,
-      color: '#B45309', min: 3, max: 10, minsMobile: 30, minsWide: 30,
-      hubArt: HUB_ART.saboteur,
-      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#F5E9C8] border-2 border-[#2B2016] flex-none"><SaboteurIcon size={44} /></span>,
-      bannerIcon: <SaboteurIcon size={72} />,
-      bannerArt: undefined,
-    },
-    {
-      id: 'the-resistance', name: d.resName, tag: d.resTag, tagWide: d.resTagWide, tagWideFull: d.resTagWideFull ?? d.resTagWide,
-      color: '#2E7CD6', min: 5, max: 10, minsMobile: 30, minsWide: 30,
-      hubArt: HUB_ART.resistance,
-      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#0E1A2E] border-2 border-[#2B2016] flex-none"><ResistanceIcon size={44} /></span>,
-      bannerIcon: <ResistanceIcon size={72} />,
-      bannerArt: undefined,
-    },
-    {
-      id: 'wavelength', name: d.wlName, tag: d.wlTag, tagWide: d.wlTagWide, tagWideFull: d.wlTagWideFull ?? d.wlTagWide,
-      color: '#E4572E', min: 2, max: 12, minsMobile: 30, minsWide: 30,
-      hubArt: HUB_ART.wavelength,
-      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#14102E] border-2 border-[#2B2016] flex-none"><WavelengthIcon size={44} /></span>,
-      bannerIcon: <WavelengthIcon size={72} />,
-      bannerArt: undefined,
-    },
+
+  // Room-code entry.
+  const [code, setCode] = useState('');
+  const [probing, setProbing] = useState(false);
+  const [errKind, setErrKind] = useState<'empty' | 'notfound' | null>(null);
+  const [shakeKey, setShakeKey] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const failCode = (kind: 'empty' | 'notfound') => {
+    setProbing(false);
+    setErrKind(kind);
+    setShakeKey(k => k + 1);
+    inputRef.current?.focus();
+    if (kind === 'notfound') inputRef.current?.select();
+  };
+  const submitCode = async () => {
+    if (probing || leaving) return;
+    const c = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!c) { failCode('empty'); return; }
+    try { ensureCtx(); } catch { /* audio is best-effort */ }
+    sfx('pop', muted);
+    haptic('tap', muted);
+    setErrKind(null);
+    setProbing(true);
+    const q = new URLSearchParams(location.search);
+    let found = resolveLocal(c);
+    if (!found && q.get('server')) found = 'cheese-thief';
+    if (!found) {
+      try {
+        found = q.get('net') === 'peer' ? await probePeer(c) : await probeMqtt(c);
+      } catch { found = null; }
+    }
+    if (!found) { failCode('notfound'); return; }
+    if (prefersReducedMotion()) { location.href = roomUrl(found, c); return; }
+    setLeaving(true);
+    window.setTimeout(() => { location.href = roomUrl(found, c); }, 240);
+  };
+
+  const games = [
+    { id: 'wavelength', name: d.wlName, min: 2, max: 12, art: HUB_ART.wavelength, pos: '50% 50%', feature: true },
+    { id: 'cheese-thief', name: d.cheeseName, min: 4, max: 8, art: HUB_ART.cheese, pos: '50% 42%' },
+    { id: 'ma-soi', name: d.wolfName, min: 6, max: 12, art: HUB_ART.wolf, pos: '50% 50%' },
+    { id: 'uno', name: d.unoName, min: 2, max: 10, art: HUB_ART.uno, pos: '50% 50%' },
+    { id: 'meo-no', name: d.meoName, min: 2, max: 5, art: HUB_ART.meo, pos: '50% 50%' },
+    { id: 'gian-diep', name: d.spyName, min: 3, max: 8, art: HUB_ART.spy, pos: '50% 35%' },
+    { id: 'love-letter', name: d.loveName, min: 2, max: 6, art: HUB_ART.love, pos: '50% 50%' },
+    { id: 'coup', name: d.coupName, min: 2, max: 6, art: HUB_ART.coup, pos: '50% 45%' },
+    { id: 'sushi-go', name: d.sushiName, min: 2, max: 5, art: HUB_ART.sushi, pos: '50% 45%' },
+    { id: 'saboteur', name: d.sabName, min: 3, max: 10, art: HUB_ART.saboteur, pos: '50% 45%' },
+    { id: 'the-resistance', name: d.resName, min: 5, max: 10, art: HUB_ART.resistance, pos: '50% 45%' },
   ];
-  const soon: { name: string; tag: string; min: number; max: number; mins: number; icon: React.ReactNode }[] = [];
+
+  const chip = (g: (typeof games)[number], extra = '') => (
+    <span className={`inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-[3px] text-white text-[12px] lg:text-[13px] font-extrabold leading-none ${extra}`}>
+      <UsersIcon />
+      {g.min}–{g.max}
+    </span>
+  );
+
   return (
-    <div className={`min-h-dvh bg-[#15122B] p-3 sm:p-4${leaving ? ' anim-hub-exit' : ''}`}>
+    <div className={`min-h-dvh bg-[#1A1245] p-3 sm:p-4${leaving ? ' anim-hub-exit' : ''}`}>
       <div className="max-w-3xl lg:max-w-6xl mx-auto">
-        {/* v58: ONE header row only — logo + avatar/lang. No kicker, no
-            hero title, no subtitle (Hải Anh: too many words at the top).
-            Avatar button is icon-only below sm: the wide "Chọn avatar của
-            bạn" pill used to push the VI/EN toggle off-screen on 390px
-            (toggle right edge 441px in v57). Title stays on one line. */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
-          <span className="flex-none [@media(max-width:359px)]:hidden"><CheeseWedge size={30} /></span>
-          <span className="disp min-w-0 truncate whitespace-nowrap text-[#FFF3CF] font-extrabold text-base max-[399px]:text-[15px] sm:text-2xl leading-none">Sảnh Board Game</span>
-          <span className="flex-1" />
-          {/* v60 hotfix: avatar button is big + dashed (optional, not
-              required) — 40px preview, roomy padding, a small "Tùy chọn"
-              label from sm up. Phone stays icon-only so the VI/EN toggle
-              keeps its place (v57 lesson). */}
-          <button className="flex flex-none items-center rounded-full bg-[#23233F] border-2 border-dashed border-[#8A7B63] p-1 sm:gap-2 sm:pl-1 sm:pr-3 sm:py-1 push" onClick={() => setShowAvatar(true)} title={d.pickAvatar} aria-label={d.pickAvatar}>
-            <span className="sm:hidden"><MyAvatar size={32} /></span>
-            <span className="hidden sm:block"><MyAvatar size={36} /></span>
-            <span className="hidden sm:inline font-extrabold text-sm text-[#FFF3CF] max-w-[150px] truncate">{myName || d.pickAvatar}</span>
-            <span className="hidden sm:inline text-[11px] font-bold text-[#B9BCE0]">({d.avatarOptional})</span>
+        {/* Header: avatar + title; room-code entry sits in the top bar on
+            laptop and on its own row under it on phone. */}
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+          <button className="order-1 flex-none rounded-full ring-[3px] ring-[#F5B02E] bg-[#2A1E5C] p-[3px] push" onClick={() => setShowAvatar(true)} title={d.pickAvatar} aria-label={d.pickAvatar}>
+            <MyAvatar size={38} />
           </button>
-          <span className="inline-flex flex-none rounded-full overflow-hidden border-2 border-[#3D3D63] text-sm font-black">
-            <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => setL('vi')}>VI</button>
-            <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0]'}`} onClick={() => setL('en')}>EN</button>
+          <span className="order-2 disp min-w-0 truncate whitespace-nowrap text-[#FFF3CF] font-extrabold text-[22px] lg:text-[26px] leading-none">{d.hubTitle}</span>
+          <span className="order-3 flex-1" />
+          <div className="order-5 w-full lg:order-4 lg:w-auto relative flex flex-col gap-1.5">
+            <form
+              key={shakeKey}
+              className={`flex items-stretch gap-2${errKind && shakeKey > 0 ? ' anim-code-shake' : ''}`}
+              onSubmit={e => { e.preventDefault(); void submitCode(); }}
+            >
+              <input
+                ref={inputRef}
+                value={code}
+                onChange={e => { setCode(e.target.value.toUpperCase()); if (errKind) setErrKind(null); }}
+                placeholder={d.roomCodePh}
+                maxLength={8}
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                disabled={probing}
+                aria-label={d.roomCodePh}
+                className={`flex-1 min-w-0 lg:flex-none lg:w-[240px] h-11 rounded-2xl bg-[#241A52] border-2 px-3.5 text-[#FFF3CF] font-extrabold tracking-[0.22em] uppercase placeholder:normal-case placeholder:tracking-normal placeholder:font-bold placeholder:text-[#8E84C4] outline-none transition-colors disabled:opacity-70 ${errKind ? 'border-[#E4572E]' : 'border-[#3D2E7A] focus:border-[#F5B02E]'}`}
+              />
+              <button type="submit" disabled={probing} className="h-11 min-w-[76px] px-5 rounded-2xl bg-[#F5B02E] text-[#2B2016] font-black text-[15px] push flex items-center justify-center disabled:opacity-80">
+                {probing ? <IcoSpinner size={20} /> : d.joinRoom}
+              </button>
+            </form>
+            {errKind === 'notfound' && (
+              <span className="flex items-center gap-1.5 text-[#FF9D8A] text-[13px] font-bold lg:absolute lg:top-full lg:left-0 lg:mt-1.5 lg:whitespace-nowrap">
+                <IcoClose size={14} />
+                {d.roomNotFound}
+              </span>
+            )}
+          </div>
+          <span className="order-4 lg:order-5 inline-flex flex-none rounded-[10px] overflow-hidden border-2 border-[#3D2E7A] text-sm font-black">
+            <button className={`px-3 py-1.5 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#241A52] text-[#A79BD8]'}`} onClick={() => setL('vi')}>VI</button>
+            <button className={`px-3 py-1.5 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#241A52] text-[#A79BD8]'}`} onClick={() => setL('en')}>EN</button>
           </span>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-3 mt-2 lg:mt-4">
-          {live.map((g, gi) => (
-            <a key={g.id} href={playUrl(g.id)} onClick={e => goTo(e, g.id)} className="card-cream !rounded-[28px] overflow-hidden flex flex-col no-underline anim-hub-in lift-6" style={{ animationDelay: stagger(gi) }}>
-              {/* Compact tile: one art banner + name + players·minutes.
-                  No long tag or "Chơi ngay" button on phone — that layout
-                  measured 2427px tall in v57.
-                  2026-12-02 (11 games): phone banner 64→48 and the name is
-                  ONE truncated line (every current VI/EN name fits), so 6
-                  rows fit 844px; under 700px viewport height (125% zoom)
-                  banners shrink further (phone 32 / laptop 56, laptop tag
-                  hidden) so the hall still fits one screen. */}
-              <div className="relative h-[48px] lg:h-[88px] [@media(max-width:1023px)_and_(max-height:700px)]:h-[30px] [@media(min-width:1024px)_and_(max-height:700px)]:h-[56px] flex-none overflow-hidden">
-                <img src={g.hubArt} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
-              </div>
-              <div className="p-2.5 lg:p-3 flex flex-col flex-1">
-                <div className="disp text-[15px] max-[399px]:text-[14px] lg:text-2xl font-extrabold text-[#2B2016] leading-tight truncate">{g.name}</div>
-                <div className="hidden lg:block [@media(min-width:1024px)_and_(max-height:700px)]:hidden mt-2"><p className="font-bold text-[#5C4B33] text-[15px] leading-snug line-clamp-2" title={g.tagWideFull}>{g.tagWide}</p></div>
-                <p className="mt-1 lg:mt-auto lg:pt-3 font-bold text-[#2B2016] text-xs max-[399px]:text-[11px] lg:text-[15px] whitespace-nowrap overflow-hidden text-ellipsis">{d.players(g.min, g.max)} · {d.minutesPlain(g.minsWide)}</p>
-              </div>
-            </a>
-          ))}
+        <div className="flex items-baseline justify-between lg:justify-start lg:gap-3 mt-4 [@media(min-width:1024px)_and_(max-height:720px)]:mt-2.5">
+          <span className="disp text-[#FFF3CF] font-extrabold text-[26px] lg:text-[30px] [@media(min-width:1024px)_and_(max-height:720px)]:text-[24px] leading-none">{d.playTogether}</span>
+          <span className="text-[#A79BD8] font-bold text-sm">{d.gameCount(games.length)}</span>
+        </div>
 
-          {soon.map((c, ci) => (
-            <div key={c.name} className="bg-[#1D1D38] border-2 border-[#3D3D63] rounded-[28px] p-3 sm:p-5 flex flex-col opacity-95 anim-hub-in" style={{ animationDelay: stagger(live.length + ci) }}>
-              <div className="flex items-start justify-between gap-2">
-                {c.icon}
-                <span className="lg:hidden inline-block border-2 border-[#F5B02E] text-[#F5B02E] text-[10px] font-black rounded-full px-2 py-px whitespace-nowrap">{d.comingSoon}</span>
-                <span className="hidden lg:inline-block bg-[#2B2B4A] text-[#B9BCE0] text-[11px] font-black rounded-full px-2.5 py-1 whitespace-nowrap">{d.comingSoon}</span>
-              </div>
-              <div className="disp text-lg lg:text-2xl font-extrabold text-[#FFF3CF] leading-tight mt-2">{c.name}</div>
-              <p className="hidden lg:block font-bold text-[#B9BCE0] text-[15px] leading-snug mt-3">{c.tag}</p>
-              <div className="flex flex-wrap gap-1.5 mt-2 lg:mt-auto lg:pt-4">
-                <span className={CHIP_DARK}>{d.players(c.min, c.max)}</span>
-                <span className={CHIP_DARK}>{d.minutes(c.mins)}</span>
-              </div>
-              <p className="hidden lg:block font-bold text-[#B9BCE0] text-sm mt-2">{d.workingOn}</p>
-            </div>
-          ))}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:gap-3 mt-3">
+          {games.map((g, gi) =>
+            g.feature ? (
+              <a
+                key={g.id}
+                href={playUrl(g.id)}
+                onClick={e => goTo(e, g.id)}
+                className="relative block col-span-2 lg:row-span-2 aspect-[19/10] lg:aspect-auto lg:h-full rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] bg-[#14102E] no-underline anim-hub-in lift-6"
+                style={{ animationDelay: stagger(gi) }}
+              >
+                <DialArt />
+                <span className="absolute top-2.5 left-3 disp text-white font-extrabold text-[22px] lg:text-[30px] leading-none [text-shadow:0_2px_8px_rgba(0,0,0,0.6)]">{g.name}</span>
+                <span className="absolute top-0 right-0 bg-[#E4572E] text-white text-[11px] lg:text-[12px] font-black px-2.5 py-1 rounded-bl-[14px] tracking-wide">{d.newBadge}</span>
+                {/* Chip stacked ABOVE the LẠNH pill — the design render had
+                    them overlapping; the stack keeps both readable. */}
+                <span className="absolute bottom-2 left-2 flex flex-col items-start gap-1.5">
+                  {chip(g)}
+                  <span className="rounded-full bg-[#2E7CD6] text-white font-black text-[12px] lg:text-[14px] px-3 py-1 leading-none">{d.cold}</span>
+                </span>
+                <span className="absolute bottom-2 right-2 flex items-center gap-2">
+                  <span className="rounded-full bg-[#F08A1D] text-white font-black text-[12px] lg:text-[14px] px-3 py-1 leading-none">{d.hot}</span>
+                  <span className="w-10 h-10 lg:w-11 lg:h-11 rounded-full bg-[#F5B02E] border-[3px] border-[#0D0824] shadow-[0_3px_0_#0D0824] grid place-items-center" aria-hidden>
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+                      <path d="M8 5v14l11-7Z" fill="#2B2016" />
+                    </svg>
+                  </span>
+                </span>
+              </a>
+            ) : (
+              <a
+                key={g.id}
+                href={playUrl(g.id)}
+                onClick={e => goTo(e, g.id)}
+                className="relative block aspect-[4/3] lg:aspect-[9/5] [@media(min-width:1024px)_and_(max-height:720px)]:aspect-[21/10] rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] no-underline anim-hub-in lift-6"
+                style={{ animationDelay: stagger(gi) }}
+              >
+                <img src={g.art} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: g.pos }} draggable={false} />
+                <span className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-black/30 to-transparent pointer-events-none" />
+                <span className="absolute top-2 left-2.5 right-2 disp text-white font-extrabold text-[15px] max-[359px]:text-[13px] lg:text-[19px] leading-tight truncate [text-shadow:0_2px_6px_rgba(0,0,0,0.55)]">{g.name}</span>
+                <span className="absolute bottom-2 left-2">{chip(g)}</span>
+              </a>
+            ),
+          )}
         </div>
       </div>
       {showAvatar && <AvatarPicker lang={lang} onClose={() => setShowAvatar(false)} />}
