@@ -5,7 +5,7 @@ import { t, Lang } from './i18n';
 import { RollingNumber, flyTo, shake, haptic, stagger, TurnDot, prefersReducedMotion } from '../../platform/motion';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
-import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, IcoClose } from '../../platform/ui';
+import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, InviteJoinPanel, IcoClose } from '../../platform/ui';
 import { MouseAvatar } from '../../platform/avatars';
 import { PlayerAvatar } from '../../platform/GameCard';
 import { SPY_ART, CLOCHE_ART, avatarSrc } from '../../platform/art';
@@ -225,14 +225,17 @@ function TimerPill({ endsAt, icon, muted = false, tick = false }: { endsAt: numb
   }, [secs]);
   if (secs === null || secs === undefined) return null;
   const label = secs >= 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : `${secs}s`;
-  return <span className="disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base bg-[#0B403D] border-2 border-[#1E6F69] text-white">{icon ?? <ClockIcon />} <span>{label}</span></span>;
+  // Redesign 2026-12-02: the pill turns red in the last 10 seconds
+  // (design SP-Vote) — urgency by colour, not words.
+  const urgent = secs <= 10;
+  return <span className={`disp inline-flex items-center gap-1 rounded-full px-3 py-1 [@media(max-height:700px)]:px-2 [@media(max-height:700px)]:py-0.5 font-extrabold text-base [@media(max-height:700px)]:text-sm border-2 ${urgent ? 'bg-[#7F1D1D] border-[#DC2626] text-[#FECACA] anim-pulse-soft' : 'bg-[#0B403D] border-[#1E6F69] text-white'}`}>{icon ?? <ClockIcon />} <span>{label}</span></span>;
 }
 /** A static pill for a paused clock (the round timer during a vote). */
 function PausedPill({ msLeft }: { msLeft: number | null | undefined }) {
   if (msLeft === null || msLeft === undefined) return null;
   const secs = Math.max(0, Math.ceil(msLeft / 1000));
   const label = secs >= 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : `${secs}s`;
-  return <span className="disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base bg-[#0B403D] border-2 border-[#1E6F69] text-white"><PauseIcon /> {label}</span>;
+  return <span className="disp inline-flex items-center gap-1 rounded-full px-3 py-1 [@media(max-height:700px)]:px-2 [@media(max-height:700px)]:py-0.5 font-extrabold text-base [@media(max-height:700px)]:text-sm bg-[#0B403D] border-2 border-[#1E6F69] text-white"><PauseIcon /> {label}</span>;
 }
 
 const BTN = 'disp px-5 py-3 rounded-2xl font-extrabold hard push disabled:opacity-40';
@@ -242,12 +245,12 @@ const CARD = 'bg-[#0B403D] border-2 border-[#1E6F69] rounded-[24px] p-4 sm:p-5 t
 function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className={`${CARD} max-w-lg w-full max-h-[85vh] overflow-auto`} onClick={e => e.stopPropagation()}>
-        <h2 className="text-2xl font-extrabold mb-3">{d.how}</h2>
-        <ol className="space-y-2 text-left text-[15px] leading-snug">
+      <div className={`${CARD} max-w-lg w-full max-h-[85vh] overflow-auto [@media(max-height:700px)]:p-3`} onClick={e => e.stopPropagation()}>
+        <h2 className="text-2xl [@media(max-height:700px)]:text-xl font-extrabold mb-3 [@media(max-height:700px)]:mb-2">{d.how}</h2>
+        <ol className="space-y-2 [@media(max-height:700px)]:space-y-1.5 text-left text-[15px] [@media(max-height:700px)]:text-[13px] leading-snug">
           {d.tutorial.map((s: string, i: number) => <li key={i}>{s}</li>)}
         </ol>
-        <button className={`${BTN} btn-amber w-full mt-4`} onClick={onClose}>OK</button>
+        <button className={`${BTN} btn-amber w-full mt-4 [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:py-2.5`} onClick={onClose}>OK</button>
       </div>
     </div>
   );
@@ -281,6 +284,10 @@ export default function GianDiepApp() {
   // primary action — the amber Create button hides, so nobody creates a
   // new room by habit instead of joining their friend's.
   const joinMode = !forceCreate && roomCodeInput.trim().length >= 4;
+  // Redesign 2026-12-02: invite links (?room=CODE — shared links and the
+  // hub's room-code box both land here) get the shared InviteJoinPanel.
+  const inviteCode = (() => { const r = new URLSearchParams(location.search).get('room'); return r ? r.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5) : ''; })();
+  const inviteMode = !!inviteCode && !forceCreate;
   const [pub, setPub] = useState<Pub | null>(null);
   const [priv, setPriv] = useState<Priv | null>(null);
   const [joined, setJoined] = useState<{ code: string; playerId: string; isHost: boolean } | null>(null);
@@ -704,10 +711,9 @@ export default function GianDiepApp() {
           <div className="disp font-extrabold text-lg mb-2 text-[#F0FDFA] flex items-center gap-2"><ChatIcon /> {d.recentAsks}</div>
           <div className="space-y-1.5">
             {pub.feed.filter(e => e.kind === 'ask').slice(-3).reverse().map((e, i) => (
-              <div key={e.ts + '-' + i} className="font-bold text-sm leading-snug text-[#F0FDFA]">
-                <span className="text-[#F59E0B]">{playerName(e.actorId)}</span>
-                {' → '}<span className="text-[#F59E0B]">{playerName(e.targetId)}</span>
-                {e.text ? <span className="text-[#99F6E4]">: “{e.text}”</span> : ''}
+              <div key={e.ts + '-' + i} className="font-bold text-sm leading-snug text-[#F0FDFA] flex gap-1.5">
+                <span aria-hidden className="flex-none mt-[7px] w-1.5 h-1.5 rounded-full bg-[#F59E0B]" />
+                <span><span className="text-[#F59E0B]">{playerName(e.actorId)}</span> {lang === 'vi' ? 'hỏi' : 'asked'} <span className="text-[#F59E0B]">{playerName(e.targetId)}</span>{e.text ? <span className="text-[#99F6E4]">: “{e.text}”</span> : ''}</span>
               </div>
             ))}
             {pub.feed.filter(e => e.kind === 'ask').length === 0 && <p className="font-bold text-sm text-[#99F6E4]">…</p>}
@@ -730,6 +736,44 @@ export default function GianDiepApp() {
 
   /* ---------- landing ---------- */
   if (!joined) {
+    const statusBlock = (dark: boolean) => (<>
+      {status && <p className={`text-center font-bold mt-3 ${dark ? 'text-[#2B2016]' : ''}`}>{status} <button className="text-[#FCA5A5] font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
+      {error && <><p className={`text-center font-bold mt-3 ${dark ? 'text-[#C23B32]' : 'text-[#FCA5A5]'}`}>{error}</p><RetryDefaultButton d={d} /></>}
+    </>);
+    if (inviteMode) {
+      // The top icon row floats above the panel: dark teal chips on the
+      // phone hero, cream chips on the laptop form side.
+      const landChip = 'rounded-full min-h-[44px] px-3 py-2.5 flex items-center justify-center push bg-[#0B403D] border-2 border-[#1E6F69] text-[#F0FDFA] lg:bg-[#FFFBef] lg:border-[#2B2016] lg:text-[#2B2016] lg:shadow-[0_2px_0_#2B2016]';
+      return (
+        <div className="relative">
+          <div className="absolute inset-x-0 top-0 z-20 px-5 pt-4 flex items-center gap-2">
+            <button className="disp font-extrabold text-[#F0FDFA] text-sm bg-[#0B403D] border-2 border-[#1E6F69] rounded-full px-3 py-2.5 push whitespace-nowrap" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
+            <span className="flex-1" />
+            <button title={d.sound} aria-label={d.sound} className={landChip} onClick={toggleMuted}><SoundIcon muted={muted} /></button>
+            <span className="inline-flex rounded-full overflow-hidden border-2 border-[#1E6F69] lg:border-[#2B2016] text-sm font-black">
+              <button className={`px-2.5 py-1 min-h-[44px] ${lang === 'vi' ? 'bg-[#F59E0B] text-[#2B2016]' : 'bg-[#0B403D] text-[#99F6E4] lg:bg-[#FFFBef] lg:text-[#8A7B63]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
+              <button className={`px-2.5 py-1 min-h-[44px] ${lang === 'en' ? 'bg-[#F59E0B] text-[#2B2016]' : 'bg-[#0B403D] text-[#99F6E4] lg:bg-[#FFFBef] lg:text-[#8A7B63]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
+            </span>
+          </div>
+          <InviteJoinPanel
+            eyebrow={d.invitedEyebrow} title={d.title} sub={d.invitedSub} code={inviteCode}
+            nameLabel={d.nameLabel} namePlaceholder="VD: An" nameHint={d.nameHint} errorText={d.nameRequired}
+            joinLabel={d.joinRoomCode} createLabel={d.orCreateNew}
+            name={name} onName={n => { setName(n); sessionStorage.setItem('ct_name', n); }}
+            onJoin={n => { setError(''); getNet().joinRoom(inviteCode, n); }}
+            onCreate={() => setForceCreate(true)}
+            heroBg="#021A19"
+            footer={<>
+              {statusBlock(true)}
+              <p className="text-center mt-3">
+                <button className="font-bold text-sm text-[#8A7B63] underline" onClick={() => setShowHelp(true)}>{d.how}</button>
+              </p>
+            </>}
+          />
+          {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
+        </div>
+      );
+    }
     return (
       <div className="min-h-dvh bg-[#042F2E] text-[#F0FDFA]">
         <style>{`.spy-inp::placeholder{color:#5EEAD4;opacity:.55}`}</style>
@@ -748,43 +792,44 @@ export default function GianDiepApp() {
               <Sunburst />
               {/* v58 M4: art above text (design order) on phone too. */}
               <div className="relative flex justify-center mt-2 lg:mt-0">
-                <img src={SPY_ART} alt="" className="w-[min(220px,58vw)] lg:w-[430px] anim-bob" draggable={false} />
+                <img src={SPY_ART} alt="" className="w-[min(220px,58vw)] lg:w-[430px] [@media(max-height:700px)]:w-[128px] anim-bob" draggable={false} />
               </div>
-              <div className="relative text-center px-4 pt-2 pb-3">
+              <div className="relative text-center px-4 pt-2 pb-3 [@media(max-height:700px)]:pb-1">
                 <p className="disp text-[#F59E0B] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
-                <h1 className="disp text-white font-extrabold text-4xl lg:text-5xl leading-none mt-2">{d.title}</h1>
-                <p className="text-[#99F6E4] font-bold mt-1 leading-snug">{d.subtitle}</p>
+                <h1 className="disp text-white font-extrabold text-4xl lg:text-5xl [@media(max-height:700px)]:text-3xl leading-none mt-2">{d.title}</h1>
+                <p className="text-[#99F6E4] font-bold mt-1 leading-snug [@media(max-height:700px)]:text-sm">{d.subtitle}</p>
               </div>
             </div>
-            <div className="bg-[#0B403D] rounded-t-[28px] lg:rounded-[28px] px-4 pt-3 pb-4 mt-3 lg:mt-0">
+            <div className="bg-[#0B403D] rounded-t-[28px] lg:rounded-[28px] px-4 pt-3 pb-4 mt-3 lg:mt-0 [@media(max-height:700px)]:pt-2 [@media(max-height:700px)]:pb-2">
+              {/* Redesign 2026-12-02 (SP-Home laptop): form heading. */}
+              <h2 className="hidden lg:block disp font-extrabold text-3xl text-[#F0FDFA] mb-2">{d.landingFormTitle}</h2>
               <label className="disp font-extrabold text-sm text-[#F0FDFA]">{d.name}</label>
               <input className="inp spy-inp w-full px-4 py-3 font-bold mt-1" style={DARK_INPUT} placeholder="VD: An"
                 value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
               {!joinMode && (<button className={`${BTN} btn-amber w-full mt-2`} disabled={!name.trim() || !!status}
                 onClick={() => { setError(''); getNet().createRoom(name.trim()); }}>{d.create}</button>)}
               {!name.trim() && <p className="text-center font-bold text-[#99F6E4] text-sm mt-1">{d.nameFirst}</p>}
-              {!joinMode && (<div className="flex items-center gap-3 mt-3 mb-2">
+              {!joinMode && (<div className="flex items-center gap-3 mt-3 mb-2 [@media(max-height:700px)]:mt-2">
                 <span className="flex-1 border-t-2 border-[#1E6F69]" />
                 <span className="disp font-extrabold text-xs text-[#99F6E4] tracking-wide">{d.orJoinFriend}</span>
                 <span className="flex-1 border-t-2 border-[#1E6F69]" />
               </div>)}
               <div className="flex gap-2">
-                <input className="inp spy-inp flex-1 min-w-0 px-4 py-3 font-bold uppercase" style={DARK_INPUT} placeholder={d.codePh}
+                <input className="inp spy-inp flex-1 min-w-0 px-4 py-3 font-bold uppercase tracking-[0.15em]" style={DARK_INPUT} placeholder={d.codePh}
                   value={roomCodeInput} maxLength={5} onChange={e => setRoomCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
                   onKeyDown={e => { if (e.key === 'Enter' && roomCodeInput.trim() && name.trim()) getNet().joinRoom(roomCodeInput.trim(), name.trim()); }} />
                 <button className={`${BTN} ${joinMode ? 'btn-amber' : 'bg-[#0F766E] text-white'}`} disabled={!name.trim() || !roomCodeInput.trim() || !!status}
                   onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
               </div>
               {joinMode && (<p className="text-center mt-3"><button className="font-bold text-sm text-[#99F6E4] underline" onClick={() => setForceCreate(true)}>＋ {d.create}</button></p>)}
-              {status && <p className="text-center font-bold mt-3">{status} <button className="text-[#FCA5A5] font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
-              {error && <><p className="text-center font-bold text-[#FCA5A5] mt-3">{error}</p><RetryDefaultButton d={d} /></>}
+              {statusBlock(false)}
               {!status && !error && <p className="text-center text-[#99F6E4] font-bold text-sm mt-2">{d.landingFoot}</p>}
               <p className="text-center mt-2">
                 <button className="font-bold text-sm text-[#99F6E4] underline" onClick={() => setShowHelp(true)}>{d.how}</button>
               </p>
             </div>
           </div>
-          <div className="flex justify-center gap-3 px-4 pb-3 pt-3">
+          <div className="flex justify-center gap-3 px-4 pb-3 pt-3 [@media(max-height:700px)]:hidden">
             {['mouse', 'bear', 'rabbit', 'fox'].map((a, i) => (
               // v60: no card fan on this landing (hero is the spy art) —
               // the avatar row deals in staggered instead, same 60ms step.
@@ -838,16 +883,18 @@ export default function GianDiepApp() {
               <button aria-label={d.backToHub} title={d.backToHub} className="w-11 h-11 flex-none rounded-2xl bg-[#0B403D] border-2 border-[#1E6F69] push font-extrabold text-xl text-[#F0FDFA]" onClick={() => { location.href = location.pathname; }}>‹</button>
               <div className="min-w-0">
                 <h2 className="disp font-extrabold text-lg leading-none whitespace-nowrap truncate">{d.lobby}</h2>
+                {/* Redesign 2026-12-02 (SP-Lobby): game + player-count subline. */}
+                <p className="font-bold text-[#99F6E4] text-xs leading-none mt-1 whitespace-nowrap">{d.title} · {MIN_PLAYERS}–{MAX_PLAYERS} {lang === 'vi' ? 'người' : 'players'}</p>
               </div>
               <span className="flex-1" />
               <button onClick={openChat} aria-label={d.chatTitle} title={d.chatTitle} className="flex-none w-11 h-11 rounded-2xl bg-[#0B403D] border-2 border-[#1E6F69] push text-[#F0FDFA] flex items-center justify-center"><ChatIcon /></button>
               <button className="hidden lg:block flex-none font-extrabold text-sm text-[#FCA5A5]" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
               <span className="hidden sm:block font-bold text-[#99F6E4] text-sm">{connected}/{MAX_PLAYERS}</span>
             </div>
-            <div className="bg-[#0B403D] border-2 border-[#F59E0B] rounded-[20px] px-4 py-1.5 flex items-center gap-3">
+            <div className="bg-[#0B403D] border-2 border-[#F59E0B] rounded-[20px] px-4 py-1.5 [@media(max-height:700px)]:py-1 flex items-center gap-3">
               <div className="min-w-0">
                 <div className="disp text-[#99F6E4] font-extrabold text-[11px] tracking-[0.18em]">{d.roomCode}</div>
-                <div className="disp font-extrabold text-2xl tracking-[0.14em] text-white leading-none mt-1" data-testid="room-code">{pub!.roomCode}</div>
+                <div className="disp font-extrabold text-2xl [@media(max-height:700px)]:text-xl tracking-[0.14em] text-white leading-none mt-1" data-testid="room-code">{pub!.roomCode}</div>
               </div>
               <span className="flex-1" />
               <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F59E0B] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=gian-diep&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? d.copied : d.copyLink}</button>
@@ -864,17 +911,17 @@ export default function GianDiepApp() {
                   <p className="font-bold text-[#99F6E4] text-sm mt-1 leading-snug">{d.subtitle}</p>
                 </div>
               </div>
-              <div className="space-y-2 min-w-0">
-              <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-[24px] p-3">
+              <div className="space-y-2 [@media(max-height:700px)]:space-y-1.5 min-w-0">
+              <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-[24px] p-3 [@media(max-height:700px)]:p-2">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="disp font-extrabold text-xl">{d.players}</h3>
-                  <span className="font-bold text-[#99F6E4] text-sm">{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
+                  <h3 className="disp font-extrabold text-xl [@media(max-height:700px)]:text-lg">{d.players}</h3>
+                  <span className="font-bold text-[#99F6E4] text-sm [@media(max-height:700px)]:text-xs whitespace-nowrap">{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
                 </div>
                 {/* Two columns on phone too (v58 H2): 8 players is 4 rows
                     instead of 8, so the lobby fits one phone screen. */}
-                <div className="grid grid-cols-2 gap-1.5 my-1.5">
+                <div className="grid grid-cols-2 gap-1.5 [@media(max-height:700px)]:gap-1 my-1.5 [@media(max-height:700px)]:my-1">
                   {pub!.players.map((p, i) => (
-                    <div key={p.id} className={`anim-enter flex items-center gap-2 rounded-2xl px-2 py-0.5 border-2 ${p.id === joined.playerId ? 'bg-[#F59E0B]/15 border-[#F59E0B]' : 'bg-[#042F2E] border-[#1E6F69]'}`} style={{ animationDelay: stagger(i) }}>
+                    <div key={p.id} className={`anim-enter flex items-center gap-2 rounded-2xl px-2 py-0.5 [@media(max-height:700px)]:py-0 border-2 ${p.id === joined.playerId ? 'bg-[#F59E0B]/15 border-[#F59E0B]' : 'bg-[#042F2E] border-[#1E6F69]'}`} style={{ animationDelay: stagger(i) }}>
                       <span className="relative flex-none">
                         <PlayerAvatar avatarId={p.avatar} size={28} fallback={<MouseAvatar seed={p.id} size={28} state={p.connected ? 'awake' : 'asleep'} />} />
                         {speakingIds.has(p.id) && <MicDot />}
@@ -891,34 +938,37 @@ export default function GianDiepApp() {
                   ))}
                 </div>
                 {joined.isHost && pub!.players.length < MAX_PLAYERS && (
-                  <div className="mt-2">
-                    <button className={`${BTN} bg-[#0F766E] text-white w-full`} disabled={botAdding} onClick={() => { setBotAdding(true); getNet().nightAction('addBot'); }}>{d.addBot}</button>
+                  <div className="mt-2 [@media(max-height:700px)]:mt-1.5">
+                    <button className={`${BTN} bg-[#0F766E] text-white w-full [@media(max-height:700px)]:py-2`} disabled={botAdding} onClick={() => { setBotAdding(true); getNet().nightAction('addBot'); }}>{d.addBot}</button>
                   </div>
                 )}
               </div>
 
               {/* Game settings — host only */}
-              <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-[24px] p-3">
-                <h3 className="disp font-extrabold text-xl">{d.rulesTitle}{!joined.isHost && <span className="text-sm font-bold text-[#99F6E4]"> ({d.hostOnlyShort})</span>}</h3>
+              <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-[24px] p-3 [@media(max-height:700px)]:p-2">
+                <h3 className="disp font-extrabold text-xl [@media(max-height:700px)]:text-lg">{d.rulesTitle}{!joined.isHost && <span className="text-sm font-bold text-[#99F6E4]"> ({d.hostOnlyShort})</span>}</h3>
                 {/* Settings chips (design): minutes from config, 12
-                    locations and 1 spy are engine-fixed — display them. */}
-                <div className="flex flex-wrap gap-1.5 mt-2">
+                    locations and 1 spy are engine-fixed — display them.
+                    Hidden at short heights: the pills below already show
+                    the minutes, and the zoom lobby needs the room. */}
+                <div className="flex flex-wrap gap-1.5 mt-2 [@media(max-height:700px)]:hidden">
                   <span className="bg-[#1E6F69] text-[#F0FDFA] font-extrabold text-xs rounded-full px-3 py-1.5">{d.timeChip(pub!.config.roundMinutes)}</span>
                   <span className="bg-[#1E6F69] text-[#F0FDFA] font-extrabold text-xs rounded-full px-3 py-1.5">{d.locChip(LOCATIONS.length)}</span>
                   <span className="bg-[#1E6F69] text-[#F0FDFA] font-extrabold text-xs rounded-full px-3 py-1.5">{d.spyChip}</span>
                 </div>
-                <div className="mt-2 space-y-2">
-                  {/* The two pill groups sit side by side so the lobby
-                   * still fits one phone screen (stacked they cost
-                   * ~110px more). */}
-                  <div className="grid grid-cols-2 gap-3">
+                <div className="mt-2 [@media(max-height:700px)]:mt-1.5 space-y-2 [@media(max-height:700px)]:space-y-1.5">
+                  {/* The two pill groups sit side by side on laptop. On
+                   * phone they stack: EN pill labels ("7 rounds") are
+                   * wider than VI and overflowed the half-width group
+                   * (redesign 2026-12-02 EN check). */}
+                  <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1 max-sm:gap-1.5">
                     <div>
                       <div className="font-extrabold leading-tight text-sm whitespace-nowrap">{d.ruleMinutes}</div>
                       <div className="flex gap-1.5 mt-1">
                         {[6, 8, 12].map(v => (
                           <button key={v} data-testid="pill-minutes" data-val={v} disabled={!joined.isHost}
                             onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { roundMinutes: v } }); }}
-                            className={`flex-1 px-1 py-1.5 min-h-[40px] rounded-full border-2 font-extrabold text-sm push ${pub!.config.roundMinutes === v ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : 'bg-[#042F2E] border-[#1E6F69] text-[#F0FDFA]'}`}>{d.minutesUnit(v)}</button>
+                            className={`flex-1 px-1 py-1.5 min-h-[40px] [@media(max-height:700px)]:min-h-[36px] rounded-full border-2 font-extrabold text-sm [@media(max-width:400px)]:text-[13px] whitespace-nowrap push ${pub!.config.roundMinutes === v ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : 'bg-[#042F2E] border-[#1E6F69] text-[#F0FDFA]'}`}>{d.minutesUnit(v)}</button>
                         ))}
                       </div>
                     </div>
@@ -928,7 +978,7 @@ export default function GianDiepApp() {
                         {[3, 5, 7].map(v => (
                           <button key={v} data-testid="pill-rounds" data-val={v} disabled={!joined.isHost}
                             onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { roundsTotal: v } }); }}
-                            className={`flex-1 px-1 py-1.5 min-h-[40px] rounded-full border-2 font-extrabold text-sm push ${pub!.config.roundsTotal === v ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : 'bg-[#042F2E] border-[#1E6F69] text-[#F0FDFA]'}`}>{d.roundsUnit(v)}</button>
+                            className={`flex-1 px-1 py-1.5 min-h-[40px] [@media(max-height:700px)]:min-h-[36px] rounded-full border-2 font-extrabold text-sm [@media(max-width:400px)]:text-[13px] whitespace-nowrap push ${pub!.config.roundsTotal === v ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : 'bg-[#042F2E] border-[#1E6F69] text-[#F0FDFA]'}`}>{d.roundsUnit(v)}</button>
                         ))}
                       </div>
                     </div>
@@ -948,7 +998,7 @@ export default function GianDiepApp() {
                           aria-pressed={pub!.config[key]}
                           aria-label={label}
                           onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { [key]: !pub!.config[key] } }); }}
-                          className="flex-none min-w-[44px] min-h-[40px] px-1 flex items-center justify-center disabled:opacity-70">
+                          className="flex-none min-w-[44px] min-h-[40px] [@media(max-height:700px)]:min-h-[36px] px-1 flex items-center justify-center disabled:opacity-70">
                           <span className={`w-12 h-7 rounded-full border-2 border-[#021A19] relative transition-colors block ${pub!.config[key] ? 'bg-[#0F766E]' : 'bg-[#134E4A]'}`}>
                             <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white border-2 border-[#021A19] transition-all ${pub!.config[key] ? 'left-6' : 'left-0.5'}`} />
                           </span>
@@ -957,16 +1007,18 @@ export default function GianDiepApp() {
                     ))}
                   </div>
                 </div>
-                {joined.isHost ? (
-                  <>
-                    <button className={`${BTN} btn-amber w-full mt-2`} disabled={connected < MIN_PLAYERS}
-                      onClick={() => { setError(''); getNet().startGame(); }}>{d.start}</button>
-                    {connected < MIN_PLAYERS && <p className="text-center font-bold text-[#FCA5A5] text-xs mt-2">{d.need2}</p>}
-                  </>
-                ) : (
-                  <p className="text-center font-bold text-[#99F6E4] mt-3">{d.waiting}</p>
-                )}
               </div>
+              {/* Redesign 2026-12-02 (SP-Lobby): Start is its own big
+                  block under the settings, not buried inside the card. */}
+              {joined.isHost ? (
+                <div>
+                  <button className={`${BTN} btn-amber w-full [@media(max-height:700px)]:py-2.5`} disabled={connected < MIN_PLAYERS}
+                    onClick={() => { setError(''); getNet().startGame(); }}>{d.start}</button>
+                  {connected < MIN_PLAYERS && <p className="text-center font-bold text-[#FCA5A5] text-xs mt-2">{d.need2}</p>}
+                </div>
+              ) : (
+                <p className="text-center font-bold text-[#99F6E4]">{d.waiting}</p>
+              )}
               </div>
             </div>
             {chatPreviewBar}
@@ -974,69 +1026,82 @@ export default function GianDiepApp() {
         )}
 
         {phase === 'roleReveal' && pub && (
-          <div className="max-w-md lg:max-w-4xl mx-auto lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start">
-            {/* v58 M1: two-column on laptop — hero panel left, card right. */}
-            <div className="anim-deal-in text-center lg:text-left" style={{ animationDelay: stagger(0) }}>
-              <p className="disp text-[#F59E0B] font-extrabold tracking-[0.22em] text-[11px]">{d.revealTitle} · {d.roundOf(pub.round, pub.config.roundsTotal)}</p>
-              <h2 className="disp font-extrabold text-2xl mt-1">{d.dealerStarts(playerName(pub.dealerId))}</h2>
-              {/* v60 (a): no "đừng cho ai thấy" text line any more — the
-                  card back itself carries the eye-off icon. */}
-              <div className="hidden lg:block relative rounded-[28px] overflow-hidden border-2 border-[#1E6F69] bg-[#021A19] mt-4">
-                <Sunburst />
-                <img src={SPY_ART} alt="" className="relative w-full h-[260px] object-cover" draggable={false} />
+          <div className="max-w-md lg:max-w-4xl mx-auto lg:grid lg:grid-cols-2 lg:gap-6 lg:items-stretch">
+            {/* Redesign 2026-12-02 (SP-Role/SP-Spy laptop): neutral hero
+                panel — identical for spy and locals. The design's spy
+                board put "Bạn là gián điệp" in giant type here, which
+                leaks the secret to anyone glancing at the screen. */}
+            <div className="hidden lg:flex flex-col relative rounded-[28px] overflow-hidden border-2 border-[#1E6F69] bg-[#021A19] anim-deal-in" style={{ animationDelay: stagger(0) }}>
+              <Sunburst />
+              <img src={SPY_ART} alt="" className="relative w-full flex-1 min-h-[240px] object-cover object-top" draggable={false} />
+              <div className="relative p-5">
+                <p className="disp text-[#F59E0B] font-extrabold tracking-[0.22em] text-[11px]">{d.heroEyebrow}</p>
+                <h3 className="disp font-extrabold text-3xl text-white mt-1">{d.heroTitle}</h3>
+                <p className="font-bold text-[#99F6E4] text-sm mt-1 leading-snug">{d.heroSub}</p>
               </div>
-              <p className="hidden lg:block font-bold text-sm text-[#99F6E4] mt-3 leading-snug">{isSpy ? d.spyGuessTip : d.revealTip}</p>
             </div>
             <div>
+            <div className="anim-deal-in text-center lg:text-left" style={{ animationDelay: stagger(0) }}>
+              <p className="disp text-[#F59E0B] font-extrabold tracking-[0.22em] text-[11px]">{d.revealTitle} · {d.roundOf(pub.round, pub.config.roundsTotal)}</p>
+              <h2 className="disp font-extrabold text-2xl [@media(max-height:700px)]:text-xl mt-1">{d.dealerStarts(playerName(pub.dealerId))}</h2>
+              {/* v60 (a): no "đừng cho ai thấy" text line any more — the
+                  card back itself carries the eye-off icon. */}
+            </div>
             {isSpy ? (
               <>
                 <RevealFlipCard face={cardFace} flipAt={flipAt} onFlip={() => flipCard(cardFace === 'back')} frontTestId="spy-card"
-                  backHint={lang === 'vi' ? 'Thẻ úp — chạm để xem' : 'Card face down — tap to view'}
+                  backHint={d.cardBackHint}
                   front={(
                     <div className="rounded-[28px] border-4 border-white overflow-hidden" style={{ background: '#0F766E' }}>
-                      <div className="relative p-4 pb-0">
+                      <div className="relative p-4 [@media(max-height:700px)]:p-2.5 pb-0">
                         <div className="relative rounded-2xl overflow-hidden border-2 border-white/70 bg-[#0B403D]">
                           <Sunburst />
-                          <img src={SPY_ART} alt="" className="relative w-full h-[220px] object-cover" draggable={false} />
+                          <img src={SPY_ART} alt="" className="relative w-full h-[220px] [@media(max-height:700px)]:h-[128px] object-cover object-top" draggable={false} />
                         </div>
                       </div>
-                      <div className="p-5 text-center">
-                        <p className="disp font-extrabold tracking-[0.22em] text-[11px] text-[#99F6E4]">BẠN LÀ · {d.roundOf(pub.round, pub.config.roundsTotal)}</p>
-                        <div className="disp font-extrabold text-3xl text-white mt-1">{lang === 'vi' ? 'Gián điệp' : 'The Spy'}</div>
+                      <div className="p-5 [@media(max-height:700px)]:p-3 text-center">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <p className="disp font-extrabold tracking-[0.22em] text-[11px] text-[#99F6E4]">{d.youAre}</p>
+                          <p className="disp font-extrabold text-[11px] text-[#99F6E4]">{d.roundOf(pub.round, pub.config.roundsTotal)}</p>
+                        </div>
+                        <div className="disp font-extrabold text-3xl [@media(max-height:700px)]:text-2xl text-white mt-1">{d.spyBadge}</div>
                         <p className="font-bold text-white text-sm leading-snug mt-2">{d.revealSpySub}</p>
                       </div>
                     </div>
                   )} />
-                <p className="lg:hidden font-bold text-sm text-[#99F6E4] mt-3 text-center leading-snug">{d.spyGuessTip}</p>
+                <p className="font-bold text-sm text-[#99F6E4] mt-3 [@media(max-height:700px)]:mt-2 text-center lg:text-left leading-snug">{d.spyGuessTip}</p>
               </>
             ) : (
               <>
                 <RevealFlipCard face={cardFace} flipAt={flipAt} onFlip={() => flipCard(cardFace === 'back')}
-                  backHint={lang === 'vi' ? 'Thẻ úp — chạm để xem' : 'Card face down — tap to view'}
+                  backHint={d.cardBackHint}
                   front={(
                     <div className="rounded-[28px] border-4 border-white overflow-hidden" style={{ background: '#92400E' }}>
-                      <div className="relative bg-[#F59E0B] p-4">
+                      <div className="relative bg-[#F59E0B] p-4 [@media(max-height:700px)]:p-2.5">
                         <Sunburst amber />
                         <div className="relative rounded-2xl overflow-hidden border-2 border-white/80">
                           {/* v58 H3: per-location art — cloche only for Nhà hàng. */}
-                          <LocationArt idx={myLoc} size={110} className="w-full h-[190px] object-cover" />
+                          <LocationArt idx={myLoc} size={110} className="w-full h-[190px] [@media(max-height:700px)]:h-[118px] object-cover" />
                         </div>
                       </div>
-                      <div className="p-5 text-center">
-                        <p className="disp font-extrabold tracking-[0.22em] text-[11px] text-[#FDE68A]">{d.locationLabel} · {d.roundOf(pub.round, pub.config.roundsTotal)}</p>
-                        <div className="disp font-extrabold text-3xl leading-tight text-white mt-1">{locName(myLoc)}</div>
+                      <div className="p-5 [@media(max-height:700px)]:p-3 text-center">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <p className="disp font-extrabold tracking-[0.22em] text-[11px] text-[#FDE68A]">{d.locationLabel}</p>
+                          <p className="disp font-extrabold text-[11px] text-[#FDE68A]">{d.roundOf(pub.round, pub.config.roundsTotal)}</p>
+                        </div>
+                        <div className="disp font-extrabold text-3xl [@media(max-height:700px)]:text-2xl leading-tight text-white mt-1">{locName(myLoc)}</div>
                         {pub.config.rolesOn && myRole !== null && (
-                          <div className="mt-3 inline-block bg-white/95 rounded-full px-4 py-1.5 font-extrabold text-sm text-[#2B2016]">{d.revealYourRole}: {roleName(myRole)}</div>
+                          <div className="mt-3 [@media(max-height:700px)]:mt-2 inline-block bg-white/95 rounded-full px-4 py-1.5 font-extrabold text-sm text-[#2B2016]">{d.revealYourRole}: {roleName(myRole)}</div>
                         )}
                       </div>
                     </div>
                   )} />
-                <p className="lg:hidden font-bold text-sm text-[#99F6E4] mt-3 text-center leading-snug">{d.revealTip}</p>
+                <p className="font-bold text-sm text-[#99F6E4] mt-3 [@media(max-height:700px)]:mt-2 text-center lg:text-left leading-snug">{d.revealTip}</p>
               </>
             )}
             </div>
             <div className="anim-deal-in lg:col-span-2" style={{ animationDelay: stagger(2) }}>
-            <button className={`${BTN} btn-amber w-full mt-4`} data-testid="reveal-ready" disabled={optReady || pub.revealReady.includes(joined?.playerId ?? '')} onClick={doReady}>
+            <button className={`${BTN} btn-amber w-full mt-4 [@media(max-height:700px)]:mt-2`} data-testid="reveal-ready" disabled={optReady || pub.revealReady.includes(joined?.playerId ?? '')} onClick={doReady}>
               {optReady || pub.revealReady.includes(joined?.playerId ?? '') ? (<span className="inline-flex items-center gap-2"><TurnDot state="done" size={20} /> {d.voted}</span>) : d.revealReady}
             </button>
             <p className="text-center font-bold text-[#99F6E4] text-sm mt-2">
@@ -1049,36 +1114,54 @@ export default function GianDiepApp() {
 
         {phase === 'questioning' && pub && (
           <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4">
-            <div className="min-w-0">
-              {/* secret bar: my location + role, always visible.
-                  v58 M3: press-and-hold to hide the card. */}
-              <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-2xl px-3 py-1.5 mb-2 flex items-center gap-2">
+            {/* Redesign 2026-12-02: the column fills the viewport so the
+                action row pins to the bottom (SP-Round) instead of
+                leaving dead space under the location grid. */}
+            <div className="min-w-0 flex flex-col min-h-[calc(100dvh-124px)]">
+              {/* Secret bar (SP-Round): art thumb + name/role line +
+                  hold-to-hide hint + eye. Press-and-hold hides the card
+                  (v58 M3). */}
+              <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-2xl px-3 py-1.5 [@media(max-height:700px)]:py-1 mb-2 [@media(max-height:700px)]:mb-1.5 flex items-center gap-2">
                 <span className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer select-none"
                   onPointerDown={() => setSecretHidden(true)}
                   onPointerUp={() => setSecretHidden(false)}
                   onPointerLeave={() => setSecretHidden(false)}
                   onPointerCancel={() => setSecretHidden(false)}
                   onContextMenu={e => e.preventDefault()}>
-                  <span className="flex-none inline-flex items-center">{secretHidden ? <EyeIcon off size={22} /> : isSpy ? <SpyGlyph size={22} /> : <LocIcon idx={myLoc ?? 0} size={22} />}</span>
                   {secretHidden ? (
-                    <span className="font-extrabold text-[#99F6E4] text-sm leading-snug">{d.cardHidden}</span>
+                    <span className="flex-none w-11 h-11 [@media(max-height:700px)]:w-8 [@media(max-height:700px)]:h-8 rounded-lg bg-[#042F2E] border-2 border-[#1E6F69] flex items-center justify-center"><EyeIcon off size={22} /></span>
                   ) : isSpy ? (
-                    <span className="font-extrabold text-[#F59E0B] text-sm leading-snug">{d.revealYouAreSpy}</span>
+                    <img src={SPY_ART} alt="" className="flex-none w-11 h-11 [@media(max-height:700px)]:w-8 [@media(max-height:700px)]:h-8 rounded-lg border-2 border-[#1E6F69] object-cover" draggable={false} />
                   ) : (
-                    <span className="font-extrabold text-[#F0FDFA] text-sm leading-snug">{locName(myLoc)}{pub.config.rolesOn && myRole !== null ? ` · ${roleName(myRole)}` : ''}</span>
+                    <LocationArt idx={myLoc} size={22} className="flex-none w-11 h-11 [@media(max-height:700px)]:w-8 [@media(max-height:700px)]:h-8 rounded-lg border-2 border-[#1E6F69]" />
                   )}
-                  {/* v58.1: short eye hint on phone so the location name
-                      itself is not truncated ("Rạp chiế…"). */}
-                  <span className="flex-none text-[#99F6E4] text-[11px] font-bold whitespace-nowrap sm:hidden inline-flex items-center gap-1"><EyeIcon size={13} /> {lang === 'vi' ? 'Ẩn' : 'Hide'}</span>
+                  <span className="min-w-0">
+                    {secretHidden ? (
+                      <span className="block font-extrabold text-[#99F6E4] text-sm leading-snug truncate">{d.cardHidden}</span>
+                    ) : isSpy ? (
+                      <span className="block font-extrabold text-[#F59E0B] text-sm leading-snug truncate">{d.revealYouAreSpy}</span>
+                    ) : (
+                      <span className="block font-extrabold text-[#F0FDFA] text-sm leading-snug truncate">{locName(myLoc)}{pub.config.rolesOn && myRole !== null ? ` · ${roleName(myRole)}` : ''}</span>
+                    )}
+                    <span className="block font-bold text-[#99F6E4] text-[11px] leading-snug">{d.hideHint}</span>
+                  </span>
+                  <span className="flex-none ml-auto"><EyeIcon size={20} /></span>
                 </span>
                 <button onClick={openChat} aria-label={d.chatTitle} title={d.chatTitle} className="flex-none w-8 h-8 rounded-full bg-[#0F766E] text-[#F0FDFA] flex items-center justify-center push"><ChatIcon size={16} /></button>
-                <span className="font-bold text-[#99F6E4] text-xs whitespace-nowrap">{d.roundOf(pub.round, pub.config.roundsTotal)}</span>
               </div>
-              {/* header: round clock */}
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="disp font-extrabold text-xl leading-none">
-                  {pub.finalPhase ? d.finalTitle : myAskTurn ? d.askYourTurn : d.askTurn(playerName(pub.currentAskerId))}
-                </h2>
+              {/* header: turn headline + round/players subline (SP-Round),
+                  clocks on the right */}
+              <div className="flex items-start gap-2 flex-wrap">
+                <div className="min-w-0">
+                  <h2 className="disp font-extrabold text-xl [@media(max-height:700px)]:text-lg leading-none">
+                    {pub.finalPhase ? d.finalTitle : myAskTurn ? d.askYourTurn : d.askTurn(playerName(pub.currentAskerId))}
+                    {/* At zoom heights the round rides on the headline so
+                        the subline row can go (fit). */}
+                    <span className="hidden [@media(max-height:700px)]:inline font-bold text-[#99F6E4] text-xs"> · {d.roundOf(pub.round, pub.config.roundsTotal)}</span>
+                  </h2>
+                  <p className="font-bold text-[#99F6E4] text-xs mt-1 [@media(max-height:700px)]:hidden">{d.roundOf(pub.round, pub.config.roundsTotal)} · {d.playersCount(pub.players.length)}</p>
+                </div>
+                <span className="flex-1" />
                 {pub.accusation ? <PausedPill msLeft={pub.roundRemainingMs} /> : pub.roundEndsAt ? <TimerPill endsAt={pub.roundEndsAt} muted={muted} tick /> : null}
                 {!pub.finalPhase && !pub.accusation && pub.askEndsAt ? <TimerPill endsAt={pub.askEndsAt} icon={<QuestionIcon />} muted={muted} /> : null}
                 {pub.finalPickEndsAt && <TimerPill endsAt={pub.finalPickEndsAt} muted={muted} tick />}
@@ -1093,13 +1176,13 @@ export default function GianDiepApp() {
                 const asker = pub.players.find(p => p.id === lastAsk.actorId);
                 const target = pub.players.find(p => p.id === lastAsk.targetId);
                 return (
-                  <div key={lastAsk.ts} data-testid="last-ask" className="anim-enter mt-1.5 bg-[#0B403D] border-2 border-[#1E6F69] rounded-2xl px-3 py-1.5 flex items-center gap-2">
-                    <PlayerAvatar avatarId={asker?.avatar} size={28} fallback={<MouseAvatar seed={lastAsk.actorId} size={28} state="awake" />} />
+                  <div key={lastAsk.ts} data-testid="last-ask" className="anim-enter mt-1.5 [@media(max-height:700px)]:mt-1 bg-[#3F2D04] border-2 border-[#F59E0B] rounded-2xl px-3 py-1.5 [@media(max-height:700px)]:py-0.5 flex items-center gap-2">
+                    <span className="flex-none [@media(max-height:700px)]:-my-0.5"><PlayerAvatar avatarId={asker?.avatar} size={28} fallback={<MouseAvatar seed={lastAsk.actorId} size={28} state="awake" />} /></span>
                     <svg width="26" height="18" viewBox="0 0 26 18" fill="none" aria-hidden className="flex-none">
                       <path d="M2 15 Q13 1 22 13" stroke="#5EEAD4" strokeWidth="2" strokeLinecap="round" />
                       <path d="M22 13 17.5 11.5 M22 13 19 8.5" stroke="#5EEAD4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                    <PlayerAvatar avatarId={target?.avatar} size={28} fallback={<MouseAvatar seed={lastAsk.targetId ?? ''} size={28} state="awake" />} />
+                    <span className="flex-none [@media(max-height:700px)]:-my-0.5"><PlayerAvatar avatarId={target?.avatar} size={28} fallback={<MouseAvatar seed={lastAsk.targetId ?? ''} size={28} state="awake" />} /></span>
                     <span className="font-bold text-sm text-[#F0FDFA] leading-snug">{d.feedAsk(nm(lastAsk.actorId), nm(lastAsk.targetId))}{lastAsk.text ? <span className="text-[#99F6E4]">: “{lastAsk.text}”</span> : ''}</span>
                   </div>
                 );
@@ -1108,7 +1191,7 @@ export default function GianDiepApp() {
               {/* typed question (optional): type first, then tap a player */}
               {myAskTurn && (
                 <input value={askText} maxLength={140} onChange={e => setAskText(e.target.value)}
-                  placeholder={d.askQuestionPh} className="inp spy-inp w-full px-4 py-2 font-bold mt-1.5" style={DARK_INPUT} />
+                  placeholder={d.askQuestionPh} className="inp spy-inp w-full px-4 py-2 [@media(max-height:700px)]:py-0.5 [@media(max-height:700px)]:h-8 font-bold mt-1.5 [@media(max-height:700px)]:mt-0.5" style={DARK_INPUT} />
               )}
 
               {/* final-phase rotation — v60 (f): the current accuser
@@ -1117,7 +1200,7 @@ export default function GianDiepApp() {
               {pub.finalPhase && (
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {pub.finalOrder.map((id, i) => (
-                    <span key={id} className={`inline-flex items-center gap-1.5 font-extrabold text-xs rounded-full px-2.5 py-1.5 border-2 ${i === pub.finalIdx ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : i < pub.finalIdx ? 'bg-[#134E4A] border-[#134E4A] text-[#99F6E4] line-through' : 'bg-[#0B403D] border-[#1E6F69] text-[#F0FDFA]'}`}>
+                    <span key={id} className={`inline-flex items-center gap-1.5 font-extrabold text-xs rounded-full px-2.5 py-1.5 [@media(max-height:700px)]:py-1 border-2 ${i === pub.finalIdx ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : i < pub.finalIdx ? 'bg-[#134E4A] border-[#134E4A] text-[#99F6E4] line-through' : 'bg-[#0B403D] border-[#1E6F69] text-[#F0FDFA]'}`}>
                       {i === pub.finalIdx && <TurnDot state="turn" size={16} label={d.finalTurnOf(playerName(id))} />}
                       {i + 1}. {playerName(id)}
                     </span>
@@ -1128,7 +1211,7 @@ export default function GianDiepApp() {
               {/* player table — tap to ask / accuse. Compact tiles (M9):
                   8 players is two rows on a phone, so avatars shrink and
                   the points line only shows from sm up. */}
-              <div ref={tableGridRef} className="relative grid grid-cols-4 lg:flex gap-2 mt-2">
+              <div ref={tableGridRef} className="relative grid grid-cols-4 lg:flex gap-2 [@media(max-height:700px)]:gap-1 mt-2 [@media(max-height:700px)]:mt-1.5">
                 {/* v60 (b): animated teal arc from the asker tile to the
                     target tile (recomputed from tile positions). */}
                 {askArc && (
@@ -1152,8 +1235,8 @@ export default function GianDiepApp() {
                     <button key={p.id} data-testid="ask-player" data-player-id={p.id} aria-label={tileLabel} disabled={!clickable}
                       ref={el => { if (el) tileRefs.current.set(p.id, el); else tileRefs.current.delete(p.id); }}
                       onClick={() => onPlayerTap(p)}
-                      className={`rounded-2xl p-1.5 text-center border-2 push lg:flex-1 ${isTarget ? 'bg-[#92400E] border-[#F59E0B]' : isAsker ? 'bg-[#0B403D] border-[#5EEAD4]' : isMe ? 'bg-[#F59E0B]/15 border-[#F59E0B]' : 'bg-[#0B403D] border-[#1E6F69]'} ${tapped ? 'ring-4 ring-[#5EEAD4]' : clickable ? 'ring-2 ring-[#5EEAD4]/60' : ''} ${!p.connected ? 'opacity-60' : ''}`}>
-                      <span className="mx-auto block w-fit relative">
+                      className={`rounded-2xl p-1.5 [@media(max-height:700px)]:p-0.5 lg:p-2.5 text-center border-2 push lg:flex-1 ${isTarget ? 'bg-[#92400E] border-[#F59E0B]' : isAsker ? 'bg-[#0B403D] border-[#5EEAD4]' : isMe ? 'bg-[#F59E0B]/15 border-[#F59E0B]' : 'bg-[#0B403D] border-[#1E6F69]'} ${tapped ? 'ring-4 ring-[#5EEAD4]' : clickable ? 'ring-2 ring-[#5EEAD4]/60' : ''} ${!p.connected ? 'opacity-60' : ''}`}>
+                      <span className="mx-auto block w-fit relative [@media(max-height:700px)]:scale-[0.75] [@media(max-height:700px)]:origin-top [@media(max-height:700px)]:-mb-2.5">
                         <PlayerAvatar avatarId={p.avatar} size={40} fallback={<MouseAvatar seed={p.id} size={40} state={p.connected ? 'awake' : 'asleep'} />} />
                         {speakingIds.has(p.id) && <MicDot />}
                         {/* v60 (f): turn is a TurnDot on the asker tile, not
@@ -1164,7 +1247,7 @@ export default function GianDiepApp() {
                           <svg width="20" height="14" viewBox="0 0 20 14" fill="none" aria-hidden><path d="M10 13 2 2h16L10 13Z" fill="#5EEAD4" stroke="#2B2016" strokeWidth="1.5" strokeLinejoin="round" /></svg>
                         </span>}
                       </span>
-                      <span className="block font-bold truncate text-xs mt-0.5 text-[#F0FDFA]">{p.name}{isMe ? ` (${d.you})` : ''}</span>
+                      <span className="block font-bold truncate text-xs [@media(max-height:700px)]:text-[11px] lg:text-sm mt-0.5 [@media(max-height:700px)]:mt-0 text-[#F0FDFA]">{p.name}{isMe ? ` (${d.you})` : ''}</span>
                       {pub.accusedOnce.includes(p.id) && <span className="block text-[#99F6E4] text-[11px] font-bold">{lang === 'vi' ? 'đã tố cáo' : 'accused'}</span>}
                       {pub.config.pointsOn && <span className="hidden sm:block font-bold text-xs text-[#99F6E4]">{p.score} {d.points}</span>}
                     </button>
@@ -1175,47 +1258,15 @@ export default function GianDiepApp() {
               {/* No askHint / finalPickHint lines any more: clickable tiles
                   carry a teal ring, and the "Bỏ qua" button is visible. */}
 
-              {/* action row — design: locals get one full-width RED
-                  accuse button; the spy gets accuse OUTLINED + guess AMBER */}
-              <div className="flex gap-2 mt-2">
-                {!pub.finalPhase && !isSpy && (
-                  <button className={`${BTN} bg-[#DC2626] text-white w-full`} data-testid="accuse-btn" disabled={!canAccuse || !!pub.accusation || !!pub.finalVote}
-                    onClick={() => setAccuseMode(m => !m)}>
-                    {canAccuse ? d.accuseBtnFull : `${d.accuseBtnFull} · ${d.accusedOut}`}
-                  </button>
-                )}
-                {!pub.finalPhase && isSpy && (
-                  <>
-                    <button className={`${BTN_OUTLINE} flex-1`} data-testid="accuse-btn" disabled={!canAccuse || !!pub.accusation || !!pub.finalVote}
-                      onClick={() => setAccuseMode(m => !m)}>
-                      {canAccuse ? d.accuseBtn : `${d.accuseBtn} · ${d.accusedOut}`}
-                    </button>
-                    <button className={`${BTN} btn-amber flex-1`} data-testid="guess-btn" disabled={!priv?.canGuess}
-                      onClick={() => setShowGuess(true)}>
-                      <span className="inline-flex items-center gap-1.5 justify-center"><SpyGlyph size={18} /> {d.guessBtn}</span>
-                    </button>
-                  </>
-                )}
-                {finalMyTurn && (
-                  <button className={`${BTN_OUTLINE} flex-1`} data-testid="final-pass" onClick={() => doFinalPick(null)}>
-                    {d.finalPass}
-                  </button>
-                )}
-                {pub.finalPhase && isSpy && (
-                  <button className={`${BTN} btn-amber flex-1`} data-testid="guess-btn" disabled={!priv?.canGuess}
-                    onClick={() => setShowGuess(true)}>
-                    <span className="inline-flex items-center gap-1.5 justify-center"><SpyGlyph size={18} /> {d.guessBtn}</span>
-                  </button>
-                )}
-              </div>
-
-              {/* location notes grid (design v48): locals cross out,
-                  the spy taps to pick the guess. Four columns even on
-                  phone (M9): 12 tiles in 3 rows instead of 4. */}
+              {/* location notes grid (SP-Round): locals cross out, the
+                  spy taps to pick the guess candidate. Four columns even
+                  on phone (M9): 12 tiles in 3 rows instead of 4. The
+                  design's 3-column phone grid would overflow the zoom
+                  viewport once the player tiles are counted. */}
               {!pub.finalPhase && (
-                <div className="mt-2">
-                  {isSpy && <p className="disp font-extrabold text-xs tracking-wide text-[#99F6E4]">{d.locationsSpyHint}</p>}
-                  <div className="grid grid-cols-4 gap-1.5 mt-1.5">
+                <div className="mt-2 [@media(max-height:700px)]:mt-1.5">
+                  <p className="disp font-extrabold text-[11px] tracking-[0.14em] text-[#99F6E4]">{d.locGridTitle} · {isSpy ? d.locGridPick : d.locGridCross}</p>
+                  <div className="grid grid-cols-4 gap-1.5 [@media(max-height:700px)]:gap-1 mt-1.5 [@media(max-height:700px)]:mt-1">
                     {LOCATIONS.map((l, i) => {
                       const isCrossed = crossed.includes(i);
                       const isPicked = isSpy && guessPick === i;
@@ -1226,10 +1277,10 @@ export default function GianDiepApp() {
                             if (isSpy) { setGuessPick(isPicked ? null : i); sfx('play', muted); haptic('tap', muted); }
                             else { setCrossed(c => isCrossed ? c.filter(x => x !== i) : [...c, i]); sfx('pop', muted); }
                           }}
-                          className={`anim-enter relative rounded-xl border-2 px-1.5 py-1.5 font-extrabold text-xs leading-tight push overflow-hidden ${isCycling ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016] anim-pulse-soft' : isPicked ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : isCrossed ? 'bg-[#042F2E] border-[#1E6F69] text-[#99F6E4]/50' : 'bg-[#0B403D] border-[#1E6F69] text-[#F0FDFA]'}`}
+                          className={`anim-enter relative rounded-xl border-2 px-1.5 py-1.5 [@media(max-height:700px)]:py-0.5 font-extrabold text-xs [@media(max-height:700px)]:text-[11px] leading-tight push overflow-hidden ${isCycling ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016] anim-pulse-soft' : isPicked ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : isCrossed ? 'bg-[#042F2E] border-[#1E6F69] text-[#99F6E4]/50' : 'bg-[#0B403D] border-[#1E6F69] text-[#F0FDFA]'}`}
                           style={{ animationDelay: stagger(i) }}>
-                          <span className="flex flex-col items-center gap-1">
-                            <LocIcon idx={i} size={20} dark={isPicked} />
+                          <span className="flex flex-col items-center gap-1 [@media(max-height:700px)]:gap-0">
+                            <span className="[@media(max-height:700px)]:scale-[0.85] [@media(max-height:700px)]:origin-top [@media(max-height:700px)]:-mb-1"><LocIcon idx={i} size={20} dark={isPicked} /></span>
                             <span>{SHORT_LOC[i]?.[lang] ?? l.name[lang]}</span>
                           </span>
                           {isCrossed && <span aria-hidden className="pointer-events-none absolute left-[-10%] top-1/2 h-[3px] w-[120%] -translate-y-1/2 -rotate-[16deg] rounded bg-[#DC2626]" />}
@@ -1242,6 +1293,41 @@ export default function GianDiepApp() {
                 </div>
               )}
 
+              {/* action row — pinned to the bottom of the column
+                  (SP-Round). Locals get one full-width RED accuse
+                  button; the spy gets accuse OUTLINED + guess AMBER. */}
+              <div className="flex gap-2 mt-auto pt-2">
+                {!pub.finalPhase && !isSpy && (
+                  <button className={`${BTN} bg-[#DC2626] text-white w-full [@media(max-height:700px)]:py-2.5`} data-testid="accuse-btn" disabled={!canAccuse || !!pub.accusation || !!pub.finalVote}
+                    onClick={() => setAccuseMode(m => !m)}>
+                    {canAccuse ? d.accuseBtnFull : `${d.accuseBtnFull} · ${d.accusedOut}`}
+                  </button>
+                )}
+                {!pub.finalPhase && isSpy && (
+                  <>
+                    <button className={`${BTN_OUTLINE} flex-1 [@media(max-height:700px)]:py-2.5`} data-testid="accuse-btn" disabled={!canAccuse || !!pub.accusation || !!pub.finalVote}
+                      onClick={() => setAccuseMode(m => !m)}>
+                      {canAccuse ? d.accuseBtn : `${d.accuseBtn} · ${d.accusedOut}`}
+                    </button>
+                    <button className={`${BTN} btn-amber flex-1 [@media(max-height:700px)]:py-2.5`} data-testid="guess-btn" disabled={!priv?.canGuess}
+                      onClick={() => setShowGuess(true)}>
+                      <span className="inline-flex items-center gap-1.5 justify-center"><SpyGlyph size={18} /> {d.guessBtn}</span>
+                    </button>
+                  </>
+                )}
+                {finalMyTurn && (
+                  <button className={`${BTN_OUTLINE} flex-1 [@media(max-height:700px)]:py-2.5`} data-testid="final-pass" onClick={() => doFinalPick(null)}>
+                    {d.finalPass}
+                  </button>
+                )}
+                {pub.finalPhase && isSpy && (
+                  <button className={`${BTN} btn-amber flex-1 [@media(max-height:700px)]:py-2.5`} data-testid="guess-btn" disabled={!priv?.canGuess}
+                    onClick={() => setShowGuess(true)}>
+                    <span className="inline-flex items-center gap-1.5 justify-center"><SpyGlyph size={18} /> {d.guessBtn}</span>
+                  </button>
+                )}
+              </div>
+
               {chatPreviewBar}
             </div>
             {feedAside}
@@ -1252,11 +1338,11 @@ export default function GianDiepApp() {
           <div className="lg:grid lg:grid-cols-[340px_1fr] lg:gap-6 lg:items-start max-w-3xl lg:max-w-none mx-auto">
             <div className="relative rounded-[28px] border-4 border-white overflow-hidden bg-[#021A19]">
               <Sunburst />
-              <img src={SPY_ART} alt="" className="relative w-full h-[104px] lg:h-[300px] object-cover" draggable={false} />
-              <div className="relative p-2 lg:p-5 text-center bg-[#0F766E]">
+              <img src={SPY_ART} alt="" className="relative w-full h-[150px] [@media(max-height:700px)]:h-[56px] lg:h-[300px] object-cover object-top" draggable={false} />
+              <div className="relative p-2 [@media(max-height:700px)]:p-1 lg:p-5 text-center bg-[#0F766E]">
                 <p className="disp text-[#F59E0B] font-extrabold tracking-[0.22em] text-[11px]">{d.roundEndTitle} · {d.roundOf(pub.round, pub.config.roundsTotal)}</p>
-                <h2 className="disp font-extrabold text-2xl lg:text-3xl mt-1 text-white">{pub.roundResult.reason === 'spy-caught' ? d.caughtHeadline : pub.roundResult.winner === 'spy' ? d.spyWon : d.localsWon}</h2>
-                <p className="font-bold text-[#CCFBF1] mt-1 text-sm">{d.spyWas(playerName(pub.roundResult.spyId))}. {d.locationWas(locName(pub.roundResult.locationIdx))}.</p>
+                <h2 className="disp font-extrabold text-2xl [@media(max-height:700px)]:text-xl lg:text-3xl mt-1 text-white">{pub.roundResult.reason === 'spy-caught' ? d.caughtHeadline : pub.roundResult.winner === 'spy' ? d.spyWon : d.localsWon}</h2>
+                <p className="font-bold text-[#CCFBF1] mt-1 [@media(max-height:700px)]:mt-0.5 text-sm [@media(max-height:700px)]:text-xs">{d.spyWas(playerName(pub.roundResult.spyId))}. {d.locationWas(locName(pub.roundResult.locationIdx))}.</p>
                 {/* v58 [D]: the reason + who accused, so a correct
                     accusation visibly reads +2 for the accuser. Scoring
                     is unchanged (engine: accuser +2, other locals +1). */}
@@ -1271,28 +1357,30 @@ export default function GianDiepApp() {
                     : d.reasonLineTimeout;
                   return (
                     <>
-                      <p className="font-extrabold text-[#F59E0B] mt-1 leading-snug">{line}</p>
-                      {rr.reason === 'spy-caught' && <p className="font-bold text-[#CCFBF1] text-sm">{d.reasonLineCaughtSub}</p>}
+                      <p className="font-extrabold text-[#F59E0B] mt-1 [@media(max-height:700px)]:mt-0.5 [@media(max-height:700px)]:text-sm leading-snug">{line}</p>
+                      {rr.reason === 'spy-caught' && <p className="font-bold text-[#CCFBF1] text-sm [@media(max-height:700px)]:text-xs">{d.reasonLineCaughtSub}</p>}
                     </>
                   );
                 })()}
               </div>
             </div>
             <div className="mt-3 lg:mt-0">
-              <div ref={roundEndLocRef} data-testid="roundend-location" className={`bg-[#0B403D] border-2 border-[#1E6F69] rounded-[20px] p-2 flex items-center gap-3 ${pub.roundResult.reason === 'spy-guess-right' ? 'gd-guess-right' : pub.roundResult.reason === 'spy-guess-wrong' ? 'gd-guess-wrong' : ''}`}>
-                <LocationArt idx={pub.roundResult.locationIdx} size={34} className="w-[52px] h-[40px] rounded-xl border-2 border-[#1E6F69] flex-none" />
+              <div ref={roundEndLocRef} data-testid="roundend-location" className={`bg-[#0B403D] border-2 border-[#1E6F69] rounded-[20px] p-2 [@media(max-height:700px)]:p-1.5 flex items-center gap-3 ${pub.roundResult.reason === 'spy-guess-right' ? 'gd-guess-right' : pub.roundResult.reason === 'spy-guess-wrong' ? 'gd-guess-wrong' : ''}`}>
+                <LocationArt idx={pub.roundResult.locationIdx} size={34} className="w-[52px] h-[40px] [@media(max-height:700px)]:w-[44px] [@media(max-height:700px)]:h-[34px] rounded-xl border-2 border-[#1E6F69] flex-none" />
                 <div className="min-w-0">
                   <div className="disp font-extrabold text-[11px] tracking-[0.18em] text-[#99F6E4]">{d.locationLabel}</div>
-                  <div className="disp font-extrabold text-lg text-[#F0FDFA] leading-tight truncate">{locName(pub.roundResult.locationIdx)}</div>
+                  <div className="disp font-extrabold text-lg [@media(max-height:700px)]:text-base text-[#F0FDFA] leading-tight truncate">{locName(pub.roundResult.locationIdx)}</div>
                 </div>
               </div>
               {/* Round-end rows (v58 fix): NO truncate anywhere. Points
                   move up onto the name line so the role line gets the
                   full text-column width and wraps to 2 lines instead of
-                  cutting the role / accuser tag. The red spy pill is
-                  gone — the role line already says "Gián điệp", and the
-                  pill was squeezing the name. */}
-              <div className="mt-2 grid grid-cols-2 gap-1.5">
+                  cutting the role / accuser tag. Redesign 2026-12-02:
+                  single-column rows on laptop (SP-Results), the spy row
+                  carries the design's red pill, zero points read "0".
+                  At short heights the name truncates instead of breaking
+                  mid-word ("(Bạ n)"). */}
+              <div className="mt-2 grid grid-cols-2 lg:grid-cols-1 gap-1.5">
                 {pub.players.map(p => {
                   const pts = pub.roundResult!.points[p.id] ?? 0;
                   const isSpyRow = p.id === pub.roundResult!.spyId;
@@ -1307,40 +1395,40 @@ export default function GianDiepApp() {
                   return (
                     <div key={p.id} data-testid="roundend-row" data-convicted={isConvicted ? 'true' : undefined}
                       ref={isConvicted ? convictedRowRef : undefined}
-                      className={`flex items-start gap-1.5 rounded-2xl px-2 py-1.5 border-2 ${flashCls} ${isSpyRow ? 'bg-[#F59E0B]/15 border-[#F59E0B]' : 'bg-[#0B403D] border-[#1E6F69]'}`}>
+                      className={`flex items-start gap-1.5 rounded-2xl px-2 py-1.5 [@media(max-height:700px)]:py-0.5 border-2 ${flashCls} ${isSpyRow ? 'bg-[#F59E0B]/15 border-[#F59E0B]' : 'bg-[#0B403D] border-[#1E6F69]'}`}>
                       <span className={`flex-1 min-w-0 flex items-start gap-1.5 ${isConvicted ? 'anim-card-flip' : ''}`}>
-                      <span className="flex-none mt-0.5">
+                      <span className="flex-none mt-0.5 [@media(max-height:700px)]:-my-0.5">
                         <PlayerAvatar avatarId={p.avatar} size={28} fallback={<MouseAvatar seed={p.id} size={28} state="awake" />} />
                       </span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline gap-1">
-                          <div className="flex-1 min-w-0 font-extrabold text-[13px] leading-tight text-[#F0FDFA] break-words">{p.name}{p.id === joined?.playerId ? ` (${d.you})` : ''}</div>
-                          <span className="disp font-extrabold text-sm text-[#F59E0B] flex-none whitespace-nowrap">{pub.config.pointsOn ? (pts > 0 ? <RollingNumber value={pts} ms={450} format={n => d.pointsEarned(n)} /> : '—') : `${p.roundWins} ${d.wins}`}</span>
+                          <div className="flex-1 min-w-0 font-extrabold text-[13px] leading-tight text-[#F0FDFA] break-words [@media(max-height:700px)]:break-normal [@media(max-height:700px)]:truncate">{p.name}{p.id === joined?.playerId ? ` (${d.you})` : ''}</div>
+                          <span className="disp font-extrabold text-sm text-[#F59E0B] flex-none whitespace-nowrap">{pub.config.pointsOn ? (pts > 0 ? <RollingNumber value={pts} ms={450} format={n => d.pointsEarned(n)} /> : '0') : `${p.roundWins} ${d.wins}`}</span>
                         </div>
-                        <div className="font-bold text-[11px] leading-[1.3] text-[#99F6E4] break-words">{isSpyRow ? d.spyBadge : rrRole}{isAccuser ? ` · ${d.accuserTag}` : ''}</div>
+                        <div className="font-bold text-[11px] leading-[1.3] text-[#99F6E4] break-words [@media(max-height:700px)]:truncate">{isSpyRow ? (<span className="inline-block bg-[#DC2626] text-white font-extrabold text-[10px] rounded-full px-2 py-0.5 align-middle">{d.spyBadge}</span>) : rrRole}{isAccuser ? ` · ${d.accuserTag}` : ''}</div>
                       </div>
                       </span>
                     </div>
                   );
                 })}
               </div>
-              <p className="font-bold text-[#99F6E4] text-sm mt-2 text-center lg:text-left">{d.nextDealer(playerName(pub.dealerId))}</p>
-              <div className="flex gap-2 mt-2">
+              <p className="font-bold text-[#99F6E4] text-sm [@media(max-height:700px)]:text-xs mt-2 [@media(max-height:700px)]:mt-1.5 text-center lg:text-left">{d.nextDealer(playerName(pub.dealerId))}</p>
+              <div className="flex gap-2 mt-2 [@media(max-height:700px)]:mt-1.5">
                 {joined.isHost ? (
                   <>
-                    <button className={`${BTN} btn-amber flex-1`} data-testid="next-round" onClick={() => getNet().nightAction('nextRound')}>
+                    <button className={`${BTN} btn-amber flex-1 [@media(max-height:700px)]:py-2.5`} data-testid="next-round" onClick={() => getNet().nightAction('nextRound')}>
                       {pub.round >= pub.config.roundsTotal ? d.viewResults : d.playAgain}
                     </button>
-                    <button className={`${BTN_OUTLINE} flex-1`} onClick={() => getNet().nightAction('playAgain')}>
+                    <button className={`${BTN_OUTLINE} flex-1 [@media(max-height:700px)]:py-2.5`} onClick={() => getNet().nightAction('playAgain')}>
                       {d.backLobby}
                     </button>
                   </>
                 ) : (
-                  <button className={`${BTN_OUTLINE} flex-1`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>
+                  <button className={`${BTN_OUTLINE} flex-1 [@media(max-height:700px)]:py-2.5`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>
                     {d.leave}
                   </button>
                 )}
-                <button className={`${BTN_OUTLINE} flex-none px-3 text-[#F0FDFA] flex items-center justify-center`} onClick={openChat} aria-label={d.chatTitle} title={d.chatTitle}><ChatIcon /></button>
+                <button className={`${BTN_OUTLINE} flex-none px-3 [@media(max-height:700px)]:py-2.5 text-[#F0FDFA] flex items-center justify-center`} onClick={openChat} aria-label={d.chatTitle} title={d.chatTitle}><ChatIcon /></button>
               </div>
               {!joined.isHost && <p className="text-center font-bold text-[#99F6E4] mt-3">{d.waiting}</p>}
             </div>
@@ -1353,18 +1441,27 @@ export default function GianDiepApp() {
             {sessionWinner && sessionWinner.id === joined?.playerId && <Confetti />}
             <div className="relative rounded-[28px] border-2 border-[#1E6F69] overflow-hidden bg-[#021A19] mt-2">
               <Sunburst />
-              <img src={SPY_ART} alt="" className="relative w-full h-[150px] lg:h-[170px] object-cover" draggable={false} />
+              <img src={SPY_ART} alt="" className="relative w-full h-[150px] [@media(max-height:700px)]:h-[56px] lg:h-[148px] object-cover object-top" draggable={false} />
             </div>
-            <p className="disp text-[#F59E0B] font-extrabold tracking-[0.22em] text-[11px] mt-3">{d.results}</p>
-            <h2 className="disp font-extrabold text-3xl mt-1">{d.sessionOver}</h2>
+            {/* Redesign 2026-12-02: winner medallion overlapping the art
+                (results screens stay lively, not static text). */}
+            {sessionWinner && rankings.filter(r => (pub.config.pointsOn ? r.score : r.roundWins) === (pub.config.pointsOn ? sessionWinner.score : sessionWinner.roundWins)).length === 1 && (
+              <div className="relative z-10 -mt-12 [@media(max-height:700px)]:-mt-11 flex justify-center anim-pop">
+                <span className="rounded-full border-4 border-[#F59E0B] shadow-lg overflow-hidden bg-[#0B403D]">
+                  <PlayerAvatar avatarId={sessionWinner.avatar} size={64} fallback={<MouseAvatar seed={sessionWinner.id} size={64} state="awake" />} />
+                </span>
+              </div>
+            )}
+            <p className="disp text-[#F59E0B] font-extrabold tracking-[0.22em] text-[11px] mt-3 [@media(max-height:700px)]:hidden">{d.results}</p>
+            <h2 className="disp font-extrabold text-3xl [@media(max-height:700px)]:text-2xl mt-1">{d.sessionOver}</h2>
             <p className="font-bold text-[#99F6E4] mt-1">
               {sessionWinner ? (rankings.filter(r => (pub.config.pointsOn ? r.score : r.roundWins) === (pub.config.pointsOn ? sessionWinner.score : sessionWinner.roundWins)).length > 1 ? d.sessionTie : d.sessionSpyWins(sessionWinner.name)) : ''}
             </p>
-            <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-[28px] p-4 mt-3 text-left">
-              <div className="disp font-extrabold text-lg mb-2">{pub.config.pointsOn ? d.totalPoints : d.roundsWon}</div>
-              <div className="space-y-1">
+            <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-[28px] p-4 [@media(max-height:700px)]:p-3 mt-3 [@media(max-height:700px)]:mt-2 text-left">
+              <div className="disp font-extrabold text-lg [@media(max-height:700px)]:text-base mb-2 [@media(max-height:700px)]:mb-1">{pub.config.pointsOn ? d.totalPoints : d.roundsWon}</div>
+              <div className="space-y-1 [@media(max-height:700px)]:space-y-0.5">
                 {rankings.map((p, i) => (
-                  <div key={p.id} className={`flex items-center justify-between font-bold ${i === 0 ? 'text-lg' : 'text-sm'}`}>
+                  <div key={p.id} className={`flex items-center justify-between font-bold ${i === 0 ? 'text-lg [@media(max-height:700px)]:text-base' : 'text-sm'}`}>
                     <span className="flex items-center gap-2 min-w-0">
                       <span className="flex-none w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-extrabold" style={{ background: i === 0 ? '#F59E0B' : i === 1 ? '#CBD5E1' : i === 2 ? '#B45309' : '#1E6F69', color: i <= 2 ? '#2B2016' : '#F0FDFA' }}>{i + 1}</span>
                       <span className="truncate">{p.name}{p.id === joined?.playerId ? ` (${d.you})` : ''}</span>
@@ -1375,11 +1472,11 @@ export default function GianDiepApp() {
               </div>
               {(myRecord.w + myRecord.l) > 0 && <p className="font-bold text-[#99F6E4] text-sm mt-3">{d.recordTitle}: {d.recordLine(myRecord.w, myRecord.l)}</p>}
             </div>
-            <div className="flex gap-2 mt-3">
-              <button className={`${BTN} btn-amber flex-1`} data-testid="play-again" disabled={!joined.isHost} onClick={() => getNet().nightAction('playAgain')}>
+            <div className="flex gap-2 mt-3 [@media(max-height:700px)]:mt-2">
+              <button className={`${BTN} btn-amber flex-1 [@media(max-height:700px)]:py-2.5`} data-testid="play-again" disabled={!joined.isHost} onClick={() => getNet().nightAction('playAgain')}>
                 {d.playAgain}
               </button>
-              <button className={`${BTN_OUTLINE} flex-1`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>
+              <button className={`${BTN_OUTLINE} flex-1 [@media(max-height:700px)]:py-2.5`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>
                 {d.leave}
               </button>
             </div>
@@ -1392,26 +1489,16 @@ export default function GianDiepApp() {
         )}
       </div>
 
-      {/* accusation vote — FULL SCREEN on dark teal (design):
-          player rows + two bottom buttons. Vote counts stay secret:
-          no per-player counts, only the "need N more votes" line. */}
+      {/* accusation vote — FULL SCREEN on phone; on laptop a sheet over
+          the dimmed table (SP-Vote laptop). Vote counts stay secret:
+          no per-player tallies, only the "need N more votes" line. */}
       {voteOpen && phase === 'questioning' && (
-        <div className="fixed inset-0 bg-[#042F2E] z-50 overflow-y-auto">
-          <div className="max-w-md lg:max-w-4xl mx-auto px-4 py-3 min-h-dvh flex flex-col lg:grid lg:grid-cols-[320px_1fr] lg:gap-6 anim-enter">
-            {/* v58 M2: two-column on laptop — spy hero art left, vote panel right. */}
-            <div className="hidden lg:flex flex-col relative rounded-[28px] overflow-hidden border-2 border-[#1E6F69] bg-[#021A19]">
-              <Sunburst />
-              <img src={SPY_ART} alt="" className="relative w-full flex-1 min-h-[220px] object-cover object-top" draggable={false} />
-              <div className="relative p-5">
-                <h3 className="disp font-extrabold text-2xl text-white">{lang === 'vi' ? 'Bỏ phiếu' : 'Vote'}</h3>
-                <p className="font-bold text-[#99F6E4] text-sm mt-1">{d.accuseTitle(playerName(pub!.accusation?.accuserId), playerName(voteOpen.suspectId))}</p>
-                <p className="font-bold text-[#99F6E4] text-sm mt-1">{d.voteUnanimous}</p>
-              </div>
-            </div>
+        <div className="fixed inset-0 z-50 bg-[#042F2E] lg:bg-black/60 lg:flex lg:items-center lg:justify-center lg:p-4 overflow-y-auto lg:overflow-visible">
+          <div className="max-w-md w-full mx-auto px-4 py-3 min-h-dvh lg:min-h-0 lg:max-h-[92dvh] lg:overflow-y-auto flex flex-col anim-enter lg:bg-[#042F2E] lg:border-2 lg:border-[#F59E0B] lg:rounded-[28px] lg:px-5 lg:py-4">
             <div className="flex flex-col min-h-0">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="disp font-extrabold text-2xl text-[#F0FDFA]">{lang === 'vi' ? 'Bỏ phiếu' : 'Vote'}</h3>
+                <h3 className="disp font-extrabold text-2xl [@media(max-height:700px)]:text-xl text-[#F0FDFA]">{lang === 'vi' ? 'Bỏ phiếu' : 'Vote'}</h3>
                 <p className="font-bold text-[#99F6E4] text-sm">{d.accuseTitle(playerName(pub!.accusation?.accuserId), playerName(voteOpen.suspectId))}</p>
               </div>
               <TimerPill endsAt={voteOpen.endsAt} muted={muted} tick />
@@ -1425,12 +1512,12 @@ export default function GianDiepApp() {
               const needed = Math.max(0, voters.length - (voteOpen.yes ?? 0) - noCount);
               return (
                 <>
-                  <div className="mt-2 bg-[#0B403D] border-2 border-[#F59E0B] rounded-2xl px-3 py-2 font-bold text-sm text-[#99F6E4]">
+                  <div className="mt-2 bg-[#0B403D] border-2 border-[#F59E0B] rounded-2xl px-3 py-2 [@media(max-height:700px)]:py-1.5 font-bold text-sm [@media(max-height:700px)]:text-xs text-[#99F6E4]">
                     {noCount > 0 ? d.voteBlocked(noCount) : (<>{d.voteUnanimous} {playerName(voteOpen.suspectId)} {d.voteSuspect}, {d.needMorePre} <RollingNumber value={needed} ms={450} /> {needed === 1 ? d.needMorePostOne : d.needMorePost}.</>)}
                   </div>
                   <div className="mt-2 space-y-1 flex-1">
                     {pub!.players.filter(p => p.id === voteOpen.suspectId).map(p => (
-                      <div key={p.id} ref={suspectRowRef} className="flex items-center gap-2 rounded-2xl px-3 py-1 bg-[#92400E] border-2 border-[#F59E0B]">
+                      <div key={p.id} ref={suspectRowRef} className="flex items-center gap-2 rounded-2xl px-3 py-1 [@media(max-height:700px)]:py-0.5 bg-[#92400E] border-2 border-[#F59E0B]">
                         <PlayerAvatar avatarId={p.avatar} size={28} fallback={<MouseAvatar seed={p.id} size={28} state="awake" />} />
                         <span className="font-extrabold text-sm flex-1 text-white">{p.name}</span>
                         <span className="font-bold text-xs text-white">{d.voteSuspect}</span>
@@ -1440,7 +1527,7 @@ export default function GianDiepApp() {
                       const hasVoted = voteOpen.voted.includes(p.id);
                       const isMe = p.id === joined?.playerId;
                       return (
-                        <div key={p.id} className="flex items-center gap-2 rounded-2xl px-3 py-1 bg-[#0B403D] border-2 border-[#1E6F69]">
+                        <div key={p.id} className="flex items-center gap-2 rounded-2xl px-3 py-1 [@media(max-height:700px)]:py-0.5 bg-[#0B403D] border-2 border-[#1E6F69]">
                           <PlayerAvatar avatarId={p.avatar} size={28} fallback={<MouseAvatar seed={p.id} size={28} state="awake" />} />
                           <span className="font-extrabold text-sm flex-1 text-[#F0FDFA]">{p.name}{isMe ? ` (${d.you})` : ''}{pub!.accusation?.accuserId === p.id ? ` · ${d.accuserTag}` : ''}</span>
                           {isMe && myVote !== null ? (
@@ -1463,8 +1550,8 @@ export default function GianDiepApp() {
               <p className="text-center font-extrabold text-[#5EEAD4] mt-4 inline-flex items-center gap-2 justify-center"><TurnDot state="done" size={20} /> {d.voted} — {myVote ? d.voteYes : d.voteNo}</p>
             ) : (
               <div className="grid grid-cols-2 gap-2 mt-3">
-                <button ref={voteYesRef} className={`${BTN} btn-amber`} data-testid="vote-yes" onClick={(e) => doVote(true, e.currentTarget)}>{d.voteYes}</button>
-                <button ref={voteNoRef} className={`${BTN_OUTLINE}`} data-testid="vote-no" onClick={(e) => doVote(false, e.currentTarget)}>{d.voteNo}</button>
+                <button ref={voteYesRef} className={`${BTN} btn-amber [@media(max-height:700px)]:py-2.5`} data-testid="vote-yes" onClick={(e) => doVote(true, e.currentTarget)}>{d.voteYes}</button>
+                <button ref={voteNoRef} className={`${BTN_OUTLINE} [@media(max-height:700px)]:py-2.5`} data-testid="vote-no" onClick={(e) => doVote(false, e.currentTarget)}>{d.voteNo}</button>
               </div>
             )}
             </div>
@@ -1492,19 +1579,19 @@ export default function GianDiepApp() {
       {/* spy guess sheet */}
       {showGuess && phase === 'questioning' && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => { if (!guessCycling) setShowGuess(false); }}>
-          <div data-guess-cycling={guessCycling ? 'true' : undefined} className={`${CARD} rounded-[28px] p-5 w-full max-w-md max-h-[85vh] overflow-auto anim-enter`} onClick={e => e.stopPropagation()}>
-            <h3 className="disp font-extrabold text-2xl text-center">{d.guessTitle}</h3>
+          <div data-guess-cycling={guessCycling ? 'true' : undefined} className={`${CARD} rounded-[28px] p-5 [@media(max-height:700px)]:p-3 w-full max-w-md max-h-[85vh] overflow-auto anim-enter`} onClick={e => e.stopPropagation()}>
+            <h3 className="disp font-extrabold text-2xl [@media(max-height:700px)]:text-xl text-center">{d.guessTitle}</h3>
             <p className="font-bold text-[#99F6E4] text-sm text-center mt-1">{d.guessSub}</p>
-            <div className="grid grid-cols-2 gap-2 mt-3">
+            <div className="grid grid-cols-2 gap-2 [@media(max-height:700px)]:gap-1.5 mt-3 [@media(max-height:700px)]:mt-2">
               {LOCATIONS.map((l, i) => (
                 <button key={i} data-testid="guess-pick" data-loc={i} data-cycling={guessCycleIdx === i ? 'true' : undefined} aria-label={l.name[lang]} aria-pressed={guessPick === i} disabled={guessCycling} onClick={() => setGuessPick(i)}
-                  className={`anim-enter rounded-2xl px-3 py-2.5 font-extrabold text-left border-2 push flex items-center gap-2 ${guessCycleIdx === i ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016] anim-pulse-soft' : guessPick === i ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : 'bg-[#042F2E] border-[#1E6F69] text-[#F0FDFA]'}`}
+                  className={`anim-enter rounded-2xl px-3 py-2.5 [@media(max-height:700px)]:py-1.5 font-extrabold text-left border-2 push flex items-center gap-2 ${guessCycleIdx === i ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016] anim-pulse-soft' : guessPick === i ? 'bg-[#F59E0B] border-[#021A19] text-[#2B2016]' : 'bg-[#042F2E] border-[#1E6F69] text-[#F0FDFA]'}`}
                   style={{ animationDelay: stagger(i) }}>
                   <LocIcon idx={i} size={22} dark={guessCycleIdx === i || guessPick === i} /> {l.name[lang]}
                 </button>
               ))}
             </div>
-            <button className={`${BTN} btn-amber w-full mt-4`} data-testid="guess-confirm" disabled={guessPick === null || guessCycling} onClick={confirmGuess}>
+            <button className={`${BTN} btn-amber w-full mt-4 [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:py-2.5`} data-testid="guess-confirm" disabled={guessPick === null || guessCycling} onClick={confirmGuess}>
               <span className="inline-flex items-center gap-1.5 justify-center"><SpyGlyph size={18} /> {d.guessBtn2}</span>
             </button>
           </div>

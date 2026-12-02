@@ -1,0 +1,52 @@
+
+--- RUN 1 phone 8p ---
+PASS phone: room created + 8 joined TJYR9
+PASS fit phone lobby 8p (host) deepest=844/844 sw=390/390
+PASS fit phone lobby 8p (guest) deepest=844/844 sw=390/390
+PASS phone r1: one spy spy=P4
+PASS fit phone reveal local deepest=844/844 sw=390/390 btn=648..700
+PASS fit phone reveal spy deepest=844/844 sw=390/390 btn=663..715
+PASS fit phone questioning 8p (watcher) deepest=844/844 sw=390/390 btn=759..811
+PASS fit phone questioning 8p (asker) deepest=844/844 sw=390/390 btn=759..811
+PASS fit phone questioning 8p (spy) deepest=844/844 sw=390/390 btn=735..811
+PASS fit phone vote 8p (voter) deepest=844/844 btn=576 sw=390/390
+PASS phone r1: spy caught 
+PASS fit phone roundEnd 8p deepest=844/844 sw=390/390 btn=740..816
+PASS phone r2: spy guess right Khách sạn
+PASS phone r3: innocent convicted, spy wins 
+PASS fit phone results 8p deepest=844/844 sw=390/390 btn=674..726
+
+--- RUN 2 laptop 8p ---
+PASS fit laptop landing deepest=800/800 sw=1280/1280
+PASS laptop: room created + 8 joined 7J6H6
+PASS fit laptop lobby 8p (host) deepest=800/800 sw=1280/1280
+PASS fit laptop reveal local deepest=800/800 sw=1280/1280 btn=644..696
+PASS fit laptop reveal spy deepest=800/800 sw=1280/1280 btn=659..711
+PASS fit laptop questioning 8p deepest=800/800 sw=1280/1280 btn=719..771
+PASS fit laptop questioning 8p (spy) deepest=800/800 sw=1280/1280 btn=716..771
+PASS fit laptop vote 8p (voter) deepest=688/800 btn=670 sw=1280/1280
+PASS fit laptop roundEnd 8p deepest=800/800 sw=1280/1280 btn=646..698
+PASS fit laptop results 8p deepest=800/800 sw=1280/1280 btn=676..728
+
+--- RUN 3 zoom 8p ---
+PASS zoom: room created + 8 joined V566U
+PASS fit zoom lobby 8p deepest=675/675 sw=312/312
+PASS fit zoom reveal local deepest=675/675 sw=312/312 btn=538..590
+PASS fit zoom questioning 8p deepest=675/675 sw=312/312 btn=594..642
+PASS fit zoom questioning 8p (asker) deepest=676/675 sw=312/312 btn=592..664
+PASS fit zoom vote 8p (voter) deepest=675/675 btn=536 sw=312/312
+PASS fit zoom roundEnd 8p deepest=675/675 sw=312/312 btn=562..658
+PASS fit zoom results 8p deepest=675/675 sw=312/312 btn=533..605
+
+--- RUN 4 invite ---
+PASS invite: host room ready NRNZN
+PASS invite: InviteJoinPanel shown for ?room= 
+PASS fit invite phone deepest=844/844 sw=390/390
+PASS invite: empty name -> error state 
+PASS invite: named join lands in lobby 
+PASS invite laptop: panel shown 
+PASS fit invite laptop deepest=800/800 sw=1280/1280
+PASS invite via hub code box: lands on invite panel http://127.0.0.1:4173/?broker=ws%3A%2F%2F127.0.0.1%3A9041&game=gian-diep&room=NRNZN
+PASS help modal fits zoom without scroll {"btnBottom":604,"vh":675,"scrollable":false,"cardH":561}
+
+== 42/42 spyfall-design checks, exit PASS
