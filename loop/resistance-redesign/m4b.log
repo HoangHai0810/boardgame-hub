@@ -1,0 +1,24 @@
+attempt 1: human role = SPY
+fellow spies: Bot Chi, Bot Dũng
+mission 1: human on team, playing FAIL
+mission 1 result overlay: cards=fail,success fails=1 :: Kết quả nhiệm vụ 1  Chỉ lộ số lá, không lộ người  2 2 3 3 3 4 ×2 4 5 4 Thất bại Thành công THẤT BẠI  1 lá Thất bại  Khán
+mission 2: human on team, playing FAIL
+mission 2 result overlay: cards=success,fail,success fails=1 :: Kết quả nhiệm vụ 2  Chỉ lộ số lá, không lộ người  2 3 3 3 4 ×2 4 5 4 Thành công Thất bại Thành công THẤT BẠI  1 lá Thất 
+attempt 1 end: results= m4Shot=false m4Result=null
+attempt 2: human role = SPY
+fellow spies: Bot Dũng
+mission 1 result overlay: cards=fail,success fails=1 :: Kết quả nhiệm vụ 1  Chỉ lộ số lá, không lộ người  2 2 3 3 3 4 ×2 4 5 4 Thất bại Thành công THẤT BẠI  1 lá Thất bại  Khán
+mission 2 result overlay: cards=success,fail,success fails=1 :: Kết quả nhiệm vụ 2  Chỉ lộ số lá, không lộ người  2 3 3 3 4 ×2 4 5 4 Thành công Thất bại Thành công THẤT BẠI  1 lá Thất 
+mission 3: human on team, playing SUCCESS
+mission 3 result overlay: cards=success,success,success fails=0 :: Kết quả nhiệm vụ 3  Chỉ lộ số lá, không lộ người  2 3 3 4 ×2 4 5 4 Thành công Thành công Thành công THÀNH CÔNG  0 lá Thấ
+mission 4 screen captured (x2 badge / needs-two text visible)
+mission 4: human on team, playing FAIL
+mission 4 result overlay: cards=success,fail,success,success fails=1 :: Kết quả nhiệm vụ 4  Chỉ lộ số lá, không lộ người  2 3 3 ×2 4 5 4 Thành công Thất bại Thành công Thành công THÀNH CÔNG  1
+mission 5: human on team, playing SUCCESS
+attempt 2 end: results= m4Shot=true m4Result={"fails":1,"cards":["success","fail","success","success"],"overlayTxt":"Kết quả nhiệm vụ 4  Chỉ lộ số lá, không lộ người  2 3 3 ×2 4 5 4 Thành công Thất bại Thành công Thành công THÀNH CÔNG  1 lá Thất bại  Kháng chiến 2 · Điệp viên 2  Tiếp tục"}
+PASS 7p reached mission 4 with x2 indicator 
+PASS mission 4 result captured fails=1
+PASS mission 4 with exactly 1 fail SUCCEEDED (2-fail rule) Kết quả nhiệm vụ 4  Chỉ lộ số lá, không lộ người  2 3 3 ×2 4 5 4 Thành công Thất bại Thành công Thành công THÀNH CÔNG  1 lá Thất bại  Kháng chiến 2 · Điệp viên 2  Tiếp tục
+PASS 7p mission-4 browser proof captured {"m4Result":{"fails":1,"cards":["success","fail","success","success"],"overlayTxt":"Kết quả nhiệm vụ 4  Chỉ lộ số lá, không lộ người  2 3 3 ×2 4 5 4 Thành công Thất bại Thành công Thành công THÀNH CÔNG  1 lá Thất bại  Kháng chiến 2 · Điệp viên 2  Tiếp tục"},"results":[]}
+
+== 4/4 m4-7p checks

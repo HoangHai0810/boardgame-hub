@@ -18,7 +18,12 @@ import {
 import { botProposeTeam, botVote, botMissionCard } from '../../../../games/the-resistance/bots';
 import type { VoteChoice, MissionCard } from '../../../../games/the-resistance/logic';
 
-export type Pub = ReturnType<typeof publicState>;
+export type Pub = ReturnType<typeof publicState> & {
+  /** Session game counter for the results "Ván N" label (2026-12-02
+   *  redesign). Additive host-side field — logic.ts untouched; the
+   *  counter rides on the state object so host migration keeps it. */
+  sessionGame: number;
+};
 export type Priv = ReturnType<typeof privateState>;
 
 export interface EngineHooks {
@@ -44,7 +49,7 @@ export class HostEngine {
   private later(ms: number, fn: () => void) { this.timers.push(setTimeout(fn, ms)); }
   private clear() { this.timers.forEach(clearTimeout); this.timers = []; this.botPending.clear(); }
   broadcast() {
-    const pub = publicState(this.state);
+    const pub: Pub = { ...publicState(this.state), sessionGame: (this.state as { sessionGame?: number }).sessionGame ?? 1 };
     this.hooks.sendPub(pub);
     // Bots live inside the engine — they read the state directly and have
     // no connection to send a private snapshot to.
@@ -151,6 +156,8 @@ export class HostEngine {
         if (s.phase !== 'lobby' && s.phase !== 'results') return;
         if (s.players.filter(p => p.connected).length < MIN_PLAYERS) return;
         this.clear();
+        const st = this.state as { sessionGame?: number };
+        st.sessionGame = (st.sessionGame ?? 0) + 1;
         startGame(s);
         this.sync();
         break;

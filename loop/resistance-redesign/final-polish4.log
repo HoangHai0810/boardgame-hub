@@ -1,0 +1,34 @@
+PASS fit zoom landing bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom guide p1 bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom guide p2 bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom lobby 10p bottom=677 vh=675 sw=312 cw=312
+PASS fit zoom role bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom table bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom vote bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom votereveal bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom mission-nonteam bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom missionresult bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom mission bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom results bottom=675 vh=675 sw=312 cw=312
+PASS zoom 10p full game reached results 
+PASS fit zoom role bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom table bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom vote bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom votereveal bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom mission-nonteam bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom missionresult bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom pick bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom mission bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom results bottom=675 vh=675 sw=312 cw=312
+PASS zoom pick-capture game 2 reached results 
+PASS zoom pick screen captured 
+PASS fit en role bottom=844 vh=844 sw=390 cw=390
+PASS fit en table bottom=844 vh=844 sw=390 cw=390
+PASS fit en vote bottom=844 vh=844 sw=390 cw=390
+PASS fit en votereveal bottom=844 vh=844 sw=390 cw=390
+PASS fit en mission-nonteam bottom=844 vh=844 sw=390 cw=390
+PASS fit en missionresult bottom=844 vh=844 sw=390 cw=390
+PASS fit en results bottom=844 vh=844 sw=390 cw=390
+PASS en full game reached results 
+
+== 32/32 final-polish checks

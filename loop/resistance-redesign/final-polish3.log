@@ -1,0 +1,44 @@
+PASS fit zoom landing bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom guide p1 bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom guide p2 bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom lobby 10p bottom=677 vh=675 sw=312 cw=312
+PASS fit zoom role bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom table bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom vote bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom votereveal bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom mission-nonteam bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom missionresult bottom=677 vh=675 sw=312 cw=312
+PASS fit zoom mission bottom=675 vh=675 sw=312 cw=312
+FAIL fit zoom results bottom=687 vh=675 sw=312 cw=312
+PASS zoom 10p full game reached results 
+PASS fit zoom role bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom table bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom vote bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom votereveal bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom mission-nonteam bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom missionresult bottom=675 vh=675 sw=312 cw=312
+FAIL fit zoom results bottom=687 vh=675 sw=312 cw=312
+PASS zoom pick-capture game 2 reached results 
+PASS fit zoom role bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom vote bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom mission bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom votereveal bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom missionresult bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom mission-nonteam bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom pick bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom table bottom=675 vh=675 sw=312 cw=312
+FAIL fit zoom results bottom=734 vh=675 sw=312 cw=312
+PASS zoom pick-capture game 3 reached results 
+PASS zoom pick screen captured 
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 20000ms exceeded.
+    at hostRoom (/home/hatch/workspace/ct-harness/check/resistance-final-polish.mjs:54:11)
+    at async file:///home/hatch/workspace/ct-harness/check/resistance-final-polish.mjs:136:3 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.1

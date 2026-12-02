@@ -5,7 +5,7 @@ import { t, Lang } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { TurnDot } from '../../platform/motion';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
-import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
+import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, InviteJoinPanel } from '../../platform/ui';
 import { MouseAvatar } from '../../platform/avatars';
 import { PlayerAvatar } from '../../platform/GameCard';
 import { MIN_PLAYERS, MAX_PLAYERS, MISSION_COUNT, TEAM_SIZES, ROLE_TABLE, teamSizeFor, failsNeeded } from '../../../../games/the-resistance/logic';
@@ -222,28 +222,29 @@ function LaptopHeroPanel({ eyebrow, title, sub }: { eyebrow: string; title: stri
 }
 
 /** Mission track — 5 round slots (design 04): star / burst / number +
- *  team size below, ×2 where 2 Fail cards are needed. Shared by the
- *  table and the laptop propose/mission screens so the numbers are
- *  always the same real ones. */
-function MissionTrack({ pub, compact }: { pub: Pub; compact?: boolean }) {
-  const needsTwo = failsNeeded(pub.players.length, pub.missionIndex) === 2;
+ *  team size below, ×2 on every slot whose mission needs 2 Fail cards
+ *  (2026-12-02 design shows the badge even before that mission).
+ *  `final` drops the current-mission glow (results / mission-result
+ *  overlays). Shared by the table, the stage screens and results so
+ *  the numbers are always the same real ones. */
+function MissionTrack({ pub, compact, final, wrapTestId, slotTestId }: { pub: Pub; compact?: boolean; final?: boolean; wrapTestId?: string; slotTestId?: string }) {
   return (
-    <div className="relative mt-1">
+    <div className="relative mt-1" data-testid={wrapTestId}>
       <div className={`absolute left-8 right-8 ${compact ? 'top-[20px]' : 'top-[24px] lg:top-[28px]'} h-[3px] bg-[#33415E]`} aria-hidden />
       <div className="relative flex items-start gap-1 sm:gap-2">
         {Array.from({ length: MISSION_COUNT }).map((_, i) => {
           const rec = pub.missions[i];
           const size = teamSizeFor(pub.players.length, i);
-          const isCurrent = i === pub.missionIndex;
+          const isCurrent = !final && i === pub.missionIndex;
           const bg = rec?.result === 'success' ? 'bg-[#2E7CD6] border-[#FFFDF6]' : rec?.result === 'fail' ? 'bg-[#C23B32] border-[#FFFDF6]' : isCurrent ? 'bg-[#1B2A45] border-[#F5B02E] anim-turn-glow' : 'bg-[#1B2A45] border-[#33415E]';
           return (
             <div key={i} className="flex-1 flex flex-col items-center">
-              <div data-testid="mission-slot" data-result={rec?.result ?? 'pending'} data-size={size}
-                className={`relative ${compact ? 'w-10 h-10' : 'w-12 h-12 lg:w-14 lg:h-14'} rounded-full border-[3px] flex items-center justify-center ${bg}`}>
+              <div data-testid={slotTestId ?? 'mission-slot'} data-result={rec?.result ?? 'pending'} data-size={size}
+                className={`relative ${compact ? 'w-10 h-10 [@media(max-height:700px)]:w-8 [@media(max-height:700px)]:h-8' : 'w-12 h-12 lg:w-14 lg:h-14 [@media(max-height:700px)]:w-10 [@media(max-height:700px)]:h-10'} rounded-full border-[3px] flex items-center justify-center ${bg}`}>
                 <span className="disp font-extrabold text-lg lg:text-xl leading-none text-white flex items-center justify-center">{rec?.result === 'success' ? <IcoStar size={compact ? 18 : 22} className="text-white" /> : rec?.result === 'fail' ? <IcoBurst size={compact ? 18 : 22} /> : `${i + 1}`}</span>
-                {isCurrent && needsTwo && <span className="absolute -top-1.5 -right-1.5 bg-[#C23B32] text-white text-[10px] font-extrabold rounded-full px-1.5 py-0.5 leading-none">×2</span>}
+                {failsNeeded(pub.players.length, i) === 2 && <span className="absolute -top-1.5 -right-1.5 bg-[#C23B32] text-white text-[10px] font-extrabold rounded-full px-1.5 py-0.5 leading-none">×2</span>}
               </div>
-              <span className="flex items-center gap-0.5 font-bold text-[11px] lg:text-xs text-[#A8B8D0] leading-none mt-1.5"><IcoPerson size={11} /> {size}</span>
+              <span className="flex items-center gap-0.5 font-bold text-[11px] lg:text-xs text-[#A8B8D0] leading-none mt-1.5 [@media(max-height:700px)]:mt-1"><IcoPerson size={11} /> {size}</span>
             </div>
           );
         })}
@@ -257,7 +258,7 @@ function MissionTrack({ pub, compact }: { pub: Pub; compact?: boolean }) {
  *  and the laptop propose screen. */
 function PickBanner({ d, pub, teamPick, teamSize }: { d: any; pub: Pub; teamPick: string[]; teamSize: number }) {
   return (
-    <div className="rounded-2xl border-2 border-[#F5B02E] bg-[#F5B02E]/10 px-3 py-1.5 flex items-center gap-2" data-testid="pick-banner">
+    <div className="rounded-2xl border-2 border-[#F5B02E] bg-[#F5B02E]/10 px-3 py-1.5 [@media(max-height:700px)]:py-1 flex items-center gap-2" data-testid="pick-banner">
       <span className="flex-none"><IcoCrown size={20} /></span>
       <span className="disp font-extrabold text-[15px] text-[#FFFDF6] flex-1 leading-tight">{d.pickBanner(teamSize)}</span>
       <span className="flex items-center gap-1.5 flex-none">
@@ -277,149 +278,271 @@ function PickBanner({ d, pub, teamPick, teamSize }: { d: any; pub: Pub; teamPick
   );
 }
 
-/** Mission card picker (design 08): pick a card first (gold ring),
- *  then confirm; the Fail card is padlocked for Resistance — lock
- *  icon, no words. Shared by the phone table panel and the laptop
- *  mission screen; on laptop the cards are bigger (design d4/d5). */
-function MissionPanelBody({ d, pub, myMissionStage, inTeam, iPlayed, pickedCard, setPickedCard, myRole, needsTwoFails, migrating, onPlay }: {
+/** Mission card picker (2026-12-02 design): big cards, pick first
+ *  (thick gold border), then confirm pinned at the bottom. The Fail
+ *  card stays visible for Resistance but dimmed with a padlock badge
+ *  — lock effect, no words. Waiting states show the team row with a
+ *  tick on whoever already played. Shared by the phone mission
+ *  screen and the laptop sheet. */
+function MissionPanelBody({ d, pub, myMissionStage, inTeam, iPlayed, pickedCard, setPickedCard, myRole, needsTwoFails, migrating, onPlay, avatarNode, playerName }: {
   d: any; pub: Pub; myMissionStage: boolean; inTeam: boolean; iPlayed: boolean;
   pickedCard: 'success' | 'fail' | null; setPickedCard: (c: 'success' | 'fail') => void;
   myRole: 'resistance' | 'spy' | null; needsTwoFails: boolean; migrating: boolean;
   onPlay: (card: 'success' | 'fail') => void;
+  avatarNode: (id: string, size: number) => React.ReactNode;
+  playerName: (id?: string | null) => string;
 }) {
+  const teamProgress = (
+    <>
+      <div className="flex items-start justify-center gap-3 mt-3">
+        {(pub.proposedTeam ?? []).map(id => {
+          const played = !!pub.missionPlayedIds?.includes(id);
+          return (
+            <span key={id} className="flex flex-col items-center gap-1 min-w-0">
+              <span className={`relative w-12 h-12 rounded-full overflow-hidden bg-[#1B2A45] flex items-center justify-center ${played ? 'ring-[3px] ring-[#34D399]' : 'ring-2 ring-[#33415E] opacity-50 grayscale'}`}>
+                {avatarNode(id, 44)}
+                {played && <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#2E7D5B] border-2 border-white flex items-center justify-center"><IcoCheck size={11} className="text-white" /></span>}
+              </span>
+              <span className="font-extrabold text-xs text-[#FFFDF6] max-w-[72px] truncate">{playerName(id)}</span>
+            </span>
+          );
+        })}
+      </div>
+      <p className={`font-bold text-sm text-center mt-3 flex items-center justify-center gap-1.5 ${iPlayed ? 'text-[#FFFDF6]' : TXT_MUTED}`}>
+        {iPlayed && <IcoCheck size={15} className="text-[#34D399]" />}
+        {d.waitingMission(pub.missionPlaysCast, pub.proposedTeam?.length ?? 0)}
+      </p>
+    </>
+  );
   return (
     <>
-      <div className="disp font-extrabold text-lg text-center leading-tight">{myMissionStage ? d.pickCard : d.doMission}</div>
-      {needsTwoFails && <p className="font-extrabold text-xs text-[#F5B02E] text-center mt-0.5">{d.missionNeedsTwoFails}</p>}
-      {inTeam ? (
-        iPlayed ? (
-          <p className={`font-bold text-sm text-center mt-2 flex items-center justify-center gap-1.5`}><IcoCheck size={15} className="text-[#34D399]" /> {d.waitingMission(pub.missionPlaysCast, pub.proposedTeam?.length ?? 0)}</p>
-        ) : (
-          <>
-            <div className="flex gap-3 justify-center mt-2">
-              <button data-testid="mission-success" data-selected={pickedCard === 'success' ? '1' : '0'} disabled={migrating}
-                className={`relative w-[96px] h-[120px] lg:w-[128px] lg:h-[176px] rounded-2xl border-[3px] flex flex-col items-center justify-center push ${pickedCard === 'success' ? 'border-[#F5B02E] ring-4 ring-[#F5B02E]/60 bg-[#2E7CD6]' : 'border-[#FFFDF6] bg-[#2E7CD6]'}`}
-                onClick={() => setPickedCard('success')}>
-                <IcoStar size={30} className="text-white" />
-                <span className="disp font-extrabold text-white text-sm mt-1">{d.successCard}</span>
-                {pickedCard === 'success' && <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-[#F5B02E] border-2 border-white flex items-center justify-center"><IcoCheck size={15} className="text-[#2B2016]" /></span>}
-              </button>
-              <button data-testid="mission-fail" data-selected={pickedCard === 'fail' ? '1' : '0'} disabled={migrating || myRole !== 'spy'}
-                title={myRole !== 'spy' ? d.mustSuccess : undefined}
-                className={`relative w-[96px] h-[120px] lg:w-[128px] lg:h-[176px] rounded-2xl border-[3px] flex flex-col items-center justify-center push ${pickedCard === 'fail' ? 'border-[#F5B02E] ring-4 ring-[#F5B02E]/60 bg-[#C23B32]' : myRole === 'spy' ? 'border-[#FFFDF6] bg-[#C23B32]' : 'border-[#33415E] bg-[#3A4356] opacity-60'}`}
-                onClick={() => setPickedCard('fail')}>
-                {myRole !== 'spy' ? (
-                  <>
-                    <IcoLock size={30} className="text-white/70" />
-                    <span className="disp font-extrabold text-white/70 text-sm mt-1">{d.failCard}</span>
-                  </>
-                ) : (
-                  <>
-                    <IcoBurst size={30} />
-                    <span className="disp font-extrabold text-white text-sm mt-1">{d.failCard}</span>
-                  </>
-                )}
-                {pickedCard === 'fail' && <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-[#F5B02E] border-2 border-white flex items-center justify-center"><IcoCheck size={15} className="text-[#2B2016]" /></span>}
-              </button>
-            </div>
-            <button data-testid="mission-confirm" disabled={!pickedCard || migrating}
-              className={`${BTN} w-full mt-2.5 ${pickedCard === 'fail' ? 'bg-[#C23B32] text-white' : pickedCard === 'success' ? 'bg-[#2E7CD6] text-white' : 'bg-[#1B2A45] border-2 border-[#33415E] text-[#A8B8D0]'}`}
-              onClick={() => { if (pickedCard) onPlay(pickedCard); }}>
-              {!pickedCard ? d.chooseFirst : pickedCard === 'fail' ? d.playFailCard : d.playSuccessCard}
+      <div className="disp font-extrabold text-xl text-center leading-tight mt-3">{myMissionStage ? d.pickCard : d.doMission}</div>
+      {needsTwoFails && <p className="font-extrabold text-xs text-[#F5B02E] text-center mt-1">{d.missionNeedsTwoFails}</p>}
+      {inTeam && !iPlayed ? (
+        <>
+          <div className="flex gap-3 justify-center mt-4">
+            <button data-testid="mission-success" data-selected={pickedCard === 'success' ? '1' : '0'} disabled={migrating}
+              className={`relative w-[138px] h-[194px] sm:w-[150px] sm:h-[210px] lg:w-[168px] lg:h-[236px] rounded-[20px] border-4 flex flex-col items-center justify-center push ${pickedCard === 'success' ? 'border-[#F5B02E] bg-[#2E7CD6]' : 'border-[#FFFDF6] bg-[#2E7CD6]'}`}
+              onClick={() => setPickedCard('success')}>
+              <IcoStar size={52} className="text-white" />
+              <span className="disp font-extrabold text-white text-base mt-2">{d.successCard}</span>
             </button>
-          </>
-        )
+            <button data-testid="mission-fail" data-selected={pickedCard === 'fail' ? '1' : '0'} disabled={migrating || myRole !== 'spy'}
+              title={myRole !== 'spy' ? d.mustSuccess : undefined}
+              className={`relative w-[138px] h-[194px] sm:w-[150px] sm:h-[210px] lg:w-[168px] lg:h-[236px] rounded-[20px] border-4 flex flex-col items-center justify-center push ${pickedCard === 'fail' ? 'border-[#F5B02E] bg-[#C23B32]' : myRole === 'spy' ? 'border-[#FFFDF6] bg-[#C23B32]' : 'border-[#5B6B85] bg-[#5A2430]'}`}
+              onClick={() => setPickedCard('fail')}>
+              <span className={myRole !== 'spy' ? 'opacity-45' : ''}><IcoBurst size={52} /></span>
+              <span className={`disp font-extrabold text-base mt-2 ${myRole !== 'spy' ? 'text-white/50' : 'text-white'}`}>{d.failCard}</span>
+              {myRole !== 'spy' && (
+                <span className="absolute top-2 right-2 w-8 h-8 rounded-full bg-[#1B2A45] border-2 border-[#5B6B85] flex items-center justify-center"><IcoLock size={16} className="text-[#A8B8D0]" /></span>
+              )}
+            </button>
+          </div>
+          <button data-testid="mission-confirm" disabled={!pickedCard || migrating}
+            className={`${BTN} w-full mt-auto !py-3.5 !text-lg ${pickedCard === 'fail' ? 'bg-[#C23B32] text-white' : pickedCard === 'success' ? 'bg-[#2E7CD6] text-white' : 'bg-[#1B2A45] border-2 border-[#33415E] text-[#A8B8D0]'}`}
+            onClick={() => { if (pickedCard) onPlay(pickedCard); }}>
+            {!pickedCard ? d.chooseFirst : pickedCard === 'fail' ? d.playFailCard : d.playSuccessCard}
+          </button>
+        </>
       ) : (
-        <p className={`font-bold text-sm ${TXT_MUTED} text-center mt-2`}>{d.onMission} {d.waitingMission(pub.missionPlaysCast, pub.proposedTeam?.length ?? 0)}</p>
+        <div className="flex-1 flex flex-col justify-center">{teamProgress}</div>
       )}
     </>
   );
 }
 
-/** Laptop-only propose screen (design d3): hero panel + 520px column
- *  with track, gold banner, a vertical player list with tick circles,
- *  confirm button + "Đã chọn a/b". Rendered INSTEAD of the table when
- *  I am the proposing leader on a laptop; non-leaders keep the table.
- *  Rows are compact (36px avatar) so even a 10-player list fits one
- *  800px viewport (design d3 itself is 860px — D-H1, do not copy). */
-function ProposeLaptopScreen({ d, pub, teamPick, teamSize, myId, onTogglePick, onConfirm, migrating }: {
-  d: any; pub: Pub; teamPick: string[]; teamSize: number; myId: string;
-  onTogglePick: (id: string) => void; onConfirm: () => void; migrating: boolean;
-}) {
-  // 8+ players: compact rows (28px avatars) so the list still fits one
-  // 800px viewport — 10 rows at the regular 48px would overflow by
-  // ~107px (measured). 7 or fewer keep the roomier rows.
-  const compact = pub.players.length >= 8;
+/** Stage header (2026-12-02 design): big title + one short sub-line
+ *  on the left, the countdown pill on the right. Shared by the
+ *  pick / vote / mission stage screens. */
+function StageHeader({ title, sub, endsAt }: { title: string; sub: string; endsAt: number | null | undefined }) {
   return (
-    <div className="hidden lg:grid lg:grid-cols-[1fr_520px] lg:grid-rows-1" data-testid="propose-laptop">
-      <LaptopHeroPanel eyebrow={d.pickHeroEyebrow} title={d.pickHeroTitle} sub={d.pickHeroSub} />
-      <div className={`border-l border-[#33415E] px-5 ${compact ? 'py-2' : 'py-3'} flex flex-col min-h-0`}>
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="disp font-extrabold text-2xl text-[#FFFDF6] leading-none">{d.pickTeam}</h2>
-            <p className="font-bold text-[#A8B8D0] text-sm mt-1">{d.leaderTeamLine(teamSize)}</p>
-          </div>
-          <TimerPill endsAt={pub.turnEndsAt} />
-        </div>
-        <MissionTrack pub={pub} compact />
-        <div className="mt-2"><PickBanner d={d} pub={pub} teamPick={teamPick} teamSize={teamSize} /></div>
-        <div className="flex flex-col gap-1 mt-2">
-          {pub.players.map(p => {
-            const picked = teamPick.includes(p.id);
-            return (
-              <button key={p.id} type="button" data-testid="pick-row" data-player-id={p.id} data-picked={picked ? '1' : '0'}
-                onClick={() => onTogglePick(p.id)}
-                className={`w-full flex items-center gap-3 rounded-2xl border-2 px-3 ${compact ? 'py-0.5' : 'py-1'} text-left ${picked ? 'bg-[#F5B02E]/15 border-[#F5B02E]' : 'bg-[#1B2A45] border-[#33415E]'}`}>
-                <span className={`flex-none ${compact ? 'w-7 h-7' : 'w-9 h-9'} rounded-full overflow-hidden bg-[#0E1A2E] flex items-center justify-center`}>
-                  <PlayerAvatar avatarId={p.avatar} size={compact ? 28 : 32} fallback={<MouseAvatar seed={p.id} size={compact ? 28 : 32} state="awake" />} />
-                </span>
-                <span className="flex-1 min-w-0 font-extrabold text-[15px] text-[#FFFDF6] truncate">{p.name}{p.id === myId ? ` (${d.you})` : ''}</span>
-                {pub.leaderId === p.id && <span className="flex-none inline-flex items-center gap-0.5 text-[11px] font-extrabold bg-[#F5B02E] text-[#2B2016] rounded-full px-1.5 py-0.5 whitespace-nowrap"><IcoCrown size={11} /> {d.leader}</span>}
-                <span className={`flex-none w-7 h-7 rounded-full border-[3px] flex items-center justify-center ${picked ? 'bg-[#2E7CD6] border-white' : 'border-[#33415E]'}`}>
-                  {picked && <IcoCheck size={15} className="text-white" />}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        <button data-testid="confirm-team" disabled={teamPick.length !== teamSize || migrating}
-          className={`${BTN} btn-amber w-full mt-2`}
-          onClick={onConfirm}>{d.confirmTeam}</button>
-        <p className={`font-bold text-sm text-center mt-1.5 ${teamPick.length === teamSize ? 'text-[#F5B02E]' : TXT_MUTED}`}>{d.pickedCount(teamPick.length, teamSize)}</p>
+    <div className="flex items-start justify-between gap-2">
+      <div className="min-w-0">
+        <h2 className="disp font-extrabold text-2xl text-[#FFFDF6] leading-none">{title}</h2>
+        <p className="font-bold text-[#A8B8D0] text-sm mt-1">{sub}</p>
+      </div>
+      <TimerPill endsAt={endsAt} />
+    </div>
+  );
+}
+
+/** Consecutive-rejection track: label + 5 dots + n/5, centered.
+ *  The warning line appears at 3+ (real danger state). */
+function RejectRow({ d, pub, dotTestId = 'reject-dot' }: { d: any; pub: Pub; dotTestId?: string }) {
+  return (
+    <div className="flex items-center justify-center gap-2 mt-1.5 flex-wrap">
+      <span className={`font-bold text-xs ${TXT_MUTED}`}>{d.rejectTrack}</span>
+      <span className="flex gap-1">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <span key={i} data-testid={dotTestId} data-filled={i < pub.rejectCount ? '1' : '0'}
+            className={`w-3.5 h-3.5 rounded-full border-2 ${i < pub.rejectCount ? 'bg-[#C23B32] border-[#C23B32]' : 'bg-transparent border-[#33415E]'}`} />
+        ))}
+      </span>
+      <span className="font-extrabold text-xs text-[#FFFDF6]">{pub.rejectCount}/5</span>
+      {pub.rejectCount >= 3 && <span className="font-extrabold text-xs text-[#F87171]">{d.rejectWarning(pub.rejectCount)}</span>}
+    </div>
+  );
+}
+
+/** Laptop stage sheet (2026-12-02 design): the focused stage sits in
+ *  a gold-bordered 520px sheet over the dimmed table, so the board
+ *  context (track, players) stays visible behind it. Phone uses the
+ *  same content full-screen instead (see StageScreen). */
+function StageSheet({ testId, children }: { testId: string; children: React.ReactNode }) {
+  return (
+    <div className="fixed inset-0 z-40 flex items-stretch justify-center" data-testid={testId} role="dialog" aria-modal="true">
+      <div className="absolute inset-0 bg-[#060D1A]/70" aria-hidden />
+      <div className="relative w-full max-w-[520px] my-3 mx-3 rounded-[28px] border-[3px] border-[#F5B02E] bg-[#0E1A2E] px-4 py-3 flex flex-col min-h-0 overflow-y-auto shadow-[0_10px_40px_rgba(0,0,0,0.55)]">
+        {children}
       </div>
     </div>
   );
 }
 
-/** Laptop-only mission screen (design d4/d5): hero panel + 520px
- *  column with mission header + track + the same card picker as the
- *  phone panel (bigger cards on laptop). The table hides while this
- *  is up on laptop; the phone keeps table + panel. Non-team players
- *  see the waiting line here instead of the cards. */
-function MissionLaptopScreen({ d, pub, myMissionStage, inTeam, iPlayed, pickedCard, setPickedCard, myRole, needsTwoFails, migrating, onPlay }: {
+/** Phone stage screen: same content as the laptop sheet, full-bleed
+ *  in place of the table, confirm pinned to the bottom. */
+function StageScreen({ testId, children }: { testId: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col min-h-[calc(100dvh-124px)]" data-testid={testId}>
+      {children}
+    </div>
+  );
+}
+
+/** My role pill — the single role reminder (2026-12-02 design drops
+ *  the big role card). Spies see their fellow names right in the
+ *  pill. Phone: bottom bar. Laptop: chat rail header. Keeps the
+ *  role-card testid the probes read. */
+function RolePill({ d, myRole, fellowNames }: { d: any; myRole: 'resistance' | 'spy'; fellowNames: string[] }) {
+  const spy = myRole === 'spy';
+  return (
+    <span data-testid="role-card" data-role={myRole}
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-extrabold border-2 ${spy ? 'bg-[#7F1D1D] border-[#C23B32] text-white' : 'bg-[#1B2A45] border-[#2E7CD6] text-[#7DB4F5]'}`}>
+      {spy ? <IcoEye size={16} /> : <IcoTorch size={16} />}
+      <span>{spy ? d.spy : d.resistance}{spy && fellowNames.length ? ` · ${fellowNames.join(', ')}` : ''}</span>
+    </span>
+  );
+}
+
+/** Leader propose stage (2026-12-02 design TR-Pick): header, track,
+ *  gold banner, vertical pick rows with tick circles, confirm +
+ *  count pinned at the bottom. Rows compact at 8+ players so a
+ *  10-player list fits one viewport. */
+function ProposeStage({ d, pub, teamPick, teamSize, myId, onTogglePick, onConfirm, migrating, slotTestId }: {
+  d: any; pub: Pub; teamPick: string[]; teamSize: number; myId: string;
+  onTogglePick: (id: string) => void; onConfirm: () => void; migrating: boolean;
+  slotTestId?: string;
+}) {
+  const compact = pub.players.length >= 8;
+  return (
+    <>
+      <StageHeader title={d.pickTeam} sub={d.leaderTeamLine(teamSize)} endsAt={pub.turnEndsAt} />
+      <MissionTrack pub={pub} compact slotTestId={slotTestId} />
+      <div className="mt-2 [@media(max-height:700px)]:mt-1.5"><PickBanner d={d} pub={pub} teamPick={teamPick} teamSize={teamSize} /></div>
+      <div className="flex flex-col gap-1 mt-2 [@media(max-height:700px)]:gap-0.5 [@media(max-height:700px)]:mt-1.5">
+        {pub.players.map(p => {
+          const picked = teamPick.includes(p.id);
+          return (
+            <button key={p.id} type="button" data-testid="pick-row" data-player-id={p.id} data-picked={picked ? '1' : '0'}
+              onClick={() => onTogglePick(p.id)}
+              className={`w-full flex items-center gap-3 rounded-2xl border-2 px-3 ${compact ? 'py-0.5 [@media(max-height:700px)]:py-0' : 'py-1 [@media(max-height:700px)]:py-0.5'} text-left ${picked ? 'bg-[#F5B02E]/15 border-[#F5B02E]' : 'bg-[#1B2A45] border-[#33415E]'}`}>
+              <span className={`flex-none ${compact ? 'w-7 h-7 [@media(max-height:700px)]:-my-[3px]' : 'w-9 h-9 [@media(max-height:700px)]:-my-[4px]'} rounded-full overflow-hidden bg-[#0E1A2E] flex items-center justify-center`}>
+                <PlayerAvatar avatarId={p.avatar} size={compact ? 28 : 32} fallback={<MouseAvatar seed={p.id} size={compact ? 28 : 32} state="awake" />} />
+              </span>
+              <span className="flex-1 min-w-0 font-extrabold text-[15px] [@media(max-height:700px)]:text-sm text-[#FFFDF6] truncate">{p.name}{p.id === myId ? ` (${d.you})` : ''}</span>
+              <span className={`flex-none w-7 h-7 [@media(max-height:700px)]:w-6 [@media(max-height:700px)]:h-6 rounded-full border-[3px] flex items-center justify-center ${picked ? 'bg-[#2E7CD6] border-white' : 'border-[#33415E]'}`}>
+                {picked && <IcoCheck size={15} className="text-white" />}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <button data-testid="confirm-team" disabled={teamPick.length !== teamSize || migrating}
+        className={`${BTN} btn-amber w-full mt-auto !py-3.5 [@media(max-height:700px)]:!py-2.5 !text-lg`}
+        onClick={onConfirm}>{d.confirmTeam}</button>
+      <p className={`font-bold text-sm text-center mt-1.5 [@media(max-height:700px)]:mt-1 ${teamPick.length === teamSize ? 'text-[#F5B02E]' : TXT_MUTED}`}>{d.pickedCount(teamPick.length, teamSize)}</p>
+    </>
+  );
+}
+
+/** Vote stage (2026-12-02 design TR-Vote): proposer-named header,
+ *  track, team card (avatar + name per member), two big vote cards,
+ *  voter strip (voted = colour + green ring, waiting = greyed),
+ *  cast count, rejection track. */
+function VoteStage({ d, pub, leaderName, iVoted, migrating, onVote, avatarNode, playerName, slotTestId, dotTestId }: {
+  d: any; pub: Pub; leaderName: string; iVoted: boolean; migrating: boolean;
+  onVote: (choice: 'approve' | 'reject') => void;
+  avatarNode: (id: string, size: number) => React.ReactNode;
+  playerName: (id?: string | null) => string;
+  slotTestId?: string; dotTestId?: string;
+}) {
+  const connected = pub.players.filter(p => p.connected).length;
+  return (
+    <>
+      <StageHeader title={d.voteTitle} sub={d.voteProposer(leaderName)} endsAt={pub.turnEndsAt} />
+      <MissionTrack pub={pub} compact slotTestId={slotTestId} />
+      <div className="mt-3 rounded-[20px] border-2 border-[#2E7CD6] bg-[#2E7CD6]/10 px-3 py-3" data-testid="vote-team-card">
+        <div className="flex items-start justify-center gap-3 flex-wrap">
+          {(pub.proposedTeam ?? []).map(id => (
+            <span key={id} className="flex flex-col items-center gap-1 min-w-0">
+              <span className="w-14 h-14 rounded-full overflow-hidden ring-[3px] ring-[#2E7CD6] bg-[#1B2A45] flex items-center justify-center">{avatarNode(id, 52)}</span>
+              <span className="font-extrabold text-sm text-[#FFFDF6] max-w-[80px] text-center leading-tight break-words">{playerName(id)}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+      {!iVoted ? (
+        <div className="flex gap-3 mt-3">
+          <button data-testid="vote-approve" disabled={migrating} className="flex-1 h-[132px] lg:h-[150px] rounded-[20px] border-[3px] border-[#2B2016] bg-[#2E7D5B] text-white flex flex-col items-center justify-center gap-1.5 push"
+            onClick={() => onVote('approve')}>
+            <span className="w-14 h-14 rounded-full border-[3px] border-white flex items-center justify-center"><IcoCheck size={30} className="text-white" /></span>
+            <span className="disp font-extrabold text-xl leading-none">{d.approve}</span>
+          </button>
+          <button data-testid="vote-reject" disabled={migrating} className="flex-1 h-[132px] lg:h-[150px] rounded-[20px] border-[3px] border-[#2B2016] bg-[#C23B32] text-white flex flex-col items-center justify-center gap-1.5 push"
+            onClick={() => onVote('reject')}>
+            <span className="w-14 h-14 rounded-full border-[3px] border-white flex items-center justify-center"><IcoCross size={30} className="text-white" /></span>
+            <span className="disp font-extrabold text-xl leading-none">{d.reject}</span>
+          </button>
+        </div>
+      ) : (
+        <p className="font-extrabold text-base text-center mt-4 flex items-center justify-center gap-1.5 text-[#FFFDF6]">
+          <IcoCheck size={17} className="text-[#34D399]" /> {d.waitingVotes(pub.votesCast, connected)}
+        </p>
+      )}
+      <div className="flex items-center justify-center gap-1.5 mt-3 flex-wrap">
+        {pub.players.map(p => {
+          const voted = !!pub.votedIds?.includes(p.id);
+          return (
+            <span key={p.id} data-testid="voter-dot" data-player-id={p.id} data-voted={voted ? '1' : '0'}
+              className={`w-9 h-9 rounded-full overflow-hidden bg-[#1B2A45] flex items-center justify-center ${voted ? 'ring-[3px] ring-[#34D399]' : 'ring-2 ring-[#33415E] opacity-40 grayscale'}`}>
+              {avatarNode(p.id, 34)}
+            </span>
+          );
+        })}
+      </div>
+      <p className={`font-bold text-sm text-center mt-2 ${TXT_MUTED}`}>{iVoted ? d.voteFlipNote : `${d.waitingVotes(pub.votesCast, connected)} · ${d.voteFlipNote}`}</p>
+      <div className="mt-auto"><RejectRow d={d} pub={pub} dotTestId={dotTestId} /></div>
+    </>
+  );
+}
+
+/** Mission stage (2026-12-02 design TR-Mission): header, track, the
+ *  card picker with the confirm pinned at the bottom. */
+function MissionStage({ d, pub, myMissionStage, inTeam, iPlayed, pickedCard, setPickedCard, myRole, needsTwoFails, migrating, onPlay, avatarNode, playerName, slotTestId }: {
   d: any; pub: Pub; myMissionStage: boolean; inTeam: boolean; iPlayed: boolean;
   pickedCard: 'success' | 'fail' | null; setPickedCard: (c: 'success' | 'fail') => void;
   myRole: 'resistance' | 'spy' | null; needsTwoFails: boolean; migrating: boolean;
   onPlay: (card: 'success' | 'fail') => void;
+  avatarNode: (id: string, size: number) => React.ReactNode;
+  playerName: (id?: string | null) => string;
+  slotTestId?: string;
 }) {
-  const spy = myRole === 'spy';
   return (
-    <div className="hidden lg:grid lg:grid-cols-[1fr_520px] lg:grid-rows-1" data-testid="mission-laptop">
-      <LaptopHeroPanel eyebrow={d.missionHeroEyebrow} title={spy ? d.missionSpyHeroTitle : d.missionHeroTitle} sub={spy ? d.missionSpyHeroSub : d.missionHeroSub} />
-      <div className="border-l border-[#33415E] px-5 py-3 flex flex-col min-h-0">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="disp font-extrabold text-2xl text-[#FFFDF6] leading-none">{d.missionOf(pub.missionIndex + 1, MISSION_COUNT)}</h2>
-            <p className="font-bold text-[#A8B8D0] text-sm mt-1">{inTeam ? d.onTeamLine : d.notOnMission}</p>
-          </div>
-          <TimerPill endsAt={pub.turnEndsAt} />
-        </div>
-        <MissionTrack pub={pub} compact />
-        <div className="mt-2 flex flex-col justify-center flex-1 min-h-0">
-          <MissionPanelBody d={d} pub={pub} myMissionStage={myMissionStage} inTeam={inTeam} iPlayed={iPlayed} pickedCard={pickedCard} setPickedCard={setPickedCard} myRole={myRole} needsTwoFails={needsTwoFails} migrating={migrating} onPlay={onPlay} />
-        </div>
-      </div>
-    </div>
+    <>
+      <StageHeader title={d.mission(pub.missionIndex + 1)} sub={inTeam ? d.onTeamLine : d.notOnMission} endsAt={pub.turnEndsAt} />
+      <MissionTrack pub={pub} compact slotTestId={slotTestId} />
+      <MissionPanelBody d={d} pub={pub} myMissionStage={myMissionStage} inTeam={inTeam} iPlayed={iPlayed} pickedCard={pickedCard} setPickedCard={setPickedCard} myRole={myRole} needsTwoFails={needsTwoFails} migrating={migrating} onPlay={onPlay} avatarNode={avatarNode} playerName={playerName} />
+    </>
   );
 }
 
@@ -434,9 +557,10 @@ function HeroMissions({ d, playerCount }: { d: any; playerCount?: number }) {
     const sizes = TEAM_SIZES[playerCount];
     return (
       <div className="flex flex-col items-center mt-3 lg:mt-5">
-        <div className="flex items-start gap-1.5 lg:gap-2">
+        <div className="relative flex items-start gap-1.5 lg:gap-2">
+          <div className="absolute left-6 right-6 top-[22px] lg:top-[28px] h-[3px] bg-[#33415E]" aria-hidden />
           {sizes.map((sz, i) => (
-            <div key={i} className="flex flex-col items-center">
+            <div key={i} className="relative flex flex-col items-center">
               <span className="relative w-11 h-11 lg:w-14 lg:h-14 rounded-full border-[3px] border-[#33415E] bg-[#1B2A45] flex items-center justify-center">
                 <span className="disp font-extrabold text-[#FFFDF6] text-lg lg:text-xl leading-none">{i + 1}</span>
                 {failsNeeded(playerCount, i) === 2 && (
@@ -448,13 +572,13 @@ function HeroMissions({ d, playerCount }: { d: any; playerCount?: number }) {
           ))}
         </div>
         <div className="flex gap-3 mt-4 lg:mt-5">
-          <span className="w-[64px] h-[90px] lg:w-[74px] lg:h-[104px] rounded-xl border-[3px] border-[#FFFDF6] bg-[#2E7CD6] flex flex-col items-center justify-center rotate-[-6deg]">
-            <IcoStar size={26} className="text-white" />
-            <span className="disp font-extrabold text-white text-[11px] mt-1 text-center leading-tight px-1">{d.successCard}</span>
+          <span className="w-[64px] h-[90px] lg:w-[84px] lg:h-[118px] rounded-xl border-[3px] border-[#FFFDF6] bg-[#2E7CD6] flex flex-col items-center justify-center rotate-[-6deg]">
+            <IcoStar size={30} className="text-white" />
+            <span className="disp font-extrabold text-white text-[11px] lg:text-xs mt-1 text-center leading-tight px-1">{d.successCard}</span>
           </span>
-          <span className="w-[64px] h-[90px] lg:w-[74px] lg:h-[104px] rounded-xl border-[3px] border-[#FFFDF6] bg-[#C23B32] flex flex-col items-center justify-center rotate-[6deg]">
-            <IcoBurst size={26} />
-            <span className="disp font-extrabold text-white text-[11px] mt-1 text-center leading-tight px-1">{d.failCard}</span>
+          <span className="w-[64px] h-[90px] lg:w-[84px] lg:h-[118px] rounded-xl border-[3px] border-[#FFFDF6] bg-[#C23B32] flex flex-col items-center justify-center rotate-[6deg]">
+            <IcoBurst size={30} />
+            <span className="disp font-extrabold text-white text-[11px] lg:text-xs mt-1 text-center leading-tight px-1">{d.failCard}</span>
           </span>
         </div>
       </div>
@@ -471,21 +595,25 @@ function HeroMissions({ d, playerCount }: { d: any; playerCount?: number }) {
     <div className="flex flex-col items-center mt-3 lg:mt-5 overflow-hidden">
       <div className="flex items-end justify-center -space-x-1.5 px-2">
         {fan.map(c => (
-          <span key={c.key} className={`relative w-[56px] h-[80px] sm:w-[64px] sm:h-[90px] rounded-xl border-[3px] border-[#FFFDF6] ${c.bg} flex flex-col items-center justify-center ${c.rot} shadow-[0_4px_0_rgba(0,0,0,0.35)]`}>
+          <span key={c.key} className={`relative w-[56px] h-[80px] sm:w-[64px] sm:h-[90px] lg:w-[92px] lg:h-[130px] [@media(max-height:700px)]:w-[42px] [@media(max-height:700px)]:h-[60px] rounded-xl border-[3px] border-[#FFFDF6] ${c.bg} flex flex-col items-center justify-center ${c.rot} shadow-[0_4px_0_rgba(0,0,0,0.35)]`}>
             {c.art}
-            {c.label && <span className="disp font-extrabold text-white text-[8px] whitespace-nowrap mt-1 text-center leading-none px-0.5">{c.label}</span>}
+            {c.label && <span className="disp font-extrabold text-white text-[8px] lg:text-[11px] whitespace-nowrap mt-1 text-center leading-none px-0.5">{c.label}</span>}
           </span>
         ))}
       </div>
-      <Skyline className="w-full max-w-[420px] h-[44px] lg:h-[56px] -mt-1" />
+      <Skyline className="w-full max-w-[420px] lg:max-w-[520px] h-[44px] lg:h-[64px] [@media(max-height:700px)]:h-[26px] -mt-1" />
     </div>
   );
 }
 
-/** Full-screen role reveal (design 03/03b, Saboteur #14 pattern):
- *  shown once per game when my role first becomes known. Client-local
- *  only — dismissing it just hides it here; it never blocks anyone
- *  else and touches no engine state. */
+/** Full-screen role reveal (2026-12-02 design TR-Role): header at the
+ *  top, a wide secret card with a big faction watermark (no rules
+ *  text on the card), the night-info slot under it, button pinned at
+ *  the bottom. Client-local only — dismissing it just hides it here.
+ *  AVALON ANCHOR: the card's name slot + the info slot under the card
+ *  are where special-role names (Merlin…) and per-role night info
+ *  (Merlin sees Evils, Percival sees the pair) plug in — keep the
+ *  role-reveal / role-reveal-fellows / role-reveal-split testids. */
 function RoleRevealOverlay({ role, d, avatar, fellowSpies, roleSplit, onSeen }: {
   role: 'resistance' | 'spy'; d: any; avatar: React.ReactNode;
   fellowSpies: { id: string; name: string; avatar: React.ReactNode }[];
@@ -495,100 +623,110 @@ function RoleRevealOverlay({ role, d, avatar, fellowSpies, roleSplit, onSeen }: 
   const spy = role === 'spy';
   return (
     <div className="fixed inset-0 z-[60] bg-[#0E1A2E] overflow-auto lg:overflow-hidden" data-testid="role-reveal" role="dialog" aria-modal="true">
-      <div className="min-h-full lg:h-full flex flex-col items-center lg:grid lg:grid-cols-[1fr_520px] lg:grid-rows-1">
+      <div className="min-h-full lg:h-full flex flex-col lg:grid lg:grid-cols-[1fr_520px] lg:grid-rows-1">
         <LaptopHeroPanel eyebrow={spy ? d.spyHeroEyebrow : d.roleHeroEyebrow} title={spy ? d.spyHeroTitle : d.roleHeroTitle} sub={spy ? d.spyHeroSub : d.roleHeroSub} />
-        <div className="w-full max-w-md lg:max-w-none mx-auto lg:mx-0 my-auto lg:my-0 flex flex-col items-center justify-center px-4 py-6 lg:py-4 lg:px-6 lg:border-l lg:border-[#33415E] lg:overflow-y-auto">
-          <h2 className="disp text-[#FFFDF6] font-extrabold text-2xl text-center leading-tight">{d.roleSecret}</h2>
-          <p className="font-bold text-[#A8B8D0] text-sm text-center mt-1">{d.roleSecretSub}</p>
-        <div className="w-full max-w-[340px] rounded-[28px] border-4 border-white mt-6 px-4 pt-5 pb-6 flex flex-col items-center"
-          style={{ background: spy ? 'linear-gradient(165deg, #C23B32, #7F1D1D)' : 'linear-gradient(165deg, #2E7CD6, #1B3A6B)' }}>
-          <p className="disp font-extrabold text-white/90 tracking-[0.2em] text-xs">{d.roleSecretCard}</p>
-          <div className="mt-3 w-[104px] h-[104px] rounded-full bg-white flex items-center justify-center overflow-hidden">{avatar}</div>
-          <p className="disp text-white font-extrabold text-4xl mt-3 text-center leading-none flex items-center gap-2">
-            {spy ? <IcoEye size={32} /> : <IcoTorch size={32} />} {spy ? d.spy : d.resistance}
-          </p>
-          <p className="font-bold text-white/90 text-sm text-center mt-2 leading-snug">{spy ? d.roleSpyDesc : d.roleResDesc}</p>
-        </div>
-        {spy ? (
-          <div className="mt-5 flex flex-col items-center" data-testid="role-reveal-fellows">
-            <p className="font-extrabold text-[#A8B8D0] text-sm">{d.fellowSpiesTitle}</p>
-            {fellowSpies.length ? (
-              <div className="flex gap-4 mt-2">
-                {fellowSpies.map(f => (
-                  <span key={f.id} className="flex flex-col items-center gap-1">
-                    <span className="w-14 h-14 rounded-full overflow-hidden ring-[3px] ring-[#C23B32] bg-[#1B2A45] flex items-center justify-center">{f.avatar}</span>
-                    <span className="font-extrabold text-[#FFFDF6] text-sm">{f.name}</span>
-                  </span>
-                ))}
+        <div className="w-full max-w-md lg:max-w-none mx-auto lg:mx-0 flex-1 lg:flex-none flex flex-col px-4 py-5 lg:py-4 lg:px-6 lg:border-l lg:border-[#33415E] lg:overflow-y-auto">
+          <h2 className="disp text-[#FFFDF6] font-extrabold text-2xl leading-tight">{d.roleSecret}</h2>
+          <p className="font-bold text-[#A8B8D0] text-sm mt-0.5">{d.roleSecretSub}</p>
+          <div className="flex-1 flex flex-col items-center justify-center py-4">
+            <div className="relative w-full max-w-[360px] rounded-[28px] border-4 border-white px-4 pt-5 pb-6 flex flex-col items-center overflow-hidden"
+              style={{ background: spy ? 'linear-gradient(165deg, #C23B32, #7F1D1D)' : 'linear-gradient(165deg, #2E7CD6, #1B3A6B)' }}>
+              <span className="absolute -right-4 top-1/2 -translate-y-1/2 opacity-[0.16] pointer-events-none" aria-hidden>
+                {spy ? <IcoEye size={150} /> : <IcoTorch size={150} />}
+              </span>
+              <p className="disp relative font-extrabold text-white/90 tracking-[0.2em] text-xs">{d.roleSecretCard}</p>
+              <div className="relative mt-3 w-[104px] h-[104px] rounded-full bg-white flex items-center justify-center overflow-hidden">{avatar}</div>
+              <p className="disp relative text-white font-extrabold text-4xl mt-3 text-center leading-none flex items-center gap-2">
+                {spy ? <IcoEye size={32} /> : <IcoTorch size={32} />} {spy ? d.spy : d.resistance}
+              </p>
+            </div>
+            {spy ? (
+              <div className="mt-5 flex flex-col items-center" data-testid="role-reveal-fellows">
+                <p className="font-extrabold text-[#A8B8D0] text-sm">{d.fellowSpiesTitle}</p>
+                {fellowSpies.length ? (
+                  <div className="flex gap-4 mt-2">
+                    {fellowSpies.map(f => (
+                      <span key={f.id} className="flex flex-col items-center gap-1">
+                        <span className="w-14 h-14 rounded-full overflow-hidden ring-[3px] ring-[#C23B32] bg-[#1B2A45] flex items-center justify-center">{f.avatar}</span>
+                        <span className="font-extrabold text-[#FFFDF6] text-sm">{f.name}</span>
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="font-bold text-[#A8B8D0] text-sm text-center mt-2 max-w-[280px]">{d.noFellowSpies}</p>
+                )}
               </div>
-            ) : (
-              <p className="font-bold text-[#A8B8D0] text-sm text-center mt-2 max-w-[280px]">{d.noFellowSpies}</p>
-            )}
+            ) : roleSplit ? (
+              <div className="mt-5 flex items-center gap-3" data-testid="role-reveal-split" aria-label={d.roleSplit(roleSplit[0], roleSplit[1])}>
+                <span className="flex gap-1">{Array.from({ length: roleSplit[0] }).map((_, i) => <IcoTorch key={i} size={18} />)}</span>
+                <span className="flex gap-1">{Array.from({ length: roleSplit[1] }).map((_, i) => <IcoEye key={i} size={18} />)}</span>
+              </div>
+            ) : null}
           </div>
-        ) : roleSplit ? (
-          <div className="mt-5 flex items-center gap-3" data-testid="role-reveal-split" aria-label={d.roleSplit(roleSplit[0], roleSplit[1])}>
-            <span className="flex gap-1">{Array.from({ length: roleSplit[0] }).map((_, i) => <IcoTorch key={i} size={18} />)}</span>
-            <span className="flex gap-1">{Array.from({ length: roleSplit[1] }).map((_, i) => <IcoEye key={i} size={18} />)}</span>
-          </div>
-        ) : null}
-        <button className={`${BTN} btn-amber w-full max-w-[340px] lg:max-w-[440px] mt-5 !py-4 !text-lg`} onClick={onSeen}>{d.roleSeenBtn}</button>
+          <button className={`${BTN} btn-amber w-full max-w-[360px] lg:max-w-[440px] mx-auto !py-4 !text-lg`} onClick={onSeen}>{d.roleSeenBtn}</button>
         </div>
       </div>
     </div>
   );
 }
 
-/** Vote flip reveal (design 07, Saboteur gold-moment pattern):
- *  full-screen, client-local — dismissing it just hides it here and
- *  never blocks anyone else or touches engine state. Vote cards flip
- *  in one by one (staggered .anim-card-flip), then the big count and
- *  the approved/rejected banner pop.
- *  NOTE (Part C): Desktop-TR-VoteReveal.dc.html is a single CENTERED
- *  column (min-height 800, no left hero panel) — it does NOT follow
- *  the d1–d6 two-column pattern, so this overlay deliberately stays
- *  a centered overlay on laptop too. */
-function VoteRevealOverlay({ d, team, votes, onDone }: {
-  d: any; team: { id: string; name: string; avatar: React.ReactNode }[];
+/** Vote flip reveal (2026-12-02 design TR-VoteReveal): full-screen,
+ *  client-local. Vote cards flip in one by one (staggered
+ *  .anim-card-flip); each avatar wears a ring in its vote colour.
+ *  Phone: header top, 4-column grid, button pinned bottom. Laptop:
+ *  centred wide composition — eyebrow with the proposer, one card
+ *  row, counts flanking the banner. */
+function VoteRevealOverlay({ d, leaderName, team, votes, onDone }: {
+  d: any; leaderName: string; team: { id: string; name: string; avatar: React.ReactNode }[];
   votes: { id: string; name: string; avatar: React.ReactNode; choice: 'approve' | 'reject' }[];
   onDone: () => void;
 }) {
   const approves = votes.filter(v => v.choice === 'approve').length;
   const rejects = votes.length - approves;
   const approved = approves > rejects;
+  const teamNames = team.map(p => p.name).join(', ');
+  const banner = (
+    <div className={`anim-award-pop rounded-2xl border-[3px] px-4 py-2.5 flex items-center justify-center gap-2 ${approved ? 'bg-[#2E7D5B]/25 border-[#2E7D5B]' : 'bg-[#C23B32]/25 border-[#C23B32]'}`} style={{ animationDelay: '550ms' }}>
+      {approved ? <IcoCheck size={22} className="text-[#34D399]" /> : <IcoCross size={22} className="text-[#F87171]" />}
+      <span className="disp font-extrabold text-lg text-[#FFFDF6] whitespace-nowrap">{approved ? d.teamApprovedShort : d.teamRejectedShort}</span>
+    </div>
+  );
+  const count = (n: number, word: string, color: string) => (
+    <span className="flex flex-col items-center">
+      <span className={`anim-num-bounce disp font-extrabold text-4xl [@media(max-height:700px)]:text-3xl leading-none ${color}`} style={{ animationDelay: '450ms' }}>{n}</span>
+      <span className="font-extrabold text-[#A8B8D0] text-sm mt-0.5">{word}</span>
+    </span>
+  );
   return (
-    <div className="fixed inset-0 z-[70] flex flex-col items-center bg-[#0E1A2E] px-4 py-5 overflow-auto" data-testid="vote-reveal-overlay" role="dialog" aria-modal="true">
-      <div className="w-full max-w-md flex flex-col items-center my-auto">
-        <h2 className="disp text-[#FFFDF6] font-extrabold text-2xl text-center leading-tight">{d.votesReveal}</h2>
-        <p className="font-bold text-[#A8B8D0] text-sm text-center mt-1">{d.voteTeamLine(team.map(p => p.name).join(', '))}</p>
-        <div className="grid grid-cols-3 gap-2 w-full mt-4" style={{ perspective: '600px' }}>
+    <div className="fixed inset-0 z-[70] flex flex-col bg-[#0E1A2E] px-4 py-5 [@media(max-height:700px)]:py-3 overflow-auto" data-testid="vote-reveal-overlay" role="dialog" aria-modal="true">
+      <div className="w-full max-w-md lg:max-w-4xl mx-auto flex flex-col items-center flex-1">
+        <p className="disp text-[#F5B02E] font-extrabold tracking-[0.16em] text-[11px] text-center uppercase">{d.voteEyebrow(leaderName, teamNames)}</p>
+        <h2 className="disp text-[#FFFDF6] font-extrabold text-2xl lg:text-4xl text-center leading-tight mt-1">{d.votesReveal}</h2>
+        <div className="flex-1 flex flex-col justify-center w-full">
+        <div className="grid grid-cols-4 lg:flex lg:flex-wrap lg:justify-center gap-2 lg:gap-3 w-full mt-4 [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:gap-1.5" style={{ perspective: '600px' }}>
           {votes.map((v, i) => (
-            <div key={v.id} className="flex flex-col items-center min-w-0">
+            <div key={v.id} className="flex flex-col items-center min-w-0 lg:w-[92px]">
               <div data-testid="vote-flip-card" data-player-id={v.id} data-vote={v.choice}
-                className={`anim-card-flip w-full aspect-[3/4] max-h-[104px] rounded-2xl border-[3px] border-white flex items-center justify-center ${v.choice === 'approve' ? 'bg-[#2E7D5B]' : 'bg-[#C23B32]'}`}
+                className={`anim-card-flip w-full lg:w-[76px] aspect-[3/4] max-h-[104px] lg:max-h-[110px] [@media(max-height:700px)]:max-h-[72px] rounded-2xl border-[3px] border-white flex items-center justify-center ${v.choice === 'approve' ? 'bg-[#2E7D5B]' : 'bg-[#C23B32]'}`}
                 style={{ animationDelay: `${i * 70}ms` }}>
-                {v.choice === 'approve' ? <IcoCheck size={34} className="text-white" /> : <IcoCross size={34} className="text-white" />}
+                <span className="w-10 h-10 lg:w-11 lg:h-11 [@media(max-height:700px)]:w-8 [@media(max-height:700px)]:h-8 rounded-full border-[3px] border-white flex items-center justify-center">
+                  {v.choice === 'approve' ? <IcoCheck size={22} className="text-white" /> : <IcoCross size={22} className="text-white" />}
+                </span>
               </div>
-              <span className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-[#33415E] bg-[#1B2A45] flex items-center justify-center -mt-4 relative z-10">{v.avatar}</span>
-              <span className="font-extrabold text-[#FFFDF6] text-xs text-center truncate w-full mt-0.5">{v.name}</span>
+              <span className={`w-10 h-10 [@media(max-height:700px)]:w-8 [@media(max-height:700px)]:h-8 rounded-full overflow-hidden bg-[#1B2A45] flex items-center justify-center mt-1.5 [@media(max-height:700px)]:mt-1 ${v.choice === 'approve' ? 'ring-[3px] ring-[#34D399]' : 'ring-[3px] ring-[#F87171]'}`}>{v.avatar}</span>
+              <span className="font-extrabold text-[#FFFDF6] text-xs [@media(max-height:700px)]:text-[11px] text-center truncate w-full mt-0.5">{v.name}</span>
             </div>
           ))}
         </div>
-        <div className="flex items-center gap-5 mt-4">
-          <span className="flex items-baseline gap-1.5">
-            <span className="anim-num-bounce disp font-extrabold text-4xl text-[#34D399] leading-none" style={{ animationDelay: '450ms' }}>{approves}</span>
-            <span className="font-extrabold text-[#A8B8D0] text-sm">{d.approveWord}</span>
-          </span>
-          <span className="w-px h-8 bg-[#33415E]" aria-hidden />
-          <span className="flex items-baseline gap-1.5">
-            <span className="anim-num-bounce disp font-extrabold text-4xl text-[#F87171] leading-none" style={{ animationDelay: '450ms' }}>{rejects}</span>
-            <span className="font-extrabold text-[#A8B8D0] text-sm">{d.rejectWord}</span>
-          </span>
+        <div className="flex items-center justify-center gap-5 mt-4 lg:mt-5 [@media(max-height:700px)]:mt-2 w-full">
+          {count(approves, d.approveWord, 'text-[#34D399]')}
+          <span className="hidden lg:block w-full max-w-[320px]">{banner}</span>
+          <span className="lg:hidden w-px h-10 bg-[#33415E]" aria-hidden />
+          {count(rejects, d.rejectWord, 'text-[#F87171]')}
         </div>
-        <div className={`anim-award-pop mt-3 w-full max-w-[340px] rounded-2xl border-[3px] px-4 py-2.5 flex items-center justify-center gap-2 ${approved ? 'bg-[#2E7D5B]/25 border-[#2E7D5B]' : 'bg-[#C23B32]/25 border-[#C23B32]'}`} style={{ animationDelay: '550ms' }}>
-          {approved ? <IcoCheck size={22} className="text-[#34D399]" /> : <IcoCross size={22} className="text-[#F87171]" />}
-          <span className="disp font-extrabold text-lg text-[#FFFDF6]">{approved ? d.teamApprovedShort : d.teamRejectedShort}</span>
+        <div className="lg:hidden w-full max-w-[340px] mt-3 mx-auto">{banner}</div>
         </div>
-        <button className={`${BTN} btn-amber w-full max-w-[340px] mt-4 !py-4 !text-lg`} onClick={onDone} data-testid="vote-reveal-continue">
+        <button className={`${BTN} btn-amber w-full max-w-[340px] mt-auto !py-4 [@media(max-height:700px)]:!py-3 !text-lg`} onClick={onDone} data-testid="vote-reveal-continue">
           {approved ? d.doMission : d.continueBtn}
         </button>
       </div>
@@ -596,64 +734,78 @@ function VoteRevealOverlay({ d, team, votes, onDone }: {
   );
 }
 
-/** Mission result reveal (design 09): fanned mission cards (Fail
- *  cards spread evenly so the fan never hints at who played what),
- *  a tilted THẤT BẠI / THÀNH CÔNG stamp, the Fail count, the running
- *  score, one "Tiếp tục" tap. Client-local like the vote reveal. */
-function MissionResultOverlay({ d, missionNo, fails, teamSize, failed, resWins, spyWins, onDone }: {
-  d: any; missionNo: number; fails: number; teamSize: number; failed: boolean;
-  resWins: number; spyWins: number; onDone: () => void;
+/** Mission result reveal (2026-12-02 design TR-MissionResult):
+ *  mission track up top, fanned mission cards (Fail cards spread
+ *  evenly so the fan never hints at who played what), a filled
+ *  THẤT BẠI / THÀNH CÔNG stamp, the Fail count, the running score.
+ *  Phone: full screen. Laptop: sheet over the dimmed table. */
+function MissionResultOverlay({ d, pub, missionNo, fails, teamSize, failed, resWins, spyWins, isLaptop, onDone }: {
+  d: any; pub: Pub; missionNo: number; fails: number; teamSize: number; failed: boolean;
+  resWins: number; spyWins: number; isLaptop: boolean; onDone: () => void;
 }) {
   const cards: ('success' | 'fail')[] = Array.from({ length: teamSize }, () => 'success');
   for (let k = 0; k < fails; k++) {
     const pos = Math.min(teamSize - 1, Math.round(((k + 0.5) * teamSize) / Math.max(1, fails)) - 1);
     cards[Math.max(0, pos)] = 'fail';
   }
-  return (
-    <div className="fixed inset-0 z-[70] bg-[#0E1A2E] overflow-auto lg:overflow-hidden" data-testid="mission-result-overlay" role="dialog" aria-modal="true">
-      <div className="min-h-full lg:h-full flex flex-col items-center lg:grid lg:grid-cols-[1fr_520px] lg:grid-rows-1">
-        <LaptopHeroPanel eyebrow={d.resultHeroEyebrow} title={d.resultHeroTitle} sub={d.resultHeroSub} />
-        <div className="w-full max-w-md lg:max-w-none mx-auto lg:mx-0 my-auto lg:my-0 flex flex-col items-center justify-center px-4 py-5 lg:py-4 lg:px-6 lg:border-l lg:border-[#33415E] lg:overflow-y-auto">
-          <h2 className="disp text-[#FFFDF6] font-extrabold text-2xl text-center leading-tight">{d.missionResult} {missionNo}</h2>
-          <p className="font-bold text-[#A8B8D0] text-sm text-center mt-1">{d.missionResultSub}</p>
-        <div className="flex items-end justify-center mt-5 -space-x-1.5 px-2">
+  const body = (
+    <>
+      <h2 className="disp text-[#FFFDF6] font-extrabold text-2xl [@media(max-height:700px)]:text-xl leading-tight">{d.missionResult} {missionNo}</h2>
+      <p className="font-bold text-[#A8B8D0] text-sm mt-0.5">{d.missionResultSub}</p>
+      <MissionTrack pub={pub} compact final slotTestId="result-slot" />
+      <div className="flex-1 flex flex-col items-center justify-center py-4 [@media(max-height:700px)]:py-2">
+        <div className="flex items-end justify-center -space-x-1.5 px-2">
           {cards.map((c, i) => {
             const mid = (cards.length - 1) / 2;
             const rot = Math.round((i - mid) * 7);
             return (
               <span key={i} style={{ transform: `rotate(${rot}deg)` }} className="flex">
                 <span data-testid="mission-result-card" data-card={c}
-                  className={`anim-card-flip relative w-[64px] h-[92px] rounded-xl border-[3px] border-white flex flex-col items-center justify-center shadow-[0_4px_0_rgba(0,0,0,0.35)] ${c === 'fail' ? 'bg-[#C23B32]' : 'bg-[#2E7CD6]'}`}
+                  className={`anim-card-flip relative w-[76px] h-[110px] sm:w-[88px] sm:h-[128px] [@media(max-height:700px)]:w-[64px] [@media(max-height:700px)]:h-[92px] rounded-xl border-[3px] border-white flex flex-col items-center justify-center shadow-[0_4px_0_rgba(0,0,0,0.35)] ${c === 'fail' ? 'bg-[#C23B32]' : 'bg-[#2E7CD6]'}`}
                   style={{ animationDelay: `${i * 90}ms` }}>
-                  {c === 'fail' ? <IcoBurst size={28} /> : <IcoStar size={28} className="text-white" />}
-                  <span className="disp font-extrabold text-white text-[10px] mt-1 text-center leading-tight px-1">{c === 'fail' ? d.failCard : d.successCard}</span>
+                  {c === 'fail' ? <IcoBurst size={34} /> : <IcoStar size={34} className="text-white" />}
+                  <span className="disp font-extrabold text-white text-[11px] mt-1 text-center leading-tight px-1">{c === 'fail' ? d.failCard : d.successCard}</span>
                 </span>
               </span>
             );
           })}
         </div>
-        <div className={`anim-award-pop mt-5 rounded-xl border-4 px-5 py-1.5 -rotate-6 ${failed ? 'border-[#C23B32] text-[#F87171]' : 'border-[#2E7CD6] text-[#7DB4F5]'}`} style={{ animationDelay: '500ms' }}>
-          <span className="disp font-extrabold text-3xl uppercase tracking-wide">{failed ? d.missionFail : d.missionSuccess}</span>
+        <div className={`anim-award-pop mt-5 [@media(max-height:700px)]:mt-3 rounded-2xl border-[3px] px-6 py-2 [@media(max-height:700px)]:px-4 [@media(max-height:700px)]:py-1.5 -rotate-3 ${failed ? 'bg-[#3D0F14] border-[#C23B32] text-[#FF8A80]' : 'bg-[#0F2A4A] border-[#2E7CD6] text-[#7DB4F5]'}`} style={{ animationDelay: '500ms' }}>
+          <span className="disp font-extrabold text-3xl [@media(max-height:700px)]:text-2xl uppercase tracking-wide">{failed ? d.missionFail : d.missionSuccess}</span>
         </div>
-        <p className="font-extrabold text-[#FFFDF6] text-base mt-4">{d.failCardsCount(fails)}</p>
-        <p className="font-extrabold text-sm mt-1 flex items-center gap-1.5">
-          <IcoTorch size={15} /> {d.resistance} {resWins}
-          <span className="text-[#A8B8D0] mx-1">·</span>
-          <IcoEye size={15} /> {d.spy} {spyWins}
-        </p>
-        <button className={`${BTN} btn-amber w-full max-w-[340px] lg:max-w-[440px] mt-5 !py-4 !text-lg`} onClick={onDone} data-testid="mission-result-continue">
-          {d.continueBtn}
-        </button>
-        </div>
+        <p className="font-extrabold text-[#FFFDF6] text-base mt-4 [@media(max-height:700px)]:mt-2">{d.failCardsCount(fails)}</p>
+      </div>
+      <p className="font-extrabold text-base flex items-center justify-center gap-1.5">
+        <IcoStar size={16} className="text-[#7DB4F5]" /> <span className="text-[#7DB4F5]">{d.resistance} {resWins}</span>
+        <span className="text-[#A8B8D0] mx-1">·</span>
+        <IcoBurst size={16} /> <span className="text-[#F87171]">{d.spy} {spyWins}</span>
+      </p>
+      <button className={`${BTN} btn-amber w-full max-w-[440px] mx-auto mt-3 [@media(max-height:700px)]:mt-2 !py-4 [@media(max-height:700px)]:!py-3 !text-lg`} onClick={onDone} data-testid="mission-result-continue">
+        {d.continueBtn}
+      </button>
+    </>
+  );
+  if (isLaptop) {
+    return (
+      <div data-testid="mission-result-overlay" role="dialog" aria-modal="true">
+        <StageSheet testId="mission-result-sheet">{body}</StageSheet>
+      </div>
+    );
+  }
+  return (
+    <div className="fixed inset-0 z-[70] bg-[#0E1A2E] overflow-auto" data-testid="mission-result-overlay" role="dialog" aria-modal="true">
+      <div className="min-h-full max-w-md mx-auto flex flex-col px-4 py-5 [@media(max-height:700px)]:py-3">
+        {body}
       </div>
     </div>
   );
 }
 
-/** How to play — 2 pages with a pager, no inner scroll (design 11,
- *  PO rule: one viewport, no scroll). Page 0: two sides + role table
+/** How to play (2026-12-02 design TR-Guide): full-screen overlay,
+ *  2 pages with a pager, no scroll. Page 0: two sides + role table
  *  (real ROLE_TABLE numbers) + 3 steps. Page 1: mission cards +
- *  team-size table (real TEAM_SIZES) + reject-5 rule. */
+ *  team-size table (real TEAM_SIZES) + reject-5 rule. Laptop gets
+ *  the hero column ("Ai là điệp viên?" + card fan). */
 function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
   const [page, setPage] = useState(0);
   const steps = [
@@ -662,100 +814,133 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
     { n: 3, t: d.stepMissionT, s: d.stepMissionD },
   ];
   return (
-    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className={`${PANEL} max-w-lg w-full max-h-[85dvh] flex flex-col overflow-hidden p-0 ${TXT}`} onClick={e => e.stopPropagation()} data-testid="howto-modal" data-page={page}>
-        <div className="flex-none px-4 sm:px-5 pt-3 sm:pt-4">
-          <h2 className="text-2xl font-extrabold">{d.how}</h2>
-          <p className={`font-bold text-sm ${TXT_MUTED} mt-0.5`}>{d.helpSub}</p>
+    <div className="fixed inset-0 z-50 bg-[#0E1A2E] text-[#FFFDF6] overflow-auto" style={{ background: 'radial-gradient(120% 55% at 50% 0%, #1E3A5F 0%, #0E1A2E 62%)' }}>
+      <div className="min-h-full lg:h-full flex flex-col lg:grid lg:grid-cols-[1fr_560px] lg:grid-rows-1" data-testid="howto-modal" data-page={page}>
+        <div className="hidden lg:flex flex-col items-center justify-center text-center px-10 relative overflow-hidden">
+          <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.how.toUpperCase()}</p>
+          <h2 className="disp text-[#FFFDF6] font-extrabold text-[48px] leading-[1.08] mt-3">{d.guideHeroTitle}</h2>
+          <p className="text-[#A8B8D0] font-bold mt-3 leading-snug text-[15px] max-w-[400px]">{d.guideHeroSub}</p>
+          <div className="mt-6"><HeroMissions d={d} /></div>
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-3">
-          {page === 0 ? (
-            <>
-              <div className="disp font-extrabold text-lg leading-none">{d.twoFactions}</div>
-              <div className="flex gap-2 mt-2">
-                <div className="flex-1 rounded-2xl border-2 border-[#2E7CD6] bg-[#2E7CD6]/10 px-3 py-1.5">
-                  <p className="font-extrabold text-sm flex items-center gap-1.5"><IcoTorch size={16} /> {d.resistance}</p>
-                  <p className={`font-bold text-[13px] leading-snug ${TXT_MUTED} mt-0.5`}>{d.resWinHow}</p>
-                </div>
-                <div className="flex-1 rounded-2xl border-2 border-[#C23B32] bg-[#C23B32]/10 px-3 py-1.5">
-                  <p className="font-extrabold text-sm flex items-center gap-1.5"><IcoEye size={16} /> {d.spy}</p>
-                  <p className={`font-bold text-[13px] leading-snug ${TXT_MUTED} mt-0.5`}>{d.spyWinHow}</p>
-                </div>
-              </div>
-              <div className="disp font-extrabold text-lg leading-none mt-3">{d.roleTableTitle}</div>
-              <div className="flex flex-col gap-1 mt-2">
-                {Object.keys(ROLE_TABLE).map(n => (
-                  <div key={n} className="flex items-center gap-2 rounded-xl border-2 border-[#33415E] bg-[#0E1A2E] px-2.5 py-0.5">
-                    <span className="font-extrabold text-[13px] w-[68px] shrink-0 whitespace-nowrap">{n} {d.playersUnit}</span>
-                    <span className="flex-1 flex items-center justify-center gap-1 rounded-lg bg-[#1B2A45] border border-[#33415E] font-extrabold text-sm py-0.5"><IcoTorch size={13} /> {ROLE_TABLE[Number(n)][0]}</span>
-                    <span className="flex-1 flex items-center justify-center gap-1 rounded-lg bg-[#1B2A45] border border-[#33415E] font-extrabold text-sm py-0.5"><IcoEye size={13} /> {ROLE_TABLE[Number(n)][1]}</span>
+        <div className="w-full max-w-md lg:max-w-none mx-auto lg:mx-0 flex-1 lg:flex-none flex flex-col px-4 py-4 lg:py-4 lg:px-6 [@media(max-height:700px)]:py-2 lg:border-l lg:border-[#33415E] lg:overflow-y-auto">
+          <div className="flex items-center gap-3">
+            <button className="w-10 h-10 flex-none rounded-2xl bg-[#1B2A45] border-2 border-[#33415E] push font-extrabold text-[#FFFDF6] text-lg" onClick={onClose} aria-label={d.howBack} title={d.howBack}>‹</button>
+            <div className="min-w-0">
+              <h2 className="disp text-[#FFFDF6] font-extrabold text-2xl [@media(max-height:700px)]:text-xl leading-none">{d.how}</h2>
+              <p className="font-bold text-[#A8B8D0] text-sm mt-1">{d.helpSub}</p>
+            </div>
+          </div>
+          <div className="flex-1 min-h-0 py-3 [@media(max-height:700px)]:py-2">
+            {page === 0 ? (
+              <>
+                <div className={`${PANEL} p-3 [@media(max-height:700px)]:p-2`}>
+                  <div className="disp font-extrabold text-lg leading-none">{d.twoFactions}</div>
+                  <div className="flex gap-2 mt-2.5 [@media(max-height:700px)]:mt-1.5">
+                    <div className="flex-1 rounded-2xl border-2 border-[#2E7CD6] bg-[#2E7CD6]/10 px-3 py-2.5 [@media(max-height:700px)]:py-1.5 flex flex-col items-center text-center">
+                      <span className="[@media(max-height:700px)]:-my-[5px] [@media(max-height:700px)]:scale-[0.72] flex"><IcoTorch size={30} /></span>
+                      <p className="font-extrabold text-base [@media(max-height:700px)]:text-sm mt-1.5 [@media(max-height:700px)]:mt-0.5">{d.resistance}</p>
+                      <p className={`font-bold text-[13px] [@media(max-height:700px)]:text-[12px] leading-snug ${TXT_MUTED} mt-0.5`}>{d.resWinHow}</p>
+                    </div>
+                    <div className="flex-1 rounded-2xl border-2 border-[#C23B32] bg-[#C23B32]/10 px-3 py-2.5 [@media(max-height:700px)]:py-1.5 flex flex-col items-center text-center">
+                      <span className="[@media(max-height:700px)]:-my-[5px] [@media(max-height:700px)]:scale-[0.72] flex"><IcoEye size={30} /></span>
+                      <p className="font-extrabold text-base [@media(max-height:700px)]:text-sm mt-1.5 [@media(max-height:700px)]:mt-0.5">{d.spy}</p>
+                      <p className={`font-bold text-[13px] [@media(max-height:700px)]:text-[12px] leading-snug ${TXT_MUTED} mt-0.5`}>{d.spyWinHow}</p>
+                    </div>
                   </div>
-                ))}
-              </div>
-              <div className="disp font-extrabold text-lg leading-none mt-3">{d.eachMission}</div>
-              <div className="flex flex-col gap-1 mt-2">
-                {steps.map(s => (
-                  <div key={s.n} className="flex items-start gap-2.5">
-                    <span className="flex-none w-7 h-7 rounded-full bg-[#F5B02E] text-[#2B2016] disp font-extrabold text-sm flex items-center justify-center mt-0.5">{s.n}</span>
-                    <p className="font-bold text-[13px] leading-snug"><span className="font-extrabold text-[#FFFDF6]">{s.t}. </span><span className={TXT_MUTED}>{s.s}</span></p>
+                  <div className="mt-3 [@media(max-height:700px)]:mt-1.5">
+                    <div className="flex items-center gap-2 px-1">
+                      <span className={`font-bold text-xs w-[76px] shrink-0 ${TXT_MUTED}`}>{d.playersUnit === 'người' ? 'Người chơi' : 'Players'}</span>
+                      <span className={`flex-1 text-center font-bold text-xs ${TXT_MUTED}`}>{d.resistance}</span>
+                      <span className={`flex-1 text-center font-bold text-xs ${TXT_MUTED}`}>{d.spy}</span>
+                    </div>
+                    {Object.keys(ROLE_TABLE).map(n => (
+                      <div key={n} className="flex items-center gap-2 px-1 py-0.5 [@media(max-height:700px)]:py-0">
+                        <span className="font-extrabold text-sm w-[76px] shrink-0">{n}</span>
+                        <span className="flex-1 text-center font-extrabold text-sm text-[#7DB4F5]">{ROLE_TABLE[Number(n)][0]}</span>
+                        <span className="flex-1 text-center font-extrabold text-sm text-[#F87171]">{ROLE_TABLE[Number(n)][1]}</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="disp font-extrabold text-lg leading-none">{d.missionCardsTitle}</div>
-              <div className="flex gap-3 mt-2">
-                <span className="w-[64px] h-[84px] rounded-xl border-[3px] border-[#FFFDF6] bg-[#2E7CD6] flex flex-col items-center justify-center rotate-[-5deg]">
-                  <IcoStar size={24} className="text-white" />
-                  <span className="disp font-extrabold text-white text-[10px] mt-1 text-center leading-tight px-1">{d.successCard}</span>
-                </span>
-                <span className="w-[64px] h-[84px] rounded-xl border-[3px] border-[#FFFDF6] bg-[#C23B32] flex flex-col items-center justify-center rotate-[5deg]">
-                  <IcoBurst size={24} />
-                  <span className="disp font-extrabold text-white text-[10px] mt-1 text-center leading-tight px-1">{d.failCard}</span>
-                </span>
-                <p className={`font-bold text-[13px] leading-snug ${TXT_MUTED} flex-1 self-center`}>{d.cardsNote}</p>
-              </div>
-              <div className="disp font-extrabold text-lg leading-none mt-3">{d.teamSizesTitle}</div>
-              <div className="flex flex-col gap-1 mt-2">
-                {Object.keys(TEAM_SIZES).map(n => (
-                  <div key={n} className="flex items-center gap-2 rounded-xl border-2 border-[#33415E] bg-[#0E1A2E] px-2.5 py-0.5">
-                    <span className="font-extrabold text-[13px] w-[68px] shrink-0 whitespace-nowrap">{n} {d.playersUnit}</span>
-                    <span className="flex gap-1 flex-1">
-                      {TEAM_SIZES[Number(n)].map((sz, i) => (
-                        <span key={i} className="flex-1 text-center rounded-lg bg-[#1B2A45] border border-[#33415E] font-extrabold text-sm py-0.5">{sz}{failsNeeded(Number(n), i) === 2 ? '*' : ''}</span>
+                </div>
+                <div className={`${PANEL} p-3 [@media(max-height:700px)]:p-2 mt-2.5 [@media(max-height:700px)]:mt-1.5`}>
+                  <div className="disp font-extrabold text-lg leading-none">{d.eachMission}</div>
+                  <div className="flex flex-col gap-2 mt-2.5 [@media(max-height:700px)]:gap-1.5 [@media(max-height:700px)]:mt-1.5">
+                    {steps.map(s => (
+                      <div key={s.n} className="flex items-start gap-3">
+                        <span className="flex-none w-9 h-9 [@media(max-height:700px)]:w-7 [@media(max-height:700px)]:h-7 rounded-full bg-[#2E7CD6] text-white disp font-extrabold text-base flex items-center justify-center">{s.n}</span>
+                        <p className="font-bold text-[13px] [@media(max-height:700px)]:text-[12px] leading-snug pt-0.5"><span className="font-extrabold text-[#FFFDF6]">{s.t}. </span><span className={TXT_MUTED}>{s.s}</span></p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className={`${PANEL} p-3 [@media(max-height:700px)]:p-2`}>
+                  <div className="disp font-extrabold text-lg leading-none">{d.missionCardsTitle}</div>
+                  <div className="flex gap-3 mt-2.5 [@media(max-height:700px)]:mt-1.5">
+                    <span className="w-[64px] h-[84px] [@media(max-height:700px)]:w-[56px] [@media(max-height:700px)]:h-[72px] rounded-xl border-[3px] border-[#FFFDF6] bg-[#2E7CD6] flex flex-col items-center justify-center rotate-[-5deg]">
+                      <IcoStar size={24} className="text-white" />
+                      <span className="disp font-extrabold text-white text-[10px] mt-1 text-center leading-tight px-1">{d.successCard}</span>
+                    </span>
+                    <span className="w-[64px] h-[84px] [@media(max-height:700px)]:w-[56px] [@media(max-height:700px)]:h-[72px] rounded-xl border-[3px] border-[#FFFDF6] bg-[#C23B32] flex flex-col items-center justify-center rotate-[5deg]">
+                      <IcoBurst size={24} />
+                      <span className="disp font-extrabold text-white text-[10px] mt-1 text-center leading-tight px-1">{d.failCard}</span>
+                    </span>
+                    <p className={`font-bold text-[13px] [@media(max-height:700px)]:text-[12px] leading-snug ${TXT_MUTED} flex-1 self-center`}>{d.cardsNote}</p>
+                  </div>
+                </div>
+                <div className={`${PANEL} p-3 [@media(max-height:700px)]:p-2 mt-2.5 [@media(max-height:700px)]:mt-1.5`}>
+                  <div className="disp font-extrabold text-lg leading-none">{d.teamSizesTitle}</div>
+                  <div className="mt-2.5">
+                    <div className="flex items-center gap-2 px-1">
+                      <span className={`font-bold text-xs w-[76px] shrink-0 ${TXT_MUTED}`}>{d.playersUnit === 'người' ? 'Người chơi' : 'Players'}</span>
+                      <span className="flex gap-1 flex-1">
+                        {[1, 2, 3, 4, 5].map(i => <span key={i} className={`flex-1 text-center font-bold text-xs ${TXT_MUTED}`}>NV{i}</span>)}
+                      </span>
+                    </div>
+                    {Object.keys(TEAM_SIZES).map(n => (
+                      <div key={n} className="flex items-center gap-2 px-1 py-0.5 [@media(max-height:700px)]:py-0">
+                        <span className="font-extrabold text-sm w-[76px] shrink-0">{n}</span>
+                        <span className="flex gap-1 flex-1">
+                          {TEAM_SIZES[Number(n)].map((sz, i) => (
+                            <span key={i} className="flex-1 text-center font-extrabold text-sm text-[#FFFDF6]">{sz}{failsNeeded(Number(n), i) === 2 ? '*' : ''}</span>
+                          ))}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className={`font-bold text-[13px] ${TXT_MUTED} mt-1.5`}>* {d.missionNeedsTwoFails}</p>
+                </div>
+                <div className={`${PANEL} p-3 [@media(max-height:700px)]:p-2 mt-2.5 [@media(max-height:700px)]:mt-1.5`}>
+                  <div className="disp font-extrabold text-lg leading-none">{d.reject5Title}</div>
+                  <div className="flex items-center gap-2 mt-2">
+                    <span className="flex gap-1 flex-none">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <span key={i} className="w-3.5 h-3.5 rounded-full bg-[#C23B32] border-2 border-[#C23B32]" />
                       ))}
                     </span>
+                    <span className="font-extrabold text-sm flex-none">5/5</span>
+                    <p className={`font-bold text-[13px] leading-snug ${TXT_MUTED}`}>{d.reject5Desc}</p>
                   </div>
-                ))}
-              </div>
-              <p className={`font-bold text-[13px] ${TXT_MUTED} mt-1`}>* {d.missionNeedsTwoFails}</p>
-              <div className="disp font-extrabold text-lg leading-none mt-3">{d.reject5Title}</div>
-              <div className="flex items-center gap-2 mt-2">
-                <span className="flex gap-1 flex-none">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <span key={i} className="w-3.5 h-3.5 rounded-full bg-[#C23B32] border-2 border-[#C23B32]" />
-                  ))}
-                </span>
-                <span className="font-extrabold text-sm flex-none">5/5</span>
-                <p className={`font-bold text-[13px] leading-snug ${TXT_MUTED}`}>{d.reject5Desc}</p>
-              </div>
-            </>
-          )}
-        </div>
-        <div className="flex-none px-4 sm:px-5 pb-3 sm:pb-4 pt-2 flex items-center gap-2">
-          {page === 1 && (
-            <button className={`${BTN} bg-[#1B2A45] border-2 border-[#33415E] text-[#FFFDF6] flex-1`} data-testid="howto-back" onClick={() => setPage(0)}>{d.howBack}</button>
-          )}
-          <span className="flex-none flex gap-1.5 justify-center" aria-hidden>
-            <span className={`w-2 h-2 rounded-full ${page === 0 ? 'bg-[#F5B02E]' : 'bg-[#33415E]'}`} />
-            <span className={`w-2 h-2 rounded-full ${page === 1 ? 'bg-[#F5B02E]' : 'bg-[#33415E]'}`} />
-          </span>
-          {page === 0 ? (
-            <button className={`${BTN} btn-amber flex-1`} data-testid="howto-next" onClick={() => setPage(1)}>{d.howNext}</button>
-          ) : (
-            <button className={`${BTN} btn-amber flex-1`} data-testid="howto-ok" onClick={onClose}>OK</button>
-          )}
+                </div>
+              </>
+            )}
+          </div>
+          <div className="flex-none pt-2 flex items-center gap-2">
+            {page === 1 && (
+              <button className={`${BTN} bg-[#1B2A45] border-2 border-[#33415E] text-[#FFFDF6] flex-1`} data-testid="howto-back" onClick={() => setPage(0)}>{d.howBack}</button>
+            )}
+            <span className="flex-none flex gap-1.5 justify-center" aria-hidden>
+              <span className={`w-2 h-2 rounded-full ${page === 0 ? 'bg-[#F5B02E]' : 'bg-[#33415E]'}`} />
+              <span className={`w-2 h-2 rounded-full ${page === 1 ? 'bg-[#F5B02E]' : 'bg-[#33415E]'}`} />
+            </span>
+            {page === 0 ? (
+              <button className={`${BTN} btn-amber flex-1`} data-testid="howto-next" onClick={() => setPage(1)}>{d.howNext}</button>
+            ) : (
+              <button className={`${BTN} btn-amber flex-1`} data-testid="howto-ok" onClick={onClose}>OK</button>
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -768,6 +953,10 @@ export default function ResistanceApp() {
   const [name, setName] = useState(() => sessionStorage.getItem('ct_name') || '');
   const [roomCodeInput, setRoomCodeInput] = useState(() => new URLSearchParams(location.search).get('room') || '');
   const [forceCreate, setForceCreate] = useState(false);
+  // 2026-12-02: a ?room=CODE invite link opens the shared
+  // InviteJoinPanel; "create new" flips back to the normal landing.
+  const inviteCode = (new URLSearchParams(location.search).get('room') ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+  const inviteMode = !!inviteCode && !forceCreate;
   const joinMode = !forceCreate && roomCodeInput.trim().length >= 4;
   const [pub, setPub] = useState<Pub | null>(null);
   const [priv, setPriv] = useState<Priv | null>(null);
@@ -1022,11 +1211,16 @@ export default function ResistanceApp() {
   };
   const others = pub?.players.filter(p => p.id !== joined?.playerId) ?? [];
   const isLeader = pub?.phase === 'playing' && pub.leaderId === joined?.playerId;
-  // Part C: on laptop the proposing leader and the whole mission stage
-  // get dedicated 2-column screens instead of the table (phone keeps
-  // the table). Non-leaders keep the table during propose.
-  const showProposeLaptop = isLaptop && pub?.phase === 'playing' && pub?.stage === 'propose' && isLeader;
-  const showMissionLaptop = isLaptop && pub?.phase === 'playing' && pub?.stage === 'mission';
+  // 2026-12-02 design: pick / vote / mission are dedicated stage
+  // screens — full-bleed on phone, a sheet over the dimmed table on
+  // laptop. The table stays mounted behind the laptop sheet (and for
+  // non-leaders during propose) so board context never disappears.
+  const stageKind = pub?.phase === 'playing'
+    ? pub.stage === 'propose' && isLeader ? 'propose'
+      : pub.stage === 'vote' ? 'vote'
+        : pub.stage === 'mission' ? 'mission'
+          : null
+    : null;
   const teamSize = pub ? teamSizeFor(pub.players.length, pub.missionIndex) : 0;
   const myRole = priv?.myRole ?? null;
   const showRoleReveal = phase === 'playing' && !!myRole && roleEntry > 0 && roleDismissedEntry !== roleEntry;
@@ -1057,10 +1251,30 @@ export default function ResistanceApp() {
     }
   };
 
+  // Latest-event line gets a leading SVG mark by kind (design
+  // TR-Table): crown / check / cross / star / burst / faction icon.
+  const feedIcon = (e: FeedEntry | null | undefined): React.ReactNode => {
+    if (!e) return null;
+    switch (e.kind) {
+      case 'proposed': return <IcoCrown size={15} />;
+      case 'vote-approved': return <IcoCheck size={15} className="text-[#34D399]" />;
+      case 'vote-rejected': return <IcoCross size={15} className="text-[#F87171]" />;
+      case 'mission-success': return <IcoStar size={15} className="text-[#7DB4F5]" />;
+      case 'mission-fail': return <IcoBurst size={15} />;
+      case 'win': return e.winner === 'resistance' ? <IcoTorch size={15} /> : <IcoEye size={15} />;
+      default: return null;
+    }
+  };
+  const fellowNames = (priv?.fellowSpies ?? []).map(playerName).filter(Boolean);
+
   const chatAside = pub && phase === 'playing' && (
     <aside className="hidden lg:flex flex-col min-h-0">
       <div className={`${PANEL} p-3 flex flex-col flex-1 min-h-0`}>
-        <div className={`disp font-extrabold text-lg mb-2 ${TXT}`}>{d.chatTitle}</div>
+        <div className="flex items-center gap-2 mb-2">
+          <span className={`disp font-extrabold text-lg ${TXT}`}>{d.chatTitle}</span>
+          <span className="flex-1" />
+          {myRole && <RolePill d={d} myRole={myRole} fellowNames={fellowNames} />}
+        </div>
         <ChatPanel chat={pub.chat} myId={joined?.playerId ?? ''} d={d} height="flex" onChat={onChat} reactions={RES_REACTIONS} />
       </div>
     </aside>
@@ -1083,59 +1297,104 @@ export default function ResistanceApp() {
 
   /* ---------- landing ---------- */
   if (!joined) {
+    const landTopRow = (
+      <div className="flex items-center gap-2 px-3 pt-3">
+        <button className="disp font-extrabold text-[#FFFDF6] text-sm bg-[#1B2A45] border-2 border-[#33415E] rounded-full px-3 py-2.5 push lg:bg-[#FFFDF6]/95 lg:text-[#2B2016] lg:border-[#E8D9B0]" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
+        <span className="flex-1" />
+        <button title={muted ? d.soundOff : d.soundOn} aria-label={muted ? d.soundOff : d.soundOn} className="w-11 h-11 push rounded-full bg-[#1B2A45] border-2 border-[#33415E] text-[#FFFDF6] flex items-center justify-center lg:bg-[#FFFDF6]/95 lg:text-[#2B2016] lg:border-[#E8D9B0]" onClick={toggleMuted}><IcoSpeaker muted={muted} size={20} /></button>
+        <button className="hidden sm:flex disp font-extrabold text-[#FFFDF6] text-sm bg-[#1B2A45] border-2 border-[#33415E] rounded-full px-3 py-2.5 push lg:bg-[#FFFDF6]/95 lg:text-[#2B2016] lg:border-[#E8D9B0]" onClick={() => setShowHelp(true)}>{d.how}</button>
+        <span className="inline-flex rounded-full overflow-hidden border-2 border-[#33415E] lg:border-[#E8D9B0] text-sm font-black">
+          <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#1B2A45] lg:bg-[#FFFDF6] text-[#A8B8D0] lg:text-[#6B5D43]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
+          <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#1B2A45] lg:bg-[#FFFDF6] text-[#A8B8D0] lg:text-[#6B5D43]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
+        </span>
+      </div>
+    );
+    const landFooter = (
+      <>
+        {status && <p className={`text-center font-bold mt-3 ${TXT}`}>{status} <button className="text-red-400 font-extrabold ml-1 inline-flex items-center gap-0.5" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><IcoCross size={12} /> {d.cancelConnect}</button></p>}
+        {error && <><p className="text-center font-bold text-red-400 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
+        {!status && !error && <p className={`text-center ${TXT_MUTED} font-bold text-sm mt-4`}>{d.landingFoot}</p>}
+        <p className="text-center mt-3">
+          <button className={`font-bold text-sm ${TXT_MUTED} underline`} onClick={() => setShowHelp(true)}>{d.how}</button>
+        </p>
+      </>
+    );
+    // Same footer, cream-side colours for the invite panel.
+    const inviteFooter = (
+      <>
+        {status && <p className="text-center font-bold mt-3 text-[#2B2016]">{status} <button className="text-red-600 font-extrabold ml-1 inline-flex items-center gap-0.5" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><IcoCross size={12} /> {d.cancelConnect}</button></p>}
+        {error && <><p className="text-center font-bold text-red-600 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
+        {!status && !error && <p className="text-center text-[#6B5D43] font-bold text-sm mt-4">{d.landingFoot}</p>}
+        <p className="text-center mt-3">
+          <button className="font-bold text-sm text-[#6B5D43] underline" onClick={() => setShowHelp(true)}>{d.how}</button>
+        </p>
+      </>
+    );
+    if (inviteMode) {
+      return (
+        <div className={`min-h-dvh ${PAGE_BG} text-[#2B2016] relative`} style={{ background: 'radial-gradient(120% 55% at 50% 0%, #1E3A5F 0%, #0E1A2E 62%)' }}>
+          <div className="absolute inset-x-0 top-0 z-20 max-w-md lg:max-w-5xl mx-auto">{landTopRow}</div>
+          <InviteJoinPanel
+            eyebrow={d.invitedEyebrow}
+            title={d.title}
+            sub={d.invitedSub}
+            code={inviteCode}
+            nameLabel={d.nameLabel}
+            namePlaceholder={lang === 'vi' ? 'VD: An' : 'e.g. Alex'}
+            nameHint={d.nameHint}
+            errorText={d.nameRequired}
+            joinLabel={d.joinRoomCode}
+            createLabel={d.orCreateNew}
+            name={name}
+            onName={v => { setName(v); sessionStorage.setItem('ct_name', v); }}
+            onJoin={() => { setError(''); getNet().joinRoom(inviteCode, name.trim()); }}
+            onCreate={() => { setForceCreate(true); setRoomCodeInput(''); }}
+            heroBg="radial-gradient(120% 60% at 50% 0%, #1E3A5F 0%, #0E1A2E 70%)"
+            footer={inviteFooter}
+          />
+          {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
+        </div>
+      );
+    }
     return (
       <div className={`min-h-dvh ${PAGE_BG} text-[#2B2016]`} style={{ background: 'radial-gradient(120% 55% at 50% 0%, #1E3A5F 0%, #0E1A2E 62%)' }}>
         <div className="max-w-md lg:max-w-5xl mx-auto">
-          <div className="flex items-center gap-2 px-3 pt-3">
-            <button className="disp font-extrabold text-[#FFFDF6] text-sm bg-[#1B2A45] border-2 border-[#33415E] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
-            <span className="flex-1" />
-            <button title={muted ? d.soundOff : d.soundOn} aria-label={muted ? d.soundOff : d.soundOn} className="w-11 h-11 push rounded-full bg-[#1B2A45] border-2 border-[#33415E] text-[#FFFDF6] flex items-center justify-center" onClick={toggleMuted}><IcoSpeaker muted={muted} size={20} /></button>
-            <button className="hidden sm:flex disp font-extrabold text-[#FFFDF6] text-sm bg-[#1B2A45] border-2 border-[#33415E] rounded-full px-3 py-2.5 push" onClick={() => setShowHelp(true)}>{d.how}</button>
-            <span className="inline-flex rounded-full overflow-hidden border-2 border-[#33415E] text-sm font-black">
-              <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#1B2A45] text-[#A8B8D0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
-              <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#1B2A45] text-[#A8B8D0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
-            </span>
-          </div>
+          {landTopRow}
           <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-center lg:min-h-[calc(100dvh-64px)] lg:px-6">
             <div className="lg:flex lg:flex-col lg:justify-center lg:gap-10 lg:py-8">
-              <div className="text-center px-4 pt-4 lg:pt-0">
+              <div className="text-center px-4 pt-4 lg:pt-0 [@media(max-height:700px)]:pt-2">
                 <div className="flex justify-center"><IcoTorch size={30} /></div>
                 <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px] mt-1.5">{d.kicker}</p>
-                <h1 className="disp text-[#FFFDF6] font-extrabold text-4xl sm:text-5xl leading-none mt-2 whitespace-nowrap">{d.title}</h1>
-                <p className="text-[#A8B8D0] font-bold mt-2 leading-snug">{d.subtitle}</p>
+                <h1 className="disp text-[#FFFDF6] font-extrabold text-4xl sm:text-5xl lg:text-[64px] lg:leading-[1.05] lg:max-w-[340px] lg:mx-auto [@media(max-height:700px)]:text-3xl leading-none mt-2">{d.title}</h1>
+                <p className="text-[#A8B8D0] font-bold mt-2 leading-snug [@media(max-height:700px)]:text-sm [@media(max-height:700px)]:mt-1">{d.subtitle}</p>
               </div>
               <HeroMissions d={d} />
             </div>
-            <div className="px-4 pt-4 pb-6 mt-3 lg:mt-0">
+            <div className="px-4 pt-4 pb-6 mt-3 lg:mt-0 [@media(max-height:700px)]:pt-2 [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:mt-1">
               <div className="hidden lg:block mb-3">
                 <h2 className="disp text-[#FFFDF6] font-extrabold text-3xl leading-none">{d.joinHeading}</h2>
                 <p className="text-[#A8B8D0] font-bold text-sm mt-1.5 leading-snug">{d.joinSub}</p>
               </div>
               <label className={`disp font-extrabold text-sm ${TXT}`}>{d.name}</label>
-              <input className={`${INP_DARK} w-full px-4 py-3 font-bold mt-1`} placeholder="VD: An"
+              <input className={`${INP_DARK} w-full px-4 py-3 [@media(max-height:700px)]:py-2 font-bold mt-1`} placeholder="VD: An"
                 value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
-              {!joinMode && (<button className={`${BTN} btn-amber w-full mt-3`} disabled={!name.trim() || !!status}
+              {!joinMode && (<button className={`${BTN} btn-amber w-full mt-3 [@media(max-height:700px)]:mt-2`} disabled={!name.trim() || !!status}
                 onClick={() => { setError(''); getNet().createRoom(name.trim()); }}>{d.create}</button>)}
               {!name.trim() && <p className={`text-center font-bold ${TXT_MUTED} text-sm mt-2`}>{d.nameFirst}</p>}
-              {!joinMode && (<div className="flex items-center gap-3 mt-4 mb-3">
+              {!joinMode && (<div className="flex items-center gap-3 mt-4 mb-3 [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:mb-2">
                 <span className="flex-1 border-t-2 border-[#33415E]" />
                 <span className={`disp font-extrabold text-xs ${TXT_FAINT} tracking-wide`}>{d.orJoinFriend}</span>
                 <span className="flex-1 border-t-2 border-[#33415E]" />
               </div>)}
               <div className="flex gap-2">
-                <input className={`${INP_DARK} flex-1 min-w-0 px-4 py-3 font-bold uppercase`} placeholder={d.codePh}
+                <input className={`${INP_DARK} flex-1 min-w-0 px-4 py-3 [@media(max-height:700px)]:py-2 font-bold uppercase tracking-[0.3em]`} placeholder={d.codePh}
                   value={roomCodeInput} maxLength={5} onChange={e => setRoomCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
                   onKeyDown={e => { if (e.key === 'Enter' && roomCodeInput.trim() && name.trim()) getNet().joinRoom(roomCodeInput.trim(), name.trim()); }} />
-                <button className={`${BTN} ${joinMode ? 'bg-[#C23B32] text-white' : 'btn-dark'}`} disabled={!name.trim() || !roomCodeInput.trim() || !!status}
+                <button className={`${BTN} bg-[#2E7CD6] text-white`} disabled={!name.trim() || !roomCodeInput.trim() || !!status}
                   onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
               </div>
               {joinMode && (<p className="text-center mt-3"><button className={`font-bold text-sm ${TXT_MUTED} underline inline-flex items-center gap-1`} onClick={() => setForceCreate(true)}><IcoPlus size={13} /> {d.create}</button></p>)}
-              {status && <p className={`text-center font-bold mt-3 ${TXT}`}>{status} <button className="text-red-400 font-extrabold ml-1 inline-flex items-center gap-0.5" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><IcoCross size={12} /> {d.cancelConnect}</button></p>}
-              {error && <><p className="text-center font-bold text-red-400 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
-              {!status && !error && <p className={`text-center ${TXT_MUTED} font-bold text-sm mt-4`}>{d.landingFoot}</p>}
-              <p className="text-center mt-3">
-                <button className={`font-bold text-sm ${TXT_MUTED} underline`} onClick={() => setShowHelp(true)}>{d.how}</button>
-              </p>
+              {landFooter}
             </div>
           </div>
           {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
@@ -1155,14 +1414,15 @@ export default function ResistanceApp() {
 
         {phase === 'lobby' && (
           <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
-            <div className="hidden lg:flex lg:flex-col lg:justify-center lg:min-h-[480px] lg:py-6">
-              <div className="text-center">
+            <div className="hidden lg:flex lg:flex-col lg:justify-center lg:min-h-[520px] lg:rounded-[32px] lg:border-[3px] lg:border-[#33415E] lg:relative lg:overflow-hidden lg:px-6 lg:py-8" style={{ background: 'linear-gradient(180deg, #16305A 0%, #0E1A2E 72%)' }}>
+              <div className="text-center relative z-10">
                 <div className="flex justify-center"><IcoTorch size={30} /></div>
                 <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px] mt-1.5">{d.kicker}</p>
                 <h2 className="disp text-[#FFFDF6] font-extrabold text-5xl leading-none mt-2">{d.title}</h2>
                 <p className="text-[#A8B8D0] font-bold mt-2 leading-snug">{d.subtitle}</p>
               </div>
-              <HeroMissions d={d} playerCount={pub!.players.length} />
+              <div className="relative z-10"><HeroMissions d={d} playerCount={pub!.players.length} /></div>
+              <Skyline className="absolute bottom-0 inset-x-0 w-full h-[64px] opacity-80" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-3 mb-1">
@@ -1193,7 +1453,7 @@ export default function ResistanceApp() {
                   </div>
                   <div className={lobbyCrowded ? 'flex flex-col gap-0.5 my-1' : 'flex flex-col gap-1 my-1.5 lg:gap-1 lg:my-1'}>
                     {pub!.players.map(p => (
-                      <div key={p.id} className={`flex items-center ${lobbyCrowded ? 'gap-2 rounded-xl px-2.5 py-0.5' : 'gap-2.5 lg:gap-2 rounded-2xl px-3 py-1 lg:py-0.5'} ${p.id === joined.playerId ? 'bg-[#0E1A2E] ring-2 ring-amber-400' : 'bg-[#0E1A2E]'} ${TXT}`}>
+                      <div key={p.id} className={`flex items-center ${lobbyCrowded ? 'gap-2 rounded-xl px-2.5 py-0.5 [@media(max-height:700px)]:py-0' : 'gap-2.5 lg:gap-2 rounded-2xl px-3 py-1 lg:py-0.5'} ${p.id === joined.playerId ? 'bg-[#0E1A2E] ring-2 ring-amber-400' : 'bg-[#0E1A2E]'} ${TXT}`}>
                         <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={lobbyCrowded ? 24 : 32} fallback={<MouseAvatar seed={p.id} size={lobbyCrowded ? 24 : 32} state="awake" />} /></span>
                         <span className="min-w-0 flex-1">
                           <span className="block font-extrabold truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
@@ -1213,50 +1473,50 @@ export default function ResistanceApp() {
                   </div>
                   <button className={`${BTN} ${lobbyCrowded ? '!py-1.5' : '!py-2'} bg-[#0E1A2E] text-[#F87171] border-2 border-[#33415E] w-full mt-1.5 hidden lg:block`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
                 </div>
-                {/* Role split for the current headcount (design 02) — real
-                    numbers from ROLE_TABLE, updates as players join/leave. */}
-                {ROLE_TABLE[pub!.players.length] && (
-                  <div className={`${PANEL} px-3 ${lobbyCrowded ? 'py-1 mt-1' : 'py-2 mt-2'}`} data-testid="role-split">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`disp font-extrabold ${lobbyCrowded ? 'text-sm' : 'text-base'} ${TXT}`}>{pub!.players.length} {lang === 'vi' ? 'người' : 'players'}</span>
-                      <span className={`font-bold text-sm ${TXT_MUTED}`}>{d.roleSplit(ROLE_TABLE[pub!.players.length][0], ROLE_TABLE[pub!.players.length][1])}</span>
-                      <span className="flex-1" />
+                {/* Merged panel (2026-12-02 design TR-Lobby): role split
+                    for the current headcount (real ROLE_TABLE numbers)
+                    + phase timer in ONE panel, no settings heading.
+                    AVALON ANCHOR: this panel is where the mode toggle
+                    (Resistance/Avalon) + special-role toggles plug in. */}
+                <div className={`${PANEL} px-3 ${lobbyCrowded ? 'py-1.5 mt-1 [@media(max-height:700px)]:py-1' : 'py-2.5 mt-2'}`}>
+                  <div className="flex items-center gap-2 flex-wrap" data-testid="role-split">
+                    <span className={`disp font-extrabold ${lobbyCrowded ? 'text-sm' : 'text-base'} ${TXT}`}>{pub!.players.length} {lang === 'vi' ? 'người' : 'players'}</span>
+                    <span className={`font-bold text-sm ${TXT_MUTED}`}>{ROLE_TABLE[pub!.players.length] ? d.roleSplit(ROLE_TABLE[pub!.players.length][0], ROLE_TABLE[pub!.players.length][1]) : d.needAtLeast(MIN_PLAYERS)}</span>
+                    <span className="flex-1" />
+                    {ROLE_TABLE[pub!.players.length] && (
                       <span className="flex items-center gap-2">
                         <span className="flex gap-0.5">{Array.from({ length: ROLE_TABLE[pub!.players.length][0] }).map((_, i) => <IcoTorch key={i} size={lobbyCrowded ? 13 : 15} />)}</span>
                         <span className="flex gap-0.5">{Array.from({ length: ROLE_TABLE[pub!.players.length][1] }).map((_, i) => <IcoEye key={i} size={lobbyCrowded ? 13 : 15} />)}</span>
                       </span>
-                    </div>
+                    )}
                   </div>
-                )}
-                <div className={`${PANEL} ${lobbyCrowded ? 'p-1.5 mt-1 lg:mt-0' : 'p-2.5 mt-2 lg:mt-0'}`}>
-                  <h3 className={`disp font-extrabold ${lobbyCrowded ? 'text-lg' : 'text-xl'} ${TXT}`}>{d.settingsTitle}</h3>
-                  {joined.isHost && (
-                    <div className={lobbyCrowded ? 'mt-1.5 space-y-2' : 'mt-2 space-y-3'}>
-                      <div>
-                        <div className={`disp font-extrabold text-sm mb-1 ${TXT}`}>{d.turnTime}</div>
-                        <div className="flex gap-1.5">
-                          {[30, 60, 90, 0].map(v => (
-                            <button key={v} data-testid={`turn-seconds-${v}`} data-val={String(v)} aria-pressed={pub!.config.turnSeconds === v}
-                              onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { turnSeconds: v } }); }}
-                              className={`flex-1 px-1 ${lobbyCrowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${pub!.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#0E1A2E] border-[#33415E] text-[#A8B8D0]'}`}>{v === 0 ? d.freeTime : d.secondsUnit(v)}</button>
-                          ))}
-                        </div>
+                  {joined.isHost ? (
+                    <div className={lobbyCrowded ? 'mt-1.5' : 'mt-2.5'}>
+                      <div className={`disp font-extrabold text-sm mb-1 ${TXT}`}>{d.turnTime}</div>
+                      <div className="flex gap-1.5">
+                        {[30, 60, 90, 0].map(v => (
+                          <button key={v} data-testid={`turn-seconds-${v}`} data-val={String(v)} aria-pressed={pub!.config.turnSeconds === v}
+                            onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { turnSeconds: v } }); }}
+                            className={`flex-1 px-1 ${lobbyCrowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${pub!.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#0E1A2E] border-[#33415E] text-[#A8B8D0]'}`}>{v === 0 ? d.freeTime : d.secondsUnit(v)}</button>
+                        ))}
                       </div>
                     </div>
-                  )}
-                  {!joined.isHost && (
+                  ) : (
                     <p className={`font-bold text-sm ${TXT_MUTED} mt-2 flex items-center gap-1`}><IcoClock size={14} /> {pub!.config.turnSeconds === 0 ? d.freeTime : d.secondsUnit(pub!.config.turnSeconds)}</p>
                   )}
-                  {joined.isHost ? (
-                    <>
-                      <button className={`${BTN} btn-amber w-full ${lobbyCrowded ? 'mt-1.5 !py-2.5' : 'mt-2'}`} disabled={connected < MIN_PLAYERS}
-                        onClick={() => { setError(''); getNet().startGame(); }}>{d.start}</button>
-                      {connected < MIN_PLAYERS && <p className="text-center font-bold text-red-400 text-sm mt-2">{d.need5}</p>}
-                    </>
-                  ) : (
-                    <p className={`text-center font-bold ${TXT_MUTED} mt-3`}>{d.waiting}</p>
-                  )}
                 </div>
+                {joined.isHost ? (
+                  <>
+                    <div className="flex gap-2 mt-2">
+                      <button className={`${BTN} btn-amber flex-1 ${lobbyCrowded ? '!py-2.5' : ''}`} disabled={connected < MIN_PLAYERS}
+                        onClick={() => { setError(''); getNet().startGame(); }}>{d.start}</button>
+                      <button className={`${BTN} hidden lg:block bg-[#1B2A45] border-2 border-[#33415E] text-[#FFFDF6]`} onClick={() => setShowHelp(true)}>{d.how}</button>
+                    </div>
+                    {connected < MIN_PLAYERS && <p className="text-center font-bold text-red-400 text-sm mt-2">{d.need5}</p>}
+                  </>
+                ) : (
+                  <p className={`text-center font-bold ${TXT_MUTED} mt-3`}>{d.waiting}</p>
+                )}
               </div>
               {chatPreviewBar}
             </div>
@@ -1265,36 +1525,39 @@ export default function ResistanceApp() {
 
         {phase === 'playing' && pub && (
           <>
-            {showProposeLaptop ? (
-              <ProposeLaptopScreen d={d} pub={pub} teamPick={teamPick} teamSize={teamSize} myId={joined.playerId} onTogglePick={togglePick} onConfirm={() => { getNet().nightAction('proposeTeam', undefined, { teamIds: teamPick }); }} migrating={migrating} />
-            ) : showMissionLaptop ? (
-              <MissionLaptopScreen d={d} pub={pub} myMissionStage={myMissionStage} inTeam={inTeam} iPlayed={iPlayed} pickedCard={pickedCard} setPickedCard={setPickedCard} myRole={myRole} needsTwoFails={needsTwoFails} migrating={migrating} onPlay={(card) => getNet().nightAction('playMission', undefined, { card })} />
+            {/* Stage screens (2026-12-02 design): phone = full-bleed
+                screen in place of the table; laptop = sheet over the
+                dimmed table, which stays mounted behind it. */}
+            {stageKind && !isLaptop ? (
+              <StageScreen testId={stageKind === 'propose' ? 'propose-phone' : stageKind === 'vote' ? 'vote-phone' : 'mission-phone'}>
+                {stageKind === 'propose' && (
+                  <ProposeStage d={d} pub={pub} teamPick={teamPick} teamSize={teamSize} myId={joined.playerId} onTogglePick={togglePick} migrating={migrating}
+                    onConfirm={() => getNet().nightAction('proposeTeam', undefined, { teamIds: teamPick })} />
+                )}
+                {stageKind === 'vote' && (
+                  <VoteStage d={d} pub={pub} leaderName={playerName(pub.leaderId)} iVoted={iVoted} migrating={migrating}
+                    onVote={choice => getNet().nightAction('vote', undefined, { choice })} avatarNode={avatarNode} playerName={playerName} />
+                )}
+                {stageKind === 'mission' && (
+                  <MissionStage d={d} pub={pub} myMissionStage={myMissionStage} inTeam={inTeam} iPlayed={iPlayed} pickedCard={pickedCard} setPickedCard={setPickedCard}
+                    myRole={myRole} needsTwoFails={needsTwoFails} migrating={migrating}
+                    onPlay={card => getNet().nightAction('playMission', undefined, { card })} avatarNode={avatarNode} playerName={playerName} />
+                )}
+              </StageScreen>
             ) : (
           <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4">
             <div className="min-w-0">
-              <MissionTrack pub={pub} />
-              {/* score + reject track */}
-              <div className="flex items-center gap-2 mt-2 flex-wrap">
-                <span className={`font-extrabold text-sm ${TXT}`}>{d.resistance} <span className="text-[#7DB4F5]">{resWins}</span> · {d.spy} <span className="text-[#F87171]">{spyWins}</span></span>
-                <span className="flex-1" />
-                <span className={`font-bold text-xs ${TXT_MUTED}`}>{d.rejectTrack}</span>
-                <span className="flex gap-1">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <span key={i} data-testid="reject-dot" data-filled={i < pub.rejectCount ? '1' : '0'}
-                      className={`w-3.5 h-3.5 rounded-full border-2 ${i < pub.rejectCount ? 'bg-[#C23B32] border-[#C23B32]' : 'bg-transparent border-[#33415E]'}`} />
-                  ))}
-                </span>
-                <span className="font-extrabold text-xs text-[#FFFDF6]">{pub.rejectCount}/5</span>
-                {pub.rejectCount >= 3 && <span className="font-extrabold text-xs text-[#F87171]">{d.rejectWarning(pub.rejectCount)}</span>}
+              {/* Table header (design TR-Table): mission + needs on
+                  the left, countdown on the right. */}
+              <StageHeader title={d.missionOf(pub.missionIndex + 1, MISSION_COUNT)} sub={d.needsLine(3 - resWins, 3 - spyWins)} endsAt={pub.turnEndsAt} />
+              <div className="lg:bg-[#1B2A45] lg:border-[3px] lg:border-[#33415E] lg:rounded-[24px] lg:px-3 lg:pb-2 lg:mt-2">
+                <MissionTrack pub={pub} />
+                <RejectRow d={d} pub={pub} />
               </div>
-              <div className="flex items-center justify-center gap-2 mt-1.5">
-                <TimerPill endsAt={pub.turnEndsAt} />
-                <span className={`font-extrabold text-sm ${TXT}`}>{d.missionOf(pub.missionIndex + 1, MISSION_COUNT)}</span>
-              </div>
-
-              {/* players — square cards with big avatars (design 04);
-                  tap to pick when I am the proposing leader */}
-              <div className="grid grid-cols-4 lg:grid-cols-5 gap-1.5 sm:gap-2 mt-1.5">
+              {/* players — state by effect only (design TR-Table):
+                  crown + gold ring = leader, gold border = in team,
+                  TurnDot = acted. No text chips. */}
+              <div className="grid grid-cols-4 lg:grid-cols-5 gap-1.5 sm:gap-2 mt-2">
                 {pub.players.map(p => {
                   const inProposed = !!pub.proposedTeam?.includes(p.id);
                   const picked = teamPick.includes(p.id);
@@ -1306,7 +1569,7 @@ export default function ResistanceApp() {
                     <button key={p.id} data-testid="player-row" data-player-id={p.id}
                       data-in-team={inProposed ? '1' : '0'} data-voted={voted ? '1' : '0'}
                       disabled={!clickable} onClick={() => togglePick(p.id)}
-                      className={`min-w-0 rounded-2xl px-1 py-1.5 lg:py-2.5 border-2 transition flex flex-col items-center ${picked ? 'bg-[#F5B02E]/20 border-[#F5B02E] ring-2 ring-[#F5B02E]' : inProposed ? 'bg-[#1B2A45] border-[#F5B02E]/70' : 'bg-[#1B2A45] border-[#33415E]'} ${isTurnLeader ? 'ring-4 ring-amber-400' : ''} ${!p.connected ? 'opacity-60' : ''}`}>
+                      className={`min-w-0 rounded-2xl px-1 py-1.5 lg:py-2.5 border-2 transition flex flex-col items-center ${picked ? 'bg-[#F5B02E]/20 border-[#F5B02E] ring-2 ring-[#F5B02E]' : inProposed ? 'bg-[#1B2A45] border-[#F5B02E]' : 'bg-[#1B2A45] border-[#33415E]'} ${isTurnLeader ? 'ring-4 ring-amber-400' : ''} ${!p.connected ? 'opacity-60' : ''}`}>
                       <span className="relative flex-none">
                         <span className={`block rounded-full overflow-hidden ${isTurnLeader ? 'ring-[3px] ring-[#F5B02E]' : ''}`}>
                           <span className="block lg:hidden"><PlayerAvatar avatarId={p.avatar} size={40} fallback={<MouseAvatar seed={p.id} size={40} state="awake" />} /></span>
@@ -1318,120 +1581,32 @@ export default function ResistanceApp() {
                         {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 w-3 h-3 rounded-full bg-green-500 border-2 border-[#1B2A45]" aria-hidden />}
                       </span>
                       <span className={`block font-extrabold text-[13px] lg:text-[15px] leading-tight truncate w-full text-center mt-1.5 lg:mt-2 ${TXT}`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{!p.connected ? ` (${d.offline})` : ''}</span>
-                      <span className="flex items-center justify-center gap-1 mt-1 flex-wrap min-h-[18px]">
-                        {isTurnLeader && <span className="inline-flex items-center gap-0.5 text-[11px] font-extrabold bg-[#F5B02E] text-[#2B2016] rounded-full px-1.5 py-0.5 whitespace-nowrap"><IcoCrown size={11} /> {d.leader}</span>}
-                        {inProposed && <span className="inline-flex items-center text-[11px] font-extrabold bg-[#2E7CD6] text-white rounded-full px-1.5 py-0.5 whitespace-nowrap">{d.inTeam}</span>}
-                        {pub.stage === 'vote' && voted && <span className="inline-flex items-center text-[11px] font-extrabold text-[#34D399] whitespace-nowrap"><IcoCheck size={11} /> {d.voted}</span>}
-                      </span>
                     </button>
                   );
                 })}
               </div>
 
-              {/* my role card — always visible to me, never to others
-                  (hidden while the mission panel is up: the cards already
-                  encode my role, and the phone mission screen needs the room) */}
-              {myRole && pub.stage !== 'mission' && (
-                <div data-testid="role-card" data-role={myRole}
-                  className={`mt-2 rounded-[24px] border-[3px] px-4 py-2 lg:py-3 flex items-center gap-3 ${pub.stage === 'vote' ? 'max-lg:hidden' : ''} ${myRole === 'spy' ? 'bg-[#C23B32]/15 border-[#C23B32]' : 'bg-[#2E7CD6]/15 border-[#2E7CD6]'}`}>
-                  <span className={`flex-none w-11 h-11 lg:w-14 lg:h-14 rounded-2xl flex items-center justify-center ${myRole === 'spy' ? 'bg-[#C23B32] text-white' : 'bg-[#2E7CD6] text-white'}`}>
-                    {myRole === 'spy' ? <IcoMask size={24} /> : <IcoCheck size={24} />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-extrabold text-sm lg:text-base text-[#FFFDF6]">{d.myRole}: {myRole === 'spy' ? d.spy : d.resistance}</span>
-                    {myRole === 'spy' && (
-                      <span className="block font-bold text-xs text-[#A8B8D0] truncate">
-                        {priv?.fellowSpies?.length
-                          ? `${d.fellowSpies} ${priv.fellowSpies.map(playerName).join(', ')}`
-                          : d.noFellowSpies}
-                      </span>
-                    )}
-                    {myRole === 'resistance' && <span className="block font-bold text-xs text-[#A8B8D0]">{d.mustSuccess}</span>}
-                  </span>
+              {/* Non-leader propose: gold banner over the table while
+                  the leader picks on their stage screen. */}
+              {pub.stage === 'propose' && !isLeader && (
+                <div className="mt-2 rounded-[20px] border-2 border-[#F5B02E] bg-[#F5B02E]/10 px-3 py-2 flex items-center justify-center gap-2">
+                  <IcoCrown size={18} />
+                  <span className="disp font-extrabold text-[15px] text-[#FFFDF6] text-center">{d.leaderPicking(playerName(pub.leaderId))}</span>
                 </div>
               )}
-
-              {/* last event banner — one line, all sizes (hidden while
-                  voting: the vote panel already shows the team) */}
-              {feedText(pub.feed?.[0]) && pub.stage !== 'vote' && (
-                <div className={`mt-1.5 bg-[#1B2A45] border-2 border-[#33415E] rounded-2xl px-3 py-1 font-bold text-[13px] ${TXT_MUTED}`}>{feedText(pub.feed[0])}</div>
-              )}
-
-              {/* vote outcome lives in the full-screen flip overlay
-                  (design 07) + the one-line event below — no chip row. */}
-
-              {/* propose panel — leader only (gold banner + picked avatars,
-                  design 05); everyone else sees the gold leader banner */}
-              {pub.stage === 'propose' && (
-                <div className="mt-2 rounded-[24px] border-[3px] p-3 bg-[#1B2A45] border-[#F5B02E]">
-                  {isLeader ? (
-                    <>
-                      <PickBanner d={d} pub={pub} teamPick={teamPick} teamSize={teamSize} />
-                      <p className={`font-bold text-sm ${TXT_MUTED} text-center mt-2`}>{d.pickTeamHint(teamSize)}</p>
-                      <button data-testid="confirm-team" disabled={teamPick.length !== teamSize || migrating}
-                        className={`${BTN} btn-amber w-full mt-2`}
-                        onClick={() => { getNet().nightAction('proposeTeam', undefined, { teamIds: teamPick }); }}>
-                        {d.confirmTeam}
-                      </button>
-                      <p className={`font-bold text-sm text-center mt-1.5 ${teamPick.length === teamSize ? 'text-[#F5B02E]' : TXT_MUTED}`}>{d.pickedCount(teamPick.length, teamSize)}</p>
-                    </>
-                  ) : (
-                    <p className="font-extrabold text-base text-[#FFFDF6] text-center flex items-center justify-center gap-2 flex-wrap"><IcoCrown size={18} /> {d.leaderPicking(playerName(pub.leaderId), teamSize)}</p>
-                  )}
+              {/* Latest event — ONE line with a kind mark (design
+                  TR-Table). No history list, no "Diễn biến" panel. */}
+              {feedText(pub.feed?.[0]) && (
+                <div className={`mt-2 bg-[#1B2A45] border-2 border-[#33415E] rounded-2xl px-3 py-1.5 font-bold text-[13px] ${TXT_MUTED} flex items-center gap-2`}>
+                  <span className="flex-none flex items-center">{feedIcon(pub.feed[0])}</span>
+                  <span className="min-w-0">{feedText(pub.feed[0])}</span>
                 </div>
               )}
-
-              {/* vote panel — everyone (design 06): team card with
-                  avatars + 2 big vote cards + cast count */}
-              {pub.stage === 'vote' && (
-                <div className={`mt-2 rounded-[24px] border-[3px] p-3 ${!iVoted ? 'bg-[#1B2A45] border-[#F5B02E]' : 'bg-[#1B2A45] border-[#33415E]'}`}>
-                  <div className="disp font-extrabold text-lg text-center leading-none">{d.voteTitle}</div>
-                  <div className="mt-2 rounded-2xl border-2 border-[#2E7CD6] bg-[#2E7CD6]/10 px-3 py-1.5 flex items-center gap-2" data-testid="vote-team-card">
-                    <span className="flex items-center -space-x-1.5 flex-none">
-                      {(pub.proposedTeam ?? []).map(id => (
-                        <span key={id} className="w-8 h-8 rounded-full overflow-hidden ring-2 ring-[#2E7CD6] bg-[#1B2A45] flex items-center justify-center">{avatarNode(id, 32)}</span>
-                      ))}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-extrabold text-sm text-[#FFFDF6] leading-tight break-words">{(pub.proposedTeam ?? []).map(playerName).join(', ')}</span>
-                      <span className={`block font-bold text-xs ${TXT_MUTED}`}>{d.teamSize(pub.proposedTeam?.length ?? 0)}</span>
-                    </span>
-                  </div>
-                  {!iVoted && (
-                    <div className="flex gap-2 mt-2">
-                      <button data-testid="vote-approve" disabled={migrating} className="flex-1 h-[88px] lg:h-[120px] rounded-2xl border-[3px] border-[#2B2016] bg-[#2E7D5B] text-white flex flex-col items-center justify-center gap-1 push"
-                        onClick={() => getNet().nightAction('vote', undefined, { choice: 'approve' })}>
-                        <span className="w-12 h-12 lg:w-14 lg:h-14 rounded-full border-[3px] border-white flex items-center justify-center"><IcoCheck size={28} className="text-white" /></span>
-                        <span className="disp font-extrabold text-lg leading-none">{d.approve}</span>
-                      </button>
-                      <button data-testid="vote-reject" disabled={migrating} className="flex-1 h-[88px] lg:h-[120px] rounded-2xl border-[3px] border-[#2B2016] bg-[#C23B32] text-white flex flex-col items-center justify-center gap-1 push"
-                        onClick={() => getNet().nightAction('vote', undefined, { choice: 'reject' })}>
-                        <span className="w-12 h-12 lg:w-14 lg:h-14 rounded-full border-[3px] border-white flex items-center justify-center"><IcoCross size={28} className="text-white" /></span>
-                        <span className="disp font-extrabold text-lg leading-none">{d.reject}</span>
-                      </button>
-                    </div>
-                  )}
-                  <p className={`font-bold text-sm text-center mt-2 flex items-center justify-center gap-1.5 ${iVoted ? 'text-[#FFFDF6]' : TXT_MUTED}`}>
-                    {iVoted && <IcoCheck size={15} className="text-[#34D399]" />}
-                    {d.waitingVotes(pub.votesCast, connected)} · {d.voteFlipNote}
-                  </p>
-                </div>
-              )}
-
-              {/* mission panel — team members only (design 08):
-                  pick a card first (gold ring), then confirm; the Fail
-                  card is padlocked for Resistance — lock icon, no words */}
-              {pub.stage === 'mission' && (
-                <div className={`mt-2 rounded-[24px] border-[3px] p-3 ${myMissionStage ? 'bg-[#1B2A45] border-[#F5B02E]' : 'bg-[#1B2A45] border-[#33415E]'}`}>
-                  <MissionPanelBody d={d} pub={pub} myMissionStage={myMissionStage} inTeam={inTeam} iPlayed={iPlayed} pickedCard={pickedCard} setPickedCard={setPickedCard} myRole={myRole} needsTwoFails={needsTwoFails} migrating={migrating} onPlay={(card) => getNet().nightAction('playMission', undefined, { card })} />
-                </div>
-              )}
-              {/* bottom bar (design 04, phone): my role pill + Chat */}
+              {/* Phone bottom bar: my role pill + Chat. Laptop keeps
+                  the role pill in the chat rail header instead. */}
               {myRole && (
                 <div className="lg:hidden flex items-center gap-2 mt-2">
-                  <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-extrabold border-2 ${myRole === 'spy' ? 'bg-[#7F1D1D] border-[#C23B32] text-white' : 'bg-[#1B2A45] border-[#2E7CD6] text-[#7DB4F5]'}`}>
-                    {myRole === 'spy' ? <IcoEye size={16} /> : <IcoTorch size={16} />} {myRole === 'spy' ? d.spy : d.resistance}
-                  </span>
+                  <RolePill d={d} myRole={myRole} fellowNames={fellowNames} />
                   <span className="flex-1" />
                   <button className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-extrabold bg-[#1B2A45] border-2 border-[#33415E] text-[#FFFDF6] push" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
                     <IcoChat size={15} /> {d.chatBtn}
@@ -1444,20 +1619,50 @@ export default function ResistanceApp() {
             {chatAside}
           </div>
             )}
+            {/* Laptop stage sheet over the dimmed table. Stage tracks
+                use distinct slot/dot testids here so the table's
+                mission-slot / reject-dot stay unique in the DOM. */}
+            {stageKind && isLaptop && (
+              <StageSheet testId={stageKind === 'propose' ? 'propose-laptop' : stageKind === 'vote' ? 'vote-laptop' : 'mission-laptop'}>
+                {stageKind === 'propose' && (
+                  <ProposeStage d={d} pub={pub} teamPick={teamPick} teamSize={teamSize} myId={joined.playerId} onTogglePick={togglePick} migrating={migrating} slotTestId="stage-slot"
+                    onConfirm={() => getNet().nightAction('proposeTeam', undefined, { teamIds: teamPick })} />
+                )}
+                {stageKind === 'vote' && (
+                  <VoteStage d={d} pub={pub} leaderName={playerName(pub.leaderId)} iVoted={iVoted} migrating={migrating} slotTestId="stage-slot" dotTestId="stage-reject-dot"
+                    onVote={choice => getNet().nightAction('vote', undefined, { choice })} avatarNode={avatarNode} playerName={playerName} />
+                )}
+                {stageKind === 'mission' && (
+                  <MissionStage d={d} pub={pub} myMissionStage={myMissionStage} inTeam={inTeam} iPlayed={iPlayed} pickedCard={pickedCard} setPickedCard={setPickedCard} slotTestId="stage-slot"
+                    myRole={myRole} needsTwoFails={needsTwoFails} migrating={migrating}
+                    onPlay={card => getNet().nightAction('playMission', undefined, { card })} avatarNode={avatarNode} playerName={playerName} />
+                )}
+              </StageSheet>
+            )}
           </>
         )}
 
         {phase === 'results' && pub && (
-          <div className="max-w-md lg:max-w-4xl mx-auto text-center lg:text-left lg:grid lg:grid-cols-[1fr_1.15fr] lg:gap-6 lg:items-start">
+          /* Results (2026-12-02 design TR-Results). Blocks stay
+             separate — eyebrow / banner / track / roles / recap /
+             actions — so Avalon's assassination phase + Merlin
+             reveal can insert between banner and roles. The
+             "Kết quả 5 nhiệm vụ" recap is kept (verified behaviour)
+             even though the design board drops it. */
+          <div className="max-w-md lg:max-w-4xl mx-auto lg:grid lg:grid-cols-[1fr_1.15fr] lg:gap-6 lg:items-start">
             <div>
-              <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.results}</p>
-              {/* winner banner (design 10): big eye / torch + title + sub */}
-              <div className={`mt-1.5 rounded-[24px] border-[3px] px-3 py-2 sm:px-3.5 sm:py-3 flex items-center gap-3 text-left ${pub.winner === 'resistance' ? 'border-[#2E7CD6] bg-[#2E7CD6]/15' : 'border-[#C23B32] bg-[#C23B32]/15'}`}>
-                <span className={`flex-none w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center ${pub.winner === 'resistance' ? 'bg-[#2E7CD6] text-white' : 'bg-[#C23B32] text-white'}`}>
+              <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs [@media(max-height:700px)]:text-[11px] text-center lg:text-left">{d.results.toUpperCase()} · {d.sessionGame(pub.sessionGame).toUpperCase()}</p>
+              <div className="hidden lg:flex justify-center mt-5">
+                <span className={`w-[120px] h-[120px] rounded-[32px] border-[3px] flex items-center justify-center ${pub.winner === 'resistance' ? 'bg-[#2E7CD6]/15 border-[#2E7CD6]' : 'bg-[#C23B32]/15 border-[#C23B32]'}`}>
+                  {pub.winner === 'resistance' ? <IcoTorch size={64} /> : <IcoEye size={64} />}
+                </span>
+              </div>
+              <div className={`mt-1.5 lg:mt-4 [@media(max-height:700px)]:mt-1 rounded-[24px] border-[3px] px-3 py-2 [@media(max-height:700px)]:py-1.5 sm:px-4 sm:py-3 flex items-center gap-3 ${pub.winner === 'resistance' ? 'border-[#2E7CD6] bg-[#2E7CD6]/15' : 'border-[#C23B32] bg-[#C23B32]/15'}`}>
+                <span className={`flex-none w-10 h-10 [@media(max-height:700px)]:w-8 [@media(max-height:700px)]:h-8 sm:w-12 sm:h-12 lg:hidden rounded-2xl flex items-center justify-center ${pub.winner === 'resistance' ? 'bg-[#2E7CD6] text-white' : 'bg-[#C23B32] text-white'}`}>
                   {pub.winner === 'resistance' ? <IcoTorch size={24} /> : <IcoEye size={24} />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span data-testid="results-title" className={`disp block font-extrabold text-xl sm:text-3xl leading-tight ${pub.winner === 'resistance' ? 'text-[#7DB4F5]' : 'text-[#F87171]'}`}>
+                  <span data-testid="results-title" className={`disp block font-extrabold ${pub.players.length >= 9 ? 'text-lg' : 'text-xl'} [@media(max-height:700px)]:text-base sm:text-3xl lg:text-4xl leading-tight ${pub.winner === 'resistance' ? 'text-[#7DB4F5]' : 'text-[#F87171]'}`}>
                     {pub.winner === 'resistance' ? d.winnerResistance : d.winnerSpies}
                   </span>
                   <span className={`block font-bold text-xs sm:text-[13px] leading-tight sm:leading-snug ${TXT_MUTED}`}>
@@ -1465,64 +1670,79 @@ export default function ResistanceApp() {
                   </span>
                 </span>
               </div>
-              <p className={`font-extrabold text-[15px] sm:text-base mt-1.5 ${TXT}`}>{d.scoreLine(resWins, spyWins)}</p>
-              {/* mission track (design 10): the 5 missions at a glance */}
-              <div className="flex items-center justify-center lg:justify-start gap-1.5 mt-1.5" data-testid="results-track">
-                {Array.from({ length: MISSION_COUNT }).map((_, i) => {
-                  const rec = pub.missions[i];
-                  const bg = rec?.result === 'success' ? 'bg-[#2E7CD6] border-[#FFFDF6]' : rec?.result === 'fail' ? 'bg-[#C23B32] border-[#FFFDF6]' : 'bg-[#1B2A45] border-[#33415E]';
-                  return (
-                    <span key={i} data-testid="results-track-slot" data-result={rec?.result ?? 'pending'}
-                      className={`relative w-8 h-8 sm:w-9 sm:h-9 rounded-full border-[3px] flex items-center justify-center ${bg}`}>
-                      <span className="disp font-extrabold text-base leading-none text-white flex items-center justify-center">{rec?.result === 'success' ? <IcoStar size={16} className="text-white" /> : rec?.result === 'fail' ? <IcoBurst size={16} /> : `${i + 1}`}</span>
-                      {failsNeeded(pub.players.length, i) === 2 && <span className="absolute -top-1.5 -right-1.5 bg-[#C23B32] text-white text-[9px] font-extrabold rounded-full px-1 py-0.5 leading-none">×2</span>}
-                    </span>
-                  );
-                })}
+              <div className="lg:bg-[#1B2A45] lg:border-[3px] lg:border-[#33415E] lg:rounded-[24px] lg:px-3 lg:pb-2 lg:mt-3">
+                <MissionTrack pub={pub} final compact={pub.players.length >= 8} wrapTestId="results-track" slotTestId="results-track-slot" />
               </div>
-              <div className="hidden lg:block mt-6">
-                <HeroMissions d={d} />
+              <div className="hidden lg:block mt-4">
+                {joined.isHost ? (
+                  <div className="flex gap-2">
+                    <button className={`${BTN} btn-amber flex-1`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
+                    <button className={`${BTN} bg-[#1B2A45] border-2 border-[#33415E] text-[#FFFDF6] flex-1`} onClick={() => getNet().nightAction('playAgain')}>{d.backLobby}</button>
+                  </div>
+                ) : (
+                  <p className={`text-center font-bold ${TXT_MUTED}`}>{d.waiting}</p>
+                )}
               </div>
             </div>
             <div>
-              <div className={`${PANEL} !rounded-[28px] p-2.5 sm:p-4 mt-1.5 lg:mt-0 text-left ${TXT}`}>
-                <div className="disp font-extrabold text-base sm:text-lg">{d.standings}</div>
-                <div className="mt-1 space-y-0.5 sm:space-y-1">
-                  {pub.players.map(p => (
-                    <div key={p.id} data-testid="results-player" data-player-id={p.id} data-role={p.role ?? ''}
-                      className={`flex items-center gap-2 font-bold rounded-2xl px-2 py-0.5 sm:py-1 ${p.role === 'spy' ? 'bg-[#C23B32]/15 ring-2 ring-[#C23B32]' : 'bg-[#2E7CD6]/10 ring-2 ring-[#2E7CD6]/60'}`}>
-                      <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={24} fallback={<MouseAvatar seed={p.id} size={24} state="awake" />} /></span>
-                      <span className="flex-1 min-w-0 font-extrabold text-sm sm:text-base leading-tight break-words">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                      <span className={`flex-none inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 sm:px-2 sm:py-1 text-[11px] sm:text-xs font-extrabold border-2 whitespace-nowrap ${p.role === 'spy' ? 'bg-[#C23B32] border-[#C23B32] text-white' : 'bg-[#2E7CD6] border-[#2E7CD6] text-white'}`}>
-                        {p.role === 'spy' ? <IcoEye size={13} /> : <IcoTorch size={13} />} {p.role === 'spy' ? d.spy : d.resistance}
-                      </span>
-                    </div>
-                  ))}
+              <div className={`${PANEL} !rounded-[28px] p-2 sm:p-4 [@media(max-height:700px)]:p-1.5 mt-1.5 lg:mt-0 text-left ${TXT}`}>
+                {/* Short viewports (125% zoom): roles go 2-column so
+                    the whole results screen stays in one viewport. */}
+                <div className={`${pub.players.length >= 9 ? 'space-y-0.5' : 'space-y-1'} [@media(max-height:700px)]:grid [@media(max-height:700px)]:grid-cols-2 [@media(max-height:700px)]:gap-1 [@media(max-height:700px)]:space-y-0`}>
+                  {pub.players.map(p => {
+                    const n = pub.players.length;
+                    const compactRow = n >= 7;
+                    const tightRow = n >= 9;
+                    const av = tightRow ? 24 : compactRow ? 28 : 36;
+                    return (
+                      <div key={p.id} data-testid="results-player" data-player-id={p.id} data-role={p.role ?? ''}
+                        className={`flex items-center gap-2.5 [@media(max-height:700px)]:gap-1.5 font-bold rounded-2xl border-2 ${tightRow ? 'px-2 py-0' : compactRow ? 'px-2 py-0.5' : 'px-2.5 py-1'} [@media(max-height:700px)]:px-1.5 [@media(max-height:700px)]:py-0.5 ${p.role === 'spy' ? 'bg-[#C23B32]/10 border-[#C23B32]' : 'bg-[#2E7CD6]/10 border-[#2E7CD6]/60'}`}>
+                        <span className={`flex-none rounded-full overflow-hidden ${p.role === 'spy' ? 'ring-[3px] ring-[#C23B32]' : 'ring-[3px] ring-[#2E7CD6]'}`}>
+                          <PlayerAvatar avatarId={p.avatar} size={av} fallback={<MouseAvatar seed={p.id} size={av} state="awake" />} />
+                        </span>
+                        <span className={`flex-1 min-w-0 font-extrabold ${tightRow ? 'text-[13px]' : 'text-sm sm:text-base'} [@media(max-height:700px)]:text-[11px] leading-tight [@media(max-height:700px)]:leading-none break-words`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
+                        <span className={`flex-none inline-flex items-center gap-1 rounded-full ${tightRow ? 'px-1.5 text-[10px]' : 'px-2 text-[11px] sm:text-xs'} [@media(max-height:700px)]:px-1 py-0.5 font-extrabold border-2 whitespace-nowrap ${p.role === 'spy' ? 'border-[#C23B32] text-[#F87171] bg-[#C23B32]/10' : 'border-[#2E7CD6] text-[#7DB4F5] bg-[#2E7CD6]/10'}`}>
+                          {p.role === 'spy' ? <IcoEye size={13} /> : <IcoTorch size={13} />} <span className="[@media(max-height:700px)]:hidden">{p.role === 'spy' ? d.spy : d.resistance}</span>
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
-                <div className="disp font-extrabold text-base sm:text-lg mt-1.5">{d.missionsRecap}</div>
-                <div className="mt-1 space-y-0.5 sm:space-y-1">
+                <div className="disp font-extrabold text-base sm:text-lg [@media(max-height:700px)]:text-sm mt-1.5 [@media(max-height:700px)]:mt-0.5">{d.missionsRecap}</div>
+                <div className={`mt-1 ${pub.players.length >= 9 ? 'space-y-0.5' : 'space-y-0.5 sm:space-y-1'} [@media(max-height:700px)]:space-y-0.5`}>
                   {pub.missions.map((m, i) => (
-                    <div key={i} className="flex items-center gap-2 rounded-2xl bg-[#0E1A2E] border-2 border-[#33415E] px-3 py-0.5">
-                      <span className={`flex-none w-6 h-6 rounded-full flex items-center justify-center font-extrabold text-[13px] ${m.result === 'success' ? 'bg-[#2E7CD6] text-white' : m.result === 'fail' ? 'bg-[#C23B32] text-white' : 'bg-[#33415E] text-white'}`}>
+                    <div key={i} className={`flex items-center gap-2 rounded-2xl bg-[#0E1A2E] border-2 border-[#33415E] px-3 ${pub.players.length >= 9 ? 'py-0' : 'py-0.5'} [@media(max-height:700px)]:py-0 [@media(max-height:700px)]:px-2`}>
+                      <span className={`flex-none ${pub.players.length >= 9 ? 'w-5 h-5' : 'w-6 h-6'} [@media(max-height:700px)]:w-4 [@media(max-height:700px)]:h-4 rounded-full flex items-center justify-center font-extrabold text-[13px] ${m.result === 'success' ? 'bg-[#2E7CD6] text-white' : m.result === 'fail' ? 'bg-[#C23B32] text-white' : 'bg-[#33415E] text-white'}`}>
                         {m.result === 'success' ? <IcoCheck size={13} /> : m.result === 'fail' ? <IcoCross size={13} /> : i + 1}
                       </span>
-                      <span className="flex-1 min-w-0 font-bold text-[13px] sm:text-sm leading-tight sm:leading-snug">{m.team.map(playerName).join(', ')}</span>
+                      <span className={`flex-1 min-w-0 font-bold ${pub.players.length >= 9 ? 'text-[12px]' : 'text-[13px] sm:text-sm'} [@media(max-height:700px)]:text-[11px] leading-tight sm:leading-snug`}>{m.team.map(playerName).join(', ')}</span>
                       <span className={`flex-none font-extrabold text-xs ${m.result === 'success' ? 'text-[#7DB4F5]' : 'text-[#F87171]'}`}>
-                        {m.result === 'success' ? d.missionSuccess : m.result === 'fail' ? d.missionFail : '—'}
+                        <span className="[@media(max-height:700px)]:hidden">{m.result === 'success' ? d.missionSuccess : m.result === 'fail' ? d.missionFail : '—'}</span>
                         {m.fails !== null && m.fails !== undefined ? ` (${d.failsCount(m.fails)})` : ''}
                       </span>
                     </div>
                   ))}
                 </div>
               </div>
-              {joined.isHost ? (
-                <div className="flex gap-2 mt-1.5">
-                  <button className={`${BTN} btn-amber flex-1 !py-2.5`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
-                  <button className={`${BTN} bg-[#1B2A45] border-2 border-[#33415E] text-[#FFFDF6] flex-1 !py-2.5`} onClick={() => getNet().nightAction('playAgain')}>{d.backLobby}</button>
-                </div>
-              ) : (
-                <p className={`text-center font-bold ${TXT_MUTED} mt-2`}>{d.waiting}</p>
-              )}
+              <div className="lg:hidden">
+                {joined.isHost ? (
+                  pub.players.length >= 9 ? (
+                    /* 9–10 players: side-by-side buttons keep the
+                       results screen inside one viewport */
+                    <div className="flex gap-2 mt-1.5 [@media(max-height:700px)]:mt-1">
+                      <button className={`${BTN} btn-amber flex-1 !py-2.5 [@media(max-height:700px)]:!py-2`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
+                      <button className={`${BTN} bg-[#1B2A45] border-2 border-[#33415E] text-[#FFFDF6] flex-1 !py-2.5 [@media(max-height:700px)]:!py-2`} onClick={() => getNet().nightAction('playAgain')}>{d.backLobby}</button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-1.5 mt-1.5 [@media(max-height:700px)]:flex-row [@media(max-height:700px)]:gap-2">
+                      <button className={`${BTN} btn-amber w-full !py-3 [@media(max-height:700px)]:flex-1 [@media(max-height:700px)]:!py-2.5`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
+                      <button className={`${BTN} bg-[#1B2A45] border-2 border-[#33415E] text-[#FFFDF6] w-full !py-2.5 [@media(max-height:700px)]:flex-1`} onClick={() => getNet().nightAction('playAgain')}>{d.backLobby}</button>
+                    </div>
+                  )
+                ) : (
+                  <p className={`text-center font-bold ${TXT_MUTED} mt-2`}>{d.waiting}</p>
+                )}
+              </div>
             </div>
           </div>
         )}
@@ -1539,14 +1759,14 @@ export default function ResistanceApp() {
         )}
 
         {showVoteReveal && voteSnap && pub && (
-          <VoteRevealOverlay d={d}
+          <VoteRevealOverlay d={d} leaderName={playerName(voteSnap.leaderId)}
             team={voteSnap.team.map(id => ({ id, name: playerName(id), avatar: avatarNode(id, 36) }))}
             votes={pub.players.filter(p => voteSnap.votes[p.id]).map(p => ({ id: p.id, name: p.name, avatar: avatarNode(p.id, 36), choice: voteSnap.votes[p.id] }))}
             onDone={() => setVoteDismissedEntry(voteEntry)} />
         )}
 
-        {showMissionResult && missionSnap && (
-          <MissionResultOverlay d={d}
+        {showMissionResult && missionSnap && pub && (
+          <MissionResultOverlay d={d} pub={pub} isLaptop={isLaptop}
             missionNo={missionSnap.missionNo} fails={missionSnap.fails} teamSize={missionSnap.teamSize}
             failed={missionSnap.failed} resWins={resWins} spyWins={spyWins}
             onDone={() => setMissionDismissedEntry(missionEntry)} />

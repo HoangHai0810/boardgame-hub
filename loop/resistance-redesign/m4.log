@@ -1,0 +1,16 @@
+attempt 1: human role = RESISTANCE
+attempt 2: human role = RESISTANCE
+attempt 3: human role = RESISTANCE
+attempt 4: human role = RESISTANCE
+attempt 5: human role = SPY
+fellow spies: Bot Chi, Bot Hà
+mission 3 result overlay: cards=success,success fails=0 :: Kết quả nhiệm vụ 1  Chỉ lộ số lá, không lộ người  2 2 3 3 3 4 ×2 4 5 4 Thành công Thành công THÀNH CÔNG  0 lá Thất bại  
+mission 3: human on team, playing SUCCESS
+mission 4 result overlay: cards=success,success,success fails=0 :: Kết quả nhiệm vụ 2  Chỉ lộ số lá, không lộ người  2 3 3 3 4 ×2 4 5 4 Thành công Thành công Thành công THÀNH CÔNG  0 lá T
+attempt 5 end: results=success,success,success,pending,pending m4Shot=false m4Result={"fails":0,"cards":["success","success","success"],"overlayTxt":"Kết quả nhiệm vụ 2  Chỉ lộ số lá, không lộ người  2 3 3 3 4 ×2 4 5 4 Thành công Thành công Thành công THÀNH CÔNG  0 lá Thất bại  Kháng chiến 2 · Điệp viên 0  Tiếp tục"}
+attempt 6: human role = RESISTANCE
+attempt 7: human role = RESISTANCE
+attempt 8: human role = RESISTANCE
+FAIL 7p mission-4 browser proof captured no attempt reached mission 4 with result
+
+== 0/1 m4-7p checks

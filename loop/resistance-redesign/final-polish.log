@@ -1,0 +1,23 @@
+FAIL fit zoom landing bottom=769 vh=675 sw=312 cw=312
+FAIL fit zoom lobby 10p bottom=721 vh=675 sw=312 cw=312
+PASS fit zoom role bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom table bottom=675 vh=675 sw=312 cw=312
+PASS fit zoom vote bottom=675 vh=675 sw=312 cw=312
+FAIL fit zoom votereveal bottom=771 vh=675 sw=312 cw=312
+PASS fit zoom mission-nonteam bottom=675 vh=675 sw=312 cw=312
+FAIL fit zoom missionresult bottom=695 vh=675 sw=312 cw=312
+FAIL fit zoom pick bottom=774 vh=675 sw=312 cw=312
+FAIL fit zoom results bottom=911 vh=675 sw=312 cw=312
+PASS zoom 10p full game reached results 
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 20000ms exceeded.
+    at hostRoom (/home/hatch/workspace/ct-harness/check/resistance-final-polish.mjs:54:11)
+    at async file:///home/hatch/workspace/ct-harness/check/resistance-final-polish.mjs:117:3 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.1
