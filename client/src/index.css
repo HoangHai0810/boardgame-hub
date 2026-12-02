@@ -240,6 +240,8 @@ button, a { touch-action: manipulation; }
 
 /* Results on short viewports: shed the nice-to-have blocks (session
    standings first, then the night recap) before the essential winner /
-   roles / play-again row can ever be pushed off screen. */
-@media (max-height: 740px) { .results-standings { display: none; } }
+   roles / play-again row can ever be pushed off screen. Threshold
+   lowered 740 -> 600 (2026-12-03 CT redesign): the compacted results
+   rows now leave room for the standings at 675px (125% zoom). */
+@media (max-height: 600px) { .results-standings { display: none; } }
 @media (max-height: 620px) { .results-recap { display: none; } }
