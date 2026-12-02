@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+  <rect width="480" height="360" fill="#14102E"/>
+  <circle cx="60" cy="50" r="44" fill="#2A2166" opacity="0.7"/>
+  <circle cx="430" cy="310" r="58" fill="#2A2166" opacity="0.6"/>
+  <circle cx="440" cy="40" r="20" fill="#F5B02E" opacity="0.85"/>
+  <!-- the device: cream semicircle dial with target wedges -->
+  <path d="M 40 300 A 200 200 0 0 1 440 300 Z" fill="#FFF6E0" stroke="#2B2016" stroke-width="6"/>
+  <!-- wedges: 2 pale gold, 3 amber, 4 vermilion (target near 60%) -->
+  <path d="M 296.9 118.4 A 200 200 0 0 1 332.8 150.5 L 285.5 205.4 A 128 128 0 0 0 262.3 184.7 Z" fill="#F7D154" stroke="#2B2016" stroke-width="3"/>
+  <path d="M 262.3 106.9 A 200 200 0 0 1 296.9 118.4 L 262.3 184.7 A 128 128 0 0 0 240 172 Z" fill="#F2A03D" stroke="#2B2016" stroke-width="3"/>
+  <path d="M 240 100 A 200 200 0 0 1 262.3 106.9 L 240 172 A 128 128 0 0 0 226.2 176.6 Z" fill="#E4572E" stroke="#2B2016" stroke-width="3"/>
+  <path d="M 217.7 106.9 A 200 200 0 0 1 240 100 L 226.2 176.6 A 128 128 0 0 0 211.7 180.5 Z" fill="#E4572E" stroke="#2B2016" stroke-width="3"/>
+  <path d="M 183.1 118.4 A 200 200 0 0 1 217.7 106.9 L 211.7 180.5 A 128 128 0 0 0 189.5 188.5 Z" fill="#F2A03D" stroke="#2B2016" stroke-width="3"/>
+  <path d="M 147.2 150.5 A 200 200 0 0 1 183.1 118.4 L 189.5 188.5 A 128 128 0 0 0 166.4 204.3 Z" fill="#F7D154" stroke="#2B2016" stroke-width="3"/>
+  <text x="235" y="150" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="900" fill="#2B2016">4</text>
+  <text x="275" y="155" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="900" fill="#2B2016">3</text>
+  <text x="305" y="175" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="900" fill="#2B2016">2</text>
+  <!-- needle at ~62% -->
+  <line x1="240" y1="300" x2="308" y2="116" stroke="#C23B32" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="240" cy="300" r="20" fill="#2B2016"/>
+  <circle cx="240" cy="300" r="9" fill="#F5B02E"/>
+  <circle cx="308" cy="116" r="14" fill="#C23B32" stroke="#FFF6E0" stroke-width="4"/>
+  <!-- spectrum poles -->
+  <rect x="36" y="308" width="120" height="34" rx="17" fill="#2E7CD6"/>
+  <text x="96" y="332" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="900" fill="#FFFFFF">LẠNH</text>
+  <rect x="324" y="308" width="120" height="34" rx="17" fill="#E4572E"/>
+  <text x="384" y="332" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="900" fill="#FFFFFF">NÓNG</text>
+</svg>

@@ -111,6 +111,21 @@ function ResistanceIcon({ size = 44 }: { size?: number }) {
   );
 }
 
+/** Wavelength = a semicircle dial with target wedges. Flat icon, readable at 44px. */
+function WavelengthIcon({ size = 44 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden>
+      <path d="M8 82 A42 42 0 0 1 92 82 Z" fill="#FFF6E0" stroke="#2B2016" strokeWidth="3" />
+      <path d="M38 44 A42 42 0 0 1 62 44 L56 66 A26 26 0 0 0 44 66 Z" fill="#E4572E" stroke="#2B2016" strokeWidth="2" />
+      <path d="M62 44 A42 42 0 0 1 74 52 L64 70 A26 26 0 0 0 56 66 Z" fill="#F2A03D" stroke="#2B2016" strokeWidth="2" />
+      <path d="M26 52 A42 42 0 0 1 38 44 L44 66 A26 26 0 0 0 36 70 Z" fill="#F2A03D" stroke="#2B2016" strokeWidth="2" />
+      <line x1="50" y1="82" x2="66" y2="46" stroke="#C23B32" strokeWidth="5" strokeLinecap="round" />
+      <circle cx="50" cy="82" r="5" fill="#2B2016" />
+      <circle cx="66" cy="46" r="4.5" fill="#C23B32" stroke="#FFF6E0" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
 /** Uno banner = two overlapping cards (design: "hai lá bài Uno"). */
 function UnoBanner() {
   const card = (bg: string, sym: string, rot: string, ml: string) => (
@@ -228,6 +243,14 @@ export default function Hub() {
       hubArt: HUB_ART.resistance,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#0E1A2E] border-2 border-[#2B2016] flex-none"><ResistanceIcon size={44} /></span>,
       bannerIcon: <ResistanceIcon size={72} />,
+      bannerArt: undefined,
+    },
+    {
+      id: 'wavelength', name: d.wlName, tag: d.wlTag, tagWide: d.wlTagWide, tagWideFull: d.wlTagWideFull ?? d.wlTagWide,
+      color: '#E4572E', min: 2, max: 12, minsMobile: 30, minsWide: 30,
+      hubArt: HUB_ART.wavelength,
+      icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#14102E] border-2 border-[#2B2016] flex-none"><WavelengthIcon size={44} /></span>,
+      bannerIcon: <WavelengthIcon size={72} />,
       bannerArt: undefined,
     },
   ];
