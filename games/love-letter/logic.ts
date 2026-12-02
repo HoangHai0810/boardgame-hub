@@ -14,11 +14,12 @@
 // draws 2 and keeps 1 (the other 2 go to the bottom of the deck), King
 // trades hands, Countess must be discarded when held with the King or
 // Prince, and discarding the Princess knocks you out. The round ends when
-// one player is left, or when the deck runs out — highest hand wins, and a
-// tie means ALL tied players win (no discard-pile tiebreak in this
-// edition). Favor tokens to win: 2p = 6, 3p = 5, 4p = 4, 5p = 3, 6p = 3
-// (quick mode: 3 for everyone). The 16-card classic version (remove 1
-// Guard + 2 Chancellors + 2 Spies) is NOT a separate mode in v1.
+// one player is left, or when the deck runs out — highest hand wins; a
+// hand tie is broken by the highest total value of discarded cards, and
+// only an exact tie after that is shared. Favor tokens to win: 2p = 6,
+// 3p = 5, 4p = 4, 5p = 3, 6p = 3 (quick mode: 3 for everyone). The
+// 16-card classic version (remove 1 Guard + 2 Chancellors + 2 Spies) is
+// NOT a separate mode in v1.
 export type CardKind = 'spy' | 'guard' | 'priest' | 'baron' | 'handmaid' | 'prince' | 'chancellor' | 'king' | 'countess' | 'princess';
 export type Phase = 'lobby' | 'playing' | 'roundEnd' | 'results';
 export type PendingType = 'guard' | 'priest' | 'baron' | 'king' | 'prince' | 'chancellor';
@@ -54,7 +55,7 @@ export interface LastPlay {
   by: string; card: CardKind; targetId?: string; guess?: CardKind; outcome: LastPlayOutcome;
 }
 export interface RoundResult {
-  reason: 'last-standing' | 'showdown' | 'showdown-tie';
+  reason: 'last-standing' | 'showdown' | 'showdown-tiebreak' | 'showdown-tie';
   /** Hands of the players still in at a deck-empty showdown (public then). */
   hands?: Record<string, Card>;
   /** The player who gained the Spy favor this round, if exactly one did. */
@@ -260,14 +261,20 @@ function endTurn(s: GameState, rng: () => number = Math.random): void {
     return;
   }
   if (s.deck.length === 0) {
-    // Showdown (2019 edition): highest hand wins; a tie means ALL tied
-    // players win — there is no discard-pile tiebreak in this edition.
+    // Showdown: highest hand wins. A hand tie is broken by the highest
+    // total value of the cards each tied player discarded this round;
+    // only players still tied after that share the round.
     const best = Math.max(...alivePlayers.map(p => p.hand[0]?.value ?? -1));
-    const tied = alivePlayers.filter(p => (p.hand[0]?.value ?? -1) === best);
-    const reason: RoundResult['reason'] = tied.length > 1 ? 'showdown-tie' : 'showdown';
+    const handTied = alivePlayers.filter(p => (p.hand[0]?.value ?? -1) === best);
+    const discardTotal = (p: Player) => p.discardPile.reduce((sum, c) => sum + c.value, 0);
+    const bestDiscard = Math.max(...handTied.map(discardTotal));
+    const winners = handTied.filter(p => discardTotal(p) === bestDiscard);
+    const reason: RoundResult['reason'] = winners.length > 1
+      ? 'showdown-tie'
+      : handTied.length > 1 ? 'showdown-tiebreak' : 'showdown';
     const hands: Record<string, Card> = {};
     for (const p of alivePlayers) if (p.hand[0]) hands[p.id] = p.hand[0];
-    finishRound(s, tied.map(p => p.id), { reason, hands }, rng);
+    finishRound(s, winners.map(p => p.id), { reason, hands }, rng);
     return;
   }
   advanceTurn(s);

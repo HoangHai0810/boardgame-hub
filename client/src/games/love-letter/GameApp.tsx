@@ -6,7 +6,7 @@ import { t, Lang } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { RollingNumber, flyTo, shake, haptic, stagger, TurnDot } from '../../platform/motion';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
-import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, IcoCard, IcoCheck, IcoHeart, IcoMic, IcoTrophy, IcoClose, IcoEquals, IcoSwap, IcoRedraw } from '../../platform/ui';
+import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, InviteJoinPanel, IcoCard, IcoCheck, IcoHeart, IcoMic, IcoTrophy, IcoClose, IcoEquals, IcoSwap, IcoRedraw } from '../../platform/ui';
 import { MouseAvatar } from '../../platform/avatars';
 import { PlayerAvatar } from '../../platform/GameCard';
 import { legalPlays, MIN_PLAYERS, MAX_PLAYERS, GUESSABLE, CARD_VALUE, CARD_COUNT, tokensFor } from '../../../../games/love-letter/logic';
@@ -104,7 +104,7 @@ function LLCardFace({ card, d, size = 'md', hideEffect = false }: { card: Card; 
     <span className={`relative inline-flex flex-none flex-col rounded-xl border-[3px] border-[#2B2016] overflow-hidden ${box}`} style={{ background: CARD_COLORS[card.kind] }}>
       <img src={LL_ART[card.kind]} alt="" className="relative w-full flex-1 min-h-0 object-cover" draggable={false} />
       <span className={`absolute top-1 left-1 disp font-extrabold ${val} leading-none rounded-full bg-white/95 text-[#2B2016] flex items-center justify-center flex-none shadow`}>{card.value}</span>
-      {size !== 'sm' && size !== 'xs' && (
+      {size !== 'sm' && size !== 'xs' && size !== 'xxs' && (
         <span className="relative px-1 pt-1 pb-1.5">
           <span className={`block disp font-extrabold ${nm} leading-none text-white drop-shadow-[0_1px_0_rgba(0,0,0,0.35)] uppercase text-center truncate`}>{CARD_NAMES[card.kind]}</span>
           {!hideEffect && <span className="mx-0.5 mt-1 rounded-md bg-white/95 px-1 py-0.5 text-[8px] leading-[1.15] font-bold text-[#2B2016] text-center line-clamp-2">{eff}</span>}
@@ -195,7 +195,7 @@ function FinalHandRows({ pub, playerName, d }: { pub: Pub; playerName: (id?: str
   [...rows].filter(p => hands[p.id]).sort((a, b) => hands[a.id].value - hands[b.id].value)
     .forEach((p, i) => valueRank.set(p.id, i));
   return (
-    <div className="mt-1 space-y-0">
+    <div className="mt-1 space-y-0 [@media(max-height:700px)]:grid [@media(max-height:700px)]:grid-cols-2 [@media(max-height:700px)]:gap-1">
       {rows.map((p, ri) => {
         const card = hands[p.id];
         // Uno-hotfix: an eliminated player has no final hand in
@@ -207,11 +207,11 @@ function FinalHandRows({ pub, playerName, d }: { pub: Pub; playerName: (id?: str
         const thumb = card ?? elimCard;
         const isWinner = pub.roundWinners.includes(p.id);
         return (
-          <div key={p.id} data-testid={isWinner ? 'winner-hand-row' : undefined} data-player-id={p.id} className={`flex items-center gap-2 rounded-2xl px-2 py-0 ${isWinner ? 'bg-[#6B2253] ring-2 ring-[#F5B02E]' : 'bg-[#2A0A1E]/60'} ${!thumb ? 'opacity-60' : ''}`}>
-            <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={24} fallback={<MouseAvatar seed={p.id} size={24} state={card ? 'awake' : 'dead'} />} /></span>
+          <div key={p.id} data-testid={isWinner ? 'winner-hand-row' : undefined} data-player-id={p.id} className={`flex items-center gap-2 [@media(max-height:700px)]:gap-1 rounded-2xl px-2 [@media(max-height:700px)]:px-1.5 py-0 ${isWinner ? 'bg-[#6B2253] ring-2 ring-[#F5B02E]' : 'bg-[#2A0A1E]/60'} ${!thumb ? 'opacity-60' : ''}`}>
+            <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={20} fallback={<MouseAvatar seed={p.id} size={20} state={card ? 'awake' : 'dead'} />} /></span>
             <span className="flex-1 min-w-0 text-left">
-              <span className="block font-extrabold text-sm truncate text-[#FFFBEF]">{p.name}</span>
-              {card && <span className="block font-bold text-xs text-[#F5C6DD]">{d.holdsCard(CARD_NAMES[card.kind], card.value)}</span>}
+              <span className="block font-extrabold text-sm [@media(max-height:700px)]:text-[12px] truncate text-[#FFFBEF]">{p.name}</span>
+              {card && <span className="block font-bold text-xs [@media(max-height:700px)]:text-[10px] leading-tight text-[#F5C6DD]">{d.holdsCard(CARD_NAMES[card.kind], card.value)}</span>}
             </span>
             {thumb && (
               <span className="anim-card-flip inline-block" style={{ animationDelay: stagger(valueRank.get(p.id) ?? ri, 300) }}>
@@ -226,29 +226,52 @@ function FinalHandRows({ pub, playerName, d }: { pub: Pub; playerName: (id?: str
 }
 
 function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
+  // Redesign 2026-12-02 (LL-Guide): no-scroll guide — the 10 cards of the
+  // 2019 edition with their full effect text (the design board's 8-card /
+  // 16-card classic list is the wrong edition and scrolls 1560px). Laptop
+  // shows all 10 in a 2-column grid; phone/zoom pages 5 + 5 so the full
+  // text fits one screen at 312×675 without truncation.
+  const [page, setPage] = useState(0);
+  const kinds = Object.keys(CARD_NAMES) as CardKind[];
+  const row = (k: CardKind) => (
+    <div key={k} data-testid="help-card" data-card-kind={k} className="flex items-center gap-2 rounded-2xl border-2 border-[#6B2253] bg-[#2A0A1E]/60 px-2 py-1.5">
+      <LLCardFace card={{ id: k, kind: k, value: CARD_VALUE[k] }} d={d} size="xs" />
+      <span className="flex-1 min-w-0 text-left">
+        <span className="block font-extrabold text-[12px] leading-tight">{CARD_NAMES[k]} <span className="text-[#F5C6DD]">×{CARD_COUNT[k]}</span></span>
+        <span className="block font-bold text-[10px] text-[#F3C6D8] leading-[1.2]">{CARD_EFFECTS(d)[k]}</span>
+      </span>
+      <span className="flex-none w-6 h-6 rounded-full text-white text-xs font-extrabold flex items-center justify-center" style={{ background: CARD_COLORS[k] }}>{CARD_VALUE[k]}</span>
+    </div>
+  );
   return (
-    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className={`${CARD} max-w-lg w-full max-h-[85vh] overflow-auto`} onClick={e => e.stopPropagation()}>
-        <h2 className="text-2xl font-extrabold mb-3">{d.how}</h2>
-        <ol className="space-y-2 text-left text-[15px] leading-snug">
-          {d.tutorial.map((s: string, i: number) => <li key={i}>{s}</li>)}
-        </ol>
-        <div className="disp font-extrabold text-lg mt-5">{d.cardsRefTitle}</div>
-        <p className="font-bold text-sm text-[#8A7B63]">{d.cardsRefSub}</p>
-        <p className="font-bold text-sm text-[#5C4B33] mt-1">{d.cardsRefHint}</p>
-        <div className="flex flex-col gap-1.5 mt-3">
-          {(Object.keys(CARD_NAMES) as CardKind[]).map(k => (
-            <div key={k} className="flex items-center gap-3 rounded-2xl border-2 border-[#E5DCC0] bg-white px-2.5 py-2">
-              <LLCardFace card={{ id: k, kind: k, value: CARD_VALUE[k] }} d={d} size="sm" />
-              <span className="flex-1 min-w-0 text-left">
-                <span className="block font-extrabold text-sm">{CARD_NAMES[k]} <span className="text-[#8A7B63]">×{CARD_COUNT[k]}</span></span>
-                <span className="block font-bold text-xs text-[#5C4B33] leading-snug">{CARD_EFFECTS(d)[k]}</span>
-              </span>
-              <span className="flex-none w-7 h-7 rounded-full text-white font-extrabold flex items-center justify-center" style={{ background: CARD_COLORS[k] }}>{CARD_VALUE[k]}</span>
-            </div>
-          ))}
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3" onClick={onClose}>
+      <div data-testid="help-modal" className="w-full max-w-3xl max-h-[calc(100dvh-1.5rem)] overflow-hidden rounded-[24px] border-[3px] border-[#2B2016] hard text-[#FFFBEF] lg:grid lg:grid-cols-[250px_1fr]" style={{ background: '#3D1230' }} onClick={e => e.stopPropagation()}>
+        <div className="px-4 pt-3 lg:p-5 lg:flex lg:flex-col lg:justify-center lg:text-center">
+          <h2 className="disp font-extrabold text-xl lg:text-3xl leading-none">{d.cardsRefTitle}</h2>
+          <p className="font-bold text-xs lg:text-sm text-[#F5C6DD] mt-1">{d.cardsRefSub}</p>
+          <p className="font-bold text-[11px] lg:text-[13px] leading-snug text-[#FFF3CF] mt-2 rounded-2xl border border-[#F5B02E]/60 bg-[#2A0A1E]/60 px-2.5 py-1.5">{d.cardsRefHint}</p>
+          <div aria-hidden className="hidden lg:flex justify-center items-end -space-x-2 mt-5">
+            <span className="rotate-[-10deg] translate-y-1"><LLCardFace card={{ id: 'guide-guard', kind: 'guard', value: 1 }} d={d} size="sm" hideEffect /></span>
+            <span className="rotate-[-3deg]"><LLCardFace card={{ id: 'guide-handmaid', kind: 'handmaid', value: 4 }} d={d} size="sm" hideEffect /></span>
+            <span className="z-10 -translate-y-1"><LLCardFace card={{ id: 'guide-princess', kind: 'princess', value: 9 }} d={d} size="sm" hideEffect /></span>
+            <span className="rotate-[5deg]"><LLCardFace card={{ id: 'guide-king', kind: 'king', value: 7 }} d={d} size="sm" hideEffect /></span>
+            <span className="rotate-[11deg] translate-y-1"><LLCardFace card={{ id: 'guide-spy', kind: 'spy', value: 0 }} d={d} size="sm" hideEffect /></span>
+          </div>
         </div>
-        <button className={`${BTN} btn-amber w-full mt-4`} onClick={onClose}>OK</button>
+        <div className="px-3 pb-3 lg:p-4 lg:pl-0">
+          <div className="lg:hidden flex flex-col gap-1.5">
+            {kinds.slice(page * 5, page * 5 + 5).map(row)}
+          </div>
+          <div className="hidden lg:grid grid-cols-2 gap-1.5">
+            {kinds.map(row)}
+          </div>
+          <div className="lg:hidden flex items-center justify-center gap-3 mt-2">
+            <button data-testid="help-prev" className="w-9 h-9 rounded-full bg-[#2A0A1E] border-2 border-[#6B2253] font-extrabold push disabled:opacity-30" disabled={page === 0} onClick={() => setPage(0)} aria-label="←">‹</button>
+            <span className="flex gap-1.5">{[0, 1].map(i => <span key={i} className={`w-2.5 h-2.5 rounded-full ${page === i ? 'bg-[#F5B02E]' : 'bg-[#6B2253]'}`} />)}</span>
+            <button data-testid="help-next" className="w-9 h-9 rounded-full bg-[#2A0A1E] border-2 border-[#6B2253] font-extrabold push disabled:opacity-30" disabled={page === 1} onClick={() => setPage(1)} aria-label="→">›</button>
+          </div>
+          <button className={`${BTN} btn-amber w-full mt-2 !py-2.5`} onClick={onClose}>OK</button>
+        </div>
       </div>
     </div>
   );
@@ -264,6 +287,10 @@ export default function LoveLetterApp() {
   // primary action — the amber Create button hides, so nobody creates a
   // new room by habit instead of joining their friend's.
   const joinMode = !forceCreate && roomCodeInput.trim().length >= 4;
+  // Redesign 2026-12-02: a room code in the URL (invite link or the hub's
+  // room-code box) gets the shared InviteJoinPanel landing.
+  const inviteCode = (() => { const r = new URLSearchParams(location.search).get('room'); return r ? r.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5) : ''; })();
+  const inviteMode = !!inviteCode && !forceCreate;
   const [pub, setPub] = useState<Pub | null>(null);
   const [priv, setPriv] = useState<Priv | null>(null);
   const [joined, setJoined] = useState<{ code: string; playerId: string; isHost: boolean } | null>(null);
@@ -558,11 +585,27 @@ export default function LoveLetterApp() {
     if (p.id === joined?.playerId) return myPending?.type === 'prince';
     return true;
   });
+  const submitTarget = (targetId: string, guess?: CardKind | null) => {
+    if (myPending?.type === 'guard' && !guess) return;
+    getNet().nightAction('chooseTarget', undefined, { targetId, ...(guess ? { guess } : {}) });
+    setPickOpen(false); setPickTarget(null); setPickGuess(null);
+  };
   const doChooseTarget = () => {
     if (!pickTarget) return;
-    if (myPending?.type === 'guard' && !pickGuess) return;
-    getNet().nightAction('chooseTarget', undefined, { targetId: pickTarget, ...(pickGuess ? { guess: pickGuess } : {}) });
-    setPickOpen(false); setPickTarget(null); setPickGuess(null);
+    submitTarget(pickTarget, pickGuess);
+  };
+  // Redesign 2026-12-02 (fewer taps): a completed selection submits at
+  // once — a non-Guard target tap fires immediately, and for the Guard
+  // the second of (target, guess) fires. The confirm button stays as a
+  // fallback for anyone who reopens the picker mid-choice.
+  const onPickTarget = (id: string) => {
+    setPickTarget(id);
+    if (myPending?.type !== 'guard') submitTarget(id);
+    else if (pickGuess) submitTarget(id, pickGuess);
+  };
+  const onPickGuess = (k: CardKind) => {
+    setPickGuess(k);
+    if (pickTarget) submitTarget(pickTarget, k);
   };
 
   /* ---------- v60 effects (platform/motion.tsx + transport/sound.ts) ---------- */
@@ -803,6 +846,42 @@ export default function LoveLetterApp() {
 
   /* ---------- landing ---------- */
   if (!joined) {
+    // Redesign 2026-12-02: invite links (?room=CODE, incl. the hub's
+    // room-code box) get the shared InviteJoinPanel; the top icon row
+    // floats above it (plum hero on phone, cream form side on laptop).
+    if (inviteMode) {
+      const landChip = 'rounded-full min-h-[44px] px-3 py-2.5 flex items-center justify-center push bg-[#3D1230] border-2 border-[#6B2253] text-[#FFFBEF] lg:bg-[#FFFBef] lg:border-[#2B2016] lg:text-[#2B2016] lg:shadow-[0_2px_0_#2B2016]';
+      return (
+        <div className="relative">
+          <div className="absolute inset-x-0 top-0 z-20 px-5 pt-4 flex items-center gap-2">
+            <button className="disp font-extrabold text-[#FFFBEF] text-sm bg-[#3D1230] border-2 border-[#6B2253] rounded-full px-3 py-2.5 push whitespace-nowrap" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
+            <span className="flex-1" />
+            <button title={muted ? d.soundOff : d.soundOn} aria-label={muted ? d.soundOff : d.soundOn} className={landChip} onClick={toggleMuted}><IcoSpeaker muted={muted} size={20} /></button>
+            <span className="inline-flex rounded-full overflow-hidden border-2 border-[#6B2253] lg:border-[#2B2016] text-sm font-black">
+              <button className={`px-2.5 py-1 min-h-[44px] ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#3D1230] text-[#F5C6DD] lg:bg-[#FFFBef] lg:text-[#8A7B63]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
+              <button className={`px-2.5 py-1 min-h-[44px] ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#3D1230] text-[#F5C6DD] lg:bg-[#FFFBef] lg:text-[#8A7B63]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
+            </span>
+          </div>
+          <InviteJoinPanel
+            eyebrow={d.invitedEyebrow} title={d.title} sub={d.invitedSub} code={inviteCode}
+            nameLabel={d.nameLabel} namePlaceholder="VD: An" nameHint={d.nameHint} errorText={d.nameRequired}
+            joinLabel={d.joinRoomCode} createLabel={d.orCreateNew}
+            name={name} onName={n => { setName(n); sessionStorage.setItem('ct_name', n); }}
+            onJoin={n => { setError(''); getNet().joinRoom(inviteCode, n); }}
+            onCreate={() => setForceCreate(true)}
+            heroBg="#2A0A1E"
+            footer={<>
+              {status && <p className="text-center font-bold text-[#2B2016] mt-3">{status} <button className="text-red-500 font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
+              {error && <><p className="text-center font-bold text-red-600 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
+              <p className="text-center mt-3">
+                <button className="font-bold text-sm text-[#8A7B63] underline" onClick={() => setShowHelp(true)}>{d.viewCards}</button>
+              </p>
+            </>}
+          />
+          {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
+        </div>
+      );
+    }
     return (
       <div className="min-h-dvh lg:flex lg:flex-col text-[#FFFBEF]" style={{ background: 'radial-gradient(120% 90% at 50% 0%, #7A1F55 0%, #2A0A1E 100%)' }}>
         <div className="max-w-md lg:max-w-5xl mx-auto lg:flex-1 lg:flex lg:flex-col lg:w-full lg:min-h-0">
@@ -833,7 +912,7 @@ export default function LoveLetterApp() {
               </span>
             ))}
           </div>
-          <div className="flex justify-center items-end mt-5 lg:mt-8 lg:mb-4 lg:scale-150 -space-x-3">
+          <div className="flex justify-center items-end mt-5 lg:mt-8 lg:mb-4 lg:scale-150 [@media(max-width:360px)]:scale-[0.84] -space-x-3">
             <span className="rotate-[-18deg] translate-y-2"><span className="anim-deal-in block" style={{ animationDelay: stagger(0) }}><LLCardFace card={{ id: 'fan-spy', kind: 'spy', value: 0 }} d={d} size="md" hideEffect /></span></span>
             <span className="rotate-[-9deg] translate-y-1"><span className="anim-deal-in block" style={{ animationDelay: stagger(1) }}><LLCardFace card={{ id: 'fan-guard', kind: 'guard', value: 1 }} d={d} size="md" hideEffect /></span></span>
             <span className="z-10 -translate-y-1"><span className="anim-deal-in block" style={{ animationDelay: stagger(2) }}><LLCardFace card={{ id: 'fan-princess', kind: 'princess', value: 9 }} d={d} size="md" hideEffect /></span></span>
@@ -843,6 +922,11 @@ export default function LoveLetterApp() {
             </div>
           {/* Form sits directly on the plum bg (v57) — no cream panel. */}
           <div className="rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 lg:py-6 mt-5 lg:mt-0 lg:flex lg:flex-col lg:justify-center">
+            {/* Redesign (LL-Home laptop): form heading on the right column. */}
+            <div className="hidden lg:block mb-4">
+              <h2 className="disp font-extrabold text-3xl leading-none">{d.joinHeading}</h2>
+              <p className="text-[#F5C6DD] font-bold mt-1.5 leading-snug">{d.joinSub}</p>
+            </div>
             <label className="disp font-extrabold text-sm">{d.name}</label>
             <input className="inp w-full px-4 py-3 lg:py-4 font-bold mt-1" placeholder="VD: An"
               value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
@@ -861,7 +945,7 @@ export default function LoveLetterApp() {
               <button className={`${BTN} flex-none lg:py-4 text-[#FFFBEF]`} style={{ background: '#DB2777' }} disabled={!name.trim() || !roomCodeInput.trim() || !!status}
                 onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
             </div>
-            {joinMode && (<p className="text-center mt-3"><button className="font-bold text-sm text-[#F5C6DD] underline" onClick={() => setForceCreate(true)}>＋ {d.create}</button></p>)}
+            {joinMode && (<p className="text-center mt-3"><button className="font-bold text-sm text-[#F5C6DD] underline" onClick={() => setForceCreate(true)}>{d.create}</button></p>)}
             {status && <p className="text-center font-bold mt-3">{status} <button className="text-red-500 font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
             {error && <><p className="text-center font-bold text-red-600 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
             {!status && !error && <p className="text-center text-[#F5C6DD] font-bold text-sm mt-4 lg:mt-6">{d.landingFoot}</p>}
@@ -889,9 +973,9 @@ export default function LoveLetterApp() {
         @keyframes ll-float-heart { 0% { transform: translateY(0) scale(.7); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(-84px) scale(1.15); opacity: 0; } }
         .ll-float-heart { animation: ll-float-heart 2.6s ease-in infinite; display: inline-block; }
       `}</style>
-      <div className={`max-w-3xl lg:max-w-6xl mx-auto px-3 py-3${phase === 'lobby' ? ' lg:flex-1 lg:flex lg:flex-col lg:w-full lg:min-h-0' + (pub?.players.length === 1 ? ' lg:pb-0' : '') : ''}`}>
+      <div className={`max-w-3xl lg:max-w-6xl mx-auto px-3 py-3 [@media(max-height:700px)]:py-2${phase === 'lobby' ? ' lg:flex-1 lg:flex lg:flex-col lg:w-full lg:min-h-0' + (pub?.players.length === 1 ? ' lg:pb-0' : '') : ''}`}>
         <TopBar logo={<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#DB2777" stroke="#2B2016" strokeWidth="1.5" /><path d="M3.5 7.5 12 13.5 20.5 7.5" fill="none" stroke="#FFF3CF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
-        {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
+        {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2 [@media(max-height:700px)]:mb-1" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
         {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border-2 border-red-400 rounded-2xl px-3 py-2 mb-2 font-bold text-red-700 text-center">{error}</div><RetryDefaultButton d={d} /></>}
@@ -901,7 +985,7 @@ export default function LoveLetterApp() {
             <div className="flex items-center gap-3 mb-1">
               <button className="w-11 h-11 flex-none rounded-2xl bg-[#3D1230] border-2 border-[#6B2253] hard-xs push font-extrabold text-xl text-[#FFFBEF]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}>‹</button>
               <div className="min-w-0">
-                <h2 className="disp font-extrabold text-xl sm:text-2xl leading-none">{d.title} · {d.lobby}</h2>
+                <h2 className="disp font-extrabold text-xl sm:text-2xl [@media(max-height:700px)]:text-lg leading-none">{d.title} · {d.lobby}</h2>
                 <p className="font-bold text-[#F5C6DD] text-sm mt-1 hidden sm:block">{d.waiting}</p>
               </div>
             </div>
@@ -909,10 +993,10 @@ export default function LoveLetterApp() {
              * (board-07). Phone: room code + players first, settings after. */}
             <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-4 mt-2 lg:flex-1 lg:min-h-0">
               <div className="order-1 lg:order-2 min-w-0 lg:flex lg:flex-col lg:min-h-0">
-            <div className="bg-[#3D1230] border-2 border-[#F5B02E] rounded-[20px] px-4 py-2 flex items-center gap-3 hard">
+            <div className="bg-[#3D1230] border-2 border-[#F5B02E] rounded-[20px] px-4 py-2 [@media(max-height:700px)]:py-1.5 flex items-center gap-3 hard">
               <div className="min-w-0">
                 <div className="disp text-[#F5B02E] font-extrabold text-[11px] tracking-[0.18em]">{d.roomCode}</div>
-                <div className="disp font-extrabold text-2xl sm:text-3xl tracking-[0.22em] text-[#FFFBEF]" data-testid="room-code">{pub!.roomCode}</div>
+                <div className="disp font-extrabold text-2xl sm:text-3xl [@media(max-height:700px)]:text-xl tracking-[0.22em] text-[#FFFBEF]" data-testid="room-code">{pub!.roomCode}</div>
               </div>
               <span className="flex-1" />
               <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=love-letter&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? d.copied : d.copyLink}</button>
@@ -923,16 +1007,16 @@ export default function LoveLetterApp() {
                * below sit at the panel foot via mt-auto. Phone untouched. */}
               <div className="rounded-[24px] border-[3px] border-[#2B2016] p-2 mt-2 hard text-[#FFFBEF] lg:flex-1 lg:flex lg:flex-col" style={{ background: '#3D1230' }}>
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="disp font-extrabold text-lg">{d.players} <span className="font-bold text-[#F5C6DD] text-sm whitespace-nowrap">{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span></h3>
+                  <h3 className="disp font-extrabold text-lg">{d.players} <span className="font-bold text-[#F5C6DD] text-sm whitespace-nowrap">{connected}/{MAX_PLAYERS}</span></h3>
                   {/* Add-bot lives in the header (v57): the player list grows
                    * below it, so the button never jumps down when a bot joins. */}
                   {joined.isHost && pub!.players.length < MAX_PLAYERS && (
                     <button className="disp flex-none px-3 py-2 rounded-full font-extrabold text-sm push text-[#FFFBEF]" style={{ background: '#DB2777' }} onClick={() => { const n = Date.now(); if (n - addBotGuard.current < 500) return; addBotGuard.current = n; getNet().nightAction('addBot'); }}>{d.addBot}</button>
                   )}
                 </div>
-                <div className="flex flex-col gap-1 mt-2">
+                <div className="flex flex-col gap-1 [@media(max-height:700px)]:gap-0.5 mt-2 [@media(max-height:700px)]:mt-1">
                   {pub!.players.map(p => (
-                    <div key={p.id} className={`flex items-center gap-2 rounded-2xl px-2.5 py-0.5 hard-xs ${p.id === joined.playerId ? 'bg-[#2B2016] ring-2 ring-amber-400' : 'bg-[#6B2253]'} text-[#FFF3CF]`}>
+                    <div key={p.id} className={`flex items-center gap-2 rounded-2xl px-2.5 py-0.5 [@media(max-height:700px)]:py-0 hard-xs ${p.id === joined.playerId ? 'bg-[#2B2016] ring-2 ring-amber-400' : 'bg-[#6B2253]'} text-[#FFF3CF]`}>
                       <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={28} fallback={<MouseAvatar seed={p.id} size={28} state="awake" />} /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-extrabold truncate text-sm">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
@@ -950,7 +1034,7 @@ export default function LoveLetterApp() {
                 {/* Rules for this table size (board-02): values from the
                  * engine — tokens to win for N players, 21 cards, 1 card
                  * set aside. 2019 edition, never the design's 2012 numbers. */}
-                <div className="rounded-2xl border-2 border-[#6B2253] bg-[#2A0A1E]/60 px-3 py-1.5 mt-1.5">
+                <div className="rounded-2xl border-2 border-[#6B2253] bg-[#2A0A1E]/60 px-3 py-1.5 mt-1.5 [@media(max-height:700px)]:hidden">
                   <div className="disp font-extrabold text-sm">{d.rulesFor(pub!.players.length)}</div>
                   <div className="flex flex-wrap gap-1.5 mt-1.5">
                     <span className="rounded-full border border-[#F5C6DD]/40 px-2.5 py-1 text-xs font-extrabold">{d.winHearts(tokensFor(pub!.players.length, pub!.config.quickMode))}</span>
@@ -991,10 +1075,10 @@ export default function LoveLetterApp() {
                     <span className="rotate-[9deg] translate-y-1"><LLCardFace card={{ id: 'hero-king', kind: 'king', value: 7 }} d={d} size="md" hideEffect /></span>
                   </div>
                 </div>
-                <div className="rounded-[24px] border-[3px] border-[#2B2016] p-3 mt-2 lg:mt-4 hard text-[#FFFBEF]" style={{ background: '#3D1230' }}>
-                <h3 className="disp font-extrabold text-xl">{d.settingsTitle}</h3>
+                <div className="rounded-[24px] border-[3px] border-[#2B2016] p-3 [@media(max-height:700px)]:p-2 mt-2 lg:mt-4 hard text-[#FFFBEF]" style={{ background: '#3D1230' }}>
+                <h3 className="disp font-extrabold text-xl [@media(max-height:700px)]:text-lg">{d.settingsTitle}</h3>
                 {joined.isHost && (
-                  <div className="mt-2 space-y-2">
+                  <div className="mt-2 [@media(max-height:700px)]:mt-1 space-y-2 [@media(max-height:700px)]:space-y-1">
                     <div>
                       <div className="disp font-extrabold text-sm mb-1">{d.turnTime}</div>
                       <div className="flex gap-1.5">
@@ -1015,7 +1099,6 @@ export default function LoveLetterApp() {
                         <span className="disp font-extrabold text-sm block">{d.quickMode}</span>
                       </span>
                     </button>
-                    <p className="font-bold text-sm text-[#F5C6DD]">{d.tokensToWin(tokensFor(connected, pub!.config.quickMode))}</p>
                   </div>
                 )}
                 {!joined.isHost && (
@@ -1048,13 +1131,15 @@ export default function LoveLetterApp() {
                   <button className="font-extrabold text-[#F5B02E] underline" onClick={() => { location.href = location.pathname; }}>{d.leaveTable}</button>
                 </div>
               )}
-              {/* opponents */}
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              {/* opponents — redesign 2026-12-02 (LL-Table): a centered
+               * grid (3 cols phone, 5 laptop), never a horizontally
+               * scrolling strip, so a 6-player table fits one screen. */}
+              <div className="grid grid-cols-3 lg:grid-cols-5 gap-2 [@media(max-height:700px)]:gap-1.5">
                 {others.map(p => (
-                  <div key={p.id} data-testid="opp-tile" data-player-id={p.id} className={`relative flex-none rounded-2xl px-2 py-1 hard-xs min-w-[132px] border-2 border-[#2B2016] bg-[#4A1942] transition-all duration-500 ${pub.turn === p.id ? 'ring-4 ring-amber-400' : ''} ${!p.inRound ? 'opacity-60' : ''} ${baronFx?.loserId === p.id ? 'grayscale opacity-50' : ''} ${elimFlashId === p.id ? 'anim-elim-flash' : ''}`}>
-                    <div className="flex items-center gap-2">
+                  <div key={p.id} data-testid="opp-tile" data-player-id={p.id} className={`relative rounded-2xl px-1.5 py-1.5 [@media(max-height:700px)]:py-1 hard-xs border-2 border-[#2B2016] bg-[#4A1942] transition-all duration-500 text-center ${pub.turn === p.id ? 'ring-4 ring-amber-400' : ''} ${!p.inRound ? 'opacity-60' : ''} ${baronFx?.loserId === p.id ? 'grayscale opacity-50' : ''} ${elimFlashId === p.id ? 'anim-elim-flash' : ''}`}>
+                    <div className="flex flex-col items-center">
                       <span className={`relative flex-none ${p.protected ? 'anim-turn-glow rounded-full' : ''}`}>
-                        <PlayerAvatar avatarId={p.avatar} size={36} fallback={<MouseAvatar seed={p.id} size={36} state={p.inRound ? 'awake' : 'dead'} />} />
+                        <PlayerAvatar avatarId={p.avatar} size={24} fallback={<MouseAvatar seed={p.id} size={24} state={p.inRound ? 'awake' : 'dead'} />} />
                         {p.protected && <span className="absolute -top-1 -right-1 z-10" title={d.protected} aria-label={d.protected}><IcoShield size={14} /></span>}
                         {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white rounded-full px-1 py-0.5 shadow flex items-center"><IcoMic size={10} /></span>}
                         {/* v60: shared turn dot — gold breathing + arrow on
@@ -1063,10 +1148,8 @@ export default function LoveLetterApp() {
                           <TurnDot state={pub.turn === p.id ? 'turn' : actedIds.includes(p.id) ? 'done' : 'idle'} size={20} label={pub.turn === p.id ? d.turnOf(p.name) : undefined} />
                         </span>
                       </span>
-                      <span className="min-w-0">
-                        <span className="flex items-center gap-1 font-extrabold text-sm text-[#FFF3CF]"><span className="truncate max-w-[84px]">{p.name}{!p.connected ? ` (${d.offline})` : ''}</span>{p.isBot && <span className="flex-none bg-[#6D28D9] text-[#F5C6DD] text-[9px] font-extrabold leading-tight rounded-full px-1.5 py-0.5">{d.botTag}</span>}</span>
-                        <span className="flex items-center gap-1 font-bold text-xs text-[#F3C6D8]"><IcoCard size={13} /> {p.handCount} · <IcoHeart size={12} /> <RollingNumber value={p.tokens} ms={450} /></span>
-                      </span>
+                      <span className="flex items-center justify-center gap-1 font-extrabold text-[13px] text-[#FFF3CF] w-full mt-1 [@media(max-height:700px)]:mt-0.5"><span className="truncate">{p.name}{!p.connected ? ` (${d.offline})` : ''}</span>{p.isBot && <span className="flex-none bg-[#6D28D9] text-[#F5C6DD] text-[9px] font-extrabold leading-tight rounded-full px-1.5 py-0.5">{d.botTag}</span>}</span>
+                      <span className="flex items-center justify-center gap-1 font-bold text-xs text-[#F3C6D8]"><IcoCard size={13} /> {p.handCount} · <IcoHeart size={12} /> <RollingNumber value={p.tokens} ms={450} /></span>
                     </div>
                     {/* v60 elimination cue: the revealed card flips face-up
                      *  on the seat and the CSS heart shatters over it. */}
@@ -1081,7 +1164,7 @@ export default function LoveLetterApp() {
                      *  badge. No "ĐƯỢC BẢO VỆ" text anywhere. Out players
                      *  read as dimmed chip + dead avatar, no "BỊ LOẠI"
                      *  line either. */}
-                    <div className="mt-1"><DiscardChips pile={p.discardPile} dark /></div>
+                    <div className="mt-1 [@media(max-height:700px)]:mt-0.5 flex justify-center [@media(max-height:700px)]:h-[18px] [@media(max-height:700px)]:overflow-hidden"><DiscardChips pile={p.discardPile} dark /></div>
                   </div>
                 ))}
               </div>
@@ -1089,8 +1172,8 @@ export default function LoveLetterApp() {
               {/* table — dashed centre panel (board-08): a large face-down
                * card-back + the drawn card's effect text. Glows amber on
                * my turn (turn signal, no text needed). */}
-              <div ref={tableCentreRef} className={`mt-2 rounded-[28px] border-2 border-dashed border-[#F5C6DD]/60 p-3 ${myTurn ? 'anim-turn-glow' : ''}`} style={{ background: 'rgba(61,18,48,0.7)' }}>
-                <div className="flex items-center justify-center gap-2 flex-wrap">
+              <div ref={tableCentreRef} className={`relative mt-2 [@media(max-height:700px)]:mt-1 rounded-[28px] border-2 border-dashed border-[#F5C6DD]/60 p-3 [@media(max-height:700px)]:p-2 ${myTurn ? 'anim-turn-glow' : ''}`} style={{ background: 'rgba(61,18,48,0.7)' }}>
+                <div className="flex items-center justify-center gap-2 flex-wrap [@media(max-height:700px)]:absolute [@media(max-height:700px)]:top-2 [@media(max-height:700px)]:right-2 [@media(max-height:700px)]:justify-end [@media(max-height:700px)]:z-10">
                   {roundEndHold && (
                     <span className="disp font-extrabold text-[#FFF3CF] text-lg">
                       {pub.roundWinners.length === 1 ? d.roundWinner(playerName(pub.roundWinners[0])) : d.roundWinners(pub.roundWinners.map(playerName).join(', '))}
@@ -1104,19 +1187,14 @@ export default function LoveLetterApp() {
                    * turn start): a plain div, not a button — a tappable
                    * affordance that does nothing is a dead button. */}
                   <div ref={drawPileRef} data-testid="draw-pile" className={`text-center ${chancellorFx ? 'animate-pulse' : ''}`}>
-                    <LLCardBack size="lg" />
-                    <span className="flex items-center justify-center gap-1 font-extrabold text-[#FFF3CF] text-sm mt-1.5"><IcoCard size={15} /> {pub.deckCount}</span>
+                    <span className="[@media(max-height:700px)]:hidden inline-block"><LLCardBack size="lg" /></span>
+                    <span className="hidden [@media(max-height:700px)]:inline-block"><LLCardBack size="md" /></span>
+                    <span className="flex items-center justify-center gap-1 font-extrabold text-[#FFF3CF] text-sm mt-1.5 [@media(max-height:700px)]:mt-1"><IcoCard size={15} /> {pub.deckCount}</span>
                   </div>
-                  {/* v58.1: the drawn card shows as a face (art + name,
-                   *  no effect text) — the effect used to be reprinted
-                   *  here as a paragraph, a 3rd copy after the two hand
-                   *  cards. The hand card below still carries the effect
-                   *  on its own face. */}
-                  {myTurn && myHand.length === 2 && (
-                    <div className="text-center">
-                      <LLCardFace card={myHand[myHand.length - 1]} d={d} size="md" hideEffect />
-                    </div>
-                  )}
+                  {/* Redesign 2026-12-02: the drawn card is NOT duplicated
+                   *  here any more — the hand card itself carries a gold
+                   *  pulse dot (below), so the centre stays the draw pile
+                   *  + round state only. */}
                   {chancellorFx && (
                     <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
                       <span className="ll-fly-card"><LLCardBack size="sm" /></span>
@@ -1161,39 +1239,48 @@ export default function LoveLetterApp() {
               {/* last play banner — one line, all sizes (the Diễn biến
                * feed panel was removed v57; this banner is the feed now) */}
               {playText(pub?.lastPlay) && (
-                <div className="mt-2 bg-[#FFFBef] border-2 border-[#E5DCC0] rounded-2xl px-3 py-1.5 font-bold text-[13px] text-[#5C4B33] flex items-center gap-1.5">{playText(pub?.lastPlay)}{playMark(pub?.lastPlay)}</div>
+                <div className="mt-2 [@media(max-height:700px)]:mt-1.5 bg-[#FFFBef] border-2 border-[#E5DCC0] rounded-2xl px-3 py-1.5 [@media(max-height:700px)]:py-1 font-bold text-[13px] [@media(max-height:700px)]:text-xs text-[#5C4B33] flex items-center gap-1.5">{playText(pub?.lastPlay)}{playMark(pub?.lastPlay)}</div>
               )}
               {/* my peek memory (private) */}
               {mySeen && (
-                <div className="mt-2 bg-[#EAF3FF] border-2 border-[#2E7CD6] rounded-2xl px-3 py-2 font-bold text-sm text-[#1D4E8A]">
+                <div className="mt-2 [@media(max-height:700px)]:mt-1.5 bg-[#EAF3FF] border-2 border-[#2E7CD6] rounded-2xl px-3 py-2 [@media(max-height:700px)]:py-1 font-bold text-sm [@media(max-height:700px)]:text-xs text-[#1D4E8A]">
                   {d.peekChip(playerName(mySeen.targetId))}: {CARD_NAMES[mySeen.card.kind]} ({mySeen.card.value})
                 </div>
               )}
 
               {/* my hand — no "Bài của bạn · N lá" header; the ❤ tokens
                *  stay right-aligned (they are the score). */}
-              <div className="mt-2">
-                <div className="flex items-center justify-end gap-2">
+              <div className="mt-2 [@media(max-height:700px)]:mt-1">
+                <div className="flex items-center justify-between gap-2">
+                  {/* At 125% zoom my discard chips ride in this row (the
+                   *  labelled row below hides) so the table still fits. */}
+                  <span className="hidden [@media(max-height:700px)]:inline-flex items-center gap-1 min-w-0 overflow-hidden"><DiscardChips pile={me?.discardPile ?? []} /></span>
+                  <span className="flex items-center gap-2 ml-auto">
                   {/* v60: my turn dot + rolling heart count. */}
                   <TurnDot state={myTurn ? 'turn' : actedIds.includes(joined?.playerId ?? '') ? 'done' : 'idle'} size={20} label={myTurn ? d.yourTurn : undefined} />
                   <span className="inline-flex items-center gap-1 font-bold text-[#F5C6DD] text-sm"><IcoHeart size={14} /> <RollingNumber value={me?.tokens ?? 0} ms={450} /> / {pub.tokensToWin}</span>
+                  </span>
                 </div>
                 {forcedCountess && <p className="font-bold text-sm text-[#FF8FBF] mt-1">{d.forcedCountess}</p>}
-                <div ref={handRef} data-testid="my-hand" className="flex gap-2 overflow-x-auto pb-2 pt-2 -mx-1 px-1">
+                <div ref={handRef} data-testid="my-hand" className="flex gap-2 overflow-x-auto pb-2 [@media(max-height:700px)]:pb-1 pt-2 [@media(max-height:700px)]:pt-1.5 -mx-1 px-1">
                   {myHand.map((c, hi) => {
                     const playable = canPlay(c);
                     return (
                       <span key={c.id} className="flex-none anim-card-fall" style={{ animationDelay: stagger(hi) }}>
                       <button data-testid="hand-card" data-card-id={c.id} disabled={!playable} onClick={(e) => doPlay(c, e.currentTarget)} aria-label={CARD_NAMES[c.kind]}
-                        className={`flex-none rounded-xl transition ${playable ? 'hover:-translate-y-2 cursor-pointer ring-4 ring-[#F5B02E]' : 'cursor-default'} ${optPlayed === c.id ? 'opacity-30 scale-90 pointer-events-none' : ''}`}>
-                        <LLCardFace card={c} d={d} size="lg" />
+                        className={`relative flex-none rounded-xl transition ${playable ? 'hover:-translate-y-2 cursor-pointer ring-4 ring-[#F5B02E]' : 'cursor-default'} ${myTurn && forcedCountess && !playable ? 'opacity-50 grayscale' : ''} ${optPlayed === c.id ? 'opacity-30 scale-90 pointer-events-none' : ''}`}>
+                        <span className="[@media(max-height:700px)]:hidden inline-block"><LLCardFace card={c} d={d} size="lg" /></span>
+                        <span className="hidden [@media(max-height:700px)]:inline-block"><LLCardFace card={c} d={d} size="md" /></span>
+                        {myTurn && myHand.length === 2 && hi === myHand.length - 1 && (
+                          <span aria-hidden className="absolute top-1 right-1 z-10 w-3.5 h-3.5 rounded-full bg-[#F5B02E] border-2 border-[#2B2016] animate-pulse" />
+                        )}
                       </button>
                       </span>
                     );
                   })}
                   {myHand.length === 0 && <p className="font-bold text-[#F5C6DD] py-6">…</p>}
                 </div>
-                <div className="mt-1 flex items-center gap-2">
+                <div className="mt-1 flex items-center gap-2 [@media(max-height:700px)]:hidden">
                   <span className="font-bold text-sm text-[#F5C6DD] flex-none">{d.myDiscards}:</span>
                   <span className="overflow-x-auto"><DiscardChips pile={me?.discardPile ?? []} /></span>
                 </div>
@@ -1207,12 +1294,13 @@ export default function LoveLetterApp() {
         {phase === 'roundEnd' && !roundEndHold && pub && (
           <div className="max-w-md lg:max-w-4xl mx-auto text-center">
             <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.roundEndTitle.toUpperCase()} · {lang === 'vi' ? `Vòng ${pub.round}` : `Round ${pub.round}`}</p>
-            <h2 className="disp font-extrabold text-xl sm:text-3xl mt-1">
+            <h2 className="disp font-extrabold text-xl sm:text-3xl [@media(max-height:700px)]:text-lg mt-1">
               {pub.roundWinners.length === 1 ? d.roundWinner(playerName(pub.roundWinners[0])) : d.roundWinners(pub.roundWinners.map(playerName).join(', '))}
             </h2>
-            <p className="text-[#F5C6DD] font-bold mt-0.5 text-sm">
+            <p className="text-[#F5C6DD] font-bold mt-0.5 text-sm [@media(max-height:700px)]:text-xs">
               {pub.roundResult?.reason === 'last-standing' ? d.reasonLast
                 : pub.roundResult?.reason === 'showdown' ? d.reasonShowdown
+                : pub.roundResult?.reason === 'showdown-tiebreak' ? d.reasonTiebreak
                 : d.reasonTie}
               {' '}
               {pub.roundWinners.map((id, i) => (
@@ -1220,16 +1308,16 @@ export default function LoveLetterApp() {
               ))}
             </p>
             {pub.roundResult?.spyFavorId && (
-              <p className="text-[#F5B02E] font-bold mt-1 text-sm">{d.spyFavor(playerName(pub.roundResult.spyFavorId))}</p>
+              <p className="text-[#F5B02E] font-bold mt-1 [@media(max-height:700px)]:mt-0.5 text-sm [@media(max-height:700px)]:text-xs">{d.spyFavor(playerName(pub.roundResult.spyFavorId))}</p>
             )}
             {/* Laptop: final hands left, standings right (board-09). */}
             <div className="lg:grid lg:grid-cols-2 lg:gap-4 mt-1 text-left">
-              <div className="rounded-[24px] border-[3px] border-[#2B2016] p-1.5 hard" style={{ background: '#3D1230' }}>
+              <div className="rounded-[24px] border-[3px] border-[#2B2016] p-1.5 [@media(max-height:700px)]:p-1 hard" style={{ background: '#3D1230' }}>
                 <div className="disp font-extrabold text-[11px] tracking-[0.18em] text-[#F5B02E]">{d.finalHand.toUpperCase()}</div>
                 <FinalHandRows pub={pub} playerName={playerName} d={d} />
               </div>
-              <div data-testid="standings-panel" className="rounded-[24px] border-[3px] border-[#2B2016] p-1.5 mt-2 lg:mt-0 hard" style={{ background: '#3D1230' }}>
-                <div className="disp font-extrabold text-lg text-[#FFFBEF]">{d.standings}</div>
+              <div data-testid="standings-panel" className="rounded-[24px] border-[3px] border-[#2B2016] p-1.5 [@media(max-height:700px)]:p-1 mt-2 lg:mt-0 hard" style={{ background: '#3D1230' }}>
+                <div className="disp font-extrabold text-lg [@media(max-height:700px)]:text-base text-[#FFFBEF]">{d.standings}</div>
                 {/* v58.1: the token-race line is gone here — every row already
                     shows "❤ N/3" with the target. (Results keeps its own
                     hearts-grid title.) */}
@@ -1242,13 +1330,13 @@ export default function LoveLetterApp() {
                     </div>
                   ))}
                 </div>
-                <p className="font-bold text-xs text-[#F5C6DD] mt-1">{d.winnerGoesFirst(playerName(pub.nextFirstPlayerId ?? pub.roundWinners[0]))}</p>
+                <p className="font-bold text-xs text-[#F5C6DD] mt-1 [@media(max-height:700px)]:hidden">{d.winnerGoesFirst(playerName(pub.nextFirstPlayerId ?? pub.roundWinners[0]))}</p>
               </div>
             </div>
             {joined.isHost ? (
               <div className="flex gap-2 mt-1.5">
-                <button data-testid="next-round" className={`${BTN} btn-amber flex-1`} onClick={() => getNet().nightAction('nextRound')}>{d.nextRound}</button>
-                <button className={`${BTN} flex-1 border-2 border-[#FFFBEF]/60 text-[#FFFBEF]`} style={{ background: '#2A0A1E' }} onClick={() => getNet().playAgain()}>{d.backLobby}</button>
+                <button data-testid="next-round" className={`${BTN} btn-amber flex-1 [@media(max-height:700px)]:!py-2`} onClick={() => getNet().nightAction('nextRound')}>{d.nextRound}</button>
+                <button className={`${BTN} flex-1 border-2 border-[#FFFBEF]/60 text-[#FFFBEF] [@media(max-height:700px)]:!py-2`} style={{ background: '#2A0A1E' }} onClick={() => getNet().playAgain()}>{d.backLobby}</button>
               </div>
             ) : (
               <>
@@ -1270,8 +1358,8 @@ export default function LoveLetterApp() {
               <span className="ll-float-heart absolute left-[20%] top-16 text-[#F9A8D4]" style={{ animationDelay: '.7s' }}><IcoHeart size={17} /></span>
               <span className="ll-float-heart absolute right-[20%] top-14 text-[#F9A8D4]" style={{ animationDelay: '1.2s' }}><IcoHeart size={17} /></span>
               <span className="ll-float-heart absolute right-[8%] top-8 text-[#F472B6]" style={{ animationDelay: '.4s' }}><IcoHeart size={20} /></span>
-              <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.results.toUpperCase()}</p>
-              <h2 className="disp font-extrabold text-xl sm:text-3xl mt-0.5">{playerName(pub.sessionWinner)} {d.winner}</h2>
+              <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.results.toUpperCase()} · {lang === 'vi' ? `Vòng ${pub.round}` : `Round ${pub.round}`}</p>
+              <h2 className="disp font-extrabold text-xl sm:text-3xl mt-0.5">{d.winnerReceives(playerName(pub.sessionWinner))}</h2>
               <p className="text-[#F5C6DD] font-bold mt-0.5 text-sm">{d.winnerSub(pub.tokensToWin)}</p>
               {pub.sessionWinner && pub.roundResult?.hands?.[pub.sessionWinner] && (
                 /* v60: the winner's final card is duplicated in the
@@ -1320,8 +1408,8 @@ export default function LoveLetterApp() {
             </div>
             {joined.isHost ? (
               <div className="flex gap-2 mt-1.5">
-                <button className={`${BTN} btn-amber flex-1`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
-                <button className={`${BTN} flex-1 border-2 border-[#FFFBEF]/60 text-[#FFFBEF]`} style={{ background: '#2A0A1E' }} onClick={() => getNet().playAgain()}>{d.backLobby}</button>
+                <button className={`${BTN} btn-amber flex-1 [@media(max-height:700px)]:!py-2`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
+                <button className={`${BTN} flex-1 border-2 border-[#FFFBEF]/60 text-[#FFFBEF] [@media(max-height:700px)]:!py-2`} style={{ background: '#2A0A1E' }} onClick={() => getNet().playAgain()}>{d.backLobby}</button>
               </div>
             ) : (
               <p className="text-center font-bold text-[#F5C6DD] mt-3">{d.waiting}</p>
@@ -1332,7 +1420,7 @@ export default function LoveLetterApp() {
         {/* target + guess picker modal (my open effect) */}
         {myPending && myPending.type !== 'chancellor' && pickOpen && (
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setPickOpen(false)}>
-            <div className="max-w-sm w-full text-center max-h-[calc(100dvh-2rem)] overflow-auto rounded-[24px] border-[3px] border-[#2B2016] p-4 sm:p-5 text-[#FFFBEF]" style={{ background: '#3D1230' }} onClick={e => e.stopPropagation()}>
+            <div data-testid="pick-modal" className="max-w-sm w-full text-center max-h-[calc(100dvh-2rem)] overflow-hidden rounded-[24px] border-[3px] border-[#2B2016] p-2.5 sm:p-4 text-[#FFFBEF]" style={{ background: '#3D1230' }} onClick={e => e.stopPropagation()}>
               <div className="disp font-extrabold text-lg text-[#FFFBEF]">{d.playTitle(CARD_NAMES[myPending.type])}</div>
               {/* No effect paragraph here — the card face already printed it
                   (and the help modal has it). Title + step only. */}
@@ -1343,10 +1431,11 @@ export default function LoveLetterApp() {
                   return (
                     <button key={p.id} data-testid="pick-target" data-player-id={p.id}
                       disabled={!isValid}
-                      onClick={() => setPickTarget(p.id)}
-                      className={`relative flex flex-col items-center gap-0.5 rounded-2xl px-1.5 py-2 font-extrabold push text-center ${pickTarget === p.id ? 'bg-[#F5B02E] text-[#2B2016] ring-4 ring-[#F5B02E]/50' : 'bg-[#2A0A1E] text-[#FFFBEF] border-2 border-[#6B2253]'} ${p.protected && p.inRound ? 'ring-2 ring-[#F5B02E] shadow-[0_0_12px_rgba(245,176,46,0.6)]' : ''} ${!isValid ? 'opacity-50' : ''}`}>
-                      <PlayerAvatar avatarId={p.avatar} size={32} fallback={<MouseAvatar seed={p.id} size={32} state={p.inRound ? 'awake' : 'dead'} />} />
+                      onClick={() => onPickTarget(p.id)}
+                      className={`relative flex flex-col items-center gap-0.5 rounded-2xl px-1.5 py-1.5 font-extrabold push text-center ${pickTarget === p.id ? 'bg-[#F5B02E] text-[#2B2016] ring-4 ring-[#F5B02E]/50' : 'bg-[#2A0A1E] text-[#FFFBEF] border-2 border-[#6B2253]'} ${p.protected && p.inRound ? 'ring-2 ring-[#F5B02E] shadow-[0_0_12px_rgba(245,176,46,0.6)]' : ''} ${!isValid ? 'opacity-50' : ''}`}>
+                      <PlayerAvatar avatarId={p.avatar} size={26} fallback={<MouseAvatar seed={p.id} size={26} state={p.inRound ? 'awake' : 'dead'} />} />
                       <span className="w-full truncate text-[12px] leading-tight">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
+                      <span className={`text-[10px] font-bold leading-tight ${pickTarget === p.id ? 'text-[#5C4B33]' : 'text-[#F5C6DD]'}`}>{d.discardedCount(p.discardPile.length)}</span>
                       {p.protected && p.inRound && <span className="absolute -top-1.5 -left-1.5" aria-label={d.protected} title={d.protected}><IcoShield size={16} /></span>}
                       {pickTarget === p.id && <span className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#0E7C6B] text-white flex items-center justify-center border-2 border-[#2B2016]"><IcoCheck size={13} /></span>}
                     </button>
@@ -1356,7 +1445,11 @@ export default function LoveLetterApp() {
               {myPending.type === 'guard' && (
                 <>
                   <div className="disp font-extrabold text-base mt-2 text-left text-[#F5B02E]">2 · {d.chooseGuess}</div>
-                  <div className="grid grid-cols-2 gap-1.5 mt-1.5 text-left">
+                  {/* Redesign 2026-12-02 (LL-Guess): guess tiles carry the
+                   *  card art (3×3 grid, no scroll) — all 9 guessable kinds
+                   *  of the 2019 edition, Spy and Chancellor included (the
+                   *  design board lists only the 7 classic kinds). */}
+                  <div className="grid grid-cols-3 gap-1.5 mt-1.5">
                     {GUESSABLE.map(k => {
                       const remaining = Math.max(0, CARD_COUNT[k]
                         - (pub?.players ?? []).reduce((n, p) => n + p.discardPile.filter(c => c.kind === k).length, 0)
@@ -1364,21 +1457,21 @@ export default function LoveLetterApp() {
                         - (myHand ?? []).filter(c => c.kind === k).length);
                       return (
                         <button key={k} data-testid="pick-guess" data-card-kind={k} aria-label={CARD_NAMES[k]}
-                          onClick={() => setPickGuess(k)}
-                          className={`flex items-center gap-1.5 rounded-xl border-[3px] px-2 py-1 font-extrabold text-xs push ${pickGuess === k ? 'border-[#F5B02E] bg-[#F5B02E] text-[#2B2016]' : 'border-[#2B2016] text-white'}`}
+                          onClick={() => onPickGuess(k)}
+                          className={`relative flex flex-col items-center gap-0.5 rounded-xl border-[3px] px-1 py-1 font-extrabold push ${pickGuess === k ? 'border-[#F5B02E] bg-[#F5B02E] text-[#2B2016]' : 'border-[#2B2016] text-white'}`}
                           style={{ background: pickGuess === k ? undefined : CARD_COLORS[k] }}>
-                          <span className="w-5 h-5 flex-none rounded-full bg-white/95 text-[#2B2016] flex items-center justify-center font-extrabold text-xs">{CARD_VALUE[k]}</span>
-                          <span className="flex-1 text-left truncate min-w-0">{CARD_NAMES[k]}</span>
-                          <span className="text-[10px] font-bold opacity-90 flex-none">{d.remaining(remaining)}</span>
-                          {pickGuess === k && <span className="flex-none w-6 h-6 rounded-full bg-[#0E7C6B] text-white flex items-center justify-center border-2 border-[#2B2016]"><IcoCheck size={13} /></span>}
+                          <LLCardFace card={{ id: `guess-${k}`, kind: k, value: CARD_VALUE[k] }} d={d} size="xs" />
+                          <span className="w-full truncate text-[11px] leading-tight text-center">{CARD_NAMES[k]}</span>
+                          <span className="text-[10px] font-bold opacity-90 leading-tight">{d.remaining(remaining)}</span>
+                          {pickGuess === k && <span className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#0E7C6B] text-white flex items-center justify-center border-2 border-[#2B2016]"><IcoCheck size={13} /></span>}
                         </button>
                       );
                     })}
                   </div>
                 </>
               )}
-              <div className="flex gap-2 mt-2">
-                <button data-testid="pick-confirm" className={`${BTN} flex-1 text-[#FFFBEF]`} style={{ background: '#DB2777' }} disabled={!pickTarget || (myPending.type === 'guard' && !pickGuess)} onClick={doChooseTarget}>{myPending.type === 'guard' && pickGuess && pickTarget ? d.confirmGuess(CARD_NAMES[pickGuess], playerName(pickTarget)) : pickTarget ? d.confirmPick(playerName(pickTarget)) : d.confirmTarget}</button>
+              <div className="flex gap-2 mt-1.5">
+                <button data-testid="pick-confirm" className={`${BTN} flex-1 text-[#FFFBEF] !py-2.5`} style={{ background: '#DB2777' }} disabled={!pickTarget || (myPending.type === 'guard' && !pickGuess)} onClick={doChooseTarget}>{myPending.type === 'guard' && pickGuess && pickTarget ? d.confirmGuess(CARD_NAMES[pickGuess], playerName(pickTarget)) : pickTarget ? d.confirmPick(playerName(pickTarget)) : d.confirmTarget}</button>
                 <button className="px-3 py-2 rounded-2xl font-bold text-sm bg-transparent border-2 border-[#6B2253] text-[#F5C6DD] push" onClick={() => setPickOpen(false)}>{d.cancelPick}</button>
               </div>
             </div>
@@ -1387,9 +1480,9 @@ export default function LoveLetterApp() {
         {/* Chancellor keep-one modal (my open effect) */}
         {myPending && myPending.type === 'chancellor' && chancellorOpen && (
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setChancellorOpen(false)}>
-            <div className={`${CARD} max-w-sm w-full text-center max-h-[85vh] overflow-auto`} onClick={e => e.stopPropagation()}>
-              <div className="disp font-extrabold text-xl text-[#2B2016]">{d.chancellorTitle}</div>
-              <div className="flex justify-center gap-2 mt-3 flex-wrap">
+            <div data-testid="chancellor-modal" className="max-w-sm w-full text-center max-h-[calc(100dvh-2rem)] overflow-hidden rounded-[24px] border-[3px] border-[#2B2016] p-4 text-[#FFFBEF]" style={{ background: '#3D1230' }} onClick={e => e.stopPropagation()}>
+              <div className="disp font-extrabold text-xl">{d.chancellorTitle}</div>
+              <div className="flex justify-center gap-1.5 mt-3">
                 {myHand.map(c => (
                   <button key={c.id} data-testid="chancellor-keep-pick" data-card-id={c.id} aria-label={CARD_NAMES[c.kind]}
                     onClick={() => setKeepPick(c.id)}
@@ -1399,8 +1492,8 @@ export default function LoveLetterApp() {
                 ))}
               </div>
               <button data-testid="chancellor-keep" className={`${BTN} btn-amber w-full mt-4`} disabled={!keepPick}
-                onClick={() => { if (!keepPick) return; getNet().nightAction('resolveChancellor', undefined, { keepCardId: keepPick }); setChancellorOpen(false); setKeepPick(null); }}>{d.chancellorKeep}</button>
-              <button className="font-bold text-sm text-[#8A7B63] underline mt-3" onClick={() => setChancellorOpen(false)}>{d.cancelPick}</button>
+                onClick={() => { if (!keepPick) return; getNet().nightAction('resolveChancellor', undefined, { keepCardId: keepPick }); setChancellorOpen(false); setKeepPick(null); }}>{keepPick ? `${d.chancellorKeep}: ${CARD_NAMES[myHand.find(c => c.id === keepPick)?.kind ?? 'spy']}` : d.chancellorKeep}</button>
+              <button className="font-bold text-sm text-[#F5C6DD] underline mt-3" onClick={() => setChancellorOpen(false)}>{d.cancelPick}</button>
             </div>
           </div>
         )}

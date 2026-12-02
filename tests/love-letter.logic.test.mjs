@@ -317,7 +317,7 @@ t('round ends when one player is left; winner gains a token', () => {
   assert.equal(s.tokensToWin, 5);
 });
 
-t('deck-empty showdown: highest hand wins; a tie means ALL tied players win (no discard tiebreak in 2019)', () => {
+t('deck-empty showdown: a hand tie is broken by the highest discard total', () => {
   const s = mk(3);
   const me = turnPlayer(s);
   // Force the deck empty and set hands for a showdown on the next endTurn.
@@ -325,7 +325,7 @@ t('deck-empty showdown: highest hand wins; a tie means ALL tied players win (no 
   give(s, me.id, ['prince']); // 5
   give(s, 'p1', ['prince']); // 5 — tie on hand
   give(s, 'p2', ['guard']); // 1
-  // Even a much bigger discard pile must NOT break the tie in 2019.
+  // p1's discard total (10) beats p0's (the Countess just played = 8).
   s.players[1].discardPile = [
     { id: 'k', kind: 'king', value: 7 },
     { id: 'b', kind: 'baron', value: 3 },
@@ -333,11 +333,27 @@ t('deck-empty showdown: highest hand wins; a tie means ALL tied players win (no 
   give(s, me.id, ['prince', 'countess']);
   assert.equal(playCard(s, me, me.hand.find(c => c.kind === 'countess').id, rng), true);
   assert.equal(s.phase, 'roundEnd');
+  assert.equal(s.roundResult.reason, 'showdown-tiebreak');
+  assert.deepEqual(s.roundWinners, ['p1']);
+  assert.equal(me.tokens, 0);
+  assert.equal(s.players[1].tokens, 1);
+  assert.ok(s.roundResult.hands);
+});
+
+t('deck-empty showdown: an exact tie after the discard total is shared', () => {
+  const s = mk(3);
+  const me = turnPlayer(s);
+  s.deck = [];
+  give(s, me.id, ['prince', 'countess']);
+  give(s, 'p1', ['prince']);
+  give(s, 'p2', ['guard']);
+  // p0 plays the Countess (8) at showdown; give p1 an equal discard total.
+  s.players[1].discardPile = [{ id: 'c', kind: 'countess', value: 8 }];
+  assert.equal(playCard(s, me, me.hand.find(c => c.kind === 'countess').id, rng), true);
   assert.equal(s.roundResult.reason, 'showdown-tie');
   assert.deepEqual([...s.roundWinners].sort(), ['p0', 'p1']);
   assert.equal(me.tokens, 1);
   assert.equal(s.players[1].tokens, 1);
-  assert.ok(s.roundResult.hands);
 });
 
 t('deck-empty showdown: single highest hand wins outright', () => {
