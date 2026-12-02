@@ -1,0 +1,182 @@
+{
+  "01-home-phone": {
+    "title": "Mèo Nổ — Trang chủ",
+    "scrollH": 844,
+    "scrollW": 390,
+    "innerBottom": 844,
+    "innerH": 844,
+    "vh": 844,
+    "vw": 390,
+    "text": "Sảnh game\nVI\nEN\nBÀI MAY RỦI · 2–5 NGƯỜI\nMèo Nổ\nBốc bài lần lượt. Ai bốc trúng mèo nổ mà không có bom gỡ thì bị loại.\nKHÔNG!\nChặn 1 lá hành động khi cửa sổ Không! đang mở.\nMÈO NỔ\nBốc trúng là bị loại, trừ khi bạn có Gỡ bom.\nGỠ BOM\nHuỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài.\nTÊN CỦA BẠN\nTạo phòng\nHOẶC VÀO PHÒNG CỦA BẠN BÈ\nVào phòng\n2–5 người · ván khoảng 10 phút · chơi trên điện thoại hoặc laptop"
+  },
+  "01-home-laptop": {
+    "title": "Mèo Nổ — Laptop trang chủ",
+    "scrollH": 800,
+    "scrollW": 1280,
+    "innerBottom": 800,
+    "innerH": 800,
+    "vh": 800,
+    "vw": 1280,
+    "text": "Sảnh game\nBÀI MAY RỦI · 2–5 NGƯỜI\nMèo Nổ\nBốc bài lần lượt. Ai bốc trúng mèo nổ mà không có bom gỡ thì bị loại.\nKHÔNG!\nChặn 1 lá hành động khi cửa sổ Không! đang mở.\nBỎ LƯỢT\nKết thúc lượt mà không cần bốc bài.\nMÈO NỔ\nBốc trúng là bị loại, trừ khi bạn có Gỡ bom.\nGỠ BOM\nHuỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài.\nTẤN CÔNG\nKết thúc lượt. Người kế tiếp phải bốc 2 lần.\nVI\nEN\nCách chơi\nVào bàn nào!\nTạo phòng và gửi mã cho bạn bè, hoặc nhập mã để vào.\nTÊN CỦA BẠN\nTạo phòng mới\nHOẶC VÀO PHÒNG CỦA BẠN BÈ\nVào phòng\n2–5 người\n~10 phút\nNhớ giữ bom gỡ"
+  },
+  "02-lobby-phone": {
+    "title": "Mèo Nổ — Phòng chờ",
+    "scrollH": 844,
+    "scrollW": 390,
+    "innerBottom": 844,
+    "innerH": 844,
+    "vh": 844,
+    "vw": 390,
+    "text": "Mèo Nổ · Phòng chờ\nMÃ PHÒNG\nM\n3\nW\n9\nA\nSao chép\nNgười chơi\n4 / 5\nHải\nMít\nBơ\nNa\nLuật chơi\nCho phép Không!\nNgười khác có thể chặn lá bạn vừa đánh\nHiện số lá của mọi người\nAi cũng thấy ai đang còn bao nhiêu lá\nGiới hạn 30 giây mỗi lượt\nHết giờ tự bốc bài\nChia bài, bắt đầu!\nCòn nhận thêm 1 người · cần tối thiểu 2 người"
+  },
+  "02-lobby-laptop": {
+    "title": "Mèo Nổ — Phòng chờ (laptop)",
+    "scrollH": 800,
+    "scrollW": 1280,
+    "innerBottom": 800,
+    "innerH": 800,
+    "vh": 800,
+    "vw": 1280,
+    "text": "Sảnh game\nMèo Nổ · Phòng chờ\nM\n3\nW\n9\nA\nNgười chơi\n4 / 5\nHải (bạn)\nMít\nBơ\nNa\nĐang chờ…\nLuật chơi\nCho phép Không!\nNgười khác có thể chặn lá bạn vừa đánh\nHiện số lá của mọi người\nAi cũng thấy ai đang còn bao nhiêu lá\nGiới hạn 30 giây mỗi lượt\nHết giờ tự bốc bài\nChia bài, bắt đầu!\nCòn nhận thêm 1 người · cần tối thiểu 2 người"
+  },
+  "03-table-phone": {
+    "title": "Mèo Nổ — Bàn chơi",
+    "scrollH": 844,
+    "scrollW": 390,
+    "innerBottom": 844,
+    "innerH": 844,
+    "vh": 844,
+    "vw": 390,
+    "text": "Lượt của bạn\n24s\nMít đánh Tấn công vào bạn: bạn phải bốc 2 lá liên tiếp.\nĐã hiểu\nMít\n6\nBơ\n3\nNa\n0\n17\nTẤN CÔNG\nKết thúc lượt. Người kế tiếp phải bốc 2 lần.\nChồng còn 17 lá · 3 mèo nổ\nNguy cơ nổ ~18%\nBỏ lượt — Kết thúc lượt của bạn mà không cần bốc bài.\n?\nGỠ BOM\nHuỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài.\nKHÔNG!\nChặn 1 lá hành động khi cửa sổ Không! đang mở.\nBỎ LƯỢT\nKết thúc lượt mà không cần bốc bài.\nTẤN CÔNG\nKết thúc lượt. Người kế tiếp phải bốc 2 lần.\nXÁO BÀI\nXáo trộn chồng bài bốc.\nXEM TRƯỚC\nXem riêng 3 lá trên cùng của chồng bài.\nXIN BÀI\nChọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn.\nMÈO THƯỜNG\nKhông có tác dụng riêng. Chỉ để giữ trên tay.\nĐánh lá đã chọn\nBốc bài"
+  },
+  "03-table-laptop": {
+    "title": "Mèo Nổ — Bàn chơi (laptop)",
+    "scrollH": 1059,
+    "scrollW": 1280,
+    "innerBottom": 1059,
+    "innerH": 1059,
+    "vh": 800,
+    "vw": 1280,
+    "text": "Lượt của bạn\nBị Tấn công: bạn phải bốc 2 lần\n24s\nMít đánh Tấn công vào bạn: bạn phải bốc 2 lá liên tiếp. Thông báo ở lại đến khi bạn bấm Đã hiểu, và luôn xem lại được trong Nhật ký.\nĐã hiểu\nMít\n6\nBơ\n3\nNa\n0\n17\nTẤN CÔNG\nKết thúc lượt. Người kế tiếp phải bốc 2 lần.\nChồng còn 17 lá · 3 mèo nổ\nNguy cơ nổ ~18%\nBỏ lượt — Kết thúc lượt của bạn mà không cần bốc bài.\n?\nGỠ BOM\nHuỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài.\nKHÔNG!\nChặn 1 lá hành động khi cửa sổ Không! đang mở.\nBỎ LƯỢT\nKết thúc lượt mà không cần bốc bài.\nTẤN CÔNG\nKết thúc lượt. Người kế tiếp phải bốc 2 lần.\nXÁO BÀI\nXáo trộn chồng bài bốc.\nXEM TRƯỚC\nXem riêng 3 lá trên cùng của chồng bài.\nXIN BÀI\nChọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn.\nMÈO THƯỜNG\nKhông có tác dụng riêng. Chỉ để giữ trên tay.\nĐánh lá đã chọn\nKết thúc lượt: bốc bài\nNhật ký ván\nMọi thông báo đều lưu ở đây, không tự biến mất.\nMít đánh Tấn công vào bạn\nBạn phải bốc 2 lá liên tiếp.\nBơ bốc 1 lá\nLá bốc được giữ kín.\nNa bốc trúng mèo nổ\nNa không có Gỡ bom nên bị loại.\nBơ dùng Gỡ bom\nHuỷ mèo nổ và nhét nó lại chồng bài, vị trí chỉ Bơ biết.\nĐến lượt bạn (bốc 2 lần)\nCó thể đánh Tấn công lại để chuyển 4 lần bốc cho người kế.\nHướng dẫn tất cả lá bài\nXem màn kết quả"
+  },
+  "04-nope-phone": {
+    "title": "Mèo Nổ — Cửa sổ Không!",
+    "scrollH": 844,
+    "scrollW": 390,
+    "innerBottom": 844,
+    "innerH": 844,
+    "vh": 844,
+    "vw": 390,
+    "text": "MÍT VỪA ĐÁNH BÀI\nXin bài từ bạn\nXin bài: Mít chọn một người, người đó phải đưa một lá do chính họ chọn. Nếu bạn không chặn, bạn phải đưa Mít một lá.\nXIN BÀI\nChọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn.\nChặn lại?\nCòn 8 giây\nBạn đang có 1 lá Không!. Đánh ra để huỷ lá Xin bài của Mít. Người khác vẫn có thể Không! lại lá của bạn.\nKHÔNG!\nĐể nó qua\nCửa sổ giữ mở 8 giây và sự kiện này lưu trong Nhật ký.\nLuật các lá"
+  },
+  "04-nope-laptop": {
+    "title": "Laptop · Mèo Nổ — Cửa sổ Không!",
+    "scrollH": 860,
+    "scrollW": 1280,
+    "innerBottom": 860,
+    "innerH": 860,
+    "vh": 800,
+    "vw": 1280,
+    "text": "MÍT VỪA ĐÁNH BÀI\nXin bài từ bạn\nXin bài: Mít chọn một người, người đó phải đưa một lá do chính họ chọn. Nếu bạn không chặn, bạn phải đưa Mít một lá.\nXIN BÀI\nChọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn.\nChặn lại?\nCòn 8 giây\nBạn đang có 1 lá Không!. Đánh ra để huỷ lá Xin bài của Mít. Người khác vẫn có thể Không! lại lá của bạn.\nKHÔNG!\nĐể nó qua\nCửa sổ giữ mở 8 giây và sự kiện này lưu trong Nhật ký.\nLuật các lá"
+  },
+  "05-explode-phone": {
+    "title": "Mèo Nổ — Trúng mèo nổ",
+    "scrollH": 844,
+    "scrollW": 390,
+    "innerBottom": 844,
+    "innerH": 844,
+    "vh": 844,
+    "vw": 390,
+    "text": "BẠN VỪA BỐC ĐƯỢC\nMÈO NỔ!\nMÈO NỔ\nTIẾNG TÍCH TẮC CUỐI CÙNG\nBốc trúng là bị loại, trừ khi bạn có Gỡ bom.\nMÈO NỔ\nKhông gỡ được thì bạn bị loại khỏi ván.\nNhưng bạn đang có lá Gỡ bom.\nDùng Gỡ bom, rồi nhét mèo nổ lại chồng bài ở chỗ bạn muốn.\nGỡ bom!\nKhông có Gỡ bom — xem cảnh bị loại"
+  },
+  "05-explode-laptop": {
+    "title": "Laptop · Mèo Nổ — Trúng mèo nổ",
+    "scrollH": 860,
+    "scrollW": 1280,
+    "innerBottom": 860,
+    "innerH": 860,
+    "vh": 800,
+    "vw": 1280,
+    "text": "BẠN VỪA BỐC ĐƯỢC\nMÈO NỔ!\nMÈO NỔ\nTIẾNG TÍCH TẮC CUỐI CÙNG\nBốc trúng là bị loại, trừ khi bạn có Gỡ bom.\nMÈO NỔ\nKhông gỡ được thì bạn bị loại khỏi ván.\nNhưng bạn đang có lá Gỡ bom.\nDùng Gỡ bom, rồi nhét mèo nổ lại chồng bài ở chỗ bạn muốn.\nGỡ bom!\nKhông có Gỡ bom — xem cảnh bị loại"
+  },
+  "06-insert-phone": {
+    "title": "Mèo Nổ — Nhét mèo nổ lại",
+    "scrollH": 844,
+    "scrollW": 390,
+    "innerBottom": 844,
+    "innerH": 844,
+    "vh": 844,
+    "vw": 390,
+    "text": "Gỡ bom thành công\nGỡ bom đã dùng · bạn vẫn còn trong ván\nNhét mèo nổ vào đâu?\nChỉ bạn thấy lựa chọn này. Người khác sẽ không biết nó nằm ở đâu.\n1\nTrên cùng\nNgười kế tiếp bốc trúng ngay\n2\nLá thứ 2\nNổ sau một lượt\n3\nLá thứ 3\nNổ sau hai lượt\n9\nGiữa chồng\nKhó đoán nhất\n17\nDưới đáy\nAn toàn lâu nhất\nChồng đang có 17 lá. Màn này ở lại đến khi bạn chọn xong, rồi lượt chuyển cho người kế."
+  },
+  "06-insert-laptop": {
+    "title": "Laptop · Mèo Nổ — Nhét mèo nổ lại",
+    "scrollH": 860,
+    "scrollW": 1280,
+    "innerBottom": 860,
+    "innerH": 860,
+    "vh": 800,
+    "vw": 1280,
+    "text": "Gỡ bom thành công\nGỡ bom đã dùng · bạn vẫn còn trong ván\nNhét mèo nổ vào đâu?\nChỉ bạn thấy lựa chọn này. Người khác sẽ không biết nó nằm ở đâu.\n1\nTrên cùng\nNgười kế tiếp bốc trúng ngay\n2\nLá thứ 2\nNổ sau một lượt\n3\nLá thứ 3\nNổ sau hai lượt\n9\nGiữa chồng\nKhó đoán nhất\n17\nDưới đáy\nAn toàn lâu nhất\nChồng đang có 17 lá. Màn này ở lại đến khi bạn chọn xong, rồi lượt chuyển cho người kế."
+  },
+  "07-future-phone": {
+    "title": "Mèo Nổ — Xem trước",
+    "scrollH": 844,
+    "scrollW": 390,
+    "innerBottom": 844,
+    "innerH": 844,
+    "vh": 844,
+    "vw": 390,
+    "text": "CHỈ MÌNH BẠN THẤY\n3 lá trên cùng\nLá bên trái là lá sẽ được bốc đầu tiên.\nTẤN CÔNG\nKết thúc lượt. Người kế tiếp phải bốc 2 lần.\nLá 1\nMÈO NỔ\nBốc trúng là bị loại, trừ khi bạn có Gỡ bom.\nLá 2 · nguy hiểm\nMÈO THƯỜNG\nKhông có tác dụng riêng. Chỉ để giữ trên tay.\nLá 3\nLá thứ 2 là mèo nổ. Hãy cân nhắc Bỏ lượt hoặc Xáo bài.\nMàn này không tự đóng. Đọc xong rồi bấm; bạn xem lại được trong Nhật ký.\nĐã rõ, quay lại bàn"
+  },
+  "07-future-laptop": {
+    "title": "Laptop · Mèo Nổ — Xem trước",
+    "scrollH": 860,
+    "scrollW": 1280,
+    "innerBottom": 860,
+    "innerH": 860,
+    "vh": 800,
+    "vw": 1280,
+    "text": "CHỈ MÌNH BẠN THẤY\n3 lá trên cùng\nLá bên trái là lá sẽ được bốc đầu tiên.\nTẤN CÔNG\nKết thúc lượt. Người kế tiếp phải bốc 2 lần.\nLá 1\nMÈO NỔ\nBốc trúng là bị loại, trừ khi bạn có Gỡ bom.\nLá 2 · nguy hiểm\nMÈO THƯỜNG\nKhông có tác dụng riêng. Chỉ để giữ trên tay.\nLá 3\nLá thứ 2 là mèo nổ. Hãy cân nhắc Bỏ lượt hoặc Xáo bài.\nMàn này không tự đóng. Đọc xong rồi bấm; bạn xem lại được trong Nhật ký.\nĐã rõ, quay lại bàn"
+  },
+  "08-results-phone": {
+    "title": "Mèo Nổ — Kết quả",
+    "scrollH": 960,
+    "scrollW": 390,
+    "innerBottom": 960,
+    "innerH": 960,
+    "vh": 844,
+    "vw": 390,
+    "text": "HẾT VÁN\nBơ sống sót!\nBơ là người cuối cùng chưa nổ\n1\nBơ\nSống sót · còn 5 lá\n2\nMít\nNổ ở lượt 14\n3\nHải (bạn)\nNổ ở lượt 11 · hết Gỡ bom\n4\nNa\nNổ ở lượt 6\nSố ván thắng cả buổi\nBơ\n2\nMít\n1\nHải (bạn)\n0\nChia sẻ kết quả\nChơi ván nữa"
+  },
+  "08-results-laptop": {
+    "title": "Mèo Nổ — Kết quả (laptop)",
+    "scrollH": 900,
+    "scrollW": 1280,
+    "innerBottom": 900,
+    "innerH": 900,
+    "vh": 800,
+    "vw": 1280,
+    "text": "HẾT VÁN\nBơ sống sót!\nBơ là người cuối cùng chưa nổ\n1\nBơ\nSống sót · còn 5 lá\n2\nMít\nNổ ở lượt 14\n3\nHải (bạn)\nNổ ở lượt 11 · hết Gỡ bom\n4\nNa\nNổ ở lượt 6\nSố ván thắng cả buổi\nBơ\n2\nMít\n1\nHải (bạn)\n0\nChia sẻ kết quả\nChơi ván nữa"
+  },
+  "09-guide-phone": {
+    "title": "Mèo Nổ — Hướng dẫn lá bài",
+    "scrollH": 2254,
+    "scrollW": 390,
+    "innerBottom": 2254,
+    "innerH": 2254,
+    "vh": 844,
+    "vw": 390,
+    "text": "← Quay lại bàn\nHƯỚNG DẪN\nCác lá bài làm gì?\nGỠ BOM\nHuỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài.\nGỡ bom\nHuỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài.\nKHÔNG!\nChặn 1 lá hành động khi cửa sổ Không! đang mở.\nKhông!\nChặn 1 lá hành động khi cửa sổ Không! đang mở.\nBỎ LƯỢT\nKết thúc lượt mà không cần bốc bài.\nBỏ lượt\nKết thúc lượt mà không cần bốc bài.\nTẤN CÔNG\nKết thúc lượt. Người kế tiếp phải bốc 2 lần.\nTấn công\nKết thúc lượt. Người kế tiếp phải bốc 2 lần.\nXÁO BÀI\nXáo trộn chồng bài bốc.\nXáo bài\nXáo trộn chồng bài bốc.\nXEM TRƯỚC\nXem riêng 3 lá trên cùng của chồng bài.\nXem trước\nXem riêng 3 lá trên cùng của chồng bài.\nXIN BÀI\nChọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn.\nXin bài\nChọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn.\nMÈO THƯỜNG\nKhông có tác dụng riêng. Chỉ để giữ trên tay.\nMèo thường\nKhông có tác dụng riêng. Chỉ để giữ trên tay.\nMÈO NỔ\nBốc trúng là bị loại, trừ khi bạn có Gỡ bom.\nMèo nổ\nBốc trúng là bị loại, trừ khi bạn có Gỡ bom.\nNhật ký ván\nThông báo quan trọng ở lại đến khi bạn bấm Đã hiểu. Mọi thứ đều lưu ở đây để đọc lại.\nMít đánh Tấn công vào bạn\nBạn phải bốc 2 lá liên tiếp.\n02:41\nNa bốc trúng mèo nổ\nNa không có Gỡ bom nên bị loại.\n02:30\nBơ dùng Gỡ bom\nHuỷ mèo nổ và nhét nó lại chồng bài.\n02:12\nBạn dùng Không!\nChặn lá Xin bài của Mít.\n01:55\nBạn xem trước 3 lá\nChỉ mình bạn thấy 3 lá trên cùng.\n01:20\nVán bắt đầu\nMỗi người nhận 7 lá và 1 Gỡ bom.\n00:30"
+  },
+  "09-guide-laptop": {
+    "title": "Mèo Nổ — Hướng dẫn lá bài (laptop)",
+    "scrollH": 1230,
+    "scrollW": 1280,
+    "innerBottom": 1230,
+    "innerH": 1230,
+    "vh": 800,
+    "vw": 1280,
+    "text": "← Quay lại bàn\nCác lá bài làm gì?\nGỠ BOM\nHuỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài.\nGỡ bom\nHuỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài.\nKHÔNG!\nChặn 1 lá hành động khi cửa sổ Không! đang mở.\nKhông!\nChặn 1 lá hành động khi cửa sổ Không! đang mở.\nBỎ LƯỢT\nKết thúc lượt mà không cần bốc bài.\nBỏ lượt\nKết thúc lượt mà không cần bốc bài.\nTẤN CÔNG\nKết thúc lượt. Người kế tiếp phải bốc 2 lần.\nTấn công\nKết thúc lượt. Người kế tiếp phải bốc 2 lần.\nXÁO BÀI\nXáo trộn chồng bài bốc.\nXáo bài\nXáo trộn chồng bài bốc.\nXEM TRƯỚC\nXem riêng 3 lá trên cùng của chồng bài.\nXem trước\nXem riêng 3 lá trên cùng của chồng bài.\nXIN BÀI\nChọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn.\nXin bài\nChọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn.\nMÈO THƯỜNG\nKhông có tác dụng riêng. Chỉ để giữ trên tay.\nMèo thường\nKhông có tác dụng riêng. Chỉ để giữ trên tay.\nMÈO NỔ\nBốc trúng là bị loại, trừ khi bạn có Gỡ bom.\nMèo nổ\nBốc trúng là bị loại, trừ khi bạn có Gỡ bom.\nNhật ký ván\nThông báo quan trọng ở lại đến khi bạn bấm Đã hiểu. Mọi thứ đều lưu ở đây để đọc lại.\nMít đánh Tấn công vào bạn\nBạn phải bốc 2 lá liên tiếp.\n02:41\nNa bốc trúng mèo nổ\nNa không có Gỡ bom nên bị loại.\n02:30\nBơ dùng Gỡ bom\nHuỷ mèo nổ và nhét nó lại chồng bài.\n02:12\nBạn dùng Không!\nChặn lá Xin bài của Mít.\n01:55\nBạn xem trước 3 lá\nChỉ mình bạn thấy 3 lá trên cùng.\n01:20\nVán bắt đầu\nMỗi người nhận 7 lá và 1 Gỡ bom.\n00:30"
+  }
+}

@@ -5,7 +5,7 @@ import { t, Lang } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { flyTo, shake, haptic, stagger, TurnDot, RollingNumber } from '../../platform/motion';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
-import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, IcoCheck, IcoClose } from '../../platform/ui';
+import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, IcoCheck, IcoClose, InviteJoinPanel, NAME_MAX } from '../../platform/ui';
 import { CatAvatar } from '../../platform/avatars';
 import { MeoCard, PlayerAvatar, fanLayout, fanFrameH } from '../../platform/GameCard';
 import { MIN_PLAYERS, MAX_PLAYERS, NOPE_MS } from '../../../../games/meo-no/logic';
@@ -69,6 +69,29 @@ function BurstIcon({ size = 96 }: { size?: number }) {
     </svg>
   );
 }
+/** Play triangle / plus / chevron as SVG (redesign 2026-12-02: the last
+ *  text glyphs ▶ + ‹ become icons, like Saboteur's Plus). */
+function IcoPlay({ size = 16 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z" /></svg>;
+}
+function IcoPlus({ size = 18 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16" /></svg>;
+}
+function IcoChevronLeft({ size = 20 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" /></svg>;
+}
+/** Live viewport size — card-size choices (landing fan, peek, favor-give,
+ *  fan density) depend on it; spacing compression uses the
+ *  [@media(max-height:700px)] variants instead. */
+function useViewport() {
+  const [vp, setVp] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
+  useEffect(() => {
+    const on = () => setVp({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return vp;
+}
 
 /** Minimum visible strip of each fan card (M9): fanLayout's step shrinks
  *  with hand size, so a big hand's cards overlap down to ~7px strips no
@@ -77,11 +100,13 @@ function BurstIcon({ size = 96 }: { size?: number }) {
  *  to sm cards and flatten those. The returned size/cardH drive MeoCard
  *  + fanFrameH so the frame still fits the cards. */
 const MIN_STRIP = 28;
-function fanForHand(n: number, availW: number, selIdx: number | null) {
-  const sizes = [
-    { W: 100, cardH: 170, size: 'md' as const },
-    { W: 72, cardH: 128, size: 'sm' as const },
-  ];
+function fanForHand(n: number, availW: number, selIdx: number | null, short = false) {
+  // Redesign 2026-12-02: at short heights (125% zoom, 675px) the md fan
+  // (170px tall) pushed the action buttons off-screen — prefer sm cards
+  // there (proportionally as big at 312px wide as md is at 390px).
+  const sizes = short
+    ? [{ W: 72, cardH: 128, size: 'sm' as const }, { W: 100, cardH: 170, size: 'md' as const }]
+    : [{ W: 100, cardH: 170, size: 'md' as const }, { W: 72, cardH: 128, size: 'sm' as const }];
   for (const s of sizes) {
     // v58.1: the fan was too steep (per 3.4 → outer cards ±10°) and names
     // were cut mid-word by the neighbour. Cap the tilt so cards stay
@@ -205,13 +230,13 @@ function DeckBack({ count, shake: shakeOn, spin }: { count: number; shake: boole
 function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black/60 z-[70] flex items-center justify-center p-4" onClick={onClose}>
-      <div className={`${CARD} max-w-lg w-full max-h-[85vh] overflow-auto text-[#2B2016]`} onClick={e => e.stopPropagation()}>
-        <h2 className="text-2xl font-extrabold mb-3">{d.how}</h2>
-        <ol className="space-y-2 text-left text-[15px] leading-snug">
+      <div className={`${CARD} max-w-lg w-full max-h-[85vh] overflow-auto text-[#2B2016] [@media(max-height:700px)]:p-3`} onClick={e => e.stopPropagation()}>
+        <h2 className="text-2xl font-extrabold mb-3 [@media(max-height:700px)]:text-xl [@media(max-height:700px)]:mb-2">{d.how}</h2>
+        <ol className="space-y-2 text-left text-[15px] leading-snug [@media(max-height:700px)]:space-y-1.5 [@media(max-height:700px)]:text-sm">
           {d.tutorial.map((s: string, i: number) => <li key={i}>{s}</li>)}
         </ol>
-        <h3 className="disp font-extrabold text-xl mt-5 mb-2">{d.cardGuide}</h3>
-        <div className="space-y-2">
+        <h3 className="disp font-extrabold text-xl mt-5 mb-2 [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:text-lg">{d.cardGuide}</h3>
+        <div className="space-y-2 [@media(max-height:700px)]:space-y-1.5">
           {ALL_KINDS.map(k => {
             const guideCard = { id: '', kind: k, variant: k === 'cat' ? 'tacocat' as const : undefined } as Card;
             return (
@@ -260,6 +285,15 @@ export default function MeoNoApp() {
   // primary action — the amber Create button hides, so nobody creates a
   // new room by habit instead of joining their friend's.
   const joinMode = !forceCreate && roomCodeInput.trim().length >= 4;
+  // Redesign 2026-12-02: a room code in the URL (invite link or the hub's
+  // room-code box) gets the shared InviteJoinPanel landing.
+  const inviteCode = (() => { const r = new URLSearchParams(location.search).get('room'); return r ? r.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5) : ''; })();
+  const inviteMode = !!inviteCode && !forceCreate;
+  const vp = useViewport();
+  const shortH = vp.h < 700;
+  // Results at phone height (844) overflowed with two-line ranking rows
+  // (875/844): compact one-line rows below 900px tall on non-laptop widths.
+  const compactResults = vp.h < 900 && vp.w < 1024;
   const [pub, setPub] = useState<Pub | null>(null);
   const [priv, setPriv] = useState<Priv | null>(null);
   const [joined, setJoined] = useState<{ code: string; playerId: string; isHost: boolean } | null>(null);
@@ -618,7 +652,7 @@ export default function MeoNoApp() {
   const canPlay = (c: Card) => myTurn && !busy && isActionKind(c.kind);
   const selectedCard = myHand.find(c => c.id === selectedCardId) ?? null;
   const fanSelIdx = myHand.findIndex(c => c.id === selectedCardId);
-  const fanCfg = fanForHand(myHand.length, fanW, fanSelIdx);
+  const fanCfg = fanForHand(myHand.length, fanW, fanSelIdx, shortH);
   const fan = fanCfg.fan;
   /** v60: the played card flies from the hand to the last-played slot
    *  before the action is sent (600ms flight; reduced-motion skips it
@@ -815,6 +849,42 @@ export default function MeoNoApp() {
 
   /* ---------- landing (design MN1) ---------- */
   if (!joined) {
+    // Redesign 2026-12-02: invite links (?room=CODE, incl. the hub's
+    // room-code box) get the shared InviteJoinPanel; the top icon row
+    // floats above it (navy hero on phone, cream form side on laptop).
+    if (inviteMode) {
+      const landChip = 'rounded-full min-h-[44px] px-3 py-2.5 flex items-center justify-center push bg-[#23233F] border-2 border-[#3D3D63] text-[#FFF3CF] lg:bg-[#FFFBef] lg:border-[#2B2016] lg:text-[#2B2016] lg:shadow-[0_2px_0_#2B2016]';
+      return (
+        <div className="relative">
+          <div className="absolute inset-x-0 top-0 z-20 px-5 pt-4 flex items-center gap-2">
+            <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#23233F] border-2 border-[#3D3D63] rounded-full px-3 py-2.5 push whitespace-nowrap" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
+            <span className="flex-1" />
+            <button title={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} aria-label={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} className={landChip} onClick={toggleMuted}><IconSpeaker muted={muted} size={20} /></button>
+            <span className="inline-flex rounded-full overflow-hidden border-2 border-[#3D3D63] lg:border-[#2B2016] text-sm font-black">
+              <button className={`px-2.5 py-1 min-h-[44px] ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0] lg:bg-[#FFFBef] lg:text-[#8A7B63]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
+              <button className={`px-2.5 py-1 min-h-[44px] ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#23233F] text-[#B9BCE0] lg:bg-[#FFFBef] lg:text-[#8A7B63]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
+            </span>
+          </div>
+          <InviteJoinPanel
+            eyebrow={d.invitedEyebrow} title={d.title} sub={d.invitedSub} code={inviteCode}
+            nameLabel={d.nameLabel} namePlaceholder={d.namePlaceholder} nameHint={d.nameHint} errorText={d.nameRequired}
+            joinLabel={d.joinRoomCode} createLabel={d.orCreateNew}
+            name={name} onName={n => { setName(n); sessionStorage.setItem('ct_name', n); }}
+            onJoin={n => { setError(''); getNet().joinRoom(inviteCode, n); }}
+            onCreate={() => setForceCreate(true)}
+            heroBg="#15122B"
+            footer={<>
+              {status && <p className="text-center font-bold text-[#2B2016] mt-3">{status} <button className="text-red-500 font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
+              {error && <><p className="text-center font-bold text-red-600 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
+              <p className="text-center mt-3">
+                <button className="font-bold text-sm text-[#8A7B63] underline" onClick={() => setShowHelp(true)}>{d.how}</button>
+              </p>
+            </>}
+          />
+          {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
+        </div>
+      );
+    }
     return (
       <div className="min-h-dvh bg-[#15122B] text-[#2B2016]">
         <div className="max-w-md lg:max-w-5xl mx-auto lg:min-h-dvh lg:flex lg:flex-col">
@@ -829,18 +899,20 @@ export default function MeoNoApp() {
           </div>
           <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-stretch lg:px-6 lg:flex-1">
             <div className="lg:flex lg:flex-col">
-          <div className="text-center px-4 pt-6 lg:pt-10">
+          <div className="text-center px-4 pt-6 lg:pt-10 [@media(max-height:700px)]:pt-2">
             <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
-            <h1 className="disp text-[#FFF3CF] font-extrabold text-5xl leading-none mt-2">{d.title}</h1>
-            <p className="text-[#B9BCE0] font-bold mt-2 leading-snug">{d.subtitle}</p>
+            <h1 className="disp text-[#FFF3CF] font-extrabold text-5xl leading-none mt-2 [@media(max-height:700px)]:text-4xl [@media(max-height:700px)]:mt-1">{d.title}</h1>
+            <p className="text-[#B9BCE0] font-bold mt-2 leading-snug [@media(max-height:700px)]:mt-1 [@media(max-height:700px)]:text-sm">{d.subtitle}</p>
           </div>
-          <div className="flex justify-center items-end mt-5 -space-x-3 lg:hidden">
+          <div className="flex justify-center items-end mt-5 -space-x-3 lg:hidden [@media(max-height:700px)]:mt-3">
             {/* v60 (hub step): the landing fan deals in staggered — the
                 in-game hand already did, the landing fan did not. Inner
-                wrapper: the outer span carries the fan rotation. */}
-            <span className="rotate-[-12deg] translate-y-1"><span className="anim-deal-in block" style={{ animationDelay: stagger(0) }}><MeoCard kind="nope" name={d.cardNope} ability={d.abNope} size="lg" /></span></span>
-            <span className="z-10"><span className="anim-deal-in block" style={{ animationDelay: stagger(1) }}><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size="lg" /></span></span>
-            <span className="rotate-[12deg] translate-y-1"><span className="anim-deal-in block" style={{ animationDelay: stagger(2) }}><MeoCard kind="defuse" name={d.cardDefuse} ability={d.abDefuse} size="lg" /></span></span>
+                wrapper: the outer span carries the fan rotation.
+                Redesign 2026-12-02: below 360px wide the 3 lg cards
+                (330px) overflowed the 312px zoom viewport — md there. */}
+            <span className="rotate-[-12deg] translate-y-1"><span className="anim-deal-in block" style={{ animationDelay: stagger(0) }}><MeoCard kind="nope" name={d.cardNope} ability={d.abNope} size={shortH ? 'sm' : vp.w < 360 ? 'md' : 'lg'} /></span></span>
+            <span className="z-10"><span className="anim-deal-in block" style={{ animationDelay: stagger(1) }}><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size={shortH ? 'sm' : vp.w < 360 ? 'md' : 'lg'} /></span></span>
+            <span className="rotate-[12deg] translate-y-1"><span className="anim-deal-in block" style={{ animationDelay: stagger(2) }}><MeoCard kind="defuse" name={d.cardDefuse} ability={d.abDefuse} size={shortH ? 'sm' : vp.w < 360 ? 'md' : 'lg'} /></span></span>
           </div>
           {/* Laptop: the design's 5-card fan, bottom-anchored so the left
            *  column fills the viewport instead of ending mid-screen (H-4).
@@ -856,29 +928,29 @@ export default function MeoNoApp() {
             <span className="rotate-[14deg] translate-y-2"><span className="anim-deal-in block" style={{ animationDelay: stagger(4) }}><MeoCard kind="attack" name={d.cardAttack} ability={d.abAttack} size="md" /></span></span>
           </div>
             </div>
-          <div className="bg-[#FFF3CF] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 mt-5 lg:mt-0 lg:flex lg:flex-col lg:justify-center">
+          <div className="bg-[#FFF3CF] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 mt-5 lg:mt-0 lg:flex lg:flex-col lg:justify-center [@media(max-height:700px)]:pt-3 [@media(max-height:700px)]:pb-4 [@media(max-height:700px)]:mt-3">
             <label className="disp font-extrabold text-sm">{d.name}</label>
-            <input className="inp w-full px-4 py-3 font-bold mt-1" placeholder="VD: An"
-              value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
-            {!joinMode && (<button className={`${BTN} btn-amber w-full mt-3`} disabled={!name.trim() || !!status}
-              onClick={() => { setError(''); getNet().createRoom(name.trim()); }}>{d.create}</button>)}
-            {!joinMode && (<div className="flex items-center gap-3 mt-4 mb-3">
+            <input className="inp w-full px-4 py-3 font-bold mt-1 [@media(max-height:700px)]:py-2.5" placeholder={d.namePlaceholder}
+              value={name} maxLength={NAME_MAX} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
+            {!joinMode && (<button className={`${BTN} btn-amber w-full mt-3 [@media(max-height:700px)]:!py-2.5`} disabled={!name.trim() || !!status}
+              onClick={() => { setError(''); getNet().createRoom(name.trim()); }}><span className="inline-flex items-center gap-1.5"><IcoPlus size={18} /> {d.create}</span></button>)}
+            {!joinMode && (<div className="flex items-center gap-3 mt-4 mb-3 [@media(max-height:700px)]:mt-2.5 [@media(max-height:700px)]:mb-2">
               <span className="flex-1 border-t-2 border-[#E5DCC0]" />
               <span className="disp font-extrabold text-xs text-[#8A7B63] tracking-wide">{d.orJoinFriend}</span>
               <span className="flex-1 border-t-2 border-[#E5DCC0]" />
             </div>)}
             <div className="flex gap-2">
-              <input className="inp flex-1 min-w-0 px-4 py-3 font-bold uppercase" placeholder={d.codePh}
+              <input className="inp flex-1 min-w-0 px-4 py-3 font-bold uppercase [@media(max-height:700px)]:py-2.5" placeholder={d.codePh}
                 value={roomCodeInput} maxLength={5} onChange={e => setRoomCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
                 onKeyDown={e => { if (e.key === 'Enter' && roomCodeInput.trim() && name.trim()) getNet().joinRoom(roomCodeInput.trim(), name.trim()); }} />
-              <button className={`${BTN} ${joinMode ? 'btn-amber' : 'btn-dark'}`} disabled={!name.trim() || !roomCodeInput.trim() || !!status}
+              <button className={`${BTN} ${joinMode ? 'btn-amber' : 'btn-dark'} [@media(max-height:700px)]:!py-2.5`} disabled={!name.trim() || !roomCodeInput.trim() || !!status}
                 onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
             </div>
             {joinMode && (<p className="text-center mt-3"><button className="font-bold text-sm text-[#8A7B63] underline" onClick={() => setForceCreate(true)}>{d.create}</button></p>)}
             {status && <p className="text-center font-bold mt-3">{status} <button className="text-red-500 font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
             {error && <><p className="text-center font-bold text-red-600 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
-            {!status && !error && <p className="text-center text-[#8A7B63] font-bold text-sm mt-4">{d.landingFoot}</p>}
-            <p className="text-center mt-3">
+            {!status && !error && <p className="text-center text-[#8A7B63] font-bold text-sm mt-4 [@media(max-height:700px)]:mt-2">{d.landingFoot}</p>}
+            <p className="text-center mt-3 [@media(max-height:700px)]:mt-2">
               <button className="font-bold text-sm text-[#8A7B63] underline" onClick={() => setShowHelp(true)}>{d.how}</button>
             </p>
           </div>
@@ -897,7 +969,7 @@ export default function MeoNoApp() {
 
   return (
     <div className={`min-h-dvh ${tone === 'navy' ? 'bg-[#15122B] text-[#FFF3CF]' : 'bg-[#FFF3CF] text-[#2B2016]'} transition-colors duration-1000`}>
-      <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-2 sm:py-3">
+      <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-2 sm:py-3 [@media(max-height:700px)]:py-1.5">
         <TopBar logo={<CardIcon kind="exploding" size={26} />} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
         {phase === 'results' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-1" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
@@ -906,10 +978,10 @@ export default function MeoNoApp() {
 
         {phase === 'lobby' && (
           <div>
-            <div className="flex items-center gap-3 mb-1">
-              <button className="w-11 h-11 flex-none rounded-2xl bg-[#FFFBef] hard-xs push font-extrabold text-xl text-[#2B2016]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}>‹</button>
+            <div className="flex items-center gap-3 mb-1 [@media(max-height:700px)]:mb-0">
+              <button className="w-11 h-11 flex-none rounded-2xl bg-[#FFFBef] hard-xs push text-[#2B2016] flex items-center justify-center" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevronLeft size={20} /></button>
               <div className="min-w-0">
-                <h2 className="disp font-extrabold text-xl leading-none">{d.title} · {d.lobby}</h2>
+                <h2 className="disp font-extrabold text-xl leading-none truncate [@media(max-height:700px)]:text-lg">{d.title} · {d.lobby}</h2>
               </div>
               <span className="flex-1" />
               {/* M10: chat entry that does not depend on an existing message —
@@ -919,37 +991,46 @@ export default function MeoNoApp() {
                 onClick={() => setChatSheet(true)}><IconChat size={20} /></button>
               <span className="hidden sm:block font-bold text-[#8A7B63] text-sm">{connected}/{MAX_PLAYERS}</span>
             </div>
-            <div className="bg-[#FFFBEF] border-[3px] border-[#2B2016] rounded-[20px] px-3 py-1 flex items-center gap-3 hard">
+            <div className="bg-[#FFFBEF] border-[3px] border-[#2B2016] rounded-[20px] px-3 py-1 flex items-center gap-3 hard [@media(max-height:700px)]:py-0.5">
               <div className="min-w-0">
                 <div className="disp text-[#F5B02E] font-extrabold text-[11px] tracking-[0.18em]">{d.roomCode}</div>
                 <div className="flex gap-1.5 mt-1" data-testid="room-code">
                   {pub!.roomCode.split('').map((c, i) => (
-                    <span key={i} className="w-8 h-8 sm:w-9 sm:h-10 rounded-lg bg-white border-2 border-[#2B2016] text-[#2B2016] font-extrabold text-xl flex items-center justify-center">{c}</span>
+                    <span key={i} className="w-8 h-8 sm:w-9 sm:h-10 rounded-lg bg-white border-2 border-[#2B2016] text-[#2B2016] font-extrabold text-xl flex items-center justify-center [@media(max-height:700px)]:w-7 [@media(max-height:700px)]:h-7 [@media(max-height:700px)]:text-lg">{c}</span>
                   ))}
                 </div>
               </div>
               <span className="flex-1" />
-              <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(pub!.roomCode); setCodeCopied(true); setTimeout(() => setCodeCopied(false), 1500); } catch { /* ignore */ } }}>{codeCopied ? <span className="inline-flex items-center gap-1"><IcoCheck size={13} /> {d.copied}</span> : d.copyCode}</button>
+              <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm [@media(max-height:700px)]:py-1.5" onClick={async () => { try { await navigator.clipboard.writeText(pub!.roomCode); setCodeCopied(true); setTimeout(() => setCodeCopied(false), 1500); } catch { /* ignore */ } }}>{codeCopied ? <span className="inline-flex items-center gap-1"><IcoCheck size={13} /> {d.copied}</span> : d.copyCode}</button>
             </div>
 
-            <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4 mt-1.5">
-              <div className="card-cream p-2 sm:p-3">
+            <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4 mt-1.5 [@media(max-height:700px)]:mt-1">
+              <div className="card-cream p-2 sm:p-3 [@media(max-height:700px)]:p-1.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="disp font-extrabold text-xl">{d.players}</h3>
+                  <h3 className="disp font-extrabold text-xl [@media(max-height:700px)]:text-lg">{d.players}</h3>
                   <span className="font-bold text-[#8A7B63] text-sm">{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
                 </div>
-                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1 my-1">
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1 my-1 [@media(max-height:700px)]:my-0.5">
                   {pub!.players.map(p => (
-                    <div key={p.id} className={`rounded-2xl p-1 text-center hard-xs ${p.id === joined.playerId ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white'}`}>
-                      <span className="mx-auto block w-fit"><PlayerAvatar avatarId={p.avatar} size={36} fallback={<CatAvatar seed={p.id} size={36} />} /></span>
-                      <span className="block font-bold truncate text-sm mt-0.5 text-[#2B2016]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
+                    <div key={p.id} className={`relative rounded-2xl p-1 text-center hard-xs [@media(max-height:700px)]:p-0.5 ${p.id === joined.playerId ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white'}`}>
+                      <span className="mx-auto block w-fit"><PlayerAvatar avatarId={p.avatar} size={shortH ? 28 : 36} fallback={<CatAvatar seed={p.id} size={shortH ? 28 : 36} />} /></span>
+                      <span className="block font-bold truncate text-sm mt-0.5 text-[#2B2016] [@media(max-height:700px)]:text-[13px]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{shortH && p.isHost ? <span className="text-amber-600 text-xs font-extrabold"> · {d.host}</span> : null}</span>
                       {p.isBot && <span className="text-xs font-extrabold bg-[#23233F] text-[#F5B02E] rounded-full px-2 py-0.5 mt-0.5 inline-block">{d.botTag}</span>}
-                      {p.isHost && <span className="block text-amber-600 text-xs font-extrabold leading-tight">{d.host}</span>}
+                      {!shortH && p.isHost && <span className="block text-amber-600 text-xs font-extrabold leading-tight">{d.host}</span>}
                       {!p.connected && <span className="text-red-500 text-xs font-bold"> • {d.offline}</span>}
-                      {joined.isHost && p.id !== joined.playerId && (
+                      {joined.isHost && p.id !== joined.playerId && (shortH ? (
+                        /* Redesign 2026-12-02: at short heights the labelled
+                         * kick chip made every tile ~92px tall and pushed
+                         * the rules panel off-screen — icon-only corner
+                         * button there (label kept in title/aria). */
                         <span role="button" title={p.isBot ? d.removeBot : d.kick} aria-label={p.isBot ? d.removeBot : d.kick}
                           onClick={() => { if (p.isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}
-                          className="inline-flex items-center gap-1 whitespace-nowrap text-xs bg-red-100 text-red-600 font-bold rounded-full px-2 py-0.5 mt-1 cursor-pointer hover:bg-red-200"><IcoClose size={10} /> {p.isBot ? d.removeBot : d.kick}</span>)}
+                          className="absolute top-0.5 right-0.5 w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center cursor-pointer hover:bg-red-200"><IcoClose size={13} /></span>
+                      ) : (
+                        <span role="button" title={p.isBot ? d.removeBot : d.kick} aria-label={p.isBot ? d.removeBot : d.kick}
+                          onClick={() => { if (p.isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}
+                          className="inline-flex items-center gap-1 whitespace-nowrap text-xs bg-red-100 text-red-600 font-bold rounded-full px-2 py-0.5 mt-1 cursor-pointer hover:bg-red-200"><IcoClose size={10} /> {p.isBot ? d.removeBot : d.kick}</span>
+                      ))}
                     </div>
                   ))}
                   {MAX_PLAYERS - pub!.players.length > 0 && (
@@ -958,17 +1039,17 @@ export default function MeoNoApp() {
                 </div>
                 {joined.isHost && <p className="font-bold text-[#8A7B63] text-sm hidden lg:block">{d.kickHint}</p>}
                 {joined.isHost && pub!.players.length < MAX_PLAYERS && (
-                  <div className="mt-1.5">
-                    <button className={`${BTN} btn-dark w-full`} onClick={() => getNet().nightAction('addBot')}>{d.addBot}</button>
+                  <div className="mt-1.5 [@media(max-height:700px)]:mt-0.5">
+                    <button className={`${BTN} btn-dark w-full [@media(max-height:700px)]:!py-1.5`} onClick={() => getNet().nightAction('addBot')}>{d.addBot}</button>
                   </div>
                 )}
-                <button className={`${BTN} bg-[#FFFBef] text-[#C23B32] w-full mt-1.5`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
+                <button className={`${BTN} bg-[#FFFBef] text-[#C23B32] w-full mt-1.5 [@media(max-height:700px)]:mt-0.5 [@media(max-height:700px)]:!py-1.5`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
               </div>
 
               {/* Rule toggles (design MN2/MN9) — host only */}
-              <div className="card-cream p-2 sm:p-3 mt-1.5 lg:mt-0">
-                <h3 className="disp font-extrabold text-xl">{d.rulesTitle}{!joined.isHost && <span className="text-sm font-bold text-[#8A7B63]"> ({d.hostOnlyShort})</span>}</h3>
-                <div className="mt-2 space-y-1">
+              <div className="card-cream p-2 sm:p-3 mt-1.5 lg:mt-0 [@media(max-height:700px)]:p-1 [@media(max-height:700px)]:mt-0.5">
+                <h3 className="disp font-extrabold text-xl [@media(max-height:700px)]:text-lg">{d.rulesTitle}{!joined.isHost && <span className="text-sm font-bold text-[#8A7B63]"> ({d.hostOnlyShort})</span>}</h3>
+                <div className="mt-2 space-y-1 [@media(max-height:700px)]:mt-1 [@media(max-height:700px)]:space-y-0">
                   {([
                     ['nopeEnabled', d.ruleNope, d.ruleNopeSub],
                     ['showCounts', d.ruleCounts, d.ruleCountsSub],
@@ -976,8 +1057,8 @@ export default function MeoNoApp() {
                   ] as const).map(([key, label, sub]) => (
                     <div key={key} className="flex items-start gap-3">
                       <div className="flex-1 min-w-0">
-                        <div className="font-extrabold leading-tight">{label}</div>
-                        <div className="font-bold text-sm text-[#8A7B63] leading-snug">{sub}</div>
+                        <div className="font-extrabold leading-tight [@media(max-height:700px)]:text-[15px]">{label}</div>
+                        <div className="font-bold text-sm text-[#8A7B63] leading-snug [@media(max-height:700px)]:text-[12.5px] [@media(max-height:700px)]:leading-tight">{sub}</div>
                       </div>
                       <button
                         data-testid={`toggle-${key}`}
@@ -995,10 +1076,10 @@ export default function MeoNoApp() {
                 </div>
                 {joined.isHost ? (
                   <>
-                    <button className={`${BTN} btn-amber w-full mt-1.5`} disabled={connected < MIN_PLAYERS}
-                      onClick={() => { setError(''); getNet().startGame(); }}>▶ {d.start}</button>
+                    <button className={`${BTN} btn-amber w-full mt-1.5 [@media(max-height:700px)]:mt-0.5 [@media(max-height:700px)]:!py-2`} disabled={connected < MIN_PLAYERS}
+                      onClick={() => { setError(''); getNet().startGame(); }}><span className="inline-flex items-center gap-1.5"><IcoPlay size={16} /> {d.start}</span></button>
                     {connected < MIN_PLAYERS && <p className="text-center font-bold text-red-600 text-xs mt-1">{d.need2}</p>}
-                    {connected >= MIN_PLAYERS && <p className="text-center font-bold text-[#8A7B63] text-xs mt-1">{d.stillNeed(MAX_PLAYERS - connected)}</p>}
+                    {connected >= MIN_PLAYERS && <p className="text-center font-bold text-[#8A7B63] text-xs mt-1 [@media(max-height:700px)]:mt-0.5">{d.stillNeed(MAX_PLAYERS - connected)}</p>}
                   </>
                 ) : (
                   <p className="text-center font-bold text-[#8A7B63] mt-3">{d.waiting}</p>
@@ -1015,11 +1096,11 @@ export default function MeoNoApp() {
               {/* header: turn state is effects, not words — the turn
                *  player's chip glows amber, the table glows on my turn,
                *  the clock counts down. No "Lượt của bạn!" title. */}
-              <div className="flex items-center gap-2 flex-wrap">
-                <button className="disp font-extrabold text-[#F5B02E] text-sm flex-none" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
+              <div className="flex items-center gap-2">
+                <button className="disp font-extrabold text-[#F5B02E] text-sm flex-none whitespace-nowrap [@media(max-height:700px)]:text-[13px]" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
                 {/* v60: one shared turn indicator — the dot breathes gold
                  *  on the player to move, no "Lượt của X" words. */}
-                <TurnDot state={myTurn ? 'turn' : 'idle'} size={28} label={myTurn ? d.yourTurn : d.turnOf(turnPlayer?.name ?? '')} />
+                <TurnDot state={myTurn ? 'turn' : 'idle'} size={shortH ? 24 : 28} label={myTurn ? d.yourTurn : d.turnOf(turnPlayer?.name ?? '')} />
                 {pub.config.timerEnabled && <TimerPill endsAt={pub.turnEndsAt} dark muted={muted} />}
                 {!me?.alive && <span className="font-extrabold text-[#F87171] text-sm">{d.exploded} — {d.keepWatching}</span>}
                 <span className="flex-1" />
@@ -1036,20 +1117,20 @@ export default function MeoNoApp() {
               {/* v58.1: the Attack banner is gone (words explaining the
                *  debt). The debt itself is a number on the draw pile:
                *  a red Attack-icon pill under the deck while I owe draws. */}
-              {/* opponents (design MN3) */}
-              <div className="flex gap-1.5 mt-1">
+              {/* opponents (design MN3; redesign 2026-12-02: tile layout —
+               *  avatar centered, name below — so 5p names stay readable
+               *  at 312px instead of truncating to one letter) */}
+              <div className="flex gap-1.5 mt-2.5">
                 {others.map(p => (
-                  <div key={p.id} data-testid="opponent" data-player-id={p.id} ref={el => { if (el) oppRefs.current.set(p.id, el); else oppRefs.current.delete(p.id); }} className={`relative flex-1 min-w-0 flex items-center gap-1.5 rounded-2xl px-2 py-1.5 hard-xs ${pub.turn === p.id ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white'} ${!p.alive ? 'opacity-60' : ''}`}>
+                  <div key={p.id} data-testid="opponent" data-player-id={p.id} ref={el => { if (el) oppRefs.current.set(p.id, el); else oppRefs.current.delete(p.id); }} className={`relative flex-1 min-w-0 flex flex-col items-center rounded-2xl px-1 py-1.5 hard-xs [@media(max-height:700px)]:py-1 ${pub.turn === p.id ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white'} ${!p.alive ? 'opacity-60' : ''}`}>
                     <span className="absolute -top-2 -right-1 z-10 w-6 h-6 rounded-full bg-[#F5B02E] text-[#2B2016] border-2 border-[#2B2016] disp font-extrabold text-[13px] leading-none flex items-center justify-center">{p.handCount ?? '?'}</span>
                     <span className="relative flex-none">
-                      <PlayerAvatar avatarId={p.avatar} size={32} fallback={<CatAvatar seed={p.id} size={32} state={p.alive ? 'awake' : 'dead'} />} />
+                      <PlayerAvatar avatarId={p.avatar} size={shortH ? 26 : 32} fallback={<CatAvatar seed={p.id} size={shortH ? 26 : 32} state={p.alive ? 'awake' : 'dead'} />} />
                       {/* v60: the shared turn dot sits on the avatar corner. */}
                       <span className="absolute -top-2.5 -left-2.5 z-10"><TurnDot state={pub.turn === p.id ? 'turn' : 'idle'} size={20} label={pub.turn === p.id ? d.turnOf(p.name) : p.name} /></span>
                       {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 w-3 h-3 rounded-full bg-green-500 border-2 border-white anim-pulse-soft" aria-label="đang nói" />}
                     </span>
-                    <span className="min-w-0">
-                      <span className={`block font-extrabold text-[13px] truncate text-[#2B2016] ${!p.alive ? 'line-through' : ''}`}>{p.name}{!p.connected ? ` (${d.offline})` : ''}</span>
-                    </span>
+                    <span className={`block w-full text-center font-extrabold text-[12px] truncate text-[#2B2016] mt-0.5 ${!p.alive ? 'line-through' : ''}`}>{p.name}{!p.connected ? ` (${d.offline})` : ''}</span>
                   </div>
                 ))}
               </div>
@@ -1078,14 +1159,14 @@ export default function MeoNoApp() {
                *  an always-present element would read as "window open"
                *  to any DOM check (this stalled verify-meo-no: the
                *  driver waited out a window that never existed). */}
-              <div className="mt-2 h-[3px] rounded-full overflow-hidden">
+              <div className="mt-2 h-[3px] rounded-full overflow-hidden [@media(max-height:700px)]:mt-1.5">
                 {pendingNope && (
                   <div data-testid="nope-timer-line" className="h-full bg-[#A78BFA] rounded-full transition-[width] duration-1000 ease-linear" style={{ width: `${Math.max(0, Math.min(100, ((nopeSecs ?? 0) / (NOPE_MS / 1000)) * 100))}%` }} />
                 )}
               </div>
 
               {/* table: draw pile + last played + danger meter */}
-              <div ref={tableRef} className={`relative mt-2 rounded-[28px] border-[3px] border-[#2B2016] hard p-2 ${myTurn ? 'anim-turn-glow' : ''}`} style={{ background: '#15122B' }}>
+              <div ref={tableRef} className={`relative mt-2 rounded-[28px] border-[3px] border-[#2B2016] hard p-2 [@media(max-height:700px)]:mt-1.5 [@media(max-height:700px)]:p-1.5 ${myTurn ? 'anim-turn-glow' : ''}`} style={{ background: '#15122B' }}>
                 {/* v60: a Nope that lands sends a red ring wave over the table. */}
                 {nopeRingKey && (
                   <span key={nopeRingKey} className="pointer-events-none absolute left-1/2 top-[38%] z-20" aria-hidden>
@@ -1104,16 +1185,19 @@ export default function MeoNoApp() {
                     ) : (
                       <span className="inline-flex items-center justify-center w-[88px] h-[124px] rounded-xl border-[3px] border-dashed border-[#8A8AB0] bg-[#23233F] text-[#FFF3CF] font-extrabold">?</span>
                     )}
-                    <span className="block font-extrabold text-[#FFF3CF] text-sm mt-1.5">{d.lastPlayed}</span>
+                    <span className="block font-extrabold text-[#FFF3CF] text-sm mt-1.5 [@media(max-height:700px)]:mt-1">{d.lastPlayed}</span>
                   </div>
                 </div>
-                {/* danger meter (design MN3) */}
-                <div className="mt-1 bg-[#23233F] border-2 border-[#3D3D63] rounded-2xl px-3 py-1">
-                  <div className="flex items-baseline justify-between gap-2 font-bold text-[13px]">
-                    <span className="text-[#EDEDF7] whitespace-nowrap">{d.pileLeft(pub.deckCount, pub.ekInDeck)}</span>
-                    <span className="text-[#F87171] font-extrabold whitespace-nowrap">{d.risk(risk)}</span>
+                {/* danger meter (design MN3) — redesign 2026-12-02: the
+                 *  nowrap pile text forced the meter wider than the table
+                 *  at 312px (page scrollW 328); let it shrink/wrap and
+                 *  drop a font size on narrow screens. */}
+                <div className="mt-1 bg-[#23233F] border-2 border-[#3D3D63] rounded-2xl px-3 py-1 [@media(max-height:700px)]:py-0.5">
+                  <div className="flex items-baseline justify-between gap-2 font-bold text-[13px] [@media(max-width:359px)]:text-[12px] [@media(max-height:700px)]:text-[12px]">
+                    <span className="text-[#EDEDF7] min-w-0 [@media(max-height:700px)]:whitespace-nowrap [@media(max-height:700px)]:overflow-hidden [@media(max-height:700px)]:text-ellipsis">{d.pileLeft(pub.deckCount, pub.ekInDeck)}</span>
+                    <span className="text-[#F87171] font-extrabold whitespace-nowrap flex-none">{d.risk(risk)}</span>
                   </div>
-                  <div className="h-2.5 bg-[#15122B] rounded-full overflow-hidden mt-1.5 border border-[#3D3D63]">
+                  <div className="h-2.5 bg-[#15122B] rounded-full overflow-hidden mt-1.5 border border-[#3D3D63] [@media(max-height:700px)]:h-2 [@media(max-height:700px)]:mt-1">
                     <span className="block h-full bg-[#C23B32] transition-[width] duration-500 ease-linear" style={{ width: `${risk}%` }} />
                   </div>
                 </div>
@@ -1126,14 +1210,14 @@ export default function MeoNoApp() {
                *  the fan already shows. The selected card is readable on
                *  its own face (ability text now fits the card), and the
                *  "?" guide lives in the top bar. */}
-              <div className="mt-2">
+              <div className="mt-2 [@media(max-height:700px)]:mt-1.5">
                 {/* Hand + actions (v48): on laptop the two action buttons sit
                  *  BESIDE the fan (design MN3 laptop board) instead of below
                  *  it — below the fan they fell off-screen and the player had
                  *  to scroll to reach them. On phone they stay below. */}
                 <div className="lg:flex lg:items-center lg:gap-3">
-                  <div ref={fanRef} className="relative flex-1 min-w-0" style={{ height: fanFrameH(myHand.length, fanCfg.cardH, 1.2) }}>
-                    <div className="absolute inset-x-0 flex justify-center" style={{ top: 36 }}>
+                  <div ref={fanRef} className="relative flex-1 min-w-0" style={{ height: fanFrameH(myHand.length, fanCfg.cardH, 1.2) - (shortH ? 10 : 0) }}>
+                    <div className="absolute inset-x-0 flex justify-center" style={{ top: shortH ? 26 : 36 }}>
                       {myHand.map((c, hi) => {
                       const playable = canPlay(c);
                       const selected = c.id === selectedCardId;
@@ -1172,8 +1256,8 @@ export default function MeoNoApp() {
                     </div>
                   </div>
                   <div className="flex gap-2 mt-1 lg:mt-0 lg:flex-col lg:w-[220px] lg:flex-none">
-                    <button data-testid="play-selected-btn" className={`${BTN} btn-amber flex-1 lg:flex-none lg:w-full ${selectedCard && canPlay(selectedCard) ? 'anim-turn-glow' : ''}`} disabled={!selectedCard || !canPlay(selectedCard)} onClick={doPlaySelected}>{d.playSelected}</button>
-                    <button data-testid="draw-btn" className={`${BTN} btn-dark flex-1 lg:flex-none lg:w-full`} disabled={!canDraw} onClick={doDraw}>
+                    <button data-testid="play-selected-btn" className={`${BTN} btn-amber flex-1 lg:flex-none lg:w-full [@media(max-height:700px)]:!py-2.5 [@media(max-height:700px)]:text-[15px] ${selectedCard && canPlay(selectedCard) ? 'anim-turn-glow' : ''}`} disabled={!selectedCard || !canPlay(selectedCard)} onClick={doPlaySelected}>{d.playSelected}</button>
+                    <button data-testid="draw-btn" className={`${BTN} btn-dark flex-1 lg:flex-none lg:w-full [@media(max-height:700px)]:!py-2.5 [@media(max-height:700px)]:text-[15px]`} disabled={!canDraw} onClick={doDraw}>
                       <span>{d.drawCardBtnWide}</span>
                     </button>
                   </div>
@@ -1222,25 +1306,28 @@ export default function MeoNoApp() {
             <Confetti />
             <div className="relative max-w-md lg:max-w-2xl mx-auto text-center">
               <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.roundOver}</p>
-              <div className="flex justify-center mt-1"><CardIcon kind="cat" variant="hero" size={64} /></div>
-              <h2 className="disp font-extrabold text-2xl sm:text-3xl mt-1">{pub.winner ? <>{playerName(pub.winner)} {d.winner}</> : d.noWinner}</h2>
-              {pub.winner && <p className="text-[#B9BCE0] font-bold mt-0.5">{playerName(pub.winner)} {d.winnerSub}</p>}
+              <div className="flex justify-center mt-1"><CardIcon kind="cat" variant="hero" size={shortH ? 32 : 64} /></div>
+              <h2 className="disp font-extrabold text-2xl sm:text-3xl mt-1 [@media(max-height:700px)]:text-[22px]">{pub.winner ? <>{playerName(pub.winner)} {d.winner}</> : d.noWinner}</h2>
+              {pub.winner && <p className="text-[#B9BCE0] font-bold mt-0.5 [@media(max-height:700px)]:hidden">{playerName(pub.winner)} {d.winnerSub}</p>}
               <div className="lg:grid lg:grid-cols-[1fr_300px] lg:gap-4 lg:text-left">
-                <div className="mt-1 space-y-0.5 sm:space-y-1 text-left">
+                <div className="mt-1 space-y-0.5 sm:space-y-1 text-left [@media(max-height:700px)]:space-y-0.5">
                   {rankings.map((p, i) => (
-                    <div key={p.id} className={`flex items-center gap-3 rounded-2xl px-3 py-1 hard-sm ${i === 0 ? 'bg-[#F5B02E] anim-award-pop' : 'bg-[#FFFBef]'} text-[#2B2016]`}>
-                      <span className="disp font-extrabold text-xl w-6 text-center flex-none">{i + 1}</span>
-                      <PlayerAvatar avatarId={p.avatar} size={32} fallback={<CatAvatar seed={p.id} size={32} state={p.alive ? 'awake' : 'dead'} />} />
-                      <span className="flex-1 min-w-0">
-                        <span className="block font-extrabold truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                        <span className="block font-bold text-sm text-[#5C4B33]">{p.id === pub.winner ? (p.handCount === null ? (lang === 'vi' ? 'Sống sót' : 'Survived') : d.survived(p.handCount)) : (p.id === joined.playerId ? d.explodedAt(p.explodedTurn ?? 0) : d.explodedAtPlain(p.explodedTurn ?? 0))}</span>
+                    <div key={p.id} className={`flex items-center gap-3 rounded-2xl px-3 py-1 hard-sm [@media(max-height:700px)]:py-0.5 [@media(max-height:700px)]:gap-2 ${i === 0 ? 'bg-[#F5B02E] anim-award-pop' : 'bg-[#FFFBef]'} text-[#2B2016]`}>
+                      <span className="disp font-extrabold text-xl w-6 text-center flex-none [@media(max-height:700px)]:text-lg">{i + 1}</span>
+                      <PlayerAvatar avatarId={p.avatar} size={compactResults ? 26 : 32} fallback={<CatAvatar seed={p.id} size={compactResults ? 26 : 32} state={p.alive ? 'awake' : 'dead'} />} />
+                      {/* Redesign 2026-12-02: at compact heights name +
+                       *  outcome share one line (5 two-line rows overflowed
+                       *  both 675px zoom and 844px phone). */}
+                      <span className={`flex-1 min-w-0 ${compactResults ? 'flex items-baseline gap-1.5' : ''}`}>
+                        <span className={`block font-extrabold truncate ${compactResults ? 'flex-none' : ''}`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
+                        <span className={`block font-bold text-sm text-[#5C4B33] ${compactResults ? 'text-[12px] truncate' : ''}`}>{p.id === pub.winner ? (p.handCount === null ? (lang === 'vi' ? 'Sống sót' : 'Survived') : d.survived(p.handCount)) : (p.id === joined.playerId ? d.explodedAt(p.explodedTurn ?? 0) : d.explodedAtPlain(p.explodedTurn ?? 0))}</span>
                       </span>
                     </div>
                   ))}
                 </div>
-                <div className="card-cream !rounded-[28px] p-2 sm:p-3 mt-1 sm:mt-1.5 text-left text-[#2B2016]">
-                  <div className="disp font-extrabold text-lg">{d.standings}</div>
-                  <div className="mt-1 space-y-1">
+                <div className="card-cream !rounded-[28px] p-2 sm:p-3 mt-1 sm:mt-1.5 text-left text-[#2B2016] [@media(max-height:700px)]:p-2">
+                  <div className="disp font-extrabold text-lg [@media(max-height:700px)]:text-base">{d.standings}</div>
+                  <div className="mt-1 space-y-1 [@media(max-height:700px)]:grid [@media(max-height:700px)]:grid-cols-2 [@media(max-height:700px)]:gap-x-3 [@media(max-height:700px)]:gap-y-0.5 [@media(max-height:700px)]:space-y-0">
                     {[...pub.players].sort((a, b) => b.wins - a.wins).map(p => (
                       <div key={p.id} className="flex items-center gap-2 font-bold text-sm">
                         <span className="flex-1 truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
@@ -1248,20 +1335,20 @@ export default function MeoNoApp() {
                       </div>
                     ))}
                   </div>
-                  <div className="mt-1.5 bg-[#DFF5E3] rounded-2xl px-3 py-1 font-bold text-sm text-[#2B2016]">
+                  <div className="mt-1.5 bg-[#DFF5E3] rounded-2xl px-3 py-1 font-bold text-sm text-[#2B2016] [@media(max-height:700px)]:mt-1">
                     {d.recordTitle}: {d.recordLine(myRecord.w, myRecord.l)}
                   </div>
-                  <div className="flex gap-2 mt-2">
-                    <button className={`${BTN} btn-amber flex-1 !py-2.5`} onClick={doShare}>{shareCopied ? d.copied : d.shareResults}</button>
+                  <div className="flex gap-2 mt-2 [@media(max-height:700px)]:mt-1.5">
+                    <button className={`${BTN} btn-amber flex-1 !py-2.5 [@media(max-height:700px)]:!py-1.5`} onClick={doShare}>{shareCopied ? d.copied : d.shareResults}</button>
                   </div>
                   {joined.isHost ? (
                     <>
-                      <div className="flex gap-2 mt-2">
+                      <div className="flex gap-2 mt-2 [@media(max-height:700px)]:mt-1.5">
                         {/* M5: with 1 player left the button was dead — the
                          * engine needs 2 connected players to start. Disable
                          * it with the reason, like the lobby start button. */}
-                        <button className={`${BTN} btn-amber flex-1 !py-2.5`} disabled={connected < MIN_PLAYERS} onClick={() => getNet().startGame()}>▶ {d.playAgain}</button>
-                        <button className={`${BTN} bg-[#FFFBef] text-[#2B2016] flex-1 !py-2.5`} onClick={() => getNet().playAgain()}>{d.backLobby}</button>
+                        <button className={`${BTN} btn-amber flex-1 !py-2.5 [@media(max-height:700px)]:!py-1.5`} disabled={connected < MIN_PLAYERS} onClick={() => getNet().startGame()}><span className="inline-flex items-center gap-1.5"><IcoPlay size={15} /> {d.playAgain}</span></button>
+                        <button className={`${BTN} bg-[#FFFBef] text-[#2B2016] flex-1 !py-2.5 [@media(max-height:700px)]:!py-1.5`} onClick={() => getNet().playAgain()}>{d.backLobby}</button>
                       </div>
                       {connected < MIN_PLAYERS && <p className="text-center font-bold text-red-600 text-xs mt-1">{d.need2}</p>}
                     </>
@@ -1277,17 +1364,17 @@ export default function MeoNoApp() {
         {/* Favor target picker */}
         {favorPick && (
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setFavorPick(null)}>
-            <div className={`${CARD} max-w-xs w-full text-center text-[#2B2016]`} onClick={e => e.stopPropagation()}>
-              <div className="disp font-extrabold text-xl">{d.favorPickTarget}</div>
-              <div className="flex justify-center mt-3"><MeoCard kind={favorPick.kind} name={cardLabel(d, favorPick)} ability={cardAbility(d, favorPick)} size="lg" /></div>
-              <div className="space-y-2 mt-4">
+            <div className={`${CARD} max-w-xs w-full text-center text-[#2B2016] [@media(max-height:700px)]:p-3`} onClick={e => e.stopPropagation()}>
+              <div className="disp font-extrabold text-xl [@media(max-height:700px)]:text-lg">{d.favorPickTarget}</div>
+              <div className="flex justify-center mt-3 [@media(max-height:700px)]:mt-2"><MeoCard kind={favorPick.kind} name={cardLabel(d, favorPick)} ability={cardAbility(d, favorPick)} size={shortH ? 'md' : 'lg'} /></div>
+              <div className="space-y-2 mt-4 [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:space-y-1.5">
                 {others.filter(p => p.alive && (p.handCount ?? 1) > 0).map(p => (
-                  <button key={p.id} data-testid="favor-target" data-player-id={p.id} className={`${BTN} btn-amber w-full !py-2.5`} onClick={() => doPlayFavor(p.id)}>
+                  <button key={p.id} data-testid="favor-target" data-player-id={p.id} className={`${BTN} btn-amber w-full !py-2.5 [@media(max-height:700px)]:!py-2`} onClick={() => doPlayFavor(p.id)}>
                     <span className="inline-flex items-center gap-2"><PlayerAvatar avatarId={p.avatar} size={28} fallback={<CatAvatar seed={p.id} size={28} />} /> {p.name} · {p.handCount ?? '?'} {d.cards}</span>
                   </button>
                 ))}
               </div>
-              <button className="font-bold text-sm text-[#8A7B63] underline mt-3" onClick={() => setFavorPick(null)}>{lang === 'vi' ? 'Hủy' : 'Cancel'}</button>
+              <button className="font-bold text-sm text-[#8A7B63] underline mt-3 [@media(max-height:700px)]:mt-2" onClick={() => setFavorPick(null)}>{lang === 'vi' ? 'Hủy' : 'Cancel'}</button>
             </div>
           </div>
         )}
@@ -1295,39 +1382,46 @@ export default function MeoNoApp() {
         {/* Pair-steal target picker: two matching cats steal a random card */}
         {pairPick && (
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setPairPick(null)}>
-            <div className={`${CARD} max-w-xs w-full text-center text-[#2B2016]`} onClick={e => e.stopPropagation()}>
-              <div className="disp font-extrabold text-xl">{d.pairTitle}</div>
-              <div className="flex justify-center gap-2 mt-3">
-                <MeoCard kind="cat" name={cardLabel(d, pairPick.c1)} ability={cardAbility(d, pairPick.c1)} size="lg" tint={pairPick.c1.variant ? CAT_VARIANT_COLORS[pairPick.c1.variant] : undefined} />
-                <MeoCard kind="cat" name={cardLabel(d, pairPick.c2)} ability={cardAbility(d, pairPick.c2)} size="lg" tint={pairPick.c2.variant ? CAT_VARIANT_COLORS[pairPick.c2.variant] : undefined} />
+            <div className={`${CARD} max-w-xs w-full text-center text-[#2B2016] [@media(max-height:700px)]:p-3`} onClick={e => e.stopPropagation()}>
+              <div className="disp font-extrabold text-xl [@media(max-height:700px)]:text-lg">{d.pairTitle}</div>
+              <div className="flex justify-center gap-2 mt-3 [@media(max-height:700px)]:mt-2">
+                <MeoCard kind="cat" name={cardLabel(d, pairPick.c1)} ability={cardAbility(d, pairPick.c1)} size={shortH ? 'md' : 'lg'} tint={pairPick.c1.variant ? CAT_VARIANT_COLORS[pairPick.c1.variant] : undefined} />
+                <MeoCard kind="cat" name={cardLabel(d, pairPick.c2)} ability={cardAbility(d, pairPick.c2)} size={shortH ? 'md' : 'lg'} tint={pairPick.c2.variant ? CAT_VARIANT_COLORS[pairPick.c2.variant] : undefined} />
               </div>
-              <div className="space-y-2 mt-4">
+              <div className="space-y-2 mt-4 [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:space-y-1.5">
                 {others.filter(p => p.alive && (p.handCount ?? 1) > 0).map(p => (
-                  <button key={p.id} data-testid="pair-target" data-player-id={p.id} className={`${BTN} btn-amber w-full !py-2.5`} onClick={() => doPlayPair(p.id)}>
+                  <button key={p.id} data-testid="pair-target" data-player-id={p.id} className={`${BTN} btn-amber w-full !py-2.5 [@media(max-height:700px)]:!py-2`} onClick={() => doPlayPair(p.id)}>
                     <span className="inline-flex items-center gap-2"><PlayerAvatar avatarId={p.avatar} size={28} fallback={<CatAvatar seed={p.id} size={28} />} /> {p.name} · {p.handCount ?? '?'} {d.cards}</span>
                   </button>
                 ))}
               </div>
-              <button className="font-bold text-sm text-[#8A7B63] underline mt-3" onClick={() => setPairPick(null)}>{lang === 'vi' ? 'Hủy' : 'Cancel'}</button>
+              <button className="font-bold text-sm text-[#8A7B63] underline mt-3 [@media(max-height:700px)]:mt-2" onClick={() => setPairPick(null)}>{lang === 'vi' ? 'Hủy' : 'Cancel'}</button>
             </div>
           </div>
         )}
 
-        {/* Favor give: I must hand over a card (design MN4 target side) */}
+        {/* Favor give: I must hand over a card (design MN4 target side).
+         *  Redesign 2026-12-02: card size follows hand size + viewport so
+         *  the picker never scrolls internally (big hands: sm cards with
+         *  the short tag, like the fan — the giver knows their cards). */}
         {pub?.pendingFavor && favorTarget?.id === joined.playerId && (
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-            <div className={`${CARD} max-w-lg w-full text-center max-h-[88vh] overflow-auto text-[#2B2016]`}>
-              <div className="disp font-extrabold text-xl">{d.favorGiveTitle(favorFrom?.name ?? '')}</div>
-              <p className="font-bold text-sm text-[#5C4B33] mt-1">{d.favorGiveSub}</p>
-              <div className="flex flex-wrap justify-center gap-2 mt-4">
-                {myHand.map(c => (
+            <div className={`${CARD} max-w-lg w-full text-center max-h-[92vh] overflow-auto text-[#2B2016] [@media(max-height:700px)]:p-3`}>
+              <div className="disp font-extrabold text-xl [@media(max-height:700px)]:text-lg">{d.favorGiveTitle(favorFrom?.name ?? '')}</div>
+              <p className="font-bold text-sm text-[#5C4B33] mt-1 [@media(max-height:700px)]:mt-0.5">{d.favorGiveSub}</p>
+              <div className="flex flex-wrap justify-center gap-2 mt-4 [@media(max-height:700px)]:mt-2.5 [@media(max-height:700px)]:gap-1.5" style={myHand.length > 12 ? { zoom: 0.85 } : undefined}>
+                {myHand.map(c => {
+                  const giveSize = (vp.w < 640 || myHand.length > 7) ? 'sm' as const : 'md' as const;
+                  const giveCompact = myHand.length > 7 || vp.w < 360;
+                  return (
                   <button key={c.id} data-testid="favor-give-card" data-card-id={c.id} aria-label={cardAriaLabel(d, c)} onClick={() => setFavorGiveId(c.id)}
                     className={`rounded-xl transition ${favorGiveId === c.id ? 'ring-4 ring-[#F5B02E] -translate-y-1' : 'hover:-translate-y-1'}`}>
-                    <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size="md" tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} />
+                    <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size={giveSize} tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} hideAbility={giveCompact} hideBottomName={giveCompact} tag={giveCompact ? cardTag(d, c) : undefined} />
                   </button>
-                ))}
+                  );
+                })}
               </div>
-              <button data-testid="favor-give-btn" className={`${BTN} btn-amber w-full mt-4`} disabled={!favorGiveId} onClick={doGiveFavor}>{d.favorGiveBtn}</button>
+              <button data-testid="favor-give-btn" className={`${BTN} btn-amber w-full mt-4 [@media(max-height:700px)]:mt-2.5 [@media(max-height:700px)]:!py-2.5`} disabled={!favorGiveId} onClick={doGiveFavor}>{d.favorGiveBtn}</button>
             </div>
           </div>
         )}
@@ -1336,23 +1430,23 @@ export default function MeoNoApp() {
         {pub?.pendingExplode?.playerId === joined.playerId && priv?.hasDefuse && !pub.pendingReinsert && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'radial-gradient(circle at 50% 30%, #7A1F18, #15122B 75%)' }}>
             <div className="w-full max-w-md text-center text-[#FFF3CF]">
-              <p className="disp text-[#F87171] font-extrabold tracking-[0.22em] text-xs">{lang === 'vi' ? 'BẠN VỪA BỐC ĐƯỢC' : 'YOU JUST DREW'}</p>
-              <h2 className="disp font-extrabold text-4xl mt-1 anim-ek-shake">{d.youDrewEK}</h2>
+              <p className="disp text-[#F87171] font-extrabold tracking-[0.22em] text-xs">{d.youDrewEyebrow}</p>
+              <h2 className="disp font-extrabold text-4xl mt-1 anim-ek-shake [@media(max-height:700px)]:text-3xl">{d.youDrewEK}</h2>
               {/* v60: the Defuse card lands on the kitten and the fuse
                *  goes out — the kitten dims under it, no popup text. */}
-              <div className="flex justify-center mt-4">
+              <div className="flex justify-center mt-4 [@media(max-height:700px)]:mt-2.5">
                 <span className={`relative inline-block transition-opacity duration-500 ${defuseFly ? 'opacity-40' : ''}`}>
-                  <span className="anim-card-fall anim-elim-flash inline-block"><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size="lg" /></span>
+                  <span className="anim-card-fall anim-elim-flash inline-block"><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size={shortH ? 'md' : 'lg'} /></span>
                   {defuseFly && (
                     <span className="absolute inset-0 flex items-center justify-center">
-                      <span className="anim-pop inline-block ring-4 ring-[#0E7C6B] rounded-xl"><MeoCard kind="defuse" name={d.cardDefuse} ability={d.abDefuse} size="lg" /></span>
+                      <span className="anim-pop inline-block ring-4 ring-[#0E7C6B] rounded-xl"><MeoCard kind="defuse" name={d.cardDefuse} ability={d.abDefuse} size={shortH ? 'md' : 'lg'} /></span>
                     </span>
                   )}
                 </span>
               </div>
-              <p className="font-bold mt-4 leading-snug">{d.ekNoDefuse}</p>
+              <p className="font-bold mt-4 leading-snug [@media(max-height:700px)]:mt-2.5">{d.ekNoDefuse}</p>
               <p className="font-bold text-sm text-[#B9BCE0] mt-1">{d.ekDefuseHint}</p>
-              <button data-testid="defuse-btn" className={`${BTN} btn-green w-full mt-4 !text-xl`} disabled={defuseFly} onClick={doDefuse}>{d.defuseBtn}</button>
+              <button data-testid="defuse-btn" className={`${BTN} btn-green w-full mt-4 !text-xl [@media(max-height:700px)]:mt-2.5`} disabled={defuseFly} onClick={doDefuse}>{d.defuseBtn}</button>
             </div>
           </div>
         )}
@@ -1361,17 +1455,17 @@ export default function MeoNoApp() {
         {pub?.pendingReinsert === joined.playerId && priv?.reinsertOptions && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#15122B]/95">
             <div className="w-full max-w-md text-[#FFF3CF]">
-              <div className="bg-[#0E7C6B] rounded-2xl px-4 py-3 hard-sm">
+              <div className="bg-[#0E7C6B] rounded-2xl px-4 py-3 hard-sm [@media(max-height:700px)]:py-2">
                 <div className="disp font-extrabold text-lg flex items-center gap-1.5"><IcoCheck size={18} /> {d.defusedOk}</div>
                 <div className="font-bold text-sm">{d.defusedSub}</div>
               </div>
-              <h2 className="disp font-extrabold text-3xl mt-4">{d.reinsertTitle}</h2>
+              <h2 className="disp font-extrabold text-3xl mt-4 [@media(max-height:700px)]:text-2xl [@media(max-height:700px)]:mt-2.5">{d.reinsertTitle}</h2>
               <p className="font-bold text-sm text-[#B9BCE0] mt-1">{d.reinsertSub}</p>
-              <div className="space-y-2 mt-4">
+              <div className="space-y-2 mt-4 [@media(max-height:700px)]:mt-2.5 [@media(max-height:700px)]:space-y-1.5">
                 {priv.reinsertOptions.map(o => (
                   <button key={o.pos} data-testid="reinsert-option" data-pos={o.pos} onClick={() => doReinsert(o.pos)}
-                    className="w-full flex items-center gap-3 bg-[#23233F] border-2 border-[#3D3D63] rounded-2xl px-3 py-2.5 text-left push hover:border-[#F5B02E]">
-                    <span className="flex-none w-9 h-9 rounded-xl bg-[#7C4DBD] text-white disp font-extrabold flex items-center justify-center border-2 border-[#2B2016]">{o.pos}</span>
+                    className={`w-full flex items-center gap-3 bg-[#23233F] border-2 rounded-2xl px-3 py-2.5 text-left push [@media(max-height:700px)]:py-2 ${o.pos === 1 ? 'border-[#F5B02E]' : 'border-[#3D3D63] hover:border-[#F5B02E]'}`}>
+                    <span className={`flex-none w-9 h-9 rounded-xl text-white disp font-extrabold flex items-center justify-center border-2 border-[#2B2016] ${o.pos === 1 ? 'bg-[#C23B32]' : 'bg-[#7C4DBD]'}`}>{o.pos}</span>
                     <span className="min-w-0">
                       <span className="block font-extrabold leading-tight">{o.label === 'Trên cùng' ? d.reinsertTop : o.label === 'Lá thứ 2' ? d.reinsert2 : o.label === 'Lá thứ 3' ? d.reinsert3 : o.label === 'Giữa chồng' ? d.reinsertMid : d.reinsertBottom}</span>
                       <span className="block font-bold text-xs text-[#B9BCE0]">{o.label === 'Trên cùng' ? d.reinsertTopSub : o.label === 'Lá thứ 2' ? d.reinsert2Sub : o.label === 'Lá thứ 3' ? d.reinsert3Sub : o.label === 'Giữa chồng' ? d.reinsertMidSub : o.label === 'Dưới đáy' ? d.reinsertBottomSub : ''}</span>
@@ -1379,34 +1473,40 @@ export default function MeoNoApp() {
                   </button>
                 ))}
               </div>
-              <p className="text-center font-bold text-sm text-[#B9BCE0] mt-4">{d.reinsertFoot(pub.deckCount)}</p>
+              <p className="text-center font-bold text-sm text-[#B9BCE0] mt-4 [@media(max-height:700px)]:mt-2.5">{d.reinsertFoot(pub.deckCount)}</p>
             </div>
           </div>
         )}
 
-        {/* Peek (design MN7) */}
+        {/* Peek (design MN7) — redesign 2026-12-02: card size follows the
+         *  available width (3 lg cards = 370px overflowed even a 390px
+         *  phone); lg ≥374, md ≥320, else sm. */}
         {showPeek && priv?.peekCards && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#15122B]/95">
             <div className="w-full max-w-md text-center text-[#FFF3CF]">
-              <p className="disp text-[#67E8F9] font-extrabold tracking-[0.22em] text-xs">{lang === 'vi' ? 'CHỈ MÌNH BẠN THẤY' : 'ONLY YOU CAN SEE THIS'}</p>
-              <h2 className="disp font-extrabold text-3xl mt-1">{d.peekTitle}</h2>
+              <p className="disp text-[#67E8F9] font-extrabold tracking-[0.22em] text-xs">{d.peekEyebrow}</p>
+              <h2 className="disp font-extrabold text-3xl mt-1 [@media(max-height:700px)]:text-2xl">{d.peekTitle}</h2>
               <p className="font-bold text-sm text-[#B9BCE0] mt-1">{d.peekSub}</p>
-              <div className="flex justify-center gap-2 mt-5">
-                {priv.peekCards.map((c, i) => (
+              <div className="flex justify-center gap-2 mt-5 [@media(max-height:700px)]:mt-3">
+                {priv.peekCards.map((c, i) => {
+                  const avail = Math.min(vp.w, 448) - 32;
+                  const peekSize = avail >= 374 ? 'lg' as const : avail >= 320 ? 'md' as const : 'sm' as const;
+                  return (
                   <div key={c.id + '-' + i} className="anim-card-flip" style={{ animationDelay: `${i * 0.15}s` }}>
-                    <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size="lg" tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} />
+                    <MeoCard kind={c.kind} name={cardLabel(d, c)} ability={cardAbility(d, c)} size={peekSize} tint={c.kind === 'cat' && c.variant ? CAT_VARIANT_COLORS[c.variant] : undefined} />
                     <div className="mt-2">
                       <span className={`disp font-extrabold text-xs rounded-full px-2 py-0.5 ${c.kind === 'exploding' ? 'bg-[#C23B32] text-white' : 'bg-[#23233F] text-[#B9BCE0] border border-[#3D3D63]'}`}>{d.peekCardN(i + 1)}{c.kind === 'exploding' ? ` · ${d.peekDanger}` : ''}</span>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
               {priv.peekCards.findIndex(c => c.kind === 'exploding') >= 0 && (
-                <div className="mt-4 bg-[#2B1214] border-2 border-[#C23B32] rounded-2xl px-3 py-2 font-bold text-sm text-left">
+                <div className="mt-4 bg-[#2B1214] border-2 border-[#C23B32] rounded-2xl px-3 py-2 font-bold text-sm text-left [@media(max-height:700px)]:mt-3">
                   {d.peekHint(priv.peekCards.findIndex(c => c.kind === 'exploding') + 1)}
                 </div>
               )}
-              <button data-testid="peek-close-btn" className={`${BTN} btn-amber w-full mt-5`} onClick={() => setShowPeek(false)}>{d.peekClose}</button>
+              <button data-testid="peek-close-btn" className={`${BTN} btn-amber w-full mt-5 [@media(max-height:700px)]:mt-3`} onClick={() => setShowPeek(false)}>{d.peekClose}</button>
             </div>
           </div>
         )}
@@ -1424,11 +1524,11 @@ export default function MeoNoApp() {
               }} />
             ))}
             <div className="relative w-full max-w-md text-center text-[#FFF3CF]">
-              <h2 className="disp font-extrabold text-4xl anim-ek-shake">{d.eliminatedTitle}</h2>
-              <div className="flex justify-center mt-4"><span className="anim-card-fall anim-elim-flash inline-block"><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size="lg" /></span></div>
-              <div className="flex justify-center mt-3"><PlayerAvatar avatarId={pub?.players.find(x => x.id === joined.playerId)?.avatar} size={96} fallback={<CatAvatar seed={joined.playerId} size={96} state="dead" />} /></div>
-              <p className="font-bold mt-4 leading-snug">{d.eliminatedSub}</p>
-              <button className={`${BTN} btn-amber w-full mt-5`} onClick={() => { setShowEliminated(false); }}>{d.keepWatching}</button>
+              <h2 className="disp font-extrabold text-4xl anim-ek-shake [@media(max-height:700px)]:text-3xl">{d.eliminatedTitle}</h2>
+              <div className="flex justify-center mt-4 [@media(max-height:700px)]:mt-2.5"><span className="anim-card-fall anim-elim-flash inline-block"><MeoCard kind="exploding" name={d.cardEK} ability={d.abEK} size={shortH ? 'md' : 'lg'} /></span></div>
+              <div className="flex justify-center mt-3 [@media(max-height:700px)]:mt-2"><PlayerAvatar avatarId={pub?.players.find(x => x.id === joined.playerId)?.avatar} size={shortH ? 64 : 96} fallback={<CatAvatar seed={joined.playerId} size={shortH ? 64 : 96} state="dead" />} /></div>
+              <p className="font-bold mt-4 leading-snug [@media(max-height:700px)]:mt-2.5">{d.eliminatedSub}</p>
+              <button className={`${BTN} btn-amber w-full mt-5 [@media(max-height:700px)]:mt-3`} onClick={() => { setShowEliminated(false); }}>{d.keepWatching}</button>
             </div>
           </div>
         )}
