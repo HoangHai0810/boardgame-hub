@@ -5,10 +5,10 @@ import { t, Lang } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { TurnDot, RollingNumber } from '../../platform/motion';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
-import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton } from '../../platform/ui';
+import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, InviteJoinPanel, IcoSwap } from '../../platform/ui';
 import { MouseAvatar } from '../../platform/avatars';
 import { PlayerAvatar } from '../../platform/GameCard';
-import { SPECTRA, MIN_PLAYERS, MAX_PLAYERS, ZONE_CENTER, ZONE_INNER, ZONE_OUTER, coopResult, clueError } from '../../../../games/wavelength/logic';
+import { SPECTRA, MIN_PLAYERS, MAX_PLAYERS, ZONE_CENTER, ZONE_INNER, ZONE_OUTER, COOP_CHART, coopResult, clueError } from '../../../../games/wavelength/logic';
 
 const SESSION_KEY = 'ct_guest_session:wavelength';
 const WL_REACTIONS = ['🎯', '🤔', '👈', '👉', '🔥', '❄️', '🎉'];
@@ -97,6 +97,20 @@ function IcoTarget({ size = 16, className = '' }: { size?: number; className?: s
     </svg>
   );
 }
+function IcoChevron({ dir, size = 18, className = '' }: { dir: 'l' | 'r'; size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <path d={dir === 'l' ? 'M15 5 8 12l7 7' : 'M9 5l7 7-7 7'} />
+    </svg>
+  );
+}
+function IcoShuffle({ size = 14, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <path d="M3 7h4l10 10h4M3 17h4l2.5-2.5M13.5 9.5 17 6h4M18 3.5 21 6l-3 2.5M18 14.5 21 17l-3 2.5" />
+    </svg>
+  );
+}
 
 function TimerPill({ endsAt }: { endsAt: number | null | undefined }) {
   const [secs, setSecs] = useState<number | null>(() => (endsAt ? Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)) : null));
@@ -170,7 +184,19 @@ function DialGauge({ dial, target, canDrag, onDial, coop, testId = 'dial' }: {
       style={{ cursor: canDrag ? 'grab' : 'default' }}>
       {/* device face */}
       <path d={`M ${CX - R_OUT - 10} ${CY} A ${R_OUT + 10} ${R_OUT + 10} 0 0 1 ${CX + R_OUT + 10} ${CY} Z`} fill="#FFF6E0" stroke="#2B2016" strokeWidth="3" />
-      <path d={wedgePath(0, 100)} fill="#EFE3C2" />
+      {target === null ? (
+        <>
+          {/* screen closed: the band goes dark with ? marks (design
+              WL-Wait/WL-Guess) — hidden reads as hidden, not as blank */}
+          <path d={wedgePath(0, 100)} fill="#2A2166" />
+          {[8, 22, 36, 50, 64, 78, 92].map(p => {
+            const [qx, qy] = pt(p, (R_IN + R_OUT) / 2);
+            return <text key={p} x={qx} y={qy + 5} textAnchor="middle" fontSize="15" fontWeight="900" fill="#F5B02E">?</text>;
+          })}
+        </>
+      ) : (
+        <path d={wedgePath(0, 100)} fill="#EFE3C2" />
+      )}
       {/* ticks every 10 */}
       {Array.from({ length: 11 }).map((_, i) => {
         const [x1, y1] = pt(i * 10, R_IN - 4); const [x2, y2] = pt(i * 10, R_IN + 6);
@@ -193,7 +219,7 @@ function DialGauge({ dial, target, canDrag, onDial, coop, testId = 'dial' }: {
       <line x1={CX} y1={CY} x2={nx} y2={ny} stroke="#C23B32" strokeWidth="6" strokeLinecap="round" style={{ transition: dragging.current ? 'none' : 'all .25s ease-out' }} />
       <circle cx={CX} cy={CY} r="13" fill="#2B2016" />
       <circle cx={CX} cy={CY} r="6" fill="#F5B02E" />
-      <circle cx={nx} cy={ny} r="9" fill="#C23B32" stroke="#FFF6E0" strokeWidth="2.5" style={{ transition: dragging.current ? 'none' : 'all .25s ease-out' }} />
+      <circle cx={nx} cy={ny} r="11" fill="#C23B32" stroke="#FFF6E0" strokeWidth="3" style={{ transition: dragging.current ? 'none' : 'all .25s ease-out' }} />
     </svg>
   );
 }
@@ -208,47 +234,54 @@ function HeroDial() {
 }
 
 function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
-  const [page, setPage] = useState(0);
   const steps = [
     { n: 1, t: d.step1T, s: d.step1D },
     { n: 2, t: d.step2T, s: d.step2D },
     { n: 3, t: d.step3T, s: d.step3D },
     { n: 4, t: d.step4T, s: d.step4D },
   ];
+  const section = (title: string, body: React.ReactNode) => (
+    <div className="mt-4 first:mt-0">
+      <div className="disp font-extrabold text-lg leading-none text-[#F5B02E]">{title}</div>
+      {body}
+    </div>
+  );
+  const note = (s: string) => <p className={`font-bold text-[13px] leading-snug ${TXT_MUTED} mt-1.5`}>{s}</p>;
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className={`${PANEL} max-w-lg w-full max-h-[85dvh] flex flex-col overflow-hidden p-0 ${TXT}`} onClick={e => e.stopPropagation()} data-testid="howto-modal" data-page={page}>
-        <div className="flex-none px-4 sm:px-5 pt-3 sm:pt-4">
-          <h2 className="text-2xl font-extrabold">{d.how}</h2>
-          <p className={`font-bold text-sm ${TXT_MUTED} mt-0.5`}>{d.helpSub}</p>
+      <div className={`${PANEL} max-w-lg lg:max-w-2xl w-full max-h-[88dvh] flex flex-col overflow-hidden p-0 ${TXT}`} onClick={e => e.stopPropagation()} data-testid="howto-modal">
+        <div className="flex-none px-4 sm:px-5 pt-3 sm:pt-4 flex items-start gap-2">
+          <div className="flex-1 min-w-0">
+            <h2 className="disp text-2xl font-extrabold leading-none">{d.how}</h2>
+            <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.guideSub}</p>
+          </div>
+          <button className="flex-none w-10 h-10 rounded-full bg-[#14102E] border-2 border-[#3D3480] push flex items-center justify-center" onClick={onClose} aria-label={d.guideClose} title={d.guideClose}><IcoCross size={15} /></button>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-3">
-          {page === 0 ? (
+          {section(d.howStepsT, (
+            <div className="flex flex-col gap-2 mt-2">
+              {steps.map(s => (
+                <div key={s.n} className="flex items-start gap-2.5">
+                  <span className="flex-none w-7 h-7 rounded-full bg-[#F5B02E] text-[#2B2016] disp font-extrabold text-sm flex items-center justify-center mt-0.5">{s.n}</span>
+                  <p className="font-bold text-[13px] leading-snug"><span className="font-extrabold text-[#FFF6E0]">{s.t}. </span><span className={TXT_MUTED}>{s.s}</span></p>
+                </div>
+              ))}
+            </div>
+          ))}
+          {section(d.scoringTitle, (
             <>
-              <div className="disp font-extrabold text-lg leading-none">{d.howStepsT}</div>
-              <div className="flex flex-col gap-2 mt-2">
-                {steps.map(s => (
-                  <div key={s.n} className="flex items-start gap-2.5">
-                    <span className="flex-none w-7 h-7 rounded-full bg-[#F5B02E] text-[#2B2016] disp font-extrabold text-sm flex items-center justify-center mt-0.5">{s.n}</span>
-                    <p className="font-bold text-[13px] leading-snug"><span className="font-extrabold text-[#FFF6E0]">{s.t}. </span><span className={TXT_MUTED}>{s.s}</span></p>
-                  </div>
-                ))}
+              <div className="max-w-[300px] mx-auto mt-2">
+                <DialGauge dial={50} target={50} canDrag={false} onDial={() => {}} coop={false} testId="guide-dial" />
               </div>
-              <div className="disp font-extrabold text-lg leading-none mt-4">{d.scoringTitle}</div>
-              <p className={`font-bold text-[13px] leading-snug ${TXT_MUTED} mt-1.5`}>{d.scoringNote}</p>
+              {note(d.scoringDialNote)}
             </>
-          ) : (
-            <>
-              <div className="disp font-extrabold text-lg leading-none">{d.clueRulesTitle}</div>
-              <p className={`font-bold text-[13px] leading-snug ${TXT_MUTED} mt-1.5`}>{d.clueRulesNote}</p>
-              <div className="disp font-extrabold text-lg leading-none mt-4">{d.coopTitle}</div>
-              <p className={`font-bold text-[13px] leading-snug ${TXT_MUTED} mt-1.5`}>{d.coopNote}</p>
-            </>
-          )}
+          ))}
+          {section(d.winTitle, note(d.winNote))}
+          {section(d.clueRulesTitle, note(d.clueRulesNote))}
+          {section(d.coopTitle, note(d.coopNote))}
         </div>
-        <div className="flex-none px-4 sm:px-5 pb-4 pt-2 flex gap-2">
-          <button className={`${BTN} flex-1 bg-[#14102E] border-2 border-[#3D3480] ${TXT} !py-2.5`} onClick={() => setPage(p => (p === 0 ? 1 : 0))}>{page === 0 ? d.howNext : d.howBack}</button>
-          <button className={`${BTN} btn-amber flex-1 !py-2.5`} onClick={onClose}>{d.continueBtn}</button>
+        <div className="flex-none px-4 sm:px-5 pb-4 pt-2">
+          <button className={`${BTN} btn-amber w-full !py-2.5`} onClick={onClose}>{d.guideClose}</button>
         </div>
       </div>
     </div>
@@ -262,6 +295,10 @@ export default function WavelengthApp() {
   const [roomCodeInput, setRoomCodeInput] = useState(() => new URLSearchParams(location.search).get('room') || '');
   const [forceCreate, setForceCreate] = useState(false);
   const joinMode = !forceCreate && roomCodeInput.trim().length >= 4;
+  // Invite-link state: only a real ?room= in the URL counts — typing a
+  // code by hand stays on the normal landing (CT pattern).
+  const inviteCode = (() => { const r = new URLSearchParams(location.search).get('room'); return r ? r.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5) : ''; })();
+  const inviteMode = !!inviteCode && !forceCreate;
   const [pub, setPub] = useState<Pub | null>(null);
   const [priv, setPriv] = useState<Priv | null>(null);
   const [joined, setJoined] = useState<{ code: string; playerId: string; isHost: boolean } | null>(null);
@@ -275,6 +312,7 @@ export default function WavelengthApp() {
   const [clueInput, setClueInput] = useState('');
   const [clueErr, setClueErr] = useState('');
   const [peeking, setPeeking] = useState(false);
+  const [myLrVote, setMyLrVote] = useState<'left' | 'right' | null>(null);
   const [localDial, setLocalDial] = useState<number | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
   const [seenChat, setSeenChat] = useState(0);
@@ -294,7 +332,7 @@ export default function WavelengthApp() {
   const me = pub?.players.find(p => p.id === joined?.playerId);
   const toggleMuted = () => setMuted(m => { localStorage.setItem('ct_muted', m ? '0' : '1'); return !m; });
   useEffect(() => { if (!muted) ensureCtx(); }, [muted]);
-  useEffect(() => { setClueInput(''); setClueErr(''); setPeeking(false); setLocalDial(null); }, [pub?.stage, pub?.rounds.length, pub?.phase]);
+  useEffect(() => { setClueInput(''); setClueErr(''); setPeeking(false); setLocalDial(null); setMyLrVote(null); }, [pub?.stage, pub?.rounds.length, pub?.phase]);
   useEffect(() => { setChatSheet(false); }, [phase]);
 
   const getNet = () => {
@@ -470,7 +508,10 @@ export default function WavelengthApp() {
   const clueDisplay = pub ? (pub.clueBankIdx !== null ? spec.clues[pub.clueBankIdx]?.[lang === 'vi' ? 0 : 1] ?? pub.clueText : pub.clueText) : '';
   const dialShown = localDial ?? pub?.dial ?? 50;
   const reveal = pub?.stage === 'reveal' ? pub.reveal : null;
-  const targetShown = reveal ? reveal.target : (iAmPsychic && peeking ? priv?.target ?? null : null);
+  // The Psychic already knows the target (privateState sends it all
+  // round); the design's silent screen shows their wedges while the
+  // team turns the dial. Clue stage stays hold-to-peek.
+  const targetShown = reveal ? reveal.target : (iAmPsychic && (peeking || pub?.stage === 'guess' || pub?.stage === 'leftright') ? priv?.target ?? null : null);
   // Bank chips shuffled deterministically per round so chip position
   // never leaks the clue's score order.
   const bankOrder = useMemo(() => {
@@ -520,19 +561,50 @@ export default function WavelengthApp() {
 
   /* ---------- landing ---------- */
   if (!joined) {
+    const landChip = 'rounded-xl min-h-[44px] min-w-[44px] px-3 py-2.5 text-base leading-none flex items-center justify-center push bg-[#221B4A] border-2 border-[#3D3480] text-[#FFF6E0] lg:bg-[#FFFBef] lg:border-[#2B2016] lg:text-[#2B2016] lg:shadow-[0_2px_0_#2B2016]';
+    const topRow = (invite: boolean) => (
+      <div className={`${invite ? 'absolute inset-x-0 top-0 z-20 px-5 pt-4' : 'px-3 pt-3'} flex items-center gap-2`}>
+        <button className={`${invite ? landChip : 'disp font-extrabold text-[#FFF6E0] text-sm bg-[#221B4A] border-2 border-[#3D3480] rounded-full px-3 py-2.5 push'} disp font-extrabold text-sm whitespace-nowrap`} onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
+        <span className="flex-1" />
+        <button title={muted ? d.soundOff : d.soundOn} aria-label={muted ? d.soundOff : d.soundOn} className={invite ? landChip : 'w-11 h-11 push rounded-full bg-[#221B4A] border-2 border-[#3D3480] text-[#FFF6E0] flex items-center justify-center'} onClick={toggleMuted}><IcoSpeaker muted={muted} size={20} /></button>
+        <button className={`${invite ? landChip : 'hidden sm:flex disp font-extrabold text-[#FFF6E0] text-sm bg-[#221B4A] border-2 border-[#3D3480] rounded-full px-3 py-2.5 push'} disp font-extrabold text-sm whitespace-nowrap ${invite ? 'hidden lg:flex' : ''}`} onClick={() => setShowHelp(true)}>{d.how}</button>
+        <span className={`inline-flex rounded-full overflow-hidden border-2 text-sm font-black ${invite ? 'border-[#3D3480] lg:border-[#2B2016]' : 'border-[#3D3480]'}`}>
+          <button className={`px-2.5 py-1 min-h-[44px] ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : invite ? 'bg-[#221B4A] text-[#B9BCE0] lg:bg-[#FFFBef] lg:text-[#8A7B63]' : 'bg-[#221B4A] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
+          <button className={`px-2.5 py-1 min-h-[44px] ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : invite ? 'bg-[#221B4A] text-[#B9BCE0] lg:bg-[#FFFBef] lg:text-[#8A7B63]' : 'bg-[#221B4A] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
+        </span>
+      </div>
+    );
+    const statusBlock = (dark: boolean) => (<>
+      {status && <p className={`text-center font-bold mt-3 ${dark ? 'text-[#2B2016]' : TXT}`}>{status} <button className="text-red-500 font-extrabold ml-1 inline-flex items-center gap-0.5" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><IcoCross size={12} /> {d.cancelConnect}</button></p>}
+      {error && <><p className="text-center font-bold text-red-500 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
+    </>);
+    if (inviteMode) {
+      return (
+        <div className="relative">
+          {topRow(true)}
+          <InviteJoinPanel
+            eyebrow={d.invitedEyebrow} title={d.title} sub={d.invitedSub} code={inviteCode}
+            nameLabel={d.nameLabel} namePlaceholder="VD: An" nameHint={d.nameHint} errorText={d.nameRequired}
+            joinLabel={d.joinRoomCode} createLabel={d.orCreateNew}
+            name={name} onName={n => { setName(n); sessionStorage.setItem('ct_name', n); }}
+            onJoin={n => { setError(''); getNet().joinRoom(inviteCode, n); }}
+            onCreate={() => setForceCreate(true)}
+            heroBg="#1D1750"
+            footer={<>
+              {statusBlock(true)}
+              <p className="text-center mt-3">
+                <button className="font-bold text-sm text-[#8A7B63] underline" onClick={() => setShowHelp(true)}>{d.howScoring}</button>
+              </p>
+            </>}
+          />
+          {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
+        </div>
+      );
+    }
     return (
       <div className={`min-h-dvh ${PAGE_BG}`} style={{ background: 'radial-gradient(120% 55% at 50% 0%, #2A2166 0%, #14102E 62%)' }}>
         <div className="max-w-md lg:max-w-5xl mx-auto">
-          <div className="flex items-center gap-2 px-3 pt-3">
-            <button className="disp font-extrabold text-[#FFF6E0] text-sm bg-[#221B4A] border-2 border-[#3D3480] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
-            <span className="flex-1" />
-            <button title={muted ? d.soundOff : d.soundOn} aria-label={muted ? d.soundOff : d.soundOn} className="w-11 h-11 push rounded-full bg-[#221B4A] border-2 border-[#3D3480] text-[#FFF6E0] flex items-center justify-center" onClick={toggleMuted}><IcoSpeaker muted={muted} size={20} /></button>
-            <button className="hidden sm:flex disp font-extrabold text-[#FFF6E0] text-sm bg-[#221B4A] border-2 border-[#3D3480] rounded-full px-3 py-2.5 push" onClick={() => setShowHelp(true)}>{d.how}</button>
-            <span className="inline-flex rounded-full overflow-hidden border-2 border-[#3D3480] text-sm font-black">
-              <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#221B4A] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
-              <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#221B4A] text-[#B9BCE0]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
-            </span>
-          </div>
+          {topRow(false)}
           <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-center lg:min-h-[calc(100dvh-64px)] lg:px-6">
             <div className="lg:flex lg:flex-col lg:justify-center lg:gap-6 lg:py-8">
               <div className="text-center px-4 pt-3 lg:pt-0">
@@ -547,12 +619,11 @@ export default function WavelengthApp() {
                 <h2 className="disp text-[#FFF6E0] font-extrabold text-3xl leading-none">{d.joinHeading}</h2>
                 <p className="text-[#B9BCE0] font-bold text-sm mt-1.5 leading-snug">{d.joinSub}</p>
               </div>
-              <label className={`disp font-extrabold text-sm ${TXT}`}>{d.name}</label>
-              <input className={`${INP_DARK} w-full px-4 py-3 font-bold mt-1`} placeholder="VD: An"
+              <label className="disp block font-extrabold tracking-[0.14em] text-[11px] text-[#B9BCE0]">{d.nameLabel}</label>
+              <input className={`${INP_DARK} w-full px-4 py-3 font-bold mt-1.5`} placeholder="VD: An"
                 value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
               {!joinMode && (<button className={`${BTN} btn-amber w-full mt-3`} disabled={!name.trim() || !!status}
                 onClick={() => { setError(''); getNet().createRoom(name.trim()); }}>{d.create}</button>)}
-              {!name.trim() && <p className={`text-center font-bold ${TXT_MUTED} text-sm mt-2`}>{d.nameFirst}</p>}
               {!joinMode && (<div className="flex items-center gap-3 mt-4 mb-3">
                 <span className="flex-1 border-t-2 border-[#3D3480]" />
                 <span className={`disp font-extrabold text-xs ${TXT_FAINT} tracking-wide`}>{d.orJoinFriend}</span>
@@ -566,11 +637,10 @@ export default function WavelengthApp() {
                   onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
               </div>
               {joinMode && (<p className="text-center mt-3"><button className={`font-bold text-sm ${TXT_MUTED} underline inline-flex items-center gap-1`} onClick={() => setForceCreate(true)}><IcoPlus size={13} /> {d.create}</button></p>)}
-              {status && <p className={`text-center font-bold mt-3 ${TXT}`}>{status} <button className="text-red-400 font-extrabold ml-1 inline-flex items-center gap-0.5" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><IcoCross size={12} /> {d.cancelConnect}</button></p>}
-              {error && <><p className="text-center font-bold text-red-400 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
+              {statusBlock(false)}
               {!status && !error && <p className={`text-center ${TXT_MUTED} font-bold text-sm mt-3`}>{d.landingFoot}</p>}
               <p className="text-center mt-2">
-                <button className={`font-bold text-sm ${TXT_MUTED} underline`} onClick={() => setShowHelp(true)}>{d.how}</button>
+                <button className={`font-bold text-sm ${TXT_MUTED} underline`} onClick={() => setShowHelp(true)}>{d.howScoring}</button>
               </p>
             </div>
           </div>
@@ -580,60 +650,99 @@ export default function WavelengthApp() {
     );
   }
 
-  const lobbyCrowded = (pub?.players.length ?? 0) >= 7;
   const effCoop = (pub?.players.length ?? 0) < 4 || pub?.config.mode === 'coop';
   const teamCounts = [0, 1].map(ti => pub?.players.filter(p => p.team === ti).length ?? 0);
   const startBlocked = connected < MIN_PLAYERS ? d.needPlayers : (!effCoop && (teamCounts[0] < 2 || teamCounts[1] < 2) ? d.needTeams : '');
 
-  const playerChip = (p: Pub['players'][number], compact: boolean) => {
+  const stripSize = (pub?.players.length ?? 0) > 8 ? 28 : (pub?.players.length ?? 0) > 6 ? 30 : 44;
+  const railCrowded = (pub?.players.length ?? 0) > 8;
+  const playerStripItem = (p: Pub['players'][number]) => {
     const ts = turnStateOf(p.id);
     const isPsychic = pub?.psychicId === p.id && phase === 'playing';
-    const tiny = (pub?.players.length ?? 0) > 8;
+    const mine = p.id === joined.playerId;
     return (
       <div key={p.id} data-testid="player-chip" data-player-id={p.id} data-team={p.team} data-psychic={isPsychic ? '1' : '0'}
-        className={`relative flex flex-col items-center gap-0.5 rounded-2xl border-2 px-1 ${tiny ? 'py-0.5' : compact ? 'py-1' : 'py-1.5'} ${p.id === joined.playerId ? 'bg-[#14102E] ring-2 ring-amber-400' : 'bg-[#14102E]'} ${isPsychic ? 'anim-turn-glow' : ''}`}
-        style={{ borderColor: coop ? '#3D3480' : TEAM_COLORS[p.team] }}>
+        className="flex flex-col items-center gap-0.5 min-w-0" style={{ width: stripSize + 16 }}>
         <span className="relative flex-none">
-          <span className={`block ${tiny ? 'w-6 h-6' : compact ? 'w-8 h-8' : 'w-10 h-10'} rounded-full overflow-hidden bg-[#221B4A] flex items-center justify-center ${p.connected ? '' : 'opacity-40 grayscale'}`}>
-            {avatarNode(p.id, tiny ? 24 : compact ? 32 : 40)}
+          <span className={`block rounded-full overflow-hidden bg-[#221B4A] flex items-center justify-center border-[3px] ${mine ? 'ring-2 ring-amber-400 ring-offset-1 ring-offset-[#14102E]' : ''} ${isPsychic ? 'anim-turn-glow' : ''}`}
+            style={{ borderColor: coop ? '#3D3480' : TEAM_COLORS[p.team], width: stripSize, height: stripSize }}>
+            <span className={p.connected ? '' : 'opacity-40 grayscale'}>{avatarNode(p.id, stripSize - 8)}</span>
           </span>
           {speakingIds.has(p.id) && <span className="absolute inset-0 rounded-full ring-4 ring-emerald-400/70" aria-hidden />}
+          {isPsychic && <span className="absolute -top-1 -right-1.5 w-5 h-5 rounded-full bg-[#F5B02E] text-[#2B2016] flex items-center justify-center border-2 border-[#14102E]"><IcoEye size={11} /></span>}
+          {p.isHost && <span className="absolute -bottom-0.5 -left-1.5"><IcoCrown size={13} /></span>}
           {ts !== 'idle' && <span className="absolute -bottom-1 -right-1.5"><TurnDot state={ts} size={18} /></span>}
         </span>
-        <span className={`font-extrabold ${compact ? 'text-[11px]' : 'text-xs'} text-center leading-tight truncate w-full ${TXT}`}>
-          {p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}
+        <span className={`font-extrabold text-[11px] text-center leading-tight truncate w-full ${TXT}`}>
+          {p.name}{mine ? ` (${d.you})` : ''}
         </span>
-        <span className="flex items-center gap-1">
-          {p.isHost && <IcoCrown size={12} />}
-          {isPsychic && <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold bg-[#F5B02E] text-[#2B2016] rounded-full px-1.5 py-px whitespace-nowrap"><IcoEye size={10} /> {d.psychic}</span>}
-          {p.isBot && <span className="text-[10px] font-extrabold bg-[#3D3480] text-[#B9BCE0] rounded-full px-1.5 py-px">{d.botTag}</span>}
-          {!p.connected && <span className="text-[10px] font-bold text-red-400">{d.offline}</span>}
-        </span>
+        {p.isBot && !railCrowded && <span className={`text-[9px] font-extrabold ${TXT_FAINT} -mt-0.5`}>{d.botTag}</span>}
+        {!p.connected && <span className="text-[9px] font-bold text-red-400 -mt-0.5">{d.offline}</span>}
       </div>
     );
   };
 
+  const railRow = (p: Pub['players'][number]) => {
+    const ts = turnStateOf(p.id);
+    const isPsychic = pub?.psychicId === p.id && phase === 'playing';
+    const mine = p.id === joined.playerId;
+    return (
+      <div key={p.id} data-testid="player-chip" data-player-id={p.id} data-team={p.team} data-psychic={isPsychic ? '1' : '0'}
+        className={`flex items-center gap-2 rounded-2xl border-2 px-2.5 ${railCrowded ? 'py-1' : 'py-1.5'} bg-[#14102E] ${TXT} ${mine ? 'ring-2 ring-amber-400' : ''} ${isPsychic ? 'anim-turn-glow' : ''}`}
+        style={{ borderColor: coop ? '#3D3480' : TEAM_COLORS[p.team] }}>
+        <span className="relative flex-none">
+          <span className={`block ${railCrowded ? 'w-6 h-6' : 'w-8 h-8'} rounded-full overflow-hidden bg-[#221B4A] flex items-center justify-center ${p.connected ? '' : 'opacity-40 grayscale'}`}>{avatarNode(p.id, railCrowded ? 22 : 30)}</span>
+          {speakingIds.has(p.id) && <span className="absolute inset-0 rounded-full ring-4 ring-emerald-400/70" aria-hidden />}
+        </span>
+        <span className="flex-1 min-w-0 font-extrabold truncate text-sm">{p.name}{mine ? ` (${d.you})` : ''}</span>
+        {p.isHost && <IcoCrown size={13} />}
+        {p.isBot && <span className="text-[10px] font-extrabold bg-[#3D3480] text-[#B9BCE0] rounded-full px-1.5 py-px">{d.botTag}</span>}
+        {!p.connected && <span className="text-[10px] font-bold text-red-400">{d.offline}</span>}
+        {isPsychic && <span className="flex-none w-6 h-6 rounded-full bg-[#F5B02E] text-[#2B2016] flex items-center justify-center"><IcoEye size={13} /></span>}
+        {ts !== 'idle' && <TurnDot state={ts} size={18} />}
+      </div>
+    );
+  };
+
+  const headerSub = !pub ? '' : coop
+    ? d.coopPsychic(playerName(pub.psychicId))
+    : pub.stage === 'leftright'
+      ? d.teamCalling(pub.activeTeam === 0 ? d.teamB : d.teamA)
+      : d.teamPlaying(pub.activeTeam === 0 ? d.teamA : d.teamB);
+  const gameHeader = pub && phase === 'playing' && (
+    <div className="flex items-center gap-2">
+      <button className="w-10 h-10 flex-none rounded-2xl bg-[#221B4A] border-2 border-[#3D3480] push flex items-center justify-center text-[#FFF6E0]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
+      <div className="min-w-0">
+        <h2 className={`disp font-extrabold leading-none text-lg ${TXT}`}>{d.roundOf(pub.stage === 'reveal' ? pub.rounds.length : pub.rounds.length + 1)}</h2>
+        <p className={`font-bold text-[13px] ${TXT_MUTED} truncate`}>{headerSub}</p>
+      </div>
+      <span className="flex-1" />
+      <TimerPill endsAt={pub.turnEndsAt} />
+    </div>
+  );
+
   const scoreBar = pub && (
     <div className="flex items-stretch gap-2" data-testid="score-bar">
       {coop ? (
-        <div className={`${PANEL} flex-1 px-3 py-1.5 flex items-center gap-3`}>
-          <span className="disp font-extrabold text-3xl leading-none text-[#F5B02E]" data-testid="score-coop" data-score={pub.scores[0]}><RollingNumber value={pub.scores[0]} /></span>
-          <span className={`font-bold text-sm ${TXT_MUTED}`}>{d.cardsLeft(pub.cardsLeft)}</span>
-          <span className="flex-1" />
-          <TimerPill endsAt={pub.turnEndsAt} />
-        </div>
-      ) : (
         <>
-          {[0, 1].map(ti => (
-            <div key={ti} className={`${PANEL} flex-1 px-3 py-1.5 flex items-center gap-2 ${pub.activeTeam === ti && phase === 'playing' ? 'anim-turn-glow' : ''}`} style={{ borderColor: TEAM_COLORS[ti] }}>
-              <span className="w-3.5 h-3.5 rounded-full flex-none" style={{ background: TEAM_COLORS[ti] }} />
-              <span className={`disp font-extrabold text-sm sm:text-base ${TXT} truncate`}>{ti === 0 ? d.teamA : d.teamB}</span>
-              <span className="flex-1" />
-              <span className="disp font-extrabold text-2xl leading-none" style={{ color: TEAM_COLORS[ti] }} data-testid={`score-${ti}`} data-score={pub.scores[ti]}><RollingNumber value={pub.scores[ti]} /></span>
-            </div>
-          ))}
-          <span className="flex items-center"><TimerPill endsAt={pub.turnEndsAt} /></span>
+          <div className={`${PANEL} flex-1 px-3 py-1.5 flex items-center gap-2.5`} style={{ borderColor: '#F5B02E' }}>
+            <span className="disp font-extrabold text-3xl leading-none text-[#F5B02E]" data-testid="score-coop" data-score={pub.scores[0]}><RollingNumber value={pub.scores[0]} /></span>
+            <span className={`font-bold text-[13px] leading-tight ${TXT_MUTED}`}>{d.coopPoints}</span>
+          </div>
+          <div className={`${PANEL} flex-1 px-3 py-1.5 flex items-center gap-2.5`}>
+            <span className="disp font-extrabold text-3xl leading-none text-[#FFF6E0]"><RollingNumber value={pub.cardsLeft} /></span>
+            <span className={`font-bold text-[13px] leading-tight ${TXT_MUTED}`}>{d.coopCards}</span>
+          </div>
         </>
+      ) : (
+        [0, 1].map(ti => (
+          <div key={ti} className={`${PANEL} flex-1 px-3 py-1.5 flex items-center gap-2 ${pub.activeTeam === ti && phase === 'playing' ? 'anim-turn-glow' : ''}`} style={{ borderColor: TEAM_COLORS[ti] }}>
+            <span className="w-3.5 h-3.5 rounded-full flex-none" style={{ background: TEAM_COLORS[ti] }} />
+            <span className={`disp font-extrabold text-sm sm:text-base ${TXT} truncate`}>{ti === 0 ? d.teamA : d.teamB}</span>
+            <span className="flex-1" />
+            <span className="disp font-extrabold text-3xl leading-none" style={{ color: TEAM_COLORS[ti] }} data-testid={`score-${ti}`} data-score={pub.scores[ti]}><RollingNumber value={pub.scores[ti]} /></span>
+          </div>
+        ))
       )}
     </div>
   );
@@ -642,53 +751,56 @@ export default function WavelengthApp() {
     <div className={`${PANEL} px-3 py-2`} data-testid="spectrum-card">
       <div className="flex items-center gap-2">
         <span className={`disp font-extrabold text-base sm:text-lg ${TXT} flex-1 text-left truncate`}>{poles[0]}</span>
-        <span className={`font-extrabold text-xs ${TXT_FAINT} flex-none`}>{d.roundOf(pub.rounds.length + 1)}</span>
         <span className={`disp font-extrabold text-base sm:text-lg ${TXT} flex-1 text-right truncate`}>{poles[1]}</span>
       </div>
-      <div className="h-2 rounded-full mt-1.5" style={{ background: 'linear-gradient(90deg,#3D3480,#F5B02E 50%,#3D3480)' }} aria-hidden />
+      <div className="h-2 rounded-full mt-1.5" style={{ background: 'linear-gradient(90deg,#2E7CD6,#F5B02E 55%,#F08A1D)' }} aria-hidden />
       {pub.clueText ? (
         <p className="text-center mt-1.5">
           <span className={`font-bold text-xs ${TXT_FAINT} uppercase tracking-wide`}>{d.clueIs}: </span>
           <span className="disp font-extrabold text-xl text-[#F5B02E]" data-testid="clue-text">{clueDisplay}</span>
         </p>
-      ) : (
-        <p className={`text-center font-bold text-sm ${TXT_MUTED} mt-1.5 flex items-center justify-center gap-1.5`} data-testid="waiting-clue">
-          {iAmPsychic ? <><IcoEye size={15} /> {d.youArePsychic}</> : d.waitingClue(playerName(pub.psychicId))}
-        </p>
-      )}
-      {pub.suddenDeath && <p className="text-center font-extrabold text-sm text-[#F87171] mt-0.5">{d.suddenDeath}{pub.sdGains ? <> <span className="text-[#F5B02E]">{d.sdGains(pub.sdGains[0], pub.sdGains[1])}</span></> : null}</p>}
+      ) : iAmPsychic && pub.stage === 'clue' ? (
+        <p className={`text-center font-extrabold text-sm text-[#F5B02E] mt-1.5 flex items-center justify-center gap-1.5`}><IcoEye size={15} /> {d.youArePsychic}</p>
+      ) : null}
+      {pub.suddenDeath && <p className="text-center font-extrabold text-sm text-[#F87171] mt-1">{d.suddenDeath}{pub.sdGains ? <> <span className="text-[#F5B02E]">{d.sdGains(pub.sdGains[0], pub.sdGains[1])}</span></> : null}</p>}
     </div>
   );
 
   const stagePanel = pub && phase === 'playing' && (
-    <div className={`${PANEL} px-3 py-2.5`} data-testid="stage-panel" data-stage={pub.stage ?? ''}>
+    <div className={`${PANEL} px-3 py-2`} data-testid="stage-panel" data-stage={pub.stage ?? ''}>
       {pub.stage === 'clue' && (
         iAmPsychic ? (
           <div>
             <button data-testid="peek-btn"
-              className={`${BTN} w-full !py-2 bg-[#14102E] border-2 border-[#F5B02E] text-[#F5B02E] flex items-center justify-center gap-2`}
+              className="w-full flex items-center justify-center gap-2 font-extrabold text-[13px] leading-tight text-[#34D399] bg-[#0E7C6B]/10 border-2 border-[#0E7C6B]/50 rounded-2xl px-3 py-1.5 select-none touch-none"
               onPointerDown={() => setPeeking(true)} onPointerUp={() => setPeeking(false)} onPointerLeave={() => setPeeking(false)} onPointerCancel={() => setPeeking(false)}
               onContextMenu={e => e.preventDefault()}>
-              <IcoEye size={18} /> {d.holdToPeek}
+              <IcoEye size={17} /> {d.peekNote}
             </button>
-            <div className="flex gap-2 mt-2">
-              <input data-testid="clue-input" className={`${INP_DARK} flex-1 min-w-0 px-3 py-2.5 font-bold`} placeholder={d.cluePh}
-                value={clueInput} maxLength={60} onChange={e => { setClueInput(e.target.value); setClueErr(''); }}
-                onKeyDown={e => { if (e.key === 'Enter') submitClue(null); }} />
-              <button data-testid="send-clue" className={`${BTN} btn-amber !py-2.5`} disabled={migrating} onClick={() => submitClue(null)}>{d.sendClue}</button>
-            </div>
+            <input data-testid="clue-input" className={`${INP_DARK} w-full px-3 py-2 font-bold mt-1.5 focus:border-[#F5B02E]`} placeholder={d.cluePh}
+              value={clueInput} maxLength={60} onChange={e => { setClueInput(e.target.value); setClueErr(''); }}
+              onKeyDown={e => { if (e.key === 'Enter') submitClue(null); }} />
             {clueErr && <p className="font-bold text-sm text-red-400 mt-1.5 text-center">{clueErr}</p>}
-            <p className={`font-bold text-xs ${TXT_FAINT} mt-2`}>{d.quickClue}</p>
-            <div className="flex flex-wrap gap-1.5 mt-1">
+            <div className="flex flex-wrap items-center gap-1 mt-1.5">
+              <span className={`font-bold text-xs ${TXT_FAINT}`}>{d.quickClue}:</span>
               {bankOrder.map(bi => (
                 <button key={bi} data-testid="bank-clue" data-idx={bi} disabled={migrating}
-                  className="disp font-bold text-xs bg-[#14102E] border-2 border-[#3D3480] text-[#FFF6E0] rounded-full px-2.5 py-1 push"
+                  className="disp font-bold text-xs bg-[#14102E] border-2 border-[#3D3480] text-[#FFF6E0] rounded-full px-2 py-0.5 push"
                   onClick={() => submitClue(bi)}>{spec.clues[bi][lang === 'vi' ? 0 : 1]}</button>
               ))}
             </div>
+            <button data-testid="send-clue" className={`${BTN} btn-amber w-full mt-2 !py-2`} disabled={migrating} onClick={() => submitClue(null)}>{d.sendClue}</button>
           </div>
         ) : (
-          <p className={`font-bold text-sm ${TXT_MUTED} text-center py-2 flex items-center justify-center gap-2`}><IcoEye size={16} /> {d.waitingClue(playerName(pub.psychicId))}</p>
+          <p className={`font-bold text-sm ${TXT_MUTED} text-center py-2 flex items-center justify-center gap-2`} data-testid="waiting-clue">
+            <span className="flex-none">{avatarNode(pub.psychicId ?? '', 26)}</span>
+            <IcoEye size={16} /> {d.waitingClue(playerName(pub.psychicId))}
+            <span className="inline-flex gap-0.5" aria-hidden>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#F5B02E] anim-bob" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#F5B02E] anim-bob" style={{ animationDelay: '0.15s' }} />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#F5B02E] anim-bob" style={{ animationDelay: '0.3s' }} />
+            </span>
+          </p>
         )
       )}
       {pub.stage === 'guess' && (
@@ -696,15 +808,14 @@ export default function WavelengthApp() {
           <p className={`font-extrabold text-base ${TXT_MUTED} text-center py-2 flex items-center justify-center gap-2`} data-testid="psychic-silent"><IcoMute size={20} className="text-[#F5B02E]" /> {d.psychicSilent}</p>
         ) : iAmGuesser ? (
           <div>
-            <p className={`disp font-extrabold text-base text-center ${TXT}`}>{d.dragDial}</p>
+            <p className={`disp font-extrabold text-base text-center ${TXT}`}>{coop ? d.coopDragCount(pub.readyIds.length, guesserCount) : d.dragDialCount(pub.readyIds.length, guesserCount)}</p>
             <input data-testid="dial-range" type="range" min={0} max={100} step={0.5} value={dialShown}
-              className="w-full mt-1 accent-[#E4572E]" disabled={migrating}
+              className="wl-range w-full mt-2" disabled={migrating}
               onChange={e => sendDial(Number(e.target.value))} />
-            <button data-testid="ready-btn" className={`${BTN} w-full mt-1.5 ${iReady ? 'bg-[#0E7C6B] text-white' : 'btn-amber'}`} disabled={migrating || iReady}
+            <button data-testid="ready-btn" className={`${BTN} w-full mt-2.5 ${iReady ? 'bg-[#0E7C6B] text-white' : 'btn-amber'}`} disabled={migrating || iReady}
               onClick={() => getNet().nightAction('readyDial')}>
               {iReady ? <span className="inline-flex items-center gap-1.5"><IcoCheck size={16} /> {d.readyDone}</span> : d.readyBtn}
             </button>
-            <p className={`font-bold text-sm text-center mt-1 ${TXT_MUTED}`}>{d.readyCount(pub.readyIds.length, guesserCount)}</p>
           </div>
         ) : (
           <p className={`font-bold text-sm ${TXT_MUTED} text-center py-2`}>{d.readyCount(pub.readyIds.length, guesserCount)}</p>
@@ -715,15 +826,27 @@ export default function WavelengthApp() {
           <div>
             <p className={`disp font-extrabold text-base text-center ${TXT}`}>{d.lrTitle}</p>
             <div className="flex gap-2 mt-2">
-              <button data-testid="lr-left" className={`${BTN} flex-1 !py-3 ${pub.lrVotedIds.includes(joined.playerId) ? 'bg-[#2E7CD6] text-white' : 'bg-[#14102E] border-2 border-[#3D3480] text-[#FFF6E0]'}`} disabled={migrating}
-                onClick={() => getNet().nightAction('voteSide', undefined, { side: 'left' })}>◀ {d.lrLeft}</button>
-              <button data-testid="lr-right" className={`${BTN} flex-1 !py-3 ${pub.lrVotedIds.includes(joined.playerId) ? 'bg-[#2E7CD6] text-white' : 'bg-[#14102E] border-2 border-[#3D3480] text-[#FFF6E0]'}`} disabled={migrating}
-                onClick={() => getNet().nightAction('voteSide', undefined, { side: 'right' })}>{d.lrRight} ▶</button>
+              {(['left', 'right'] as const).map(side => {
+                const picked = myLrVote === side;
+                const voted = pub.lrVotedIds.includes(joined.playerId);
+                return (
+                  <button key={side} data-testid={`lr-${side}`}
+                    className={`${BTN} flex-1 !py-3 flex items-center justify-center gap-1.5 ${picked ? 'text-white' : 'bg-[#14102E] border-2 border-[#3D3480] text-[#FFF6E0]'} ${voted && !picked ? 'opacity-50' : ''}`}
+                    style={picked ? { background: TEAM_COLORS[myTeam] } : undefined}
+                    disabled={migrating}
+                    onClick={() => { setMyLrVote(side); getNet().nightAction('voteSide', undefined, { side }); }}>
+                    {side === 'left' && <IcoChevron dir="l" size={17} />}
+                    {side === 'left' ? d.lrLeft : d.lrRight}
+                    {side === 'right' && <IcoChevron dir="r" size={17} />}
+                    {picked && <IcoCheck size={16} />}
+                  </button>
+                );
+              })}
             </div>
-            <p className={`font-bold text-sm text-center mt-1.5 ${TXT_MUTED}`}>{d.lrWaiting(pub.lrVotedIds.length, lrVoterCount)}</p>
+            <p className={`font-bold text-sm text-center mt-1.5 ${TXT_MUTED}`}>{d.lrLockedLine(pub.activeTeam === 0 ? d.teamA : d.teamB, pub.lrVotedIds.length, lrVoterCount)}</p>
           </div>
         ) : (
-          <p className={`font-bold text-sm ${TXT_MUTED} text-center py-2`}>{d.lrWaitingOther} {d.lrWaiting(pub.lrVotedIds.length, lrVoterCount)}</p>
+          <p className={`font-bold text-sm ${TXT_MUTED} text-center py-2`}>{d.lrWatchLine(pub.lrVotedIds.length, lrVoterCount)}</p>
         )
       )}
       {pub.stage === 'reveal' && (
@@ -734,119 +857,139 @@ export default function WavelengthApp() {
 
   return (
     <div className={`min-h-dvh ${PAGE_BG}`} style={{ background: 'radial-gradient(120% 45% at 50% 0%, #2A2166 0%, #14102E 55%)' }}>
-      <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-1.5">
+      <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-1">
         <TopBar logo={<IcoTarget size={24} />} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone="navy" />
-        {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-1.5" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
         {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border-2 border-red-400 rounded-2xl px-3 py-2 mb-2 font-bold text-red-700 text-center">{error}</div><RetryDefaultButton d={d} /></>}
 
-        {phase === 'lobby' && pub && (
-          <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
-            <div className="hidden lg:flex lg:flex-col lg:justify-center lg:min-h-[480px] lg:py-6">
-              <div className="text-center">
-                <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
-                <h1 className="disp text-[#FFF6E0] font-extrabold text-4xl leading-none mt-1.5">{d.title}</h1>
-                <p className="text-[#B9BCE0] font-bold mt-2 leading-snug max-w-[420px] mx-auto">{d.subtitle}</p>
+        {phase === 'lobby' && pub && (() => {
+          const crowded = pub.players.length >= 9;
+          const codeCard = (
+            <div className="bg-[#221B4A] border-[3px] border-[#F5B02E]/70 rounded-[20px] px-4 py-1.5 flex items-center gap-3 shadow-[0_4px_0_#0A0720]">
+              <div>
+                <div className={`font-extrabold text-[11px] tracking-wide ${TXT_FAINT}`}>{d.roomCode}</div>
+                <div className="disp font-extrabold text-3xl tracking-[0.18em] text-[#FFF6E0] leading-none mt-0.5" data-testid="room-code">{pub.roomCode}</div>
               </div>
-              <div className="mt-4"><HeroDial /></div>
+              <span className="flex-1" />
+              <button className="disp font-extrabold text-sm bg-[#14102E] border-2 border-[#3D3480] text-[#F5B02E] rounded-full px-3 py-2 push"
+                onClick={() => { const u = new URL(location.href); u.searchParams.set('room', pub.roomCode); navigator.clipboard?.writeText(u.toString()).then(() => { setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1600); }).catch(() => {}); }}>
+                {linkCopied ? d.copied : d.copyLink}
+              </button>
+            </div>
+          );
+          const lobbyRow = (p: Pub['players'][number]) => {
+            const mine = p.id === joined.playerId;
+            const inner = (<>
+              <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={crowded ? 20 : 30} fallback={<MouseAvatar seed={p.id} size={crowded ? 20 : 30} state="awake" />} /></span>
+              <span className={`flex-1 min-w-0 font-extrabold truncate ${crowded ? 'text-[13px]' : ''} ${p.connected ? '' : 'opacity-50'}`}>{p.name}{mine && !crowded ? ` (${d.you})` : ''}</span>
+              {p.isHost && <span className="flex-none"><IcoCrown size={14} /></span>}
+              {p.isBot && !crowded && <span className="flex-none text-[10px] font-extrabold bg-[#3D3480] text-[#B9BCE0] rounded-full px-1.5 py-px">{d.botTag}</span>}
+              {!effCoop && mine && (
+                <span className={`flex-none inline-flex items-center gap-1 font-extrabold text-white rounded-full ${crowded ? 'text-[10px] px-1.5 py-0.5' : 'text-[11px] px-2 py-1'}`} style={{ background: TEAM_COLORS[p.team] }}>
+                  <IcoSwap size={12} /> {d.switchTeam}
+                </span>
+              )}
+              {me?.isHost && !mine && (
+                <span role="button" tabIndex={0} className={`flex-none ${crowded ? 'w-5 h-5' : 'w-8 h-8'} rounded-full bg-[#14102E] border-2 border-[#3D3480] text-red-400 push flex items-center justify-center`} title={p.isBot ? d.removeBot : d.kick}
+                  onClick={e => { e.stopPropagation(); if (p.isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}>
+                  <IcoCross size={13} />
+                </span>
+              )}
+            </>);
+            const cls = `flex items-center ${crowded ? 'gap-1.5 px-2' : 'gap-2 px-2.5'} rounded-2xl border-2 w-full text-left ${crowded ? 'py-1' : 'py-1.5'} bg-[#14102E] ${TXT} ${mine ? 'ring-2 ring-amber-400' : ''}`;
+            const border = { borderColor: effCoop ? '#3D3480' : TEAM_COLORS[p.team] };
+            return !effCoop && mine ? (
+              <button key={p.id} data-testid="lobby-player" data-player-id={p.id} data-team={p.team} data-switch="1"
+                className={`${cls} push`} style={border} title={d.switchTeamHint}
+                onClick={() => getNet().nightAction('switchTeam')}>
+                <span data-testid="switch-team" className="contents">{inner}</span>
+              </button>
+            ) : (
+              <div key={p.id} data-testid="lobby-player" data-player-id={p.id} data-team={p.team} className={cls} style={border}>{inner}</div>
+            );
+          };
+          return (
+          <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
+            <div className="hidden lg:flex lg:flex-col lg:justify-center lg:min-h-[520px]">
+              <div className="bg-[#1D1750] border-[3px] border-[#3D3480] rounded-[28px] px-6 py-8 shadow-[0_6px_0_#0A0720]" style={{ background: 'radial-gradient(120% 70% at 50% 0%, #2A2166 0%, #1D1750 65%)' }}>
+                <div className="text-center">
+                  <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.lobbyEyebrow}</p>
+                  <h1 className="disp text-[#FFF6E0] font-extrabold text-4xl leading-none mt-1.5">{d.title}</h1>
+                </div>
+                <div className="mt-3"><HeroDial /></div>
+                <div className="mt-3">{codeCard}</div>
+              </div>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <button className="w-10 h-10 flex-none rounded-2xl bg-[#221B4A] border-2 border-[#3D3480] push font-extrabold text-xl text-[#FFF6E0]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}>‹</button>
-                <h2 className={`disp font-extrabold leading-none text-xl sm:text-2xl ${TXT}`}>{d.lobby}</h2>
-              </div>
-              <div className="bg-[#221B4A] border-[3px] border-[#F5B02E]/70 rounded-[20px] px-4 py-1.5 flex items-center gap-3 shadow-[0_4px_0_#0A0720] mt-2">
-                <div>
-                  <div className={`font-extrabold text-[11px] tracking-wide ${TXT_FAINT}`}>{d.roomCode}</div>
-                  <div className="disp font-extrabold text-3xl tracking-[0.18em] text-[#FFF6E0] leading-none mt-0.5" data-testid="room-code">{pub.roomCode}</div>
+                <button className="w-10 h-10 flex-none rounded-2xl bg-[#221B4A] border-2 border-[#3D3480] push flex items-center justify-center text-[#FFF6E0]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
+                <div className="min-w-0">
+                  <h2 className={`disp font-extrabold leading-none text-xl sm:text-2xl ${TXT}`}>{d.lobby}</h2>
+                  <p className={`font-bold text-[13px] ${TXT_MUTED} mt-0.5`}>{d.lobbyCount(pub.players.length)}</p>
                 </div>
                 <span className="flex-1" />
-                <button className="disp font-extrabold text-sm bg-[#14102E] border-2 border-[#3D3480] text-[#F5B02E] rounded-full px-3 py-2 push"
-                  onClick={() => { const u = new URL(location.href); u.searchParams.set('room', pub.roomCode); navigator.clipboard?.writeText(u.toString()).then(() => { setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1600); }).catch(() => {}); }}>
-                  {linkCopied ? d.copied : d.copyLink}
-                </button>
+                {me?.isHost && !effCoop && (
+                  <button data-testid="shuffle-teams" className="disp font-extrabold text-xs bg-[#14102E] border-2 border-[#3D3480] text-[#F5B02E] rounded-full px-2.5 py-1.5 push inline-flex items-center gap-1" onClick={() => getNet().nightAction('shuffleTeams')}><IcoShuffle size={13} /> {d.shuffleTeams}</button>
+                )}
+                {me?.isHost && pub.players.length < MAX_PLAYERS && (
+                  <button data-testid="add-bot" className="disp font-extrabold text-xs bg-[#14102E] border-2 border-[#3D3480] text-[#7DB4F5] rounded-full px-2.5 py-1.5 push" onClick={() => getNet().nightAction('addBot')}>+ {d.addBot}</button>
+                )}
               </div>
-              <div className={`${PANEL} ${pub.players.length >= 9 ? 'p-2 mt-1.5' : 'p-2.5 mt-2'}`}>
+              <div className="lg:hidden mt-2">{codeCard}</div>
+              <div className={`${PANEL} ${crowded ? 'p-2 mt-1.5' : 'p-2.5 mt-2'}`}>
                 <div className="flex items-center gap-2">
-                  <h3 className={`disp font-extrabold ${pub.players.length >= 9 ? 'text-base' : 'text-xl'} ${TXT}`}>{d.players}</h3>
+                  <span className={`font-extrabold ${crowded ? 'text-sm' : 'text-base'} ${TXT}`}>{d.playersCount(pub.players.length)}</span>
                   <span className={`font-bold text-sm ${TXT_MUTED}`}>{pub.players.length}/{MAX_PLAYERS}</span>
-                  <span className="flex-1" />
-                  {me?.isHost && pub.players.length < MAX_PLAYERS && (
-                    <button data-testid="add-bot" className="disp font-extrabold text-xs bg-[#14102E] border-2 border-[#3D3480] text-[#7DB4F5] rounded-full px-2.5 py-1 push" onClick={() => getNet().nightAction('addBot')}>+ {d.addBot}</button>
-                  )}
                 </div>
-                {!effCoop && (
-                  <div className="flex items-center gap-2 mt-1.5">
+                {effCoop ? (
+                  <div className={`flex flex-col ${crowded ? 'gap-1 mt-1.5' : 'gap-1.5 mt-2'}`}>
+                    {pub.players.map(p => lobbyRow(p))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2 mt-1.5">
                     {[0, 1].map(ti => (
-                      <span key={ti} className="inline-flex items-center gap-1.5 font-extrabold text-sm" style={{ color: TEAM_COLORS[ti] }}>
-                        <span className="w-3 h-3 rounded-full" style={{ background: TEAM_COLORS[ti] }} /> {ti === 0 ? d.teamA : d.teamB} · {teamCounts[ti]}
-                      </span>
+                      <div key={ti} className="min-w-0">
+                        <div className="flex items-center gap-1.5 px-0.5">
+                          <span className="w-3 h-3 rounded-full flex-none" style={{ background: TEAM_COLORS[ti] }} />
+                          <span className="disp font-extrabold text-sm truncate" style={{ color: TEAM_COLORS[ti] }}>{ti === 0 ? d.teamA : d.teamB}</span>
+                          <span className={`font-bold text-xs ${TXT_MUTED}`}>· {teamCounts[ti]}</span>
+                        </div>
+                        <div className={`flex flex-col ${crowded ? 'gap-1 mt-1' : 'gap-1.5 mt-1.5'}`}>
+                          {pub.players.filter(p => p.team === ti).map(p => lobbyRow(p))}
+                        </div>
+                      </div>
                     ))}
-                    <span className="flex-1" />
-                    {me?.isHost && <button data-testid="shuffle-teams" className="disp font-extrabold text-xs bg-[#14102E] border-2 border-[#3D3480] text-[#F5B02E] rounded-full px-2.5 py-1 push" onClick={() => getNet().nightAction('shuffleTeams')}>{d.shuffleTeams}</button>}
                   </div>
                 )}
-                <div className={pub.players.length >= 9 ? 'grid grid-cols-2 gap-1 my-1' : `flex flex-col ${lobbyCrowded ? 'gap-0.5 my-1' : 'gap-1 my-1.5'}`}>
-                  {pub.players.map(p => (
-                    <div key={p.id} data-testid="lobby-player" data-player-id={p.id} data-team={p.team}
-                      className={`flex items-center gap-2 rounded-2xl px-2.5 ${pub.players.length >= 9 ? 'py-0.5' : lobbyCrowded ? 'py-0.5' : 'py-1'} ${p.id === joined.playerId ? 'bg-[#14102E] ring-2 ring-amber-400' : 'bg-[#14102E]'} ${TXT}`}>
-                      <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={pub.players.length >= 9 ? 22 : lobbyCrowded ? 24 : 32} fallback={<MouseAvatar seed={p.id} size={pub.players.length >= 9 ? 22 : lobbyCrowded ? 24 : 32} state="awake" />} /></span>
-                      <span className={`flex-1 min-w-0 font-extrabold truncate ${pub.players.length >= 9 ? 'text-sm' : ''}`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                      {p.isHost && (pub.players.length >= 9
-                        ? <span className="flex-none"><IcoCrown size={13} /></span>
-                        : <span className="flex-none inline-flex items-center gap-0.5 text-[11px] font-extrabold bg-[#F5B02E] text-[#2B2016] rounded-full px-1.5 py-0.5 whitespace-nowrap"><IcoCrown size={11} /> {d.host}</span>)}
-                      {p.isBot && <span className="flex-none text-[10px] font-extrabold bg-[#3D3480] text-[#B9BCE0] rounded-full px-1.5 py-px">{d.botTag}</span>}
-                      {!effCoop && (
-                        p.id === joined.playerId ? (
-                          <button data-testid="switch-team" className="flex-none disp font-extrabold text-xs rounded-full px-2.5 py-1 push text-white" style={{ background: TEAM_COLORS[p.team] }}
-                            onClick={() => getNet().nightAction('switchTeam')} title={d.switchTeamHint}>
-                            {p.team === 0 ? d.teamA : d.teamB} ⇄
-                          </button>
-                        ) : (
-                          <span className="flex-none w-3 h-3 rounded-full" style={{ background: TEAM_COLORS[p.team] }} />
-                        )
-                      )}
-                      {me?.isHost && p.id !== joined.playerId && (
-                        <button className="flex-none w-8 h-8 rounded-full bg-[#14102E] border-2 border-[#3D3480] text-red-400 push flex items-center justify-center" title={p.isBot ? d.removeBot : d.kick}
-                          onClick={() => { if (p.isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}>
-                          <IcoCross size={13} />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                <button className={`${BTN} !py-2 bg-[#14102E] text-[#F87171] border-2 border-[#3D3480] w-full mt-1 ${pub.players.length >= 9 ? 'hidden' : 'hidden lg:block'}`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
               </div>
-              <div className={`${PANEL} ${pub.players.length >= 9 ? 'p-2 mt-1.5' : 'p-2.5 mt-2'}`}>
-                <h3 className={`disp font-extrabold ${pub.players.length >= 9 ? 'text-base' : 'text-xl'} ${TXT}`}>{d.settingsTitle}</h3>
-                <p className={`font-extrabold text-sm ${TXT_MUTED} ${pub.players.length >= 9 ? 'mt-1' : 'mt-1.5'}`}>{d.modeTitle}</p>
-                <div className="flex gap-1.5 mt-1">
+              <div className={`${PANEL} ${crowded ? 'p-2 mt-1.5' : 'p-2.5 mt-2'}`}>
+                <h3 className={`disp font-extrabold ${crowded ? 'text-base' : 'text-xl'} ${TXT}`}>{d.settingsTitle}</h3>
+                <div className="flex gap-1.5 mt-2">
                   {(['teams', 'coop'] as const).map(m => (
                     <button key={m} data-testid={`mode-${m}`} aria-pressed={effCoop === (m === 'coop')}
                       disabled={!me?.isHost || pub.players.length < 4}
-                      className={`flex-1 px-1 ${pub.players.length >= 9 ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${effCoop === (m === 'coop') ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#14102E] border-[#3D3480] text-[#B9BCE0]'} disabled:opacity-60`}
+                      className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${effCoop === (m === 'coop') ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#14102E] border-[#3D3480] text-[#B9BCE0]'} disabled:opacity-60`}
                       onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { mode: m } }); }}>
                       {m === 'teams' ? d.modeTeams : d.modeCoop}
                     </button>
                   ))}
                 </div>
                 {pub.players.length < 4 && <p className={`font-bold text-xs ${TXT_FAINT} mt-1`}>{d.modeCoopLocked}</p>}
-                <p className={`font-extrabold text-sm ${TXT_MUTED} ${pub.players.length >= 9 ? 'mt-1.5' : 'mt-2.5'}`}>{d.turnTime}</p>
-                <div className="flex gap-1.5 mt-1">
+                <div className="flex gap-1.5 mt-2">
                   {[30, 60, 90, 0].map(v => (
                     <button key={v} data-testid={`turn-seconds-${v}`} aria-pressed={pub.config.turnSeconds === v}
                       disabled={!me?.isHost}
-                      className={`flex-1 px-1 ${pub.players.length >= 9 ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${pub.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#14102E] border-[#3D3480] text-[#B9BCE0]'} disabled:opacity-60`}
+                      className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${pub.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#14102E] border-[#3D3480] text-[#B9BCE0]'} disabled:opacity-60`}
                       onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { turnSeconds: v } }); }}>
                       {v === 0 ? d.freeTime : d.secondsUnit(v)}
                     </button>
                   ))}
                 </div>
-                <p className={`font-bold text-xs ${TXT_FAINT} ${pub.players.length >= 9 ? 'mt-1' : 'mt-2'}`}>{effCoop ? d.coopInfo : d.startInfo}</p>
+                <p className={`font-bold text-xs ${TXT_FAINT} ${crowded ? 'mt-1.5' : 'mt-2'}`}>{effCoop ? d.coopInfo : d.startInfo}</p>
                 {me?.isHost ? (
                   <>
-                    <button data-testid="start-game" className={`${BTN} btn-amber w-full ${pub.players.length >= 9 ? 'mt-1.5 !py-2.5' : 'mt-2'}`} disabled={!!startBlocked}
+                    <button data-testid="start-game" className={`${BTN} btn-amber w-full ${crowded ? 'mt-1.5 !py-2.5' : 'mt-2 !py-3'}`} disabled={!!startBlocked}
                       onClick={() => { setError(''); getNet().startGame(); }}>{d.start}</button>
                     {startBlocked && <p className={`font-bold text-sm text-center mt-1.5 ${TXT_MUTED}`}>{startBlocked}</p>}
                   </>
@@ -856,132 +999,197 @@ export default function WavelengthApp() {
               </div>
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {phase === 'playing' && pub && (
-          <div className="flex flex-col gap-2 lg:grid lg:grid-cols-[380px_1fr] lg:gap-x-6 lg:items-start lg:h-[calc(100dvh-112px)]">
-            <div className="flex flex-col gap-2 lg:col-start-1 lg:min-h-0 lg:h-full">
+          <div className="flex flex-col gap-2 lg:grid lg:grid-cols-[1fr_340px] lg:gap-x-6 lg:items-start">
+            <style>{`.wl-range{-webkit-appearance:none;appearance:none;height:14px;border-radius:999px;background:#14102E;border:2px solid #3D3480;outline:none}.wl-range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#C23B32;border:3px solid #FFF6E0;box-shadow:0 2px 0 #0A0720;cursor:pointer}.wl-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#C23B32;border:3px solid #FFF6E0;cursor:pointer}.wl-range::-moz-range-track{height:14px;border-radius:999px;background:#14102E}`}</style>
+            <div className="flex flex-col gap-1.5 min-w-0">
+              {gameHeader}
               {scoreBar}
               {spectrumCard}
-              <div className="lg:hidden w-full max-w-[330px] mx-auto">
+              <div className={`w-full ${pub.stage === 'clue' && iAmPsychic ? 'max-w-[260px] lg:max-w-[470px]' : railCrowded ? 'max-w-[270px] lg:max-w-[450px]' : 'max-w-[300px] lg:max-w-[470px]'} mx-auto`}
+                onPointerDown={() => { if (iAmPsychic && pub.stage === 'clue') setPeeking(true); }}
+                onPointerUp={() => setPeeking(false)} onPointerLeave={() => setPeeking(false)} onPointerCancel={() => setPeeking(false)}>
                 <DialGauge dial={dialShown} target={targetShown} canDrag={pub.stage === 'guess' && iAmGuesser && !migrating} onDial={sendDial} coop={coop} />
               </div>
               {stagePanel}
-              <div className={`grid gap-1.5 ${pub.players.length > 8 ? 'grid-cols-6' : pub.players.length > 6 ? 'grid-cols-4 sm:grid-cols-6' : 'grid-cols-3 sm:grid-cols-4'}`} data-testid="players-strip">
-                {pub.players.map(p => playerChip(p, pub.players.length > 4))}
-              </div>
-              {lastChat && (
-                <button className="lg:hidden w-full text-left bg-[#221B4A] border-2 border-[#3D3480] rounded-2xl px-3 py-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
-                  <span className={`font-bold text-sm ${TXT_MUTED} shrink-0 inline-flex items-center gap-1`}><IcoChat size={14} /> {lastChat.fromName}: </span>
-                  <span className={`font-bold text-sm truncate flex-1 ${TXT}`}>{chatPreview(d, lastChat.text, WL_REACTIONS)}</span>
+              <div className="lg:hidden">
+                <div className="flex flex-wrap justify-center gap-x-1.5 gap-y-1" data-testid="players-strip">
+                  {pub.players.map(p => playerStripItem(p))}
+                </div>
+                <button data-testid="chat-open" className="w-full text-left bg-[#221B4A] border-2 border-[#3D3480] rounded-2xl px-3 py-1 flex items-center gap-2 mt-1.5" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
+                  {lastChat ? (
+                    <>
+                      <span className={`font-bold text-sm ${TXT_MUTED} shrink-0 inline-flex items-center gap-1`}><IcoChat size={14} /> {lastChat.fromName}: </span>
+                      <span className={`font-bold text-sm truncate flex-1 ${TXT}`}>{chatPreview(d, lastChat.text, WL_REACTIONS)}</span>
+                    </>
+                  ) : (
+                    <span className={`font-bold text-sm ${TXT_MUTED} inline-flex items-center gap-1.5`}><IcoChat size={14} /> {d.chatTitle}</span>
+                  )}
+                  <span className="flex-1" />
                   {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
                 </button>
-              )}
-            </div>
-            <div className="hidden lg:flex lg:col-start-2 flex-col items-center min-h-0 h-full">
-              <div className="w-full max-w-[560px] flex-none">
-                <DialGauge dial={dialShown} target={targetShown} canDrag={pub.stage === 'guess' && iAmGuesser && !migrating} onDial={sendDial} coop={coop} testId="dial-laptop" />
               </div>
-              <p className={`font-bold text-sm ${TXT_FAINT} mt-1 flex-none`}>{poles[0]} — {poles[1]}</p>
-              <aside className="flex flex-col min-h-0 flex-1 w-full max-w-[560px] mt-3">
-                <div className={`${PANEL} p-3 flex flex-col flex-1 min-h-0`}>
-                  <div className={`disp font-extrabold text-lg mb-2 ${TXT}`}>{d.chatTitle}</div>
-                  <ChatPanel chat={pub.chat} myId={joined.playerId} d={d} height="flex" onChat={onChat} reactions={WL_REACTIONS} readOnly={psychicMuted} readOnlyNote={d.psychicChatMuted} />
-                </div>
-              </aside>
             </div>
+            <aside className="hidden lg:flex flex-col gap-2 min-h-0 lg:h-[calc(100dvh-104px)]">
+              <div className={`${PANEL} p-3 flex-1 min-h-0 overflow-y-auto`}>
+                <div className={`disp font-extrabold text-[13px] tracking-[0.14em] ${TXT_MUTED}`}>{d.playersTitle}</div>
+                {coop ? (
+                  <div className="flex flex-col gap-1.5 mt-2" data-testid="players-strip">
+                    {pub.players.map(p => railRow(p))}
+                  </div>
+                ) : (
+                  [0, 1].map(ti => (
+                    <div key={ti} className="mt-2">
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-3 h-3 rounded-full" style={{ background: TEAM_COLORS[ti] }} />
+                        <span className="disp font-extrabold text-sm" style={{ color: TEAM_COLORS[ti] }}>{ti === 0 ? d.teamA : d.teamB}</span>
+                      </div>
+                      <div className="flex flex-col gap-1.5 mt-1.5">
+                        {pub.players.filter(p => p.team === ti).map(p => railRow(p))}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+              <div className={`${PANEL} p-3 flex flex-col flex-none h-[210px]`}>
+                <div className={`disp font-extrabold text-lg mb-2 ${TXT}`}>{d.chatTitle}</div>
+                <ChatPanel chat={pub.chat} myId={joined.playerId} d={d} height="flex" onChat={onChat} reactions={WL_REACTIONS} readOnly={psychicMuted} readOnlyNote={d.psychicChatMuted} />
+              </div>
+            </aside>
           </div>
         )}
 
-        {phase === 'results' && pub && (
-          <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
-            <div className="hidden lg:flex lg:flex-col lg:justify-center lg:min-h-[480px] lg:py-6">
-              <div className="text-center">
-                <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.results}</p>
-                <h1 className="disp text-[#FFF6E0] font-extrabold text-4xl leading-tight mt-2" data-testid="results-title-lg">
-                  {coop ? coopResult(pub.scores[0])[lang] : d.winnerTeam(pub.winner === 0 ? d.teamA : d.teamB)}
-                </h1>
-                <p className="text-[#B9BCE0] font-bold mt-2">{coop ? d.coopScoreLine(pub.scores[0]) : `${d.teamA} ${pub.scores[0]} · ${d.teamB} ${pub.scores[1]}`}</p>
-              </div>
-              <div className="mt-4"><HeroDial /></div>
-            </div>
-            <div>
-              <div className={`${PANEL} px-4 py-3 text-center lg:text-left`}>
-                <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs lg:hidden">{d.results}</p>
-                <h2 className="disp font-extrabold text-2xl sm:text-3xl leading-tight mt-1" data-testid="results-title"
-                  style={{ color: coop ? '#F5B02E' : TEAM_COLORS[pub.winner ?? 0] }}>
-                  {coop ? coopResult(pub.scores[0])[lang] : d.winnerTeam(pub.winner === 0 ? d.teamA : d.teamB)}
-                </h2>
-                <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>
-                  {coop ? d.coopScoreLine(pub.scores[0]) : `${d.teamA} ${pub.scores[0]} · ${d.teamB} ${pub.scores[1]}`}
-                </p>
-                <div className={`grid gap-1.5 mt-3 ${pub.players.length > 6 ? 'grid-cols-4' : 'grid-cols-3'}`}>
-                  {pub.players.map(p => playerChip(p, pub.players.length > 8))}
-                </div>
-              </div>
-              <div className={`${PANEL} px-3 py-2.5 mt-2`}>
-                <h3 className={`disp font-extrabold text-lg ${TXT}`}>{d.recapTitle}</h3>
-                <div className="flex flex-col gap-1 mt-1.5 max-h-[340px] overflow-y-auto">
-                  {pub.rounds.map((r, i) => {
-                    const rs = SPECTRA[r.spectrumIdx];
-                    const rp = lang === 'vi' ? rs.vi : rs.en;
-                    const rc = r.clueBankIdx !== null ? rs.clues[r.clueBankIdx]?.[lang === 'vi' ? 0 : 1] ?? r.clueText : r.clueText;
-                    return (
-                      <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#14102E] border border-[#3D3480] px-2.5 py-1">
-                        <span className="flex-none w-2.5 h-2.5 rounded-full" style={{ background: coop ? '#F5B02E' : TEAM_COLORS[r.activeTeam] }} />
-                        <span className={`font-bold text-[13px] ${TXT_MUTED} truncate flex-1`}>{rp[0]}—{rp[1]} · “{rc}”{r.lrPoint ? ' · +1' : ''}</span>
-                        <span className={`font-extrabold text-[13px] ${r.points >= 3 ? 'text-[#34D399]' : r.points > 0 ? 'text-[#F5B02E]' : 'text-[#F87171]'}`}>{r.points}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-              {me?.isHost ? (
-                <div className="flex gap-2 mt-2">
-                  <button className={`${BTN} btn-amber flex-1 !py-2.5`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
-                  <button className={`${BTN} bg-[#221B4A] border-2 border-[#3D3480] text-[#FFF6E0] flex-1 !py-2.5`} onClick={() => getNet().nightAction('playAgain')}>{d.backLobby}</button>
-                </div>
+        {phase === 'results' && pub && (() => {
+          const winnerColor = coop ? '#F5B02E' : TEAM_COLORS[pub.winner ?? 0];
+          const chartIdx = COOP_CHART.findIndex(r => pub.scores[0] >= r.min);
+          const bandRange = (i: number) => {
+            const lo = COOP_CHART[i].min;
+            const hi = i === 0 ? null : COOP_CHART[i - 1].min - 1;
+            return hi === null ? `${lo}+` : `${lo}–${hi}`;
+          };
+          const ladder = [chartIdx + 1, chartIdx, chartIdx - 1].filter(i => i >= 0 && i < COOP_CHART.length);
+          const winnerCard = (
+            <div className="rounded-[24px] border-[3px] px-4 py-3 text-center shadow-[0_5px_0_#0A0720]"
+              style={{ borderColor: winnerColor, background: coop ? 'linear-gradient(160deg,#3D3480,#1D1750 70%)' : `linear-gradient(160deg,${winnerColor}55,#1D1750 72%)` }}>
+              <p className="disp font-extrabold tracking-[0.22em] text-xs text-[#F5B02E]">{coop ? d.coopEyebrow : d.winEyebrow}</p>
+              {coop ? (
+                <>
+                  <div className="disp font-extrabold text-5xl lg:text-6xl leading-none mt-1 text-[#FFF6E0]" data-testid="results-title"><RollingNumber value={pub.scores[0]} /></div>
+                  <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.coopScoreLine(pub.scores[0])}</p>
+                  <p className="disp font-extrabold text-xl lg:text-2xl leading-tight mt-0.5" style={{ color: pub.scores[0] >= 16 ? '#34D399' : pub.scores[0] >= 10 ? '#F5B02E' : '#F87171' }}>{coopResult(pub.scores[0])[lang]}</p>
+                </>
               ) : (
-                <p className={`font-bold text-sm text-center mt-2 ${TXT_MUTED}`}>{d.waiting}</p>
+                <>
+                  <h2 className="disp font-extrabold text-3xl sm:text-4xl leading-tight mt-1.5 text-[#FFF6E0]" data-testid="results-title">{d.winnerTeam(pub.winner === 0 ? d.teamA : d.teamB)}</h2>
+                  <p className="disp font-extrabold text-4xl leading-none mt-2">
+                    <span style={{ color: TEAM_COLORS[0] }}>{pub.scores[0]}</span>
+                    <span className={`mx-2 ${TXT_FAINT}`}>-</span>
+                    <span style={{ color: TEAM_COLORS[1] }}>{pub.scores[1]}</span>
+                  </p>
+                </>
               )}
             </div>
+          );
+          return (
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <button className="w-10 h-10 flex-none rounded-2xl bg-[#221B4A] border-2 border-[#3D3480] push flex items-center justify-center text-[#FFF6E0]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
+              <h2 className={`disp font-extrabold leading-none text-xl ${TXT}`}>{d.results}</h2>
+            </div>
+            <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
+              <div>
+                {winnerCard}
+                {coop && (
+                  <div className={`${PANEL} px-3 py-2 mt-2`} data-testid="coop-chart">
+                    {ladder.map(i => (
+                      <div key={i} className={`flex items-center gap-2 rounded-xl px-2.5 py-1 ${i === chartIdx ? 'bg-[#0E7C6B]/25 border border-[#0E7C6B]' : ''}`}>
+                        <span className={`font-extrabold text-sm tabular-nums ${i === chartIdx ? 'text-[#34D399]' : TXT_MUTED}`}>{bandRange(i)}</span>
+                        <span className="flex-1" />
+                        <span className={`font-extrabold text-sm ${i === chartIdx ? 'text-[#34D399]' : TXT_MUTED}`}>{COOP_CHART[i][lang]}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className="hidden lg:block mt-3"><HeroDial /></div>
+                <div className="flex flex-wrap justify-center gap-x-1.5 gap-y-1 mt-2">
+                  {pub.players.map(p => playerStripItem(p))}
+                </div>
+              </div>
+              <div>
+                <div className={`${PANEL} px-3 py-2.5 mt-2 lg:mt-0`}>
+                  <h3 className={`disp font-extrabold text-[13px] tracking-[0.14em] ${TXT_MUTED}`}>{d.recapTitle.toUpperCase()}</h3>
+                  <div className="flex flex-col gap-1 mt-1.5 max-h-[190px] lg:max-h-[400px] overflow-y-auto">
+                    {pub.rounds.map((r, i) => {
+                      const rs = SPECTRA[r.spectrumIdx];
+                      const rc = r.clueBankIdx !== null ? rs.clues[r.clueBankIdx]?.[lang === 'vi' ? 0 : 1] ?? r.clueText : r.clueText;
+                      return (
+                        <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#14102E] border border-[#3D3480] px-2.5 py-1.5">
+                          <span className="flex-none w-2.5 h-2.5 rounded-full" style={{ background: coop ? '#F5B02E' : TEAM_COLORS[r.activeTeam] }} />
+                          <span className={`font-bold text-sm ${TXT} truncate flex-1`}>“{rc}”</span>
+                          {r.lrPoint && <span className="flex-none text-[11px] font-extrabold text-white rounded-full px-1.5 py-px" style={{ background: TEAM_COLORS[(1 - r.activeTeam) as 0 | 1] }}>+1</span>}
+                          <span className={`font-extrabold text-sm ${r.points >= 3 ? 'text-[#34D399]' : r.points > 0 ? 'text-[#F5B02E]' : 'text-[#F87171]'}`}>+{r.points}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                {me?.isHost ? (
+                  <div className="flex flex-col lg:flex-row gap-2 mt-2">
+                    <button className={`${BTN} btn-amber flex-1 !py-2.5`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
+                    <button className={`${BTN} bg-[#221B4A] border-2 border-[#3D3480] text-[#FFF6E0] flex-1 !py-2.5`} onClick={() => getNet().nightAction('playAgain')}>{d.backLobby}</button>
+                  </div>
+                ) : (
+                  <p className={`font-bold text-sm text-center mt-2 ${TXT_MUTED}`}>{d.waiting}</p>
+                )}
+              </div>
+            </div>
           </div>
-        )}
+          );
+        })()}
       </div>
 
-      {/* reveal overlay: the screen opens, wedges light up */}
-      {pub && reveal && (
-        <div className="fixed inset-0 z-[70] bg-[#14102E] flex flex-col items-center px-4 py-5 overflow-auto" data-testid="reveal-overlay" role="dialog" aria-modal="true">
-          <div className="w-full max-w-md lg:max-w-2xl flex flex-col items-center my-auto">
-            <h2 className="disp text-[#FFF6E0] font-extrabold text-2xl text-center leading-tight">{d.revealTitle}</h2>
-            <p className="font-bold text-[#B9BCE0] text-sm text-center mt-1">{poles[0]} — {poles[1]} · {d.clueIs}: <span className="text-[#F5B02E] font-extrabold">{clueDisplay}</span></p>
-            <div className="w-full max-w-[420px] lg:max-w-[520px] mt-2">
+      {/* reveal: modal card over the dimmed table (design WL-Reveal) */}
+      {pub && reveal && (() => {
+        const activeName = reveal.activeTeam === 0 ? d.teamA : d.teamB;
+        const otherName = reveal.activeTeam === 0 ? d.teamB : d.teamA;
+        const sideName = reveal.lrCall === 'left' ? d.lrLeft : d.lrRight;
+        const centerHit = Math.abs(reveal.dial - reveal.target) <= ZONE_CENTER;
+        const ptsColor = reveal.points >= 3 ? '#34D399' : reveal.points > 0 ? '#F5B02E' : '#F87171';
+        return (
+        <div className="fixed inset-0 z-[70] bg-[#0A0720]/70 flex items-center justify-center p-4" data-testid="reveal-overlay" role="dialog" aria-modal="true">
+          <div className="anim-slide-up w-full max-w-md bg-[#14102E] border-[3px] border-[#F5B02E] rounded-[24px] shadow-[0_6px_0_#0A0720] px-4 py-4 flex flex-col items-center">
+            <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.revealTitle.toUpperCase()}</p>
+            <p className="disp font-extrabold text-2xl text-[#F5B02E] text-center leading-tight mt-1">“{clueDisplay}”</p>
+            <p className="font-bold text-[#B9BCE0] text-sm text-center mt-0.5 flex items-center gap-1.5">{poles[0]} <IcoSwap size={13} /> {poles[1]}</p>
+            <div className="w-full max-w-[400px] mt-1">
               <DialGauge dial={reveal.dial} target={reveal.target} canDrag={false} onDial={() => {}} coop={coop} testId="reveal-dial" />
             </div>
-            <div className="anim-award-pop flex items-baseline gap-2 mt-1" style={{ animationDelay: '120ms' }}>
-              <span className="disp font-extrabold text-5xl leading-none" style={{ color: reveal.points >= 3 ? '#34D399' : reveal.points > 0 ? '#F5B02E' : '#F87171' }} data-testid="reveal-points" data-points={reveal.points}>
-                <RollingNumber value={reveal.points} />
+            <div className="anim-award-pop flex items-baseline gap-1 mt-0.5" style={{ animationDelay: '120ms' }}>
+              <span className="disp font-extrabold text-5xl leading-none" style={{ color: ptsColor }} data-testid="reveal-points" data-points={reveal.points}>
+                +<RollingNumber value={reveal.points} />
               </span>
-              <span className="disp font-extrabold text-xl text-[#FFF6E0]">{reveal.points === 4 || (coop && reveal.points === 3 && Math.abs(reveal.dial - reveal.target) <= ZONE_CENTER) ? d.bullseye : d.pointsScored(reveal.points)}</span>
             </div>
+            <p className="font-extrabold text-[15px] text-[#FFF6E0] text-center mt-1.5">
+              {coop
+                ? (centerHit ? d.coopCenter : d.coopScored(reveal.points))
+                : (reveal.points === 4 ? `${d.bullseye} ${d.teamScored(activeName, 4)}` : reveal.points === 3 ? `${d.nearCenter} ${d.teamScored(activeName, 3)}` : d.teamScored(activeName, reveal.points))}
+            </p>
             {!coop && (
-              <p className="font-bold text-sm text-[#B9BCE0] text-center mt-1.5">
-                {reveal.lrPoint ? d.lrPointGot : (reveal.points === 4 ? d.lrPointBlocked : d.lrPointMiss)}
+              <p className="font-bold text-sm text-center mt-1" style={{ color: reveal.lrPoint ? TEAM_COLORS[(1 - reveal.activeTeam) as 0 | 1] : '#B9BCE0' }}>
+                {reveal.lrPoint ? d.lrPointSide(otherName, sideName) : reveal.points === 4 ? d.lrPointBlocked : reveal.lrCall ? d.lrMissSide(otherName, sideName) : d.lrPointMiss}
               </p>
             )}
-            {coop && reveal.points === 3 && Math.abs(reveal.dial - reveal.target) <= ZONE_CENTER && (
-              <p className="font-extrabold text-sm text-[#34D399] text-center mt-1.5">{d.bonusCard}</p>
-            )}
             {reveal.catchUp && <p className="font-extrabold text-sm text-[#F5B02E] text-center mt-1">{d.catchUpNote}</p>}
-            <p className="font-extrabold text-sm text-[#FFF6E0] mt-2">
-              {coop ? `${d.teamScore(pub.scores[0])} · ${d.cardsLeft(pub.cardsLeft)}` : `${d.teamA} ${pub.scores[0]} · ${d.teamB} ${pub.scores[1]}`}
-            </p>
             {(iAmPsychic || me?.isHost) && (
-              <button data-testid="reveal-continue" className={`${BTN} btn-amber w-full max-w-[340px] mt-4 !py-3.5 !text-lg`} onClick={() => getNet().nightAction('skipReveal')}>{d.continueBtn}</button>
+              <button data-testid="reveal-continue" className={`${BTN} btn-amber w-full max-w-[340px] mt-3.5 !py-3.5 !text-lg`} onClick={() => getNet().nightAction('skipReveal')}>{d.continueBtn}</button>
             )}
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
       {pub && (
