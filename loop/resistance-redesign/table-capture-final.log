@@ -1,0 +1,12 @@
+PASS fit phone table-nonleader bottom=844 vh=844 sw=390 cw=390
+PASS fit phone mission-nonteam bottom=844 vh=844 sw=390 cw=390
+PASS fit phone results bottom=844 vh=844 sw=390 cw=390
+PASS phone play-again reachable y=690 h=52 vh=844
+PASS phone 7p full game reached results 
+PASS fit laptop10 table-nonleader bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop10 mission-nonteam bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop10 results bottom=800 vh=800 sw=1280 cw=1280
+PASS laptop10 play-again reachable y=456 h=52 vh=800
+PASS laptop10 full game reached results 
+
+== 10/10 table-capture checks

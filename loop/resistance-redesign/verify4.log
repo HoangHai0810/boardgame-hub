@@ -1,0 +1,24 @@
+PASS hub shows The Resistance live 
+PASS hub has 11 live cards live=11
+PASS hub has 0 coming-soon cards soon=0
+PASS res landing fits one screen 844 vs 844
+PASS room created 7RENY
+PASS all 5 joined 
+PASS lobby defaults turn timer 60s {"s30":"false","s60":"true","s90":"false","sFree":"false"}
+PASS res lobby fits one screen 844 vs 844
+PASS game started (mission 1) 
+PASS res table fits one screen 844 vs 844
+PASS proposals happened proposals=6
+PASS votes were cast votes=30
+PASS a team was rejected (vote track works) rejections=1
+PASS vote reveal was shown 
+PASS mission cards were played plays=13
+PASS at least one mission failed fails=2
+PASS at least one mission succeeded successes=2
+PASS role cards were dealt 
+PASS missions progressed missions=1,2,3,4,5
+PASS results reached rows=5
+PASS res results fits one screen 844 vs 844
+PASS results reveal exactly 2 spies (5p) spies=2
+
+== 22/22 verify-the-resistance checks, exit PASS

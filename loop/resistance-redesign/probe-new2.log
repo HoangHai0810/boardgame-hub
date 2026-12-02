@@ -1,0 +1,121 @@
+PASS fit phone landing bottom=844 vh=844 sw=390 cw=390
+PASS fit phone guide p1 bottom=844 vh=844 sw=390 cw=390
+PASS fit phone guide p2 bottom=844 vh=844 sw=390 cw=390
+PASS phone room created V9WJT
+PASS fit phone lobby 7p bottom=844 vh=844 sw=390 cw=390
+PASS fit phone invite bottom=844 vh=844 sw=390 cw=390
+PASS invite no-name shows error or stays 
+PASS invite join with name reaches lobby 
+PASS fit phone role-reveal bottom=844 vh=844 sw=390 cw=390
+PASS fit phone vote bottom=844 vh=844 sw=390 cw=390
+PASS fit phone vote-reveal bottom=844 vh=844 sw=390 cw=390
+PASS fit phone mission-result bottom=844 vh=844 sw=390 cw=390
+PASS fit phone vote bottom=844 vh=844 sw=390 cw=390
+PASS fit phone vote-reveal bottom=844 vh=844 sw=390 cw=390
+PASS fit phone mission bottom=844 vh=844 sw=390 cw=390
+PASS fit phone mission-result bottom=844 vh=844 sw=390 cw=390
+PASS fit phone vote bottom=844 vh=844 sw=390 cw=390
+PASS fit phone vote-reveal bottom=844 vh=844 sw=390 cw=390
+PASS fit phone mission-result bottom=844 vh=844 sw=390 cw=390
+PASS fit phone results bottom=844 vh=844 sw=390 cw=390
+PASS phone full game reached results role=resistance
+PASS fit phonespy role-reveal bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy vote bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy vote-reveal bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy mission bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy mission-result bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy vote bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy vote-reveal bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy mission bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy mission-result bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy pick bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy vote bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy vote-reveal bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy mission bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy mission-result bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy vote bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy vote-reveal bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy mission bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy mission-result bottom=844 vh=844 sw=390 cw=390
+PASS fit phonespy results bottom=844 vh=844 sw=390 cw=390
+PASS phone spy game reached results role=spy
+PASS phone spy role captured 
+PASS fit laptop landing bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop guide p1 bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop guide p2 bottom=800 vh=800 sw=1280 cw=1280
+PASS laptop room created 9EGBN
+PASS fit laptop lobby 7p bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop role-reveal bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote-reveal bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote-reveal bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop vote-reveal bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop mission bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop mission bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop mission bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop mission bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop mission bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop mission bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop mission bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop mission bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop mission bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop results bottom=800 vh=800 sw=1280 cw=1280
+PASS laptop full game reached results role=resistance
+PASS fit phone10 lobby 10p bottom=844 vh=844 sw=390 cw=390
+PASS fit phone10 role-reveal bottom=844 vh=844 sw=390 cw=390
+PASS fit phone10 vote bottom=844 vh=844 sw=390 cw=390
+PASS fit phone10 vote-reveal bottom=844 vh=844 sw=390 cw=390
+PASS fit phone10 mission-result bottom=844 vh=844 sw=390 cw=390
+PASS fit phone10 vote bottom=844 vh=844 sw=390 cw=390
+PASS fit phone10 vote-reveal bottom=844 vh=844 sw=390 cw=390
+PASS fit phone10 mission-result bottom=844 vh=844 sw=390 cw=390
+PASS fit phone10 vote bottom=844 vh=844 sw=390 cw=390
+PASS fit phone10 vote-reveal bottom=844 vh=844 sw=390 cw=390
+PASS fit phone10 mission-result bottom=844 vh=844 sw=390 cw=390
+PASS fit phone10 vote bottom=844 vh=844 sw=390 cw=390
+PASS fit phone10 vote-reveal bottom=844 vh=844 sw=390 cw=390
+PASS fit phone10 mission bottom=844 vh=844 sw=390 cw=390
+FAIL fit phone10 mission-result bottom=899 vh=844 sw=390 cw=390
+FAIL fit phone10 results bottom=899 vh=844 sw=390 cw=390
+PASS phone10 full game reached results role=spy
+PASS fit laptop10 lobby 10p bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop10 role-reveal bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop10 vote bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop10 vote-reveal bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop10 mission bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop10 pick bottom=800 vh=800 sw=1280 cw=1280
+PASS fit laptop10 pick bottom=800 vh=800 sw=1280 cw=1280

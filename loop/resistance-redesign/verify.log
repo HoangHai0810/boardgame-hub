@@ -1,0 +1,19 @@
+PASS hub shows The Resistance live 
+PASS hub has 11 live cards live=11
+PASS hub has 0 coming-soon cards soon=0
+PASS res landing fits one screen 844 vs 844
+PASS room created HZFNR
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /Vào Phòng/ })
+
+    at /home/hatch/workspace/ct-harness/check/verify-the-resistance.mjs:76:61 {
+  log: [ "  - waiting for getByRole('button', { name: /Vào Phòng/ })" ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.1
