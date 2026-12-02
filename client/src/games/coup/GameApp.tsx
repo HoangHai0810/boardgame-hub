@@ -5,7 +5,7 @@ import { t, Lang } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { RollingNumber, flyTo, shake, haptic, stagger, TurnDot, prefersReducedMotion } from '../../platform/motion';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
-import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, IcoCard, IcoCheck, IcoClose, IcoDice, IcoLink, IcoMic, IcoSpinner } from '../../platform/ui';
+import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, InviteJoinPanel, IcoCard, IcoCheck, IcoClose, IcoDice, IcoLink, IcoMic, IcoSpinner, IcoSwap } from '../../platform/ui';
 import { MouseAvatar } from '../../platform/avatars';
 import { PlayerAvatar } from '../../platform/GameCard';
 import { legalActions, MIN_PLAYERS, MAX_PLAYERS, BLOCK_CHARS, NEEDS_TARGET, MUST_COUP_AT, ACTION_CHAR } from '../../../../games/coup/logic';
@@ -67,6 +67,62 @@ function IcoSpeaker({ muted, size = 18 }: { muted: boolean; size?: number }) {
     </svg>
   );
 }
+// Redesign 2026-12-02: the last glyphs that acted as icons (⇄ 👥 ⚖️ ⏳
+// 📜 🎯 🤥 ＋) are inline SVG, same size as the glyph they replace.
+function IcoPlus({ size = 14, className = 'flex-none' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden className={className}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+function IcoScales({ size = 16, className = 'flex-none' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <path d="M12 3v3M12 6v12M8 21h8M12 6H5m7 0h7" /><path d="M5 6 2.5 12a3.5 3.5 0 0 0 5 0L5 6ZM19 6l-2.5 6a3.5 3.5 0 0 0 5 0L19 6Z" />
+    </svg>
+  );
+}
+function IcoUsers({ size = 14, className = 'flex-none' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden className={className}>
+      <circle cx="9" cy="8" r="3.5" /><path d="M3 20c.8-3.2 3.2-5 6-5s5.2 1.8 6 5M16 5.2a3.5 3.5 0 0 1 0 5.6M17.5 15.4c2 .6 3.2 2.2 3.8 4.6" />
+    </svg>
+  );
+}
+function IcoScroll({ size = 14, className = 'flex-none' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className={className}>
+      <path d="M7 3h11a2 2 0 0 1 2 2v12a3 3 0 0 1-3 3H7M7 3a2 2 0 0 0-2 2v12a3 3 0 0 0 3 3M9 8h7M9 12h7" />
+    </svg>
+  );
+}
+function IcoTarget({ size = 14, className = 'flex-none' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden className={className}>
+      <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+function IcoMask({ size = 14, className = 'flex-none' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
+      <path d="M2.5 5.5C6 4 9 3.5 12 3.5S18 4 21.5 5.5c.3 4.5-1 8-3.5 10-1.8 1.4-4 2-6 2s-4.2-.6-6-2C3.5 13.5 2.2 10 2.5 5.5ZM8 10.2c.9 0 1.6-.8 1.6-1.7S8.9 6.8 8 6.8 6.4 7.6 6.4 8.5 7.1 10.2 8 10.2Zm8 0c.9 0 1.6-.8 1.6-1.7S16.9 6.8 16 6.8s-1.6.8-1.6 1.7.7 1.7 1.6 1.7Z" />
+    </svg>
+  );
+}
+/** True on short viewports (125% zoom ≈ 675px tall): stage cards drop
+ *  one size so sheets/modals fit without internal scroll. */
+function useShortViewport() {
+  const [short, setShort] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-height: 700px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-height: 700px)');
+    const fn = () => setShort(mq.matches);
+    mq.addEventListener?.('change', fn);
+    return () => mq.removeEventListener?.('change', fn);
+  }, []);
+  return short;
+}
 // The countdown ticks inside the pill (1s) instead of a 250ms clock at
 // App level re-rendering the whole screen 4×/second (A3).
 function TimerPill({ endsAt, dark = false }: { endsAt: number | null | undefined; dark?: boolean }) {
@@ -93,6 +149,7 @@ function TimerPill({ endsAt, dark = false }: { endsAt: number | null | undefined
  *  stroke-dashoffset = progress, allowed: it IS the progress) + the
  *  ring/seconds turn red and tick once per second in the last 5s. */
 function ResponseCountdown({ endsAt, totalSeconds, d, muted }: { endsAt: number | null | undefined; totalSeconds: number; d: any; muted: boolean }) {
+  const shortVp = useShortViewport();
   const [frac, setFrac] = useState(1);
   const lastTick = useRef<number | null>(null);
   useEffect(() => {
@@ -113,9 +170,9 @@ function ResponseCountdown({ endsAt, totalSeconds, d, muted }: { endsAt: number 
   const C = 2 * Math.PI * 18;
   return (
     <div data-testid="respond-countdown" data-secs={secs}>
-      <div className="flex items-center justify-center gap-2 mt-2">
-        <span className="relative inline-flex w-11 h-11 flex-none" aria-hidden="true">
-          <svg width="44" height="44" viewBox="0 0 44 44" className="-rotate-90">
+      <div className="flex items-center justify-center gap-2 mt-2 [@media(max-height:700px)]:mt-1.5">
+        <span className={`relative inline-flex flex-none ${shortVp ? 'w-9 h-9' : 'w-11 h-11'}`} aria-hidden="true">
+          <svg width={shortVp ? 36 : 44} height={shortVp ? 36 : 44} viewBox="0 0 44 44" className="-rotate-90">
             <circle cx="22" cy="22" r="18" fill="none" stroke="#1A0F2E" strokeWidth="4" />
             <circle cx="22" cy="22" r="18" fill="none" stroke={urgent ? '#C23B32' : '#F5B02E'} strokeWidth="4" strokeLinecap="round"
               strokeDasharray={C} strokeDashoffset={C * (1 - frac)} style={{ transition: 'stroke-dashoffset .5s linear' }} />
@@ -124,7 +181,7 @@ function ResponseCountdown({ endsAt, totalSeconds, d, muted }: { endsAt: number 
         </span>
         <span className={`font-extrabold text-xs ${urgent ? 'text-[#F87171]' : 'text-[#F5B02E]'}`}>{d.respondCountdown(secs)}</span>
       </div>
-      <div className="h-2 rounded-full bg-[#1A0F2E] overflow-hidden mt-1">
+      <div className="h-2 rounded-full bg-[#1A0F2E] overflow-hidden mt-1 [@media(max-height:700px)]:hidden">
         <div className={`h-full rounded-full transition-[width] duration-500 ease-linear ${urgent ? 'bg-[#C23B32]' : 'bg-[#F5B02E]'}`} style={{ width: `${frac * 100}%` }} />
       </div>
     </div>
@@ -134,20 +191,22 @@ function ResponseCountdown({ endsAt, totalSeconds, d, muted }: { endsAt: number 
 /** Laptop hero fan (v58 H2): the 5-character fan every laptop design
  *  shows at the bottom of the left hero column. `big` = laptop size. */
 function HeroFan({ d, big = false }: { d: any; big?: boolean }) {
+  const shortVp = useShortViewport();
   const kinds: CharKind[] = ['duke', 'assassin', 'captain', 'ambassador', 'contessa'];
   const rots = ['rotate-[-18deg] translate-y-2', 'rotate-[-9deg] translate-y-1', 'z-10 -translate-y-1', 'rotate-[9deg] translate-y-1', 'rotate-[18deg] translate-y-2'];
   return (
-    <div className="flex justify-center items-end mt-5 -space-x-3">
+    // Redesign: the rotated fan overflowed a 312px viewport (347px wide)
+    // — clip it and scale down on narrow screens.
+    <div className="flex justify-center items-end mt-5 -space-x-3 max-w-full overflow-hidden [@media(max-height:700px)]:mt-3">
       {kinds.map((k, i) => (
         // v60: cards deal in staggered (inner wrapper — the outer span
         // carries the fan rotation, anim-deal-in would flatten it).
-        <span key={k} className={rots[i]}><span className="anim-deal-in block" style={{ animationDelay: stagger(i) }}><CoupCardFace card={{ id: `fan-${k}`, kind: k }} d={d} size={big ? 'lg' : 'md'} /></span></span>
-      ))}
+        <span key={k} className={`${rots[i]} [@media(max-width:360px)]:scale-[0.78]`}><span className="anim-deal-in block" style={{ animationDelay: stagger(i) }}><CoupCardFace card={{ id: `fan-${k}`, kind: k }} d={d} size={shortVp ? 'sm' : big ? 'lg' : 'md'} /></span></span>      ))}
     </div>
   );
 }
 
-const BTN = 'disp px-5 py-3 rounded-2xl font-extrabold hard push disabled:opacity-40';
+const BTN = 'disp px-5 py-3 [@media(max-height:700px)]:py-2.5 rounded-2xl font-extrabold hard push disabled:opacity-40';
 
 /* ---------- Coup dark-purple theme (Claude Design v52, palette v54).
  *  The whole Coup game runs on a deep purple night: page #1A0F2E
@@ -201,15 +260,15 @@ const ACTION_COST: Record<ActionKind, { n: number; tone: 'gain' | 'take' | 'cost
 };
 function CostChip({ kind }: { kind: ActionKind }) {
   const c = ACTION_COST[kind];
-  if ('swap' in c) return <span className="inline-flex items-center gap-1 rounded-full bg-[#7C4DBD] text-white px-2 text-xs font-extrabold">⇄</span>;
+  if ('swap' in c) return <span className="inline-flex items-center gap-1 rounded-full bg-[#7C4DBD] text-white px-2 py-0.5"><IcoSwap size={12} /></span>;
   const bg = c.tone === 'gain' ? 'bg-[#0E7C6B] text-white' : c.tone === 'take' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#C23B32] text-white';
   return <span className={`inline-flex items-center gap-0.5 rounded-full px-2 text-xs font-extrabold ${bg}`}><IcoCoin size={12} /> {c.n > 0 ? `+${c.n}` : c.n}</span>;
 }
-function CoupCardFace({ card, d, size = 'md' }: { card: Card; d: any; size?: 'xs' | 'sm' | 'md' | 'lg' | 'hand' }) {
-  const box = size === 'lg' ? 'w-[92px] h-[134px]' : size === 'hand' ? 'w-[80px] h-[112px] sm:w-[110px] sm:h-[154px]' : size === 'sm' ? 'w-[46px] h-[66px]' : size === 'xs' ? 'w-[34px] h-[50px]' : 'w-[80px] h-[112px]';
+function CoupCardFace({ card, d, size = 'md' }: { card: Card; d: any; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'hand' }) {
+  const box = size === 'xl' ? 'w-[124px] h-[176px]' : size === 'lg' ? 'w-[92px] h-[134px]' : size === 'hand' ? 'w-[80px] h-[112px] sm:w-[110px] sm:h-[154px] [@media(max-height:700px)]:w-[68px] [@media(max-height:700px)]:h-[96px]' : size === 'sm' ? 'w-[46px] h-[66px]' : size === 'xs' ? 'w-[34px] h-[50px]' : 'w-[80px] h-[112px]';
   // "AMBASSADOR" (10 chars) truncated at 9px on the 76px md face and at
   // 11px on the 92px lg face — 8px/9px fits the full name.
-  const nm = size === 'sm' || size === 'xs' ? 'hidden' : size === 'lg' || size === 'hand' ? 'text-[9px]' : 'text-[8px]';
+  const nm = size === 'sm' || size === 'xs' ? 'hidden' : size === 'xl' ? 'text-[11px]' : size === 'lg' ? 'text-[9px]' : size === 'hand' ? 'text-[8px] sm:text-[9px]' : 'text-[8px]';
   const eff = CARD_EFFECTS(d)[card.kind];
   return (
     <span className={`relative inline-flex flex-none flex-col rounded-xl border-[3px] border-[#2B2016] overflow-hidden ${box}`} style={{ background: CARD_GRADIENTS[card.kind] }}>
@@ -217,7 +276,7 @@ function CoupCardFace({ card, d, size = 'md' }: { card: Card; d: any; size?: 'xs
       {size !== 'sm' && size !== 'xs' && (
         <span className="relative px-1 pt-1 pb-1.5">
           <span className={`block disp font-extrabold ${nm} leading-none text-white drop-shadow-[0_1px_0_rgba(0,0,0,0.35)] uppercase text-center truncate`}>{CARD_NAMES[card.kind]}</span>
-          <span className="mx-0.5 mt-1 rounded-md bg-white/95 px-1 py-0.5 text-[8px] leading-[1.15] font-bold text-[#2B2016] text-center line-clamp-2">{eff}</span>
+          <span className={`mx-0.5 mt-1 rounded-md bg-white/95 px-1 py-0.5 ${size === 'xl' ? 'text-[10px]' : 'text-[8px]'} leading-[1.15] font-bold text-[#2B2016] text-center line-clamp-2`}>{eff}</span>
         </span>
       )}
     </span>
@@ -231,12 +290,13 @@ function CoupCardBack({ size = 'md' }: { size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg
   const ellipse = size === 'xxs' ? 'inset-x-[2px]' : 'inset-x-[7px]';
   return (
     <span className={`relative inline-flex flex-none items-center justify-center ${border} border-[#2B2016] ${box}`} style={{ background: 'linear-gradient(160deg, #7C3AED 0%, #2E1065 100%)' }}>
-      <span className={`absolute ${ellipse} top-1/2 -translate-y-1/2 h-[46%] bg-[#F5B02E]/40 rounded-[50%] rotate-[-24deg]`} />
+      <span className={`absolute ${ellipse} top-1/2 -translate-y-1/2 h-[40%] bg-[#F5B02E]/20 rounded-[50%] rotate-[-24deg]`} />
       <span className="relative flex items-center justify-center"><IcoCrown size={size === 'xxs' ? 8 : 24} /></span>
     </span>
   );
 }
 function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
+  const shortVp = useShortViewport();
   const chars: CharKind[] = ['duke', 'assassin', 'captain', 'ambassador', 'contessa'];
   // Which action each character blocks — shown as a shield chip, not a
   // sentence (v53). Assassin blocks nothing.
@@ -245,20 +305,20 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
       {/* v58 HLP-2: flex column — the OK button lives in a fixed footer
        *  OUTSIDE the scroll area, so it can never be half-cut again. */}
-      <div className={`${PANEL} max-w-lg w-full max-h-[85dvh] flex flex-col overflow-hidden p-0 ${TXT}`} onClick={e => e.stopPropagation()}>
-        <div className="flex-none px-4 sm:px-5 pt-4 sm:pt-5">
-          <h2 className="text-2xl font-extrabold">{d.how}</h2>
+      <div data-testid="guide-modal" className={`${PANEL} max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden p-0 ${TXT}`} onClick={e => e.stopPropagation()}>
+        <div className="flex-none px-4 sm:px-5 pt-4 sm:pt-5 [@media(max-height:700px)]:pt-2.5">
+          <h2 className="text-2xl [@media(max-height:700px)]:text-xl font-extrabold">{d.how}</h2>
           <p className={`font-bold text-sm ${TXT_MUTED} mt-0.5`}>{d.helpSub}</p>
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-3">
-        <ol className={`space-y-2 text-left text-[15px] leading-snug font-bold ${TXT_MUTED}`}>
+        <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-3 [@media(max-height:700px)]:py-1.5">
+        <ol className={`space-y-2 [@media(max-height:700px)]:space-y-0.5 text-left text-[15px] [@media(max-height:700px)]:text-[13px] leading-snug font-bold ${TXT_MUTED}`}>
           {d.tutorial.map((s: string, i: number) => <li key={i}>{s}</li>)}
         </ol>
-        <div className="disp font-extrabold text-lg mt-5">{d.cardsRefTitle}</div>
-        <div className="flex flex-col gap-1.5 mt-3">
+        <div className="disp font-extrabold text-lg mt-5 [@media(max-height:700px)]:mt-2">{d.cardsRefTitle}</div>
+        <div className="flex flex-col gap-1.5 mt-3 [@media(max-height:700px)]:mt-1.5 [@media(max-height:700px)]:gap-1">
           {chars.map(k => (
-            <div key={k} className="flex items-center gap-3 rounded-2xl border-2 border-[#4B2F7A] bg-[#1A0F2E] px-2.5 py-2">
-              <CoupCardFace card={{ id: k, kind: k }} d={d} size="sm" />
+            <div key={k} className="flex items-center gap-3 rounded-2xl border-2 border-[#4B2F7A] bg-[#1A0F2E] px-2.5 py-2 [@media(max-height:700px)]:py-0.5">
+              <CoupCardFace card={{ id: k, kind: k }} d={d} size={shortVp ? 'xs' : 'sm'} />
               <span className="flex-1 min-w-0 text-left">
                 <span className="flex items-center gap-1.5">
                   <span className={`font-extrabold text-sm ${TXT}`}>{CARD_NAMES[k]}</span>
@@ -300,6 +360,9 @@ export default function CoupApp() {
   const [roomCodeInput, setRoomCodeInput] = useState(() => new URLSearchParams(location.search).get('room') || '');
   const [forceCreate, setForceCreate] = useState(false);
   const joinMode = !forceCreate && roomCodeInput.trim().length >= 4;
+  const inviteCode = (() => { const r = new URLSearchParams(location.search).get('room'); return r ? r.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5) : ''; })();
+  const inviteMode = !!inviteCode && !forceCreate;
+  const shortVp = useShortViewport();
   const [pub, setPub] = useState<Pub | null>(null);
   const [priv, setPriv] = useState<Priv | null>(null);
   const [joined, setJoined] = useState<{ code: string; playerId: string; isHost: boolean } | null>(null);
@@ -324,8 +387,8 @@ export default function CoupApp() {
   const prevElimRef = useRef<boolean | null>(null);
   // v60 refs: coin flight endpoints (treasury ↔ my wallet), the table
   // (shaken hard on elimination), the VS avatars (lunge), lose modal.
-  const treasuryRef = useRef<HTMLSpanElement | null>(null);
-  const myCoinsBoxRef = useRef<HTMLSpanElement | null>(null);
+  const treasuryRef = useRef<HTMLDivElement | null>(null);
+  const myCoinsBoxRef = useRef<HTMLDivElement | null>(null);
   const tableRef = useRef<HTMLDivElement | null>(null);
   const challengerRef = useRef<HTMLSpanElement | null>(null);
   const claimantRef = useRef<HTMLSpanElement | null>(null);
@@ -339,7 +402,7 @@ export default function CoupApp() {
   // card big, one outcome line, then "Tiếp tục". Local-only, never
   // blocks the engine; auto-dismisses after 6s.
   const [challengeReveal, setChallengeReveal] = useState<null | {
-    key: string; challengerId: string; claimantId: string; cardKind: CharKind; outcome: string; isBlock: boolean; proven: boolean;
+    key: string; challengerId: string; claimantId: string; cardKind: CharKind; claimKind: CharKind; outcome: string; isBlock: boolean; proven: boolean;
   }>(null);
   const seenChallengeRef = useRef<Set<string>>(new Set());
   const challengeInitRef = useRef(false);
@@ -557,11 +620,11 @@ export default function CoupApp() {
   // the decision would be made blind without this strip. Same cards,
   // readable size, distinct testid from the in-flow hand.
   const respondHandStrip = myHand.length > 0 ? (
-    <div className="mt-3">
-      <div className={`text-center font-extrabold text-xs ${TXT_MUTED}`}>{d.myHand}</div>
+    <div className="mt-3 [@media(max-height:700px)]:mt-2">
+      <div className={`text-center font-extrabold text-xs ${TXT_MUTED} [@media(max-height:700px)]:hidden`}>{d.myHand}</div>
       <div className="flex justify-center gap-1.5 mt-1">
         {myHand.map((c, i) => (
-          <span key={c.id} data-testid="respond-hand-card" className="anim-card-fall" style={{ animationDelay: stagger(i) }}><CoupCardFace card={c} d={d} size="md" /></span>
+          <span key={c.id} data-testid="respond-hand-card" className="anim-card-fall" style={{ animationDelay: stagger(i) }}><CoupCardFace card={c} d={d} size={shortVp ? 'sm' : 'md'} /></span>
         ))}
       </div>
     </div>
@@ -740,7 +803,7 @@ export default function CoupApp() {
         if (seenChallengeRef.current.has(key)) continue;
         seenChallengeRef.current.add(key);
         setChallengeReveal({
-          key, challengerId: e.by, claimantId: e.targetId, cardKind: e.char,
+          key, challengerId: e.by, claimantId: e.targetId, cardKind: e.char, claimKind: e.char,
           outcome: feedText(e) ?? '', isBlock: e.kind === 'block-challenge-win', proven: true,
         });
         return;
@@ -755,7 +818,7 @@ export default function CoupApp() {
         if (seenChallengeRef.current.has(key)) continue;
         seenChallengeRef.current.add(key);
         setChallengeReveal({
-          key, challengerId: chal.by, claimantId: chal.targetId, cardKind: lose.card,
+          key, challengerId: chal.by, claimantId: chal.targetId, cardKind: lose.card, claimKind: (chal.char ?? lose.card) as CharKind,
           outcome: `${feedText(chal) ?? ''} ${feedText(lose) ?? ''}`.trim(),
           isBlock: chal.kind === 'block-challenge-fail', proven: false,
         });
@@ -798,19 +861,53 @@ export default function CoupApp() {
 
   /* ---------- landing ---------- */
   if (!joined) {
+    // Redesign 2026-12-02: invite links (?room=CODE, incl. the hub's
+    // room-code box) get the shared InviteJoinPanel; the top icon row
+    // floats above it (purple hero on phone, cream form side on laptop).
+    const landChip = 'rounded-full min-h-[44px] px-3 py-2.5 flex items-center justify-center push bg-[#2A1A47] border-2 border-[#4B2F7A] text-[#FFFDF6] lg:bg-[#FFFBef] lg:border-[#2B2016] lg:text-[#2B2016] lg:shadow-[0_2px_0_#2B2016]';
+    const topRow = (invite: boolean) => (
+      <div className={`${invite ? 'absolute inset-x-0 top-0 z-20 px-5 pt-4' : 'px-3 pt-3'} flex items-center gap-2`}>
+        <button className={`${invite ? landChip : 'disp font-extrabold text-[#FFFDF6] text-sm bg-[#2A1A47] border-2 border-[#4B2F7A] rounded-full px-3 py-2.5 push'} disp font-extrabold text-sm whitespace-nowrap`} onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
+        <span className="flex-1" />
+        <button title={muted ? d.soundOff : d.soundOn} aria-label={muted ? d.soundOff : d.soundOn} className={invite ? landChip : 'w-11 h-11 push rounded-full bg-[#2A1A47] border-2 border-[#4B2F7A] text-[#FFFDF6] flex items-center justify-center'} onClick={toggleMuted}><IcoSpeaker muted={muted} size={20} /></button>
+        <button className={`${invite ? landChip : 'hidden sm:flex disp font-extrabold text-[#FFFDF6] text-sm bg-[#2A1A47] border-2 border-[#4B2F7A] rounded-full px-3 py-2.5 push'} disp font-extrabold text-sm whitespace-nowrap ${invite ? 'hidden lg:flex' : ''}`} onClick={() => setShowHelp(true)}>{d.how}</button>
+        <span className={`inline-flex rounded-full overflow-hidden border-2 text-sm font-black ${invite ? 'border-[#4B2F7A] lg:border-[#2B2016]' : 'border-[#4B2F7A]'}`}>
+          <button className={`px-2.5 py-1 ${invite ? 'min-h-[44px]' : ''} ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : invite ? 'bg-[#2A1A47] text-[#D9C8FF] lg:bg-[#FFFBef] lg:text-[#8A7B63]' : 'bg-[#2A1A47] text-[#D9C8FF]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
+          <button className={`px-2.5 py-1 ${invite ? 'min-h-[44px]' : ''} ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : invite ? 'bg-[#2A1A47] text-[#D9C8FF] lg:bg-[#FFFBef] lg:text-[#8A7B63]' : 'bg-[#2A1A47] text-[#D9C8FF]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
+        </span>
+      </div>
+    );
+    const statusBlock = (dark: boolean) => (<>
+      {status && <p className={`text-center font-bold mt-3 ${dark ? 'text-[#2B2016]' : TXT}`}>{status} <button className="text-red-400 font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
+      {error && <><p className="text-center font-bold text-red-400 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
+    </>);
+    if (inviteMode) {
+      return (
+        <div className="relative">
+          {topRow(true)}
+          <InviteJoinPanel
+            eyebrow={d.invitedEyebrow} title={d.title} sub={d.invitedSub} code={inviteCode}
+            nameLabel={d.nameLabel} namePlaceholder="VD: An" nameHint={d.nameHint} errorText={d.nameRequired}
+            joinLabel={d.joinRoomCode} createLabel={d.orCreateNew}
+            name={name} onName={n => { setName(n); sessionStorage.setItem('ct_name', n); }}
+            onJoin={n => { setError(''); getNet().joinRoom(inviteCode, n); }}
+            onCreate={() => setForceCreate(true)}
+            heroBg="#2A1A47"
+            footer={<>
+              {statusBlock(true)}
+              <p className="text-center mt-3">
+                <button className="font-bold text-sm text-[#8A7B63] underline" onClick={() => setShowHelp(true)}>{d.viewCards}</button>
+              </p>
+            </>}
+          />
+          {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
+        </div>
+      );
+    }
     return (
       <div className={`min-h-dvh ${PAGE_BG} text-[#2B2016]`} style={{ background: 'radial-gradient(120% 55% at 50% 0%, #5B21B6 0%, #1A0F2E 62%)' }}>
         <div className="max-w-md lg:max-w-5xl mx-auto">
-          <div className="flex items-center gap-2 px-3 pt-3">
-            <button className="disp font-extrabold text-[#FFFDF6] text-sm bg-[#2A1A47] border-2 border-[#4B2F7A] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
-            <span className="flex-1" />
-            <button title={muted ? d.soundOff : d.soundOn} aria-label={muted ? d.soundOff : d.soundOn} className="w-11 h-11 push rounded-full bg-[#2A1A47] border-2 border-[#4B2F7A] text-[#FFFDF6] flex items-center justify-center" onClick={toggleMuted}><IcoSpeaker muted={muted} size={20} /></button>
-            <button className="hidden sm:flex disp font-extrabold text-[#FFFDF6] text-sm bg-[#2A1A47] border-2 border-[#4B2F7A] rounded-full px-3 py-2.5 push" onClick={() => setShowHelp(true)}>{d.how}</button>
-            <span className="inline-flex rounded-full overflow-hidden border-2 border-[#4B2F7A] text-sm font-black">
-              <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#2A1A47] text-[#D9C8FF]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
-              <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#2A1A47] text-[#D9C8FF]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
-            </span>
-          </div>
+          {topRow(false)}
           {/* v60 (g): the two columns are vertically centred in the
            *  viewport (min-h = viewport − top bar) — the laptop hero
            *  used to end at ~440/800 with ~360px of dead space below. */}
@@ -819,10 +916,10 @@ export default function CoupApp() {
              *  the big 5-card fan bottom-anchored (fills the dead space
              *  below the fold instead of a heading — D1). */}
             <div className="lg:flex lg:flex-col lg:justify-center lg:gap-10 lg:py-8">
-          <div className="text-center px-4 pt-6 lg:pt-0">
+          <div className="text-center px-4 pt-6 lg:pt-0 [@media(max-height:700px)]:pt-3">
             <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
-            <h1 className="disp text-[#FFFDF6] font-extrabold text-5xl leading-none mt-2">{d.title}</h1>
-            <p className="text-[#D9C8FF] font-bold mt-2 leading-snug">{d.subtitle}</p>
+            <h1 className="disp text-[#FFFDF6] font-extrabold text-5xl [@media(max-height:700px)]:text-3xl leading-none mt-2">{d.title}</h1>
+            <p className="text-[#D9C8FF] font-bold mt-2 [@media(max-height:700px)]:mt-1 leading-snug">{d.subtitle}</p>
           </div>
           <div className="lg:hidden">
             <HeroFan d={d} />
@@ -834,14 +931,19 @@ export default function CoupApp() {
           {/* v58 LND-1: the landing form sits on the gradient with NO
            *  dark panel behind it (design). Inputs keep their own dark
            *  fill, so they still read. */}
-          <div className="px-4 pt-4 pb-6 mt-5 lg:mt-0">
+          <div className="px-4 pt-4 pb-6 mt-5 lg:mt-0 [@media(max-height:700px)]:pt-2 [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:pb-3">
+            {/* Redesign: laptop right column gets the design's heading. */}
+            <div className="hidden lg:block mb-4">
+              <h2 className="disp text-[#FFFDF6] font-extrabold text-3xl leading-none">{d.joinHeading}</h2>
+              <p className="text-[#D9C8FF] font-bold mt-1.5 leading-snug">{d.joinSub}</p>
+            </div>
             <label className={`disp font-extrabold text-sm ${TXT}`}>{d.name}</label>
             <input className={`${INP_DARK} w-full px-4 py-3 font-bold mt-1`} placeholder="VD: An"
               value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
-            {!joinMode && (<button className={`${BTN} btn-amber w-full mt-3`} disabled={!name.trim() || !!status}
+            {!joinMode && (<button className={`${BTN} btn-amber w-full mt-3 [@media(max-height:700px)]:mt-2`} disabled={!name.trim() || !!status}
               onClick={() => { setError(''); getNet().createRoom(name.trim()); }}>{d.create}</button>)}
-            {!name.trim() && <p className={`text-center font-bold ${TXT_MUTED} text-sm mt-2`}>{d.nameFirst}</p>}
-            {!joinMode && (<div className="flex items-center gap-3 mt-4 mb-3">
+            {!name.trim() && <p className={`text-center font-bold ${TXT_MUTED} text-sm mt-2 [@media(max-height:700px)]:mt-1`}>{d.nameFirst}</p>}
+            {!joinMode && (<div className="flex items-center gap-3 mt-4 mb-3 [@media(max-height:700px)]:mt-2.5 [@media(max-height:700px)]:mb-2">
               <span className="flex-1 border-t-2 border-[#4B2F7A]" />
               <span className={`disp font-extrabold text-xs ${TXT_FAINT} tracking-wide`}>{d.orJoinFriend}</span>
               <span className="flex-1 border-t-2 border-[#4B2F7A]" />
@@ -853,9 +955,8 @@ export default function CoupApp() {
               <button className={`${BTN} ${joinMode ? 'bg-[#C23B32] text-white' : 'btn-dark'}`} disabled={!name.trim() || !roomCodeInput.trim() || !!status}
                 onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
             </div>
-            {joinMode && (<p className="text-center mt-3"><button className={`font-bold text-sm ${TXT_MUTED} underline`} onClick={() => setForceCreate(true)}>＋ {d.create}</button></p>)}
-            {status && <p className={`text-center font-bold mt-3 ${TXT}`}>{status} <button className="text-red-400 font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
-            {error && <><p className="text-center font-bold text-red-400 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
+            {joinMode && (<p className="text-center mt-3"><button className={`inline-flex items-center gap-1 font-bold text-sm ${TXT_MUTED} underline`} onClick={() => setForceCreate(true)}><IcoPlus size={12} /> {d.create}</button></p>)}
+            {statusBlock(false)}
             {!status && !error && <p className={`text-center ${TXT_MUTED} font-bold text-sm mt-4`}>{d.landingFoot}</p>}
             <p className="text-center mt-3">
               <button className={`font-bold text-sm ${TXT_MUTED} underline`} onClick={() => setShowHelp(true)}>{d.viewCards}</button>
@@ -870,9 +971,9 @@ export default function CoupApp() {
 
   return (
     <div className={`min-h-dvh ${PAGE_BG} text-[#FFFDF6] transition-colors duration-1000`} style={{ background: 'radial-gradient(120% 45% at 50% 0%, #5B21B6 0%, #1A0F2E 55%)' }}>
-      <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-2">
+      <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-2 [@media(max-height:700px)]:py-1">
         <TopBar logo={<IcoCrown size={24} />} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
-        {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
+        {phase === 'results' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
         {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center"><IcoSpinner size={15} /> {d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border-2 border-red-400 rounded-2xl px-3 py-2 mb-2 font-bold text-red-700 text-center">{error}</div><RetryDefaultButton d={d} /></>}
@@ -881,7 +982,8 @@ export default function CoupApp() {
           <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
             {/* v58 H2: laptop hero column (title + explainer + big fan);
              *  phone keeps the header below, unchanged. */}
-            <div className="hidden lg:flex lg:flex-col lg:justify-center lg:min-h-[480px] lg:py-6">
+            {/* Redesign: laptop hero sits in a framed panel (design). */}
+            <div className="hidden lg:flex lg:flex-col lg:justify-center lg:min-h-[480px] lg:py-6 lg:rounded-[28px] lg:border-[3px] lg:border-[#4B2F7A] lg:bg-[#241040] lg:px-6">
               <div className="text-center">
                 <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
                 <h2 className="disp text-[#FFFDF6] font-extrabold text-5xl leading-none mt-2">{d.title}</h2>
@@ -928,7 +1030,7 @@ export default function CoupApp() {
                     </div>
                   ))}
                   {6 - pub!.players.length > 0 && (
-                    <div className={`rounded-2xl border-2 border-dashed border-[#4B2F7A] px-3 py-1.5 text-center ${TXT_FAINT} font-bold text-xs hidden lg:block`}>{lang === 'vi' ? `Còn ${6 - pub!.players.length} chỗ trống` : `${6 - pub!.players.length} seats left`}</div>
+                    <div className={`rounded-2xl border-2 border-dashed border-[#4B2F7A] px-3 py-1.5 text-center ${TXT_FAINT} font-bold text-xs`}>{lang === 'vi' ? `Còn ${6 - pub!.players.length} chỗ trống` : `${6 - pub!.players.length} seats left`}</div>
                   )}
                 </div>
                 {/* v60 (g): the kick hint line is gone — the ✖ buttons
@@ -936,9 +1038,10 @@ export default function CoupApp() {
                 <button className={`${BTN} !py-2 bg-[#1A0F2E] text-[#F87171] border-2 border-[#4B2F7A] w-full mt-1.5 hidden lg:block`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
               </div>
               <div className={`${PANEL} p-3 mt-2 lg:mt-0`}>
-                <h3 className={`disp font-extrabold text-xl ${TXT}`}>{d.settingsTitle}</h3>
+                {/* Redesign: no "Cài đặt ván" heading — the timer label
+                 *  heads the merged panel (design). */}
                 {joined.isHost && (
-                  <div className="mt-2 space-y-3">
+                  <div className="space-y-3">
                     <div>
                       <div className={`disp font-extrabold text-sm mb-1 ${TXT}`}>{d.turnTime}</div>
                       <div className="flex gap-1.5">
@@ -956,12 +1059,17 @@ export default function CoupApp() {
                 )}
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs"><IcoCard size={13} /> {d.deckInfo}</span>
-                  <span className="px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs">👥 {d.startInfo}</span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs"><IcoUsers size={13} /> {d.startInfo}</span>
                 </div>
                 {joined.isHost ? (
                   <>
-                    <button className={`${BTN} btn-amber w-full mt-2`} disabled={connected < MIN_PLAYERS}
-                      onClick={() => { setError(''); getNet().startGame(); }}>{d.start}</button>
+                    {/* Redesign: Cách chơi sits beside Bắt đầu ván on
+                     *  laptop (design); phone keeps the TopBar help. */}
+                    <div className="flex gap-2 mt-2">
+                      <button className={`${BTN} btn-amber flex-1`} disabled={connected < MIN_PLAYERS}
+                        onClick={() => { setError(''); getNet().startGame(); }}>{d.start}</button>
+                      <button className={`${BTN} hidden lg:block bg-[#1A0F2E] border-2 border-[#4B2F7A] text-[#FFFDF6] flex-1`} onClick={() => setShowHelp(true)}>{d.how}</button>
+                    </div>
                     {connected < MIN_PLAYERS && <p className="text-center font-bold text-red-400 text-sm mt-2">{d.need2}</p>}
                   </>
                 ) : (
@@ -984,13 +1092,24 @@ export default function CoupApp() {
                   <button className="font-extrabold text-[#F5B02E] underline" onClick={() => { location.href = location.pathname; }}>{d.leaveTable}</button>
                 </div>
               )}
-              {/* v58 TBL-2: top pills — my coins + the Treasury, computed
-               *  50−Σ (D8; never the design's wrong "Kho 41"). */}
+              {/* Redesign: one header row — back, table size + court
+               *  count, timer pill (design header). The turn itself is
+               *  still told by TurnDot + the glowing table, not text. */}
+              <div className="flex items-center gap-2 mb-1.5">
+                <button className="disp font-extrabold text-[#F5B02E] text-sm whitespace-nowrap" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
+                <span className={`font-bold text-sm ${TXT_MUTED} truncate flex-1`}>
+                  <span className="sm:hidden">{d.tableInfoShort(pub.players.length, pub.courtCount)}</span>
+                  <span className="hidden sm:inline">{d.tableInfo(pub.players.length, pub.courtCount)}</span>
+                </span>
+                <TimerPill endsAt={pub.turnEndsAt} dark />
+              </div>
               {/* v60 (a/f): my coins roll (RollingNumber) + my turn dot.
-               *  Treasury rolls too — every coin change rolls, never jumps. */}
+               *  Treasury rolls too — every coin change rolls, never jumps.
+               *  Redesign: the coin flight endpoints live on these pills
+               *  (the duplicated boxes inside the table panel are gone). */}
               <div className="grid grid-cols-2 gap-2 mb-1.5">
-                <div className="bg-[#2A1A47] border-[3px] border-[#4B2F7A] rounded-2xl px-3 py-1 sm:py-1.5 font-extrabold text-sm flex items-center gap-2"><TurnDot state={myTurn ? 'turn' : passedIds.includes(joined?.playerId ?? '') ? 'done' : 'idle'} size={20} label={myTurn ? d.yourTurn : undefined} /><IcoCoin size={18} /><span className="truncate"><RollingNumber value={me?.coins ?? 0} ms={450} /> {lang === 'vi' ? 'xu của bạn' : 'coins — yours'}</span></div>
-                <div className="bg-[#2A1A47] border-[3px] border-[#4B2F7A] rounded-2xl px-3 py-1 sm:py-1.5 font-extrabold text-sm flex items-center gap-2"><span>{d.treasury}</span><IcoCoin size={18} /><RollingNumber value={Math.max(0, TREASURY_TOTAL - pub.players.reduce((a, p) => a + p.coins, 0))} ms={450} /></div>
+                <div ref={myCoinsBoxRef} data-testid="my-coins-box" className="bg-[#2A1A47] border-[3px] border-[#F5B02E]/70 rounded-2xl px-3 py-1 sm:py-1.5 [@media(max-height:700px)]:py-0.5 font-extrabold text-sm flex items-center gap-2"><TurnDot state={myTurn ? 'turn' : passedIds.includes(joined?.playerId ?? '') ? 'done' : 'idle'} size={20} label={myTurn ? d.yourTurn : undefined} /><IcoCoin size={18} /><span className="truncate"><RollingNumber value={me?.coins ?? 0} ms={450} /> {lang === 'vi' ? 'xu của bạn' : 'coins — yours'}</span></div>
+                <div ref={treasuryRef} data-testid="treasury-box" className="bg-[#2A1A47] border-[3px] border-[#4B2F7A] rounded-2xl px-3 py-1 sm:py-1.5 [@media(max-height:700px)]:py-0.5 font-extrabold text-sm flex items-center gap-2"><span>{d.treasury}</span><IcoCoin size={18} /><RollingNumber value={Math.max(0, TREASURY_TOTAL - pub.players.reduce((a, p) => a + p.coins, 0))} ms={450} /></div>
               </div>
               {/* v58.1: the amber banner is NO LONGER an instruction — it
                *  only ever shows the latest LOSE event (decision info:
@@ -1008,10 +1127,10 @@ export default function CoupApp() {
                *  hidden influence, greyed faces for revealed cards. */}
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 sm:gap-2 pb-1">
                 {others.map(p => (
-                  <div key={p.id} className={`min-w-0 rounded-2xl px-2 py-0.5 sm:py-1 border-2 border-[#4B2F7A] bg-[#2A1A47] transition-opacity duration-500 ${pub.turn === p.id ? 'ring-4 ring-amber-400' : ''} ${p.eliminated ? 'opacity-60' : ''} ${elimFlashId === p.id ? 'anim-elim-flash' : ''}`}>
+                  <div key={p.id} className={`min-w-0 rounded-2xl px-2 py-0.5 sm:py-1 [@media(max-height:700px)]:py-0 border-2 border-[#4B2F7A] bg-[#2A1A47] transition-opacity duration-500 ${pub.turn === p.id ? 'ring-4 ring-amber-400' : ''} ${p.eliminated ? 'opacity-60' : ''} ${elimFlashId === p.id ? 'anim-elim-flash' : ''}`}>
                     <div className="flex items-center gap-2">
                       <span className="relative flex-none">
-                        <PlayerAvatar avatarId={p.avatar} size={32} fallback={<MouseAvatar seed={p.id} size={32} state={p.eliminated ? 'dead' : 'awake'} />} />
+                        <PlayerAvatar avatarId={p.avatar} size={shortVp ? 28 : 32} fallback={<MouseAvatar seed={p.id} size={shortVp ? 28 : 32} state={p.eliminated ? 'dead' : 'awake'} />} />
                         {/* v60 (f): one shared turn indicator — gold dot
                          *  breathing on the turn player, green tick that
                          *  pops once they have answered (pending.passed).
@@ -1024,7 +1143,7 @@ export default function CoupApp() {
                         <span className={`block font-bold text-xs ${TXT_MUTED}`}>{p.eliminated ? <span className="text-[#F3C6D8]">{d.out}</span> : <><IcoCoin size={12} className="inline-block align-[-0.1em]" /> <RollingNumber value={p.coins} ms={450} /></>}</span>
                       </span>
                     </div>
-                    <div className="flex gap-0.5 mt-1">
+                    <div className="flex gap-0.5 mt-1 [@media(max-height:700px)]:mt-0.5">
                       {p.revealed.map((c, i) => (
                         // v60 (c): a lost influence lies face-up and greyed.
                         <span key={c.id + '-' + i} className="opacity-60 grayscale"><CoupCardFace card={c} d={d} size="xs" /></span>
@@ -1035,35 +1154,30 @@ export default function CoupApp() {
                 ))}
               </div>
 
-              {/* table — glows amber on my turn (turn signal, no text needed) */}
-              <div className={`mt-1.5 sm:mt-2 rounded-[28px] border-[3px] border-[#4B2F7A] p-1 sm:p-2 shadow-[0_5px_0_#16082E] ${myTurn ? 'anim-turn-glow' : ''}`} style={{ background: '#2A1A47' }}>
-                <div className="flex items-center justify-center gap-2 flex-wrap">
-                  <TimerPill endsAt={pub.turnEndsAt} dark />
-                </div>
-                <div className="flex items-start justify-center gap-4 sm:gap-8 mt-1 sm:mt-1.5">
-                  <div className="text-center">
-                    <CoupCardBack size="xs" />
+              {/* table — glows amber on my turn (turn signal, no text needed).
+               *  Redesign center stage (design): the Court deck big, the
+               *  Treasury as one big number on laptop; phone keeps the
+               *  treasury in the top pill only. */}
+              <div className={`mt-1.5 sm:mt-2 rounded-[28px] border-[3px] border-[#4B2F7A] p-2 sm:p-3 [@media(max-height:700px)]:p-1.5 shadow-[0_5px_0_#16082E] ${myTurn ? 'anim-turn-glow' : ''}`} style={{ background: '#2A1A47' }}>
+                <div className="flex items-center justify-center gap-6 sm:gap-10">
+                  {/* Phone stage is a slim row (court + label) so the
+                   *  mid-game table fits with the feed/chat bars;
+                   *  laptop keeps the big stage (design). */}
+                  <div className="lg:hidden flex items-center gap-2.5">
+                    <CoupCardBack size="sm" />
+                    <span className={`font-extrabold ${TXT} text-sm`}>{d.courtDeck} · {pub.courtCount}</span>
+                  </div>
+                  <div className="hidden lg:block text-center">
+                    <CoupCardBack size="lg" />
                     <span className={`block font-extrabold ${TXT} text-sm mt-1`}>{d.courtDeck} · {pub.courtCount}</span>
                   </div>
-                  <div className="text-center">
-                    {/* v60 (a): the treasury is the flight origin. */}
-                    <span ref={treasuryRef} data-testid="treasury-box" className="inline-flex w-[42px] h-[46px] lg:w-[64px] lg:h-[68px] items-center justify-center rounded-xl border-[3px] border-[#4B2F7A] bg-[#1A0F2E] flex-col">
-                      <IcoCoin size={20} />
-                      <span className={`font-extrabold ${TXT} text-xs`}><RollingNumber value={Math.max(0, TREASURY_TOTAL - pub.players.reduce((a, p) => a + p.coins, 0))} ms={450} /></span>
-                    </span>
-                    <span className={`block font-extrabold ${TXT} text-sm mt-1`}>{d.treasury}</span>
-                  </div>
-                  <div className="text-center">
-                    {/* v60 (a): my wallet is the flight destination. */}
-                    <span ref={myCoinsBoxRef} data-testid="my-coins-box" className="inline-flex w-[42px] h-[46px] lg:w-[64px] lg:h-[68px] items-center justify-center rounded-xl border-[3px] border-[#F5B02E]/70 bg-[#1A0F2E] flex-col">
-                      <IcoCoin size={20} />
-                      <span className={`font-extrabold ${TXT} text-xs`}><RollingNumber value={me?.coins ?? 0} ms={450} /></span>
-                    </span>
-                    <span className={`flex items-center justify-center font-extrabold ${TXT} text-sm mt-1`}><IcoCoin size={16} /></span>
+                  <div className="hidden lg:block text-center">
+                    <span className="flex items-center justify-center gap-2"><IcoCoin size={34} /><span className={`disp font-extrabold text-5xl ${TXT}`}><RollingNumber value={Math.max(0, TREASURY_TOTAL - pub.players.reduce((a, p) => a + p.coins, 0))} ms={450} /></span></span>
+                    <span className={`block font-extrabold ${TXT_MUTED} text-sm mt-1`}>{d.treasury}</span>
                   </div>
                 </div>
                 {pending && pending.stage === 'respond' && pendingAction && (
-                  <p className={`text-center font-bold ${TXT} text-sm mt-3`}>⚖️ {d.respondWaiting(playerName(pendingAction.actorId), ACTION_NAMES(d)[pendingAction.kind])}</p>
+                  <p className={`text-center font-bold ${TXT} text-sm mt-3 flex items-center justify-center gap-1.5`}><IcoScales size={15} /> {d.respondWaiting(playerName(pendingAction.actorId), ACTION_NAMES(d)[pendingAction.kind])}</p>
                 )}
                 {pending && pending.stage === 'blockWindow' && pendingAction && (
                   <p className={`text-center font-bold ${TXT} text-sm mt-3 flex items-center justify-center gap-1.5`}><IcoShield size={14} /> {d.respondWaiting(playerName(pendingAction.actorId), ACTION_NAMES(d)[pendingAction.kind])}</p>
@@ -1072,14 +1186,14 @@ export default function CoupApp() {
                   <p className={`text-center font-bold ${TXT} text-sm mt-3 flex items-center justify-center gap-1.5`}><IcoShield size={14} /> {d.blockWaiting(playerName(pendingBlocker.id), CARD_NAMES[pending.blockChar])}</p>
                 )}
                 {pending && (pending.stage === 'chooseLose' || pending.stage === 'exchange') && (
-                  <p className={`text-center font-bold ${TXT} text-sm mt-3`}>⏳ {d.waitingResponse}</p>
+                  <p className={`text-center font-bold ${TXT} text-sm mt-3 flex items-center justify-center gap-1.5`}><IcoClock size={14} /> {d.waitingResponse}</p>
                 )}
               </div>
 
               {/* last event banner — one line, ALL sizes (the laptop
                *  Diễn biến feed panel is removed; this is the only feed) */}
               {feedText(pub.feed?.[0]) && (
-                <div className={`mt-1.5 sm:mt-2 bg-[#2A1A47] border-2 border-[#4B2F7A] rounded-2xl px-3 py-0.5 font-bold text-[13px] ${TXT_MUTED}`}>📜 {feedText(pub.feed[0])}</div>
+                <div className={`mt-1.5 sm:mt-2 bg-[#2A1A47] border-2 border-[#4B2F7A] rounded-2xl px-3 py-0.5 font-bold text-[13px] ${TXT_MUTED} flex items-center gap-1.5`}><IcoScroll size={14} /> {feedText(pub.feed[0])}</div>
               )}
 
               {/* response sheet — bottom sheet (design v52, boards 4–5):
@@ -1095,11 +1209,13 @@ export default function CoupApp() {
                    *  mép modal; dời/thu hẹp không dời được khe khỏi chữ
                    *  nền. Nội dung thẻ đã có tương đương trong modal
                    *  (chip ❌ Sai/✅ Đúng + "Cần có lá đó"). */}
-                  <div data-testid="respond-bar" className="pointer-events-auto w-full max-w-md bg-[#2A1A47] border-[3px] border-[#F5B02E] rounded-[24px] shadow-[0_8px_0_#16082E] p-4 anim-slide-up max-h-[92dvh] overflow-y-auto">
+                  <div data-testid="respond-bar" className="pointer-events-auto w-full max-w-md bg-[#2A1A47] border-[3px] border-[#F5B02E] rounded-[24px] shadow-[0_8px_0_#16082E] p-4 [@media(max-height:700px)]:p-3 anim-slide-up max-h-[92dvh] overflow-y-auto">
                     {iChallengeBlock && pendingBlocker ? (
                       <>
                         <div key={`block-${pending.blockChar}`} data-testid="block-card" className="flex justify-center mb-2 anim-pop">
-                          <CoupCardFace card={{ id: 'block-' + pending.blockChar, kind: pending.blockChar }} d={d} size="md" />
+                          <span className="inline-block rounded-xl ring-4 ring-[#F5B02E] shadow-[0_0_28px_rgba(245,176,46,0.45)]">
+                            <CoupCardFace card={{ id: 'block-' + pending.blockChar, kind: pending.blockChar }} d={d} size={shortVp ? 'md' : 'xl'} />
+                          </span>
                         </div>
                         <div className="flex items-center justify-center gap-2">
                           <span className="flex-none"><PlayerAvatar avatarId={pendingBlocker.avatar} size={32} fallback={<MouseAvatar seed={pendingBlocker.id} size={32} state="awake" />} /></span>
@@ -1108,21 +1224,25 @@ export default function CoupApp() {
                         <div className={`disp font-extrabold text-lg leading-tight text-center ${TXT} mt-1 flex items-center justify-center gap-1.5`}><IcoShield size={16} /> {d.blockWaiting(playerName(pendingBlocker.id), CARD_NAMES[pending.blockChar])}</div>
                         <ResponseCountdown endsAt={pub.turnEndsAt} totalSeconds={pub.config.turnSeconds} d={d} muted={muted} />
                         {respondHandStrip}
-                        <div className="flex flex-wrap gap-2 mt-3">
-                          <button data-testid="respond-block-challenge" disabled={migrating} className={`${BTN} btn-dark flex-1 min-w-[120px] whitespace-nowrap text-[15px]`} onClick={() => doRespondBlock('challenge')}><IcoSword size={15} className="inline-block align-[-0.15em]" /> {d.challengeBlock}</button>
-                          <button data-testid="respond-pass" disabled={migrating} className={`${BTN} bg-[#1A0F2E] border-2 border-[#4B2F7A] text-[#D9C8FF] flex-1 min-w-[120px] whitespace-nowrap text-[15px]`} onClick={() => doRespondBlock('pass')}>{d.pass}</button>
+                        <div className="flex gap-2 mt-3">
+                          <button data-testid="respond-block-challenge" disabled={migrating} className={`${BTN} btn-dark flex-1 text-sm`} onClick={() => doRespondBlock('challenge')}><IcoSword size={15} className="inline-block align-[-0.15em]" /> {d.challengeBlock}</button>
+                          <button data-testid="respond-pass" disabled={migrating} className={`${BTN} bg-[#1A0F2E] border-2 border-[#4B2F7A] text-[#D9C8FF] flex-1 text-sm`} onClick={() => doRespondBlock('pass')}>{d.pass}</button>
                         </div>
                       </>
                     ) : pendingAction ? (
                       <>
                         {/* v60 (b): the claimed card pops in (anim-pop,
                          *  remounts per claim via key) — the "bật ra"
-                         *  moment of the declaration. */}
+                         *  moment of the declaration. Redesign: the card
+                         *  is stage-size with a glow (red when the
+                         *  assassination targets me). */}
                         <div key={`${pendingAction.actorId}:${pendingAction.kind}:${pendingAction.char ?? 'none'}`} data-testid="claim-card" className="flex justify-center mb-2 anim-pop">
                           {pendingAction.char ? (
-                            <CoupCardFace card={{ id: 'claim-' + pendingAction.char, kind: pendingAction.char }} d={d} size="md" />
+                            <span className={`inline-block rounded-xl ring-4 ${iAmTarget && pendingAction.kind === 'assassinate' ? 'ring-[#C23B32] shadow-[0_0_28px_rgba(194,59,50,0.55)]' : 'ring-[#F5B02E] shadow-[0_0_28px_rgba(245,176,46,0.45)]'}`}>
+                              <CoupCardFace card={{ id: 'claim-' + pendingAction.char, kind: pendingAction.char }} d={d} size={shortVp ? 'md' : 'xl'} />
+                            </span>
                           ) : (
-                            <span className="flex-none w-[80px] h-[112px] rounded-xl border-[3px] border-[#2B2016] bg-[#F5B02E] flex items-center justify-center"><IcoCoin size={36} /></span>
+                            <span className={`flex-none ${shortVp ? 'w-[80px] h-[112px]' : 'w-[124px] h-[176px]'} rounded-xl border-[3px] border-[#2B2016] bg-[#F5B02E] flex items-center justify-center ring-4 ring-[#F5B02E] shadow-[0_0_28px_rgba(245,176,46,0.45)]`}><IcoCoin size={44} /></span>
                           )}
                         </div>
                         {iAmTarget && pendingAction.kind === 'assassinate' && (
@@ -1134,7 +1254,7 @@ export default function CoupApp() {
                           )}
                           <span className="disp font-extrabold text-[#F5B02E] tracking-[0.22em] text-xs">{d.claimLabel}</span>
                         </div>
-                        <div className={`disp font-extrabold text-base leading-tight text-center ${TXT} mt-1`}>
+                        <div className={`disp font-extrabold text-base [@media(max-height:700px)]:text-sm leading-tight text-center ${TXT} mt-1`}>
                           {pendingAction.char ? d.claimSays(playerName(pendingAction.actorId), CARD_NAMES[pendingAction.char]) : `${playerName(pendingAction.actorId)} · ${ACTION_NAMES(d)[pendingAction.kind]}`}
                         </div>
                         <p className={`font-bold text-sm ${TXT_MUTED} mt-1 flex items-center justify-center gap-1.5 flex-wrap`}>
@@ -1145,27 +1265,32 @@ export default function CoupApp() {
                         <ResponseCountdown endsAt={pub.turnEndsAt} totalSeconds={pub.config.turnSeconds} d={d} muted={muted} />
                         {respondHandStrip}
                         {canChallengeNow ? (
-                          <div className="flex flex-wrap gap-1.5 mt-2">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#C23B32]/25 border-2 border-[#C23B32] px-2.5 py-1 text-xs font-extrabold text-[#F87171]"><IcoClose size={11} /> {d.wrong} · {d.you} −1 lá</span>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#0E7C6B]/25 border-2 border-[#0E7C6B] px-2.5 py-1 text-xs font-extrabold text-[#34D399]"><IcoCheck size={11} /> {d.right} · {playerName(pendingAction.actorId)} −1 lá</span>
+                          <div className="flex flex-wrap gap-1.5 mt-2 [@media(max-height:700px)]:mt-1.5">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#C23B32]/25 border-2 border-[#C23B32] px-2.5 py-1 [@media(max-height:700px)]:py-0.5 text-xs [@media(max-height:700px)]:text-[11px] font-extrabold text-[#F87171]"><IcoClose size={11} /> {d.wrong} · {d.you} −1 lá</span>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#0E7C6B]/25 border-2 border-[#0E7C6B] px-2.5 py-1 [@media(max-height:700px)]:py-0.5 text-xs [@media(max-height:700px)]:text-[11px] font-extrabold text-[#34D399]"><IcoCheck size={11} /> {d.right} · {playerName(pendingAction.actorId)} −1 lá</span>
                           </div>
                         ) : canBlockNow ? (
-                          <div className="flex flex-wrap gap-1.5 mt-2">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] px-2.5 py-1 text-xs font-extrabold text-[#D9C8FF]">{d.blockStakes}</span>
+                          <div className="flex flex-wrap gap-1.5 mt-2 [@media(max-height:700px)]:mt-1.5">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] px-2.5 py-1 [@media(max-height:700px)]:py-0.5 text-xs [@media(max-height:700px)]:text-[11px] font-extrabold text-[#D9C8FF]">{d.blockStakes}</span>
                           </div>
                         ) : null}
-                        {/* v60 laptop fix: 3 nút xếp DỌC full-width — xếp 1 hàng
-                         *  làm nhãn "Chặn — tôi là Contessa" bị cắt (audit
-                         *  coup-laptop 2026-12-01). Dọc tốn thêm ~2 hàng
-                         *  nhưng modal vẫn vừa 800px. */}
+                        {/* Redesign (design): block buttons full-width
+                         *  with the blocker's portrait, then Challenge /
+                         *  Pass share one row — shorter sheet, and the
+                         *  long block label still fits full-width. */}
                         <div className="flex flex-col gap-2 mt-3">
-                          {canChallengeNow && (
-                            <button data-testid="respond-challenge" disabled={migrating} className={`${BTN} bg-[#C23B32] text-white w-full text-[15px]`} onClick={() => doRespond('challenge')}><IcoSword size={15} className="inline-block align-[-0.15em]" /> {iAmTarget && pendingAction.kind === 'assassinate' ? d.challengeName(playerName(pendingAction.actorId)) : d.challenge}</button>
-                          )}
                           {canBlockNow && blockChars.map(c => (
-                            <button key={c} data-testid="respond-block" data-block-char={c} disabled={migrating} className={`${BTN} bg-[#F5B02E] text-[#2B2016] w-full text-[15px]`} onClick={() => doRespond('block', c)}><IcoShield size={13} className="inline-block align-[-0.15em]" /> {d.blockAs(CARD_NAMES[c])}</button>
+                            <button key={c} data-testid="respond-block" data-block-char={c} disabled={migrating} className={`${BTN} bg-[#F5B02E] text-[#2B2016] w-full text-[15px] flex items-center justify-center gap-2`} onClick={() => doRespond('block', c)}>
+                              <span className="w-7 h-7 rounded-full overflow-hidden border-2 border-[#2B2016] flex-none"><img src={COUP_ART[c]} alt="" className="w-full h-full object-cover" draggable={false} /></span>
+                              <span><IcoShield size={13} className="inline-block align-[-0.15em]" /> {d.blockAs(CARD_NAMES[c])}</span>
+                            </button>
                           ))}
-                          <button data-testid="respond-pass" disabled={migrating} className={`${BTN} bg-[#1A0F2E] border-2 border-[#4B2F7A] text-[#D9C8FF] w-full text-[15px]`} onClick={() => doRespond('pass')}>{iAmTarget && pendingAction.kind === 'assassinate' ? d.acceptHit : d.pass}</button>
+                          <div className="flex gap-2">
+                            {canChallengeNow && (
+                              <button data-testid="respond-challenge" disabled={migrating} className={`${BTN} bg-[#C23B32] text-white flex-1 text-[15px]`} onClick={() => doRespond('challenge')}><IcoSword size={15} className="inline-block align-[-0.15em]" /> {iAmTarget && pendingAction.kind === 'assassinate' ? d.challengeName(playerName(pendingAction.actorId)) : d.challenge}</button>
+                            )}
+                            <button data-testid="respond-pass" disabled={migrating} className={`${BTN} bg-[#1A0F2E] border-2 border-[#4B2F7A] text-[#D9C8FF] flex-1 text-[15px]`} onClick={() => doRespond('pass')}>{iAmTarget && pendingAction.kind === 'assassinate' ? d.acceptHit : d.pass}</button>
+                          </div>
                         </div>
                       </>
                     ) : null}
@@ -1178,7 +1303,7 @@ export default function CoupApp() {
               <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-5 lg:items-start">
               {/* my hand — no "Bài của tôi · N lá" header: the cards below
                *  are obviously mine (and only I can see them). */}
-              <div className="mt-1.5 sm:mt-2">
+              <div className="mt-1.5 sm:mt-2 [@media(max-height:700px)]:mt-1">
                 <div className="flex gap-2 overflow-x-auto pb-1 pt-0.5 sm:pt-1 -mx-1 px-1">
                   {myHand.map((c, hi) => (
                     <span key={c.id} data-testid="hand-card" data-card-id={c.id} className="flex-none anim-card-fall" style={{ animationDelay: stagger(hi) }}>
@@ -1202,7 +1327,7 @@ export default function CoupApp() {
                *  anyway) instead of a 4-row grid whose Coup row was
                *  half-cut off the phone screen. */}
               {myActionPending && (
-                <div className="mt-1.5 sm:mt-2">
+                <div className="mt-1.5 sm:mt-2 [@media(max-height:700px)]:mt-1">
                   <div className="grid grid-cols-2 gap-1 sm:gap-1.5 mt-1">
                     {(mustCoup ? ACTIONS.filter(a => a.kind === 'coup') : ACTIONS).map(a => {
                       const ok = legal.has(a.kind);
@@ -1211,7 +1336,7 @@ export default function CoupApp() {
                       return (
                         <button key={a.kind} data-testid="action-btn" data-action-kind={a.kind} disabled={!ok || migrating}
                           onClick={() => { if (a.needsTarget) { setActionPick(a.kind); setPickTarget(null); } else doDeclare(a.kind); }}
-                          className={`rounded-2xl border-[3px] px-2 py-0.5 sm:py-1 font-extrabold text-sm push text-left ${ok ? 'bg-[#2A1A47] border-[#4B2F7A] text-[#FFFDF6]' : 'bg-[#241640] border-[#4B2F7A] text-[#9D8FD0] opacity-60'} ${a.kind === 'coup' ? 'bg-[#C23B32] !text-white border-[#2B2016]' : ''} ${mustCoup ? 'col-span-2' : ''}`}>
+                          className={`rounded-2xl border-[3px] px-2 py-0.5 sm:py-1 [@media(max-height:700px)]:py-0 font-extrabold text-sm push text-left ${ok ? 'bg-[#2A1A47] border-[#4B2F7A] text-[#FFFDF6]' : 'bg-[#241640] border-[#4B2F7A] text-[#9D8FD0] opacity-60'} ${a.kind === 'coup' ? 'bg-[#C23B32] !text-white border-[#2B2016]' : ''} ${mustCoup ? 'col-span-2' : ''}`}>
                           <span className="flex items-center gap-1.5">
                             {char ? (
                               <span className="w-6 h-6 rounded-full overflow-hidden border-2 border-[#2B2016] flex-none"><img src={COUP_ART[char]} alt="" className="w-full h-full object-cover" draggable={false} /></span>
@@ -1220,7 +1345,7 @@ export default function CoupApp() {
                             )}
                             <span className="flex-1 min-w-0">
                               <span className="block disp text-sm leading-none">{label}</span>
-                              {char && <span className="hidden sm:block text-[11px] font-bold text-[#D9C8FF] mt-0.5">{CARD_NAMES[char]}</span>}
+                              {char && <span className="block text-[10px] sm:text-[11px] font-bold text-[#D9C8FF] mt-0.5 leading-none">{CARD_NAMES[char]}</span>}
                             </span>
                             <CostChip kind={a.kind} />
                           </span>
@@ -1242,13 +1367,15 @@ export default function CoupApp() {
           <div className="max-w-md lg:max-w-3xl mx-auto text-center lg:text-left lg:grid lg:grid-cols-[1fr_1.15fr] lg:gap-6 lg:items-start">
             <div>
               <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.roundEnd(pub.round)}</p>
+              {/* Redesign: crown above the winner's avatar (design). */}
               <div className="mt-3 flex justify-center lg:justify-start">
-                <span className="relative">
-                  <PlayerAvatar avatarId={pub.players.find(x => x.id === pub.winner)?.avatar} size={84} fallback={<MouseAvatar seed={pub.winner ?? ''} size={84} state="awake" />} />
-                  <span className="absolute -top-3 -right-2"><IcoCrown size={30} /></span>
+                <span className="relative inline-flex flex-col items-center">
+                  <span className="-mb-2 z-10"><IcoCrown size={34} /></span>
+                  <span className="lg:hidden"><PlayerAvatar avatarId={pub.players.find(x => x.id === pub.winner)?.avatar} size={shortVp ? 56 : 72} fallback={<MouseAvatar seed={pub.winner ?? ''} size={shortVp ? 56 : 72} state="awake" />} /></span>
+                  <span className="hidden lg:block"><PlayerAvatar avatarId={pub.players.find(x => x.id === pub.winner)?.avatar} size={84} fallback={<MouseAvatar seed={pub.winner ?? ''} size={84} state="awake" />} /></span>
                 </span>
               </div>
-              <h2 className={`disp font-extrabold text-4xl mt-2 ${TXT}`}>{playerName(pub.winner)} {d.winner}</h2>
+              <h2 className={`disp font-extrabold text-4xl [@media(max-height:700px)]:text-3xl mt-2 ${TXT}`}>{playerName(pub.winner)} {d.winner}</h2>
               <p className={`font-bold mt-1 ${TXT_MUTED}`}>{d.winnerSub}</p>
               {/* v58 H2: laptop hero fan under the winner block. */}
               <div className="hidden lg:block mt-6">
@@ -1256,7 +1383,7 @@ export default function CoupApp() {
               </div>
             </div>
             <div>
-              <div className={`${PANEL} !rounded-[28px] p-4 mt-4 lg:mt-0 text-left ${TXT}`}>
+              <div className={`${PANEL} !rounded-[28px] p-3 sm:p-4 mt-4 lg:mt-0 text-left ${TXT}`}>
               <div className="disp font-extrabold text-lg">{d.standings}</div>
               <div className="mt-2 space-y-1.5">
                 {standings.map((pid, i) => {
@@ -1264,29 +1391,34 @@ export default function CoupApp() {
                   if (!p) return null;
                   const isWinner = p.id === pub.winner;
                   return (
-                    <div key={pid} className={`flex items-center gap-2 font-bold rounded-2xl px-2 py-1 ${isWinner ? 'ring-2 ring-[#F5B02E] bg-[#F5B02E]/10' : ''}`}>
+                    <div key={pid} className={`flex items-center gap-2 font-bold rounded-2xl px-2 py-1 ${isWinner ? 'ring-2 ring-[#F5B02E] bg-[#F5B02E]/10' : 'bg-[#1A0F2E] border-2 border-[#4B2F7A]'}`}>
                       <span className="flex-none w-7 text-center disp font-extrabold">{i + 1}</span>
-                      <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={36} fallback={<MouseAvatar seed={p.id} size={36} state="awake" />} /></span>
-                      {/* v58 O2: name gets its own full-width line (never
-                       *  truncated) with the stats on a second line. The
-                       *  old single row let the long meta ("Còn 1 ảnh
-                       *  hưởng · 0 xu · 6 lượt") squeeze the name to "V…"
-                       *  on phone / "VB (…)" on laptop. Meta is now icon
-                       *  chips (hand · coins · actions) so it
-                       *  stays short; row height barely grows (avatar
-                       *  36px already set it), so results still fit. */}
+                      <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={32} fallback={<MouseAvatar seed={p.id} size={32} state="awake" />} /></span>
+                      {/* Redesign (design): name + status line, coins big
+                       *  at the right. The winner's remaining influence
+                       *  shows as face-down backs ×N — the engine never
+                       *  publishes the winner's card faces. */}
                       <span className="flex-1 min-w-0">
                         <span className="block leading-tight break-words">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{p.id === pub.winner ? <> <IcoCrown size={12} className="inline-block align-[-0.1em]" /></> : ''}</span>
-                        <span className={`block text-xs font-bold ${TXT_MUTED} mt-0.5`}>{p.eliminated ? d.out : <span className="inline-flex items-center gap-1"><IcoCard size={12} /> {p.handCount}</span>} · <IcoCoin size={12} className="inline-block align-[-0.1em]" /> {p.coins}{pub.stats && pub.stats[pid] ? <span className="inline-flex items-center gap-1"> · <IcoDice size={12} /> {pub.stats[pid].actions}</span> : ''}</span>
+                        <span className={`flex items-center gap-1.5 text-xs font-bold ${TXT_MUTED} mt-0.5`}>
+                          {p.eliminated ? d.out : (
+                            <>
+                              <span>{d.stillIn(p.handCount)}</span>
+                              <span className="flex gap-0.5">{Array.from({ length: p.handCount }).map((_, k) => <CoupCardBack key={k} size="xxs" />)}</span>
+                            </>
+                          )}
+                          {pub.stats && pub.stats[pid] ? <span className="inline-flex items-center gap-1">· <IcoDice size={12} /> {pub.stats[pid].actions}</span> : ''}
+                        </span>
                       </span>
+                      <span className="flex-none inline-flex items-center gap-1 disp font-extrabold text-lg"><IcoCoin size={18} /> {p.coins}</span>
                     </div>
                   );
                 })}
               </div>
               {pub.stats && joined?.playerId && pub.stats[joined.playerId] && (
-                <div className="flex flex-wrap gap-1.5 mt-3">
-                  <span className="px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs">🎯 {d.statChallengeWins} {pub.stats[joined.playerId].challengeWins}</span>
-                  <span className="px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs">🤥 {d.statBluffs} {pub.stats[joined.playerId].bluffs}</span>
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs"><IcoTarget size={13} /> {d.statChallengeWins} {pub.stats[joined.playerId].challengeWins}</span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs"><IcoMask size={13} /> {d.statBluffs} {pub.stats[joined.playerId].bluffs}</span>
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs"><IcoDice size={13} /> {d.statTurns(pub.stats[joined.playerId].actions)}</span>
                 </div>
               )}
@@ -1306,38 +1438,55 @@ export default function CoupApp() {
         {/* target picker modal (Coup / Assassinate / Steal) */}
         {myActionPending && actionPick && (
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setActionPick(null)}>
-            <div className={`${PANEL} max-w-sm w-full text-center max-h-[85vh] overflow-auto p-4 sm:p-5 ${TXT}`} onClick={e => e.stopPropagation()}>
-              <div className="disp font-extrabold text-lg">{d.chooseTarget}</div>
-              <p className={`font-bold text-[13px] leading-snug ${TXT_MUTED} mt-1 flex items-center justify-center gap-1.5`}>
-                <span>{ACTION_NAMES(d)[actionPick]}</span>
+            <div data-testid="target-modal" className={`${PANEL} max-w-sm w-full text-center max-h-[92dvh] overflow-auto p-4 sm:p-5 [@media(max-height:700px)]:p-3 ${TXT}`} onClick={e => e.stopPropagation()}>
+              {/* Redesign (design): action name heads the sheet, my
+               *  coins pill top-right, Coup carries its unblockable
+               *  note, the picked row tints by action, and the
+               *  consequence line names the target. */}
+              <div className="flex items-start justify-between gap-2 text-left">
+                <div className="min-w-0">
+                  <div className="disp font-extrabold text-xl leading-none">{ACTION_NAMES(d)[actionPick]}</div>
+                  <div className={`font-bold text-[13px] ${TXT_MUTED} mt-1`}>{d.chooseTarget}</div>
+                </div>
+                <span className="flex-none inline-flex items-center gap-1 rounded-full border-2 border-[#F5B02E]/70 bg-[#1A0F2E] px-2.5 py-1 font-extrabold text-sm"><IcoCoin size={14} /> {me?.coins ?? 0}</span>
+              </div>
+              <p className={`font-bold text-[13px] leading-snug ${TXT_MUTED} mt-2 flex items-center gap-1.5 flex-wrap`}>
                 <CostChip kind={actionPick} />
+                {actionPick === 'coup' && <span>{d.coupUnblockable}</span>}
               </p>
               <div className="flex flex-col gap-1.5 mt-2 text-left">
-                {pub!.players.filter(p => p.id !== joined.playerId && !p.eliminated).map(p => (
+                {pub!.players.filter(p => p.id !== joined.playerId && !p.eliminated).map(p => {
+                  const sel = pickTarget === p.id;
+                  const lethal = actionPick === 'coup' || actionPick === 'assassinate';
+                  return (
                   <button key={p.id} data-testid="pick-target" data-player-id={p.id}
                     onClick={() => setPickTarget(p.id)}
-                    className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-2xl font-extrabold text-sm push text-left ${pickTarget === p.id ? 'bg-[#F5B02E] text-[#2B2016] ring-4 ring-[#F5B02E]/50' : 'bg-[#1A0F2E] text-[#FFFDF6] border-2 border-[#4B2F7A]'}`}>
+                    className={`flex items-center gap-2.5 px-2.5 py-1.5 [@media(max-height:700px)]:py-1 rounded-2xl font-extrabold text-sm push text-left border-2 ${sel ? (lethal ? 'bg-[#C23B32]/30 border-[#C23B32] text-[#FFFDF6] ring-2 ring-[#C23B32]/60' : 'bg-[#F5B02E] text-[#2B2016] border-[#2B2016] ring-4 ring-[#F5B02E]/50') : 'bg-[#1A0F2E] text-[#FFFDF6] border-[#4B2F7A]'}`}>
                     <PlayerAvatar avatarId={p.avatar} size={32} fallback={<MouseAvatar seed={p.id} size={32} state="awake" />} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{p.name}</span>
-                      <span className={`flex items-center gap-1 text-xs font-bold ${pickTarget === p.id ? 'text-[#5C4B33]' : TXT_FAINT}`}><IcoCoin size={12} className="inline-block align-[-0.1em]" /> {p.coins} · <IcoCard size={12} /> {p.handCount}</span>
+                      <span className={`flex items-center gap-1 text-xs font-bold ${sel && !lethal ? 'text-[#5C4B33]' : TXT_FAINT}`}><IcoCoin size={12} className="inline-block align-[-0.1em]" /> {p.coins} · <IcoCard size={12} /> {p.handCount}</span>
                     </span>
-                    {pickTarget === p.id && <span className="flex-none w-6 h-6 rounded-full bg-[#0E7C6B] text-white flex items-center justify-center border-2 border-[#2B2016]"><IcoCheck size={13} /></span>}
+                    {sel && <span className="flex-none w-6 h-6 rounded-full bg-[#0E7C6B] text-white flex items-center justify-center border-2 border-[#2B2016]"><IcoCheck size={13} /></span>}
                   </button>
-                ))}
+                  );
+                })}
               </div>
               {/* Dòng số học sau Coup — hiện ngay khi mở modal, kể cả
                *  chưa chọn mục tiêu (audit coup-laptop §3.3): một dòng
                *  duy nhất, N = xu hiện tại − 7. */}
               {actionPick === 'coup' && (
-                <p data-testid="coup-coins-left" className={`font-bold text-[13px] ${TXT_MUTED} mt-2`}>{d.coupCoinsLeft(Math.max(0, (pub!.players.find(p => p.id === joined.playerId)?.coins ?? 0) - 7))}</p>
+                <p data-testid="coup-coins-left" className={`font-bold text-[13px] ${TXT_MUTED} mt-2`}>{d.coupCoinsLeft(Math.max(0, (pub!.players.find(p => p.id === joined.playerId)?.coins ?? 0) - 7))}{pickTarget ? ` ${d.targetWillLose(playerName(pickTarget))}` : ''}</p>
               )}
-              <div className="flex gap-2 mt-3">
+              {actionPick === 'assassinate' && pickTarget && (
+                <p className={`font-bold text-[13px] ${TXT_MUTED} mt-2`}>{d.targetWillLose(playerName(pickTarget))}</p>
+              )}
+              <div className="flex flex-col gap-2 mt-3">
                 {/* Chưa chọn mục tiêu: disabled + nền tối hẳn (chỉ
                  *  opacity-40 trên nền đỏ #BE123C vẫn trông như đang
                  *  bật — audit coup-laptop §3.6). */}
-                <button data-testid="pick-confirm" className={`${BTN} bg-[#BE123C] text-white flex-1 disabled:bg-[#3A1F33] disabled:text-[#8A7FB8]`} disabled={!pickTarget || migrating} onClick={() => { if (pickTarget) doDeclare(actionPick, pickTarget); }}>{pickTarget ? d.confirmTargetNamed(ACTION_NAMES(d)[actionPick], playerName(pickTarget)) : d.confirmTarget}</button>
-                <button className={`px-3 py-2 rounded-2xl font-bold text-sm bg-[#1A0F2E] border-2 border-[#4B2F7A] ${TXT_MUTED} push`} onClick={() => setActionPick(null)}>{d.cancelPick}</button>
+                <button data-testid="pick-confirm" className={`${BTN} bg-[#BE123C] text-white w-full disabled:bg-[#3A1F33] disabled:text-[#8A7FB8]`} disabled={!pickTarget || migrating} onClick={() => { if (pickTarget) doDeclare(actionPick, pickTarget); }}>{pickTarget ? d.confirmTargetNamed(ACTION_NAMES(d)[actionPick], playerName(pickTarget)) : d.confirmTarget}</button>
+                <button className={`px-3 py-2.5 rounded-2xl font-bold text-sm bg-[#1A0F2E] border-2 border-[#4B2F7A] ${TXT_MUTED} push w-full`} onClick={() => setActionPick(null)}>{d.cancelPick}</button>
               </div>
             </div>
           </div>
@@ -1355,20 +1504,21 @@ export default function CoupApp() {
              *  single rendering of that title; the fan/hero pattern is
              *  kept only where its copy differs from the modal (respond
              *  sheet), not where it duplicates it. */}
-            <div ref={loseModalRef} className={`${PANEL} max-w-sm w-full text-center max-h-[85vh] overflow-auto p-4 sm:p-5 ${TXT}`}>
+            <div ref={loseModalRef} className={`${PANEL} max-w-sm w-full text-center max-h-[92dvh] overflow-auto p-4 sm:p-5 ${TXT}`}>
               <div className="disp font-extrabold text-xl">{d.loseTitle}</div>
-              <div className="flex justify-center gap-2 mt-3 flex-wrap">
+              <div className="flex justify-center gap-2.5 mt-3 flex-wrap">
                 {myHand.map(c => {
                   const sel = losePick === c.id;
                   return (
                     <button key={c.id} data-testid="lose-pick" data-card-id={c.id} aria-label={CARD_NAMES[c.kind]}
                       onClick={(e) => { setLosePick(c.id); sfx('flip', muted); shake(e.currentTarget, 'medium'); }}
-                      className={`rounded-xl push transition ${sel ? 'ring-4 ring-[#C23B32] -translate-y-1 grayscale opacity-70' : ''}`}>
+                      className={`rounded-xl push transition ${sel ? 'ring-4 ring-[#C23B32] shadow-[0_0_24px_rgba(194,59,50,0.5)] -translate-y-1 grayscale opacity-70' : ''}`}>
                       {/* v60 (c): the picked card flips face-up, then
                        *  greys out — the flip lives on this inner span
-                       *  so the button's -translate-y-1 still applies. */}
+                       *  so the button's -translate-y-1 still applies.
+                       *  Redesign: stage-size cards (design). */}
                       <span key={sel ? 'flipped' : 'face-down'} className={sel ? 'anim-card-flip block' : 'block'}>
-                        <CoupCardFace card={c} d={d} size="lg" />
+                        <CoupCardFace card={c} d={d} size={shortVp ? 'lg' : 'xl'} />
                       </span>
                       <span className="block font-extrabold text-xs text-[#FFFDF6] mt-1">{CARD_NAMES[c.kind]}</span>
                       {sel && <span className="flex items-center gap-1 font-extrabold text-xs text-[#F87171] mt-0.5"><IcoClose size={11} /> {d.loseSelected}</span>}
@@ -1386,20 +1536,21 @@ export default function CoupApp() {
         {/* exchange modal (my choice) */}
         {myExchange && (
           <div className="fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
-            <div className={`${PANEL} max-w-sm w-full text-center max-h-[85vh] overflow-auto p-4 sm:p-5 ${TXT}`}>
+            <div className={`${PANEL} max-w-sm w-full text-center max-h-[92dvh] overflow-auto p-4 sm:p-5 ${TXT}`}>
               <div className="disp font-extrabold text-xl">{d.exchangeTitle}</div>
               <p className="font-extrabold text-sm mt-1">{d.keepCount(keepCount)} · {d.exchangePicked(keepPick.length, keepCount)}</p>
-              {/* Lưới 2×2 (audit coup-laptop §2.3): 4 lá xếp 3+1 trước đây,
-               *  lá thứ 4 lẻ một hàng dưới. */}
-              <div className="grid grid-cols-2 gap-2 mt-3 w-fit mx-auto">
+              {/* Lưới 2×2 (audit coup-laptop §2.3). Redesign: stage-size
+               *  cards; kept cards ring gold and lift, returned cards
+               *  dim (design) — the keep/return state reads at a glance. */}
+              <div className="grid grid-cols-2 gap-2.5 mt-3 w-fit mx-auto">
                 {myHand.map((c, i) => {
                   const sel = keepPick.includes(c.id);
                   const isNew = i >= keepCount;
                   return (
                     <button key={c.id} data-testid="exchange-pick" data-card-id={c.id} aria-label={CARD_NAMES[c.kind]}
                       onClick={() => setKeepPick(prev => sel ? prev.filter(x => x !== c.id) : [...prev, c.id])}
-                      className={`rounded-xl push transition ${sel ? 'ring-4 ring-[#0E7C6B] -translate-y-1' : ''}`}>
-                      <CoupCardFace card={c} d={d} size="md" />
+                      className={`rounded-xl push transition ${sel ? 'ring-4 ring-[#F5B02E] shadow-[0_0_24px_rgba(245,176,46,0.45)] -translate-y-1' : 'opacity-55 grayscale-[0.4]'}`}>
+                      <CoupCardFace card={c} d={d} size={shortVp ? 'lg' : 'xl'} />
                       <div className={`font-extrabold text-[11px] mt-1 ${isNew ? 'text-[#F5B02E]' : TXT_MUTED}`}>{isNew ? d.exchangeNew : d.exchangeOld} · {sel ? d.exchangeKeepOne : d.exchangeReturnOne}</div>
                     </button>
                   );
@@ -1418,7 +1569,7 @@ export default function CoupApp() {
               {elimInfo.cause && <p className={`font-bold text-sm ${TXT_MUTED} mt-2`}>{elimInfo.cause}</p>}
               {elimInfo.cards.length > 0 && (
                 <div className="flex justify-center gap-2 mt-3">
-                  {elimInfo.cards.map(c => <span key={c.id} className="anim-card-flip"><CoupCardFace card={c} d={d} size="md" /></span>)}
+                  {elimInfo.cards.map(c => <span key={c.id} className="anim-card-flip"><CoupCardFace card={c} d={d} size={shortVp ? 'md' : 'lg'} /></span>)}
                 </div>
               )}
               <p className={`font-bold text-xs ${TXT_FAINT} mt-2`}>{d.elimHandNote}</p>
@@ -1437,22 +1588,11 @@ export default function CoupApp() {
          *  suppressed entirely while either is open. */}
         {phase === 'playing' && challengeReveal && !myLose && !myExchange && (
           <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center gap-4 p-4" onClick={() => setChallengeReveal(null)}>
-            {/* v58 REV-3: laptop hero panel beside the verdict.
-             *  v58 O1 follow-on: the hero's h3 repeated revealSubtitle
-             *  verbatim — the same string the modal prints below — so
-             *  it read as a second verdict card. Hero keeps only its
-             *  kicker + fan; the VS line appears exactly once, in the
-             *  modal. */}
-            <div className="hidden lg:flex w-[280px] flex-none flex-col justify-center bg-[#2A1A47] border-[3px] border-[#4B2F7A] rounded-[24px] p-5 text-center" onClick={e => e.stopPropagation()}>
-              <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.challenge.toUpperCase()}</p>
-              <div className="flex justify-center items-end mt-4 -space-x-2">
-                {(['duke', 'assassin', 'captain', 'ambassador', 'contessa'] as CharKind[]).map(k => (
-                  <span key={k}><CoupCardFace card={{ id: `reveal-hero-${k}`, kind: k }} d={d} size="sm" /></span>
-                ))}
-              </div>
-            </div>
-            <div data-testid="challenge-reveal" className={`${PANEL} max-w-sm w-full text-center p-5 anim-pop ${TXT}`} onClick={e => e.stopPropagation()}>
-              <div className="disp font-extrabold text-xl">⚖️ {d.challenge}</div>
+            {/* Redesign: no laptop side hero (the design sheet is one
+             *  centered column); the verdict gets a headline line and a
+             *  stage-size card. */}
+            <div data-testid="challenge-reveal" className={`${PANEL} max-w-sm w-full text-center p-5 anim-pop max-h-[92dvh] overflow-y-auto ${TXT}`} onClick={e => e.stopPropagation()}>
+              <div className="disp font-extrabold text-xl flex items-center justify-center gap-2"><IcoScales size={20} /> {d.challenge}</div>
               <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.revealSubtitle(playerName(challengeReveal.challengerId), playerName(challengeReveal.claimantId))}</p>
               <div className="flex items-center justify-center gap-3 mt-3">
                 <span ref={challengerRef} className="text-center inline-block">
@@ -1471,15 +1611,25 @@ export default function CoupApp() {
                 {/* v60 (b): the revealed card flips in (anim-card-flip,
                  *  remounts per verdict via key) with a verdict flash —
                  *  GREEN ring when the claim was true, RED when the
-                 *  bluff was exposed (was amber for both). */}
+                 *  bluff was exposed (was amber for both). Redesign:
+                 *  stage-size card. */}
                 <span key={challengeReveal.key} data-testid="reveal-card"
                   className={`inline-block rounded-xl ring-4 anim-card-flip ${challengeReveal.proven
                     ? 'ring-[#0E7C6B] shadow-[0_0_28px_rgba(14,124,107,0.65)]'
                     : 'ring-[#C23B32] shadow-[0_0_28px_rgba(194,59,50,0.65)]'}`}>
-                  <CoupCardFace card={{ id: 'reveal-' + challengeReveal.cardKind, kind: challengeReveal.cardKind }} d={d} size="lg" />
+                  <CoupCardFace card={{ id: 'reveal-' + challengeReveal.cardKind, kind: challengeReveal.cardKind }} d={d} size={shortVp ? 'lg' : 'xl'} />
                 </span>
               </div>
-              {challengeReveal.outcome && <p className={`font-bold text-sm ${TXT_MUTED} mt-3`}>{challengeReveal.outcome}</p>}
+              {/* Redesign: the verdict headline (design) — the feed
+               *  sentence below stays as the detail line. For an exposed
+               *  bluff the headline names the claimed character, which
+               *  the outcome sentence also carries. */}
+              <div className={`disp font-extrabold text-xl mt-3 ${challengeReveal.proven ? 'text-[#34D399]' : 'text-[#F87171]'}`}>
+                {challengeReveal.proven
+                  ? d.verdictProven(playerName(challengeReveal.claimantId), CARD_NAMES[challengeReveal.claimKind])
+                  : d.verdictExposed(playerName(challengeReveal.claimantId), CARD_NAMES[challengeReveal.claimKind])}
+              </div>
+              {challengeReveal.outcome && <p className={`font-bold text-sm ${TXT_MUTED} mt-1.5`}>{challengeReveal.outcome}</p>}
               {/* v58 REV-1: a proven claim draws a replacement card and
                *  the action still resolves — the old outcome line said
                *  neither. */}
