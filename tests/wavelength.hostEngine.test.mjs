@@ -40,6 +40,40 @@ t('host adds/removes bots and shuffles teams; guests cannot', () => {
   assert.notEqual(guest.team, before, 'player can switch own team');
 });
 
+t('psychic chat is dropped until the reveal; others chat freely', async () => {
+  const { e, host } = mkEngine();
+  const g1 = e.addPlayer('g1', 'Khách 1', false);
+  const g2 = e.addPlayer('g2', 'Khách 2', false);
+  const g3 = e.addPlayer('g3', 'Khách 3', false);
+  e.handle(host, { action: 'startGame' });
+  const s = e.state;
+  assert.equal(s.phase, 'playing');
+  const psy = s.players.find(p => p.id === s.psychicId);
+  const talker = s.players.find(p => p.id !== psy.id);
+  e.handle(psy, { action: 'chat', text: 'trái nữa đi' });
+  assert.equal(s.chat.length, 0, 'psychic chat dropped in clue stage');
+  e.handle(talker, { action: 'chat', text: 'nghĩ đi mọi người' });
+  assert.equal(s.chat.length, 1, 'non-psychic chat delivered');
+  e.handle(psy, { action: 'giveClue', bankIdx: 0 });
+  assert.equal(s.stage, 'guess');
+  await sleep(450); // chat rate limit is per player
+  e.handle(psy, { action: 'chat', text: 'gần rồi' });
+  assert.equal(s.chat.length, 1, 'psychic chat dropped in guess stage');
+  for (const p of s.players.filter(p => p.id !== psy.id && p.team === s.activeTeam)) {
+    e.handle(p, { action: 'setDial', pos: 50 });
+    e.handle(p, { action: 'readyDial' });
+  }
+  assert.equal(s.stage, 'leftright');
+  for (const p of s.players.filter(p => p.team !== s.activeTeam)) {
+    e.handle(p, { action: 'voteSide', side: 'left' });
+  }
+  assert.equal(s.stage, 'reveal');
+  await sleep(450);
+  e.handle(psy, { action: 'chat', text: 'mở rồi, nói được rồi' });
+  assert.equal(s.chat.length, 2, 'psychic chat allowed at reveal');
+  e.dispose();
+});
+
 t('bots receive no private snapshots; only the Psychic gets a target', async () => {
   const { e, host, privTo } = mkEngine();
   for (let i = 0; i < 3; i++) e.handle(host, { action: 'addBot' });

@@ -5,6 +5,7 @@ import {
   createGame, startGame, giveClue, setDial, readyDial, voteSide, skipReveal,
   autoStep, markReady, publicState, privateState, pointsFor, coopResult,
   clueError, nearestBankClue, startError, effectiveMode, switchTeam, shuffleTeams,
+  psychicSilenced,
   SPECTRA, MIN_PLAYERS, MAX_PLAYERS, WIN_SCORE, COOP_START_CARDS,
   ZONE_CENTER, ZONE_INNER, ZONE_OUTER,
 } from '../games/wavelength/logic.mjs';
@@ -257,7 +258,7 @@ t('win: both over 10, higher score wins (left/right point counts)', () => {
   assert.equal(s.winner, 0);
 });
 
-t('tie at 10+ goes to sudden death; most points that round wins', () => {
+t('tie at 10+ goes to paired sudden death; second turn can overtake', () => {
   const s = mk(4);
   s.scores = [7, 10];
   playRound(s, 15, 'right'); // team0 +3 -> 10-10, wrong side call
@@ -265,23 +266,84 @@ t('tie at 10+ goes to sudden death; most points that round wins', () => {
   assert.equal(s.phase, 'playing');
   assert.equal(s.suddenDeath, true);
   assert.equal(s.activeTeam, 1);
-  // Sudden-death round: team 1 scores 2, team 0 calls correctly (+1).
+  // Sudden-death turn 1: team 1 scores 2, team 0 calls correctly (+1).
+  // The pair is incomplete, so the game must NOT end here.
   const r = playRound(s, s.target + 10, 'left');
   assert.equal(r.points, 2);
   assert.equal(r.lrPoint, true);
   next(s);
+  assert.equal(s.phase, 'playing');
+  assert.deepEqual(s.sdGains, [1, 2]);
+  assert.equal(s.activeTeam, 0);
+  // Sudden-death turn 2: team 0 bullseyes (left/right blocked).
+  // Pair gains 5-2, so team 0 wins the pair and the game.
+  playRound(s, s.target, 'left');
+  next(s);
   assert.equal(s.phase, 'results');
-  assert.equal(s.winner, 1); // 2 > 1 this round
+  assert.equal(s.winner, 0);
 });
 
-t('sudden death with equal round points plays another round', () => {
+t('sudden death: one bullseye turn alone never ends the game', () => {
+  const s = mk(4);
+  s.scores = [7, 10];
+  playRound(s, 15, 'right'); // 10-10 -> sudden death, team 1 to play
+  next(s);
+  playRound(s, s.target, 'left'); // team 1 bullseye, gains 0-4
+  next(s);
+  assert.equal(s.phase, 'playing');
+  assert.deepEqual(s.sdGains, [0, 4]);
+  playRound(s, s.target, 'left'); // team 0 bullseye, pair tied 4-4
+  next(s);
+  assert.equal(s.phase, 'playing');
+  assert.deepEqual(s.sdGains, [0, 0]); // new pair
+  playRound(s, 15, 'left'); // team 1 +3, team 0 left/right +1 -> 1-3
+  next(s);
+  assert.equal(s.phase, 'playing');
+  playRound(s, 60, 'right'); // team 0 misses, wrong call -> pair 1-3
+  next(s);
+  assert.equal(s.phase, 'results');
+  assert.equal(s.winner, 1);
+});
+
+t('sudden death with a tied pair plays another pair', () => {
   const s = mk(4);
   s.scores = [10, 10];
   s.suddenDeath = true;
-  playRound(s, 60, 'right'); // 0 pts, wrong call -> 0-0 round
+  playRound(s, 60, 'right'); // 0 pts, wrong call -> gains 0-0
   next(s);
   assert.equal(s.phase, 'playing');
   assert.equal(s.suddenDeath, true);
+  playRound(s, 60, 'right'); // pair complete at 0-0 -> another pair
+  next(s);
+  assert.equal(s.phase, 'playing');
+  assert.equal(s.suddenDeath, true);
+  assert.deepEqual(s.sdGains, [0, 0]);
+  assert.deepEqual(s.sdTurns, [false, false]);
+  playRound(s, s.target, 'left'); // bullseye -> gains 4-0
+  next(s);
+  assert.equal(s.phase, 'playing');
+  playRound(s, 60, 'right'); // pair 4-0 decides
+  next(s);
+  assert.equal(s.phase, 'results');
+  assert.equal(s.winner, 0);
+});
+
+t('psychic silence: silenced from target sight until the reveal', () => {
+  const s = mk(4);
+  const psy = psychic(s);
+  const other = s.players.find(p => p.id !== psy.id);
+  assert.equal(s.stage, 'clue');
+  assert.equal(psychicSilenced(s, psy.id), true);
+  assert.equal(psychicSilenced(s, other.id), false);
+  giveClue(s, psy, '', nearestBankClue(s));
+  assert.equal(s.stage, 'guess');
+  assert.equal(psychicSilenced(s, psy.id), true);
+  for (const g of guessersOf(s)) { setDial(s, g, 50); readyDial(s, g, rng0); }
+  assert.equal(s.stage, 'leftright');
+  assert.equal(psychicSilenced(s, psy.id), true);
+  for (const o of othersOf(s)) voteSide(s, o, 'left', rng0);
+  assert.equal(s.stage, 'reveal');
+  assert.equal(psychicSilenced(s, psy.id), false);
 });
 
 t('coop: center scores 3 and adds a card; no left/right stage', () => {
