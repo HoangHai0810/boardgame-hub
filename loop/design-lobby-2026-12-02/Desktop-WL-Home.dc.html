@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Wavelength — Trang chủ (laptop)</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}*{box-sizing:border-box}button,input{font:inherit}
+@keyframes dcRise{from{opacity:0;transform:translateY(14px)}}
+@keyframes dcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(245,176,46,.7)}50%{box-shadow:0 0 0 8px rgba(245,176,46,0)}}
+x-dc>div>*{animation:dcRise .5s cubic-bezier(.2,.8,.2,1) backwards}
+x-dc>div>*:nth-child(2){animation-delay:.05s}x-dc>div>*:nth-child(3){animation-delay:.1s}x-dc>div>*:nth-child(4){animation-delay:.15s}x-dc>div>*:nth-child(n+5){animation-delay:.2s}
+a{text-decoration:none}
+a,button{transition:transform .15s ease,filter .15s ease}a[href]:hover,button:hover{filter:brightness(1.07)}a:active,button:active{transform:translateY(2px)}
+.art{animation:dcFloat 3.6s ease-in-out infinite}.turn{animation:ring 1.4s ease-out infinite}
+.hc{transition:transform .25s cubic-bezier(.2,.8,.2,1)}.hc:hover{transform:translateY(-26px) rotate(0) scale(1.06)!important;z-index:50!important}
+@keyframes flipIn{from{transform:perspective(900px) rotateY(88deg) scale(.9);opacity:0}60%{transform:perspective(900px) rotateY(-8deg)}to{transform:perspective(900px) rotateY(0);opacity:1}}
+@keyframes floatUp{0%{transform:translateY(20px) scale(.6);opacity:0}20%{opacity:.9}100%{transform:translateY(-190px) scale(1.1);opacity:0}}
+@keyframes pop{0%{transform:scale(.6) rotate(-6deg);opacity:0}70%{transform:scale(1.08) rotate(2deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(245,176,46,.0),0 14px 22px rgba(0,0,0,.5)}50%{box-shadow:0 0 28px 6px rgba(245,176,46,.55),0 14px 22px rgba(0,0,0,.5)}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.flip{animation:flipIn .9s cubic-bezier(.2,.8,.2,1) backwards .15s}.pop{animation:pop .7s cubic-bezier(.2,.9,.3,1.3) backwards .25s}.glow>div:first-child{animation:glow 2s ease-in-out infinite}.beat{animation:beat 1.2s ease-in-out infinite}
+.fh{position:absolute;bottom:20px;animation:floatUp 4s ease-in infinite;color:#F472B6}
+@media (prefers-reduced-motion:reduce){.flip,.pop,.glow>div:first-child,.beat,.fh{animation:none}x-dc>div>*,.art,.turn{animation:none}.hc{transition:none}}
+@keyframes sparkle{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes legal{0%,100%{box-shadow:0 0 0 0 rgba(245,176,46,.0)}50%{box-shadow:0 0 0 3px rgba(245,176,46,.8)}}
+@keyframes dig{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(14deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.sp{animation:sparkle 1.8s ease-in-out infinite}.sp2{animation:sparkle 2.4s ease-in-out infinite .6s}.dig{transform-origin:50% 90%;animation:dig 1.6s ease-in-out infinite}.lg{animation:legal 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.sp,.sp2,.dig,.lg{animation:none}}
+@keyframes sw{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.nd{transform-origin:160px 172px;animation:sw 3.2s ease-in-out infinite}
+@keyframes wedgein{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.wd{transform-origin:160px 172px;animation:wedgein .7s cubic-bezier(.2,.9,.3,1.2) backwards .2s}
+@keyframes pulse2{0%,100%{box-shadow:0 0 0 0 rgba(240,138,29,.6)}50%{box-shadow:0 0 0 7px rgba(240,138,29,0)}}
+.tg{animation:pulse2 1.5s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.nd,.wd,.tg{animation:none}}
+</style>
+</helmet>
+<div style="height:800px;display:flex;font-family:'Nunito',system-ui,sans-serif;background:#14102E;overflow:hidden"><div style="position:relative;flex:1 1 640px;min-width:0;height:800px;background:radial-gradient(circle at 50% 72%,#3B2F9A,#14102E 72%);overflow:hidden">
+    <a href="Desktop-Hub-w99t.dc.html" style="position:absolute;z-index:20;left:32px;top:28px;height:44px;padding:0 16px 0 12px;border-radius:14px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#F4EFFF;display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Sảnh game</a>
+    <div style="position:relative;z-index:5;text-align:center;max-width:560px;margin:110px auto 0;padding:0 32px"><div style="font-size:13px;font-weight:800;letter-spacing:.18em;color:#F5B02E">ĐOÁN Ý ĐỒNG ĐỘI · 2–12 NGƯỜI</div><div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:68px;line-height:1;color:#FFF3CF;margin-top:8px">Wavelength</div><p style="font-size:19px;font-weight:700;color:#C7C0F0;margin:12px 0 0;line-height:1.4">Một gợi ý, một cây kim. Đọc ý nhau trên thang đối lập. Tới 10 điểm trước thắng.</p></div>
+    <div class="art" style="position:absolute;left:0;right:0;bottom:-8px;display:flex;justify-content:center"><svg viewBox="0 0 320 190" width="560" style="display:block;width:560px;max-width:100%;height:auto" aria-hidden="true"><path d="M 12 172 A 148 148 0 0 1 308 172 Z" fill="#FFF6E0" stroke="#2B2016" stroke-width="3"></path><path d="M 22.0 172.0 A 138 138 0 0 1 298.0 172.0 L 238.0 172.0 A 78 78 0 0 0 82.0 172.0 Z" fill="#EFE3C2"></path><line x1="86.0" y1="172.0" x2="76.0" y2="172.0" stroke="#8A7B63" stroke-width="3" stroke-linecap="round"></line><line x1="89.6" y1="149.1" x2="80.1" y2="146.0" stroke="#8A7B63" stroke-width="1.6" stroke-linecap="round"></line><line x1="100.1" y1="128.5" x2="92.0" y2="122.6" stroke="#8A7B63" stroke-width="1.6" stroke-linecap="round"></line><line x1="116.5" y1="112.1" x2="110.6" y2="104.0" stroke="#8A7B63" stroke-width="1.6" stroke-linecap="round"></line><line x1="137.1" y1="101.6" x2="134.0" y2="92.1" stroke="#8A7B63" stroke-width="1.6" stroke-linecap="round"></line><line x1="160.0" y1="98.0" x2="160.0" y2="88.0" stroke="#8A7B63" stroke-width="3" stroke-linecap="round"></line><line x1="182.9" y1="101.6" x2="186.0" y2="92.1" stroke="#8A7B63" stroke-width="1.6" stroke-linecap="round"></line><line x1="203.5" y1="112.1" x2="209.4" y2="104.0" stroke="#8A7B63" stroke-width="1.6" stroke-linecap="round"></line><line x1="219.9" y1="128.5" x2="228.0" y2="122.6" stroke="#8A7B63" stroke-width="1.6" stroke-linecap="round"></line><line x1="230.4" y1="149.1" x2="239.9" y2="146.0" stroke="#8A7B63" stroke-width="1.6" stroke-linecap="round"></line><line x1="234.0" y1="172.0" x2="244.0" y2="172.0" stroke="#8A7B63" stroke-width="3" stroke-linecap="round"></line><g class="wd"><path d="M 166.5 34.2 A 138 138 0 0 1 188.0 36.9 L 175.8 95.6 A 78 78 0 0 0 163.7 94.1 Z" fill="#F7D154" stroke="#2B2016" stroke-width="1.4"></path><text x="173.5" y="69.9" text-anchor="middle" font-size="15" font-weight="900" fill="#2B2016" font-family="Nunito,sans-serif">2</text><path d="M 188.0 36.9 A 138 138 0 0 1 208.8 42.9 L 187.6 99.0 A 78 78 0 0 0 175.8 95.6 Z" fill="#F2A03D" stroke="#2B2016" stroke-width="1.4"></path><text x="190.1" y="73.3" text-anchor="middle" font-size="15" font-weight="900" fill="#2B2016" font-family="Nunito,sans-serif">3</text><path d="M 208.8 42.9 A 138 138 0 0 1 228.4 52.1 L 198.6 104.2 A 78 78 0 0 0 187.6 99.0 Z" fill="#E4572E" stroke="#2B2016" stroke-width="1.4"></path><text x="206.0" y="79.3" text-anchor="middle" font-size="15" font-weight="900" fill="#2B2016" font-family="Nunito,sans-serif">4</text><path d="M 228.4 52.1 A 138 138 0 0 1 246.3 64.3 L 208.8 111.1 A 78 78 0 0 0 198.6 104.2 Z" fill="#F2A03D" stroke="#2B2016" stroke-width="1.4"></path><text x="220.7" y="87.7" text-anchor="middle" font-size="15" font-weight="900" fill="#2B2016" font-family="Nunito,sans-serif">3</text><path d="M 246.3 64.3 A 138 138 0 0 1 262.1 79.1 L 217.7 119.5 A 78 78 0 0 0 208.8 111.1 Z" fill="#F7D154" stroke="#2B2016" stroke-width="1.4"></path><text x="233.9" y="98.3" text-anchor="middle" font-size="15" font-weight="900" fill="#2B2016" font-family="Nunito,sans-serif">2</text></g><circle cx="188.1" cy="112.3" r="4.5" fill="#E4572E" stroke="#2B2016" stroke-width="1.6"></circle><g class="nd"><line x1="160" y1="172" x2="213.0" y2="38.1" stroke="#C23B32" stroke-width="6" stroke-linecap="round"></line><circle cx="213.0" cy="38.1" r="9" fill="#C23B32" stroke="#FFF6E0" stroke-width="2.5"></circle></g><circle cx="160" cy="172" r="13" fill="#2B2016"></circle><circle cx="160" cy="172" r="6" fill="#F5B02E"></circle></svg></div></div><div style="flex:1 1 440px;min-width:0;height:800px;display:flex;flex-direction:column;padding:28px 56px 40px;background:#14102E"><div style="display:flex;justify-content:flex-end"><a href="Desktop-WL-Guide.dc.html" style="height:44px;padding:0 16px;border-radius:14px;border:2px solid #3D3480;background:#1F1A4A;color:#fff;display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17v.5"></path></svg>Cách chơi</a></div>
+    <div style="margin:auto 0;width:100%;max-width:420px;align-self:center;display:flex;flex-direction:column;gap:16px"><div><div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:36px;color:#FFF3CF;line-height:1.05">Vào cuộc nào!</div><div style="font-size:15px;font-weight:700;color:#C7C0F0;margin-top:6px">Tạo phòng và gửi mã cho bạn bè, hoặc nhập mã để vào.</div></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><label for="n" style="font-size:13px;font-weight:800;color:#C7C0F0;letter-spacing:.04em">TÊN CỦA BẠN</label><input id="n" readonly="" value="Hải" style="height:56px;border:2px solid #3D3480;border-radius:16px;background:#1F1A4A;padding:0 16px;font-size:18px;font-weight:700;color:#fff;width:100%"></div>
+    <a href="Desktop-WL-Lobby.dc.html" style="height:60px;border-radius:16px;border:2px solid #0B0918;background:#F5B02E;color:#2B2016;box-shadow:0 4px 0 #0B0918;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:22px;text-decoration:none;padding:0 14px;white-space:nowrap;flex:none">Tạo phòng mới</a>
+    <div style="display:flex;align-items:center;gap:12px;color:#C7C0F0;font-size:13px;font-weight:800"><div style="flex:1;height:2px;background:#3D3480"></div>HOẶC VÀO PHÒNG CỦA BẠN BÈ<div style="flex:1;height:2px;background:#3D3480"></div></div>
+    <div style="display:flex;gap:10px"><input aria-label="Mã phòng" placeholder="K7QX2" maxlength="5" style="flex:1;min-width:0;height:56px;border:2px solid #3D3480;border-radius:16px;background:#1F1A4A;padding:0 16px;font-size:20px;font-weight:800;letter-spacing:.2em;color:#fff"><a href="Desktop-WL-Lobby.dc.html" style="height:56px;border-radius:16px;border:2px solid #3D3480;background:#1F1A4A;color:#F4EFFF;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:18px;text-decoration:none;padding:0 14px;white-space:nowrap;flex:none">Vào phòng</a></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;font-weight:700;color:#C7C0F0;margin-top:8px"><span>2–12 người</span><span>~30 phút</span><span>Có chế độ hợp tác</span></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

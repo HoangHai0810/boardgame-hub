@@ -27,6 +27,8 @@ export function useDocumentTitle(gameId: string) {
       coup: d.coupName,
       'sushi-go': d.sushiName,
       saboteur: d.sabName,
+      'the-resistance': d.resName,
+      wavelength: d.wlName,
     };
     const name = names[gameId];
     document.title = name ? `${name} — Sảnh Board Game` : HUB_TITLE;

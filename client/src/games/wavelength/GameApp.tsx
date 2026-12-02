@@ -285,6 +285,7 @@ export default function WavelengthApp() {
   const [voiceSpeaker, setVoiceSpeaker] = useState<'off' | 'busy' | 'on'>('off');
   const [voiceMic, setVoiceMic] = useState<'off' | 'busy' | 'on'>('off');
   const [voiceMuted, setVoiceMuted] = useState(false);
+  const psychicMutedRef = useRef(false);
   const [speakingIds, setSpeakingIds] = useState<Set<string>>(new Set());
   const autoVoiceRef = useRef('');
   const voiceOptOutRef = useRef(false);
@@ -401,6 +402,7 @@ export default function WavelengthApp() {
   const toggleMic = async () => {
     const vh = voiceRef.current;
     if (!vh) return;
+    if (psychicMutedRef.current) return; // Psychic stays muted until the reveal
     if (voiceMic === 'on' || voiceMic === 'busy') {
       try { vh.setMuted(!voiceMuted); } catch { /* noop */ }
       setVoiceMuted(m => !m); return;
@@ -441,6 +443,24 @@ export default function WavelengthApp() {
   const poles = lang === 'vi' ? spec.vi : spec.en;
   const coop = pub?.mode === 'coop';
   const iAmPsychic = !!pub && pub.psychicId === joined?.playerId;
+  // Rulebook silence: the Psychic cannot chat or speak from seeing
+  // the target until the reveal (host drops chat; mic auto-mutes).
+  const psychicMuted = iAmPsychic && pub?.phase === 'playing' && pub.stage !== null && pub.stage !== 'reveal';
+  psychicMutedRef.current = psychicMuted;
+  const preSilenceMutedRef = useRef(false);
+  useEffect(() => {
+    const vh = voiceRef.current;
+    if (!vh || voiceMic !== 'on') return;
+    if (psychicMuted) {
+      preSilenceMutedRef.current = voiceMuted;
+      try { vh.setMuted(true); } catch { /* noop */ }
+      setVoiceMuted(true);
+    } else {
+      try { vh.setMuted(preSilenceMutedRef.current); } catch { /* noop */ }
+      setVoiceMuted(preSilenceMutedRef.current);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [psychicMuted]);
   const myTeam = me?.team ?? 0;
   const iAmGuesser = !!pub && !iAmPsychic && (coop || myTeam === pub.activeTeam);
   const iAmLrVoter = !!pub && !coop && myTeam !== pub.activeTeam;
@@ -636,7 +656,7 @@ export default function WavelengthApp() {
           {iAmPsychic ? <><IcoEye size={15} /> {d.youArePsychic}</> : d.waitingClue(playerName(pub.psychicId))}
         </p>
       )}
-      {pub.suddenDeath && <p className="text-center font-extrabold text-sm text-[#F87171] mt-0.5">{d.suddenDeath}</p>}
+      {pub.suddenDeath && <p className="text-center font-extrabold text-sm text-[#F87171] mt-0.5">{d.suddenDeath}{pub.sdGains ? <> <span className="text-[#F5B02E]">{d.sdGains(pub.sdGains[0], pub.sdGains[1])}</span></> : null}</p>}
     </div>
   );
 
@@ -866,7 +886,7 @@ export default function WavelengthApp() {
               <aside className="flex flex-col min-h-0 flex-1 w-full max-w-[560px] mt-3">
                 <div className={`${PANEL} p-3 flex flex-col flex-1 min-h-0`}>
                   <div className={`disp font-extrabold text-lg mb-2 ${TXT}`}>{d.chatTitle}</div>
-                  <ChatPanel chat={pub.chat} myId={joined.playerId} d={d} height="flex" onChat={onChat} reactions={WL_REACTIONS} />
+                  <ChatPanel chat={pub.chat} myId={joined.playerId} d={d} height="flex" onChat={onChat} reactions={WL_REACTIONS} readOnly={psychicMuted} readOnlyNote={d.psychicChatMuted} />
                 </div>
               </aside>
             </div>
@@ -965,7 +985,7 @@ export default function WavelengthApp() {
 
       {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
       {pub && (
-        <ChatSheet open={chatSheet} chat={pub.chat} myId={joined.playerId} d={d} onChat={onChat} reactions={WL_REACTIONS} onClose={() => setChatSheet(false)} />
+        <ChatSheet open={chatSheet} chat={pub.chat} myId={joined.playerId} d={d} onChat={onChat} reactions={WL_REACTIONS} readOnly={psychicMuted} readOnlyNote={d.psychicChatMuted} onClose={() => setChatSheet(false)} />
       )}
     </div>
   );

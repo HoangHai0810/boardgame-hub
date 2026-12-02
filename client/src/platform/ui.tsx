@@ -59,6 +59,12 @@ export function IcoSwap({ size = 16 }: { size?: number }) {
 export function IcoRedraw({ size = 16 }: { size?: number }) {
   return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4.5h-4.5" /></svg>);
 }
+export function IcoArrowRight({ size = 16 }: { size?: number }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 6 19.5 12l-6 6" /></svg>);
+}
+export function IcoAlert({ size = 16 }: { size?: number }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5V13" /><circle cx="12" cy="16.6" r="0.6" fill="currentColor" stroke="none" /></svg>);
+}
 
 const BTN = 'disp px-5 py-3 rounded-2xl font-extrabold hard push disabled:opacity-40';
 
@@ -134,7 +140,7 @@ export function RetryDefaultButton({ d }: { d: any }) {
   );
 }
 
-export function ChatPanel({ chat, myId, d, height = 'h-48', onChat, reactions = DEFAULT_REACTIONS, readOnly = false, quickRow = true }: { chat: any[]; myId?: string; d: any; height?: string; onChat: (text: string) => void; reactions?: string[]; readOnly?: boolean; quickRow?: boolean }) {
+export function ChatPanel({ chat, myId, d, height = 'h-48', onChat, reactions = DEFAULT_REACTIONS, readOnly = false, readOnlyNote, quickRow = true }: { chat: any[]; myId?: string; d: any; height?: string; onChat: (text: string) => void; reactions?: string[]; readOnly?: boolean; readOnlyNote?: string; quickRow?: boolean }) {
   const [text, setText] = useState('');
   const boxRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
@@ -162,7 +168,7 @@ export function ChatPanel({ chat, myId, d, height = 'h-48', onChat, reactions = 
         })}
       </div>
       {readOnly ? (
-        <p className="text-center font-extrabold text-[#8A7B63] text-sm mt-2 py-2">{d.deadSpectate ?? ''}</p>
+        <p className="text-center font-extrabold text-[#8A7B63] text-sm mt-2 py-2">{readOnlyNote ?? d.deadSpectate ?? ''}</p>
       ) : (<>
       {quickRow && (
       <div className="flex gap-1.5 mt-2 overflow-x-auto pb-1" aria-label="quick reactions">
@@ -187,7 +193,7 @@ export function ChatPanel({ chat, myId, d, height = 'h-48', onChat, reactions = 
   );
 }
 
-export function ChatSheet({ open, onClose, chat, myId, d, onChat, reactions = DEFAULT_REACTIONS, readOnly = false, quickRow = true }: { open: boolean; onClose: () => void; chat: any[]; myId?: string; d: any; onChat: (t: string) => void; reactions?: string[]; readOnly?: boolean; quickRow?: boolean }) {
+export function ChatSheet({ open, onClose, chat, myId, d, onChat, reactions = DEFAULT_REACTIONS, readOnly = false, readOnlyNote, quickRow = true }: { open: boolean; onClose: () => void; chat: any[]; myId?: string; d: any; onChat: (t: string) => void; reactions?: string[]; readOnly?: boolean; readOnlyNote?: string; quickRow?: boolean }) {
   if (!open) return null;
   // Close label: game dicts carry no close key — fall back on the saved
   // platform language (same source Hub reads).
@@ -200,7 +206,86 @@ export function ChatSheet({ open, onClose, chat, myId, d, onChat, reactions = DE
           <span className="disp font-extrabold text-lg text-[#2B2016] inline-flex items-center gap-2"><IcoChat size={18} /> {d.chatTitle ?? 'Chat'}</span>
           <button className="bg-white hard-xs push rounded-full w-11 h-11 text-[#2B2016] flex items-center justify-center" onClick={onClose} title={closeLabel} aria-label={closeLabel}><IcoClose size={18} /></button>
         </div>
-        <ChatPanel chat={chat} myId={myId} d={d} height="flex" onChat={onChat} reactions={reactions} readOnly={readOnly} quickRow={quickRow} />
+        <ChatPanel chat={chat} myId={myId} d={d} height="flex" onChat={onChat} reactions={reactions} readOnly={readOnly} readOnlyNote={readOnlyNote} quickRow={quickRow} />
+      </div>
+    </div>
+  );
+}
+
+/** Display-name length cap shared by every landing + the avatar picker. */
+export const NAME_MAX = 20;
+
+/** Invite-link join screen (design "Vào phòng qua link mời", 2026-12-02):
+ *  navy hero (eyebrow, game title, one-line sub, room-code pill) over a
+ *  cream name form. The caller keeps its own top icon row (back / sound /
+ *  help / lang) positioned absolute above this panel, like the
+ *  cheese-thief landing does. The design's host name + in-room avatar
+ *  stack are NOT rendered: the client cannot know who is inside before
+ *  joining (no pre-join presence in the transports), so showing them
+ *  would be fake UI. Empty-name state: neutral until the first join
+ *  attempt, then the field turns red with an error line and the button
+ *  mutes (design board Join-Invite-Error). */
+export function InviteJoinPanel({ eyebrow, title, sub, code, nameLabel, namePlaceholder, nameHint, errorText, joinLabel, createLabel, name, onName, onJoin, onCreate, heroBg = '#15122B', footer }: {
+  eyebrow: string;
+  title: string;
+  sub: string;
+  code: string;
+  nameLabel: string;
+  namePlaceholder: string;
+  nameHint: string;
+  errorText: string;
+  joinLabel: (code: string) => string;
+  createLabel: string;
+  name: string;
+  onName: (n: string) => void;
+  onJoin: (n: string) => void;
+  onCreate: () => void;
+  heroBg?: string;
+  footer?: React.ReactNode;
+}) {
+  const [tried, setTried] = useState(false);
+  const [shakeKey, setShakeKey] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const empty = !name.trim();
+  const showErr = tried && empty;
+  const attempt = () => {
+    if (empty) { setTried(true); setShakeKey(k => k + 1); inputRef.current?.focus(); return; }
+    onJoin(name.trim());
+  };
+  return (
+    <div className="relative min-h-dvh bg-[#FFF3CF] flex flex-col lg:grid lg:grid-cols-2">
+      <div className="relative text-center px-5 pt-[76px] pb-8 lg:m-10 lg:rounded-[32px] lg:flex lg:flex-col lg:justify-center lg:py-16 lg:px-8 overflow-hidden" style={{ background: heroBg }}>
+        <p className="disp relative text-[#F5B02E] font-extrabold tracking-[0.16em] text-xs">{eyebrow}</p>
+        <h1 className="disp relative text-[#FFF3CF] font-extrabold text-[44px] lg:text-6xl leading-[1.05] mt-1.5">{title}</h1>
+        <p className="relative text-[#CFC8F5] font-bold text-[15px] leading-snug mt-2 max-w-[340px] mx-auto">{sub}</p>
+        <div className="relative mt-4">
+          <span className="disp inline-block bg-[#23233F] border-2 border-[#3D3D63] text-[#FFF3CF] font-extrabold tracking-[0.3em] text-lg rounded-full px-5 py-1.5">{code}</span>
+        </div>
+      </div>
+      <div className="flex-1 lg:flex lg:flex-col lg:justify-center px-5 pt-6 pb-8 lg:py-10 lg:pr-10">
+        <div className="w-full max-w-[460px] mx-auto">
+          <label className="disp block font-extrabold tracking-[0.14em] text-[11px] text-[#8A7B63]" htmlFor="invite-name">{nameLabel}</label>
+          <div key={shakeKey} className={shakeKey ? 'anim-pop' : ''}>
+            <input id="invite-name" ref={inputRef} className={`w-full mt-1.5 px-4 py-3.5 rounded-2xl border-2 bg-[#FFFBef] font-extrabold text-lg text-[#2B2016] placeholder:text-[#B4A582] placeholder:font-bold outline-none ${showErr ? 'border-[#C23B32]' : 'border-[#2B2016]'}`}
+              placeholder={namePlaceholder} value={name} maxLength={NAME_MAX} autoComplete="off"
+              onChange={e => onName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') attempt(); }} />
+          </div>
+          {showErr ? (
+            <p className="flex items-center gap-1.5 font-extrabold text-sm text-[#C23B32] mt-2 anim-slide-up"><IcoAlert size={16} /> {errorText}</p>
+          ) : (
+            <div className="flex items-baseline justify-between gap-2 mt-2">
+              <p className="font-bold text-[13px] text-[#8A7B63]">{nameHint}</p>
+              <p className="font-bold text-[13px] text-[#8A7B63] tabular-nums">{name.length}/{NAME_MAX}</p>
+            </div>
+          )}
+          <button className={`disp w-full mt-4 px-5 py-3.5 rounded-2xl font-extrabold text-lg hard push flex items-center justify-center gap-2 ${empty ? 'bg-[#E7D9AE] text-[#8A7B63]' : 'bg-[#F5B02E] text-[#2B2016]'}`} onClick={attempt}>
+            <IcoArrowRight size={18} /> {joinLabel(code)}
+          </button>
+          <div className="text-center mt-4">
+            <button className="font-extrabold text-[#2B2016] underline underline-offset-4 push" onClick={onCreate}>{createLabel}</button>
+          </div>
+          {footer}
+        </div>
       </div>
     </div>
   );

@@ -210,6 +210,11 @@ export interface GameState {
   /** Coop: cards left in the 7-card deck (bonus cards add to it). */
   cardsLeft: number;
   suddenDeath: boolean;
+  /** Sudden death: points each team gained in the current pair of
+   *  turns (wedge + left/right), and which teams have taken their
+   *  turn in the pair. The pair completes before anyone wins. */
+  sdGains: [number, number];
+  sdTurns: [boolean, boolean];
   rounds: RoundRecord[];
   feed: FeedEntry[];
   winner: 0 | 1 | null;
@@ -225,7 +230,8 @@ export function createGame(code: string): GameState {
     activeTeam: 0, psychicId: null, psychicPtr: [0, 0],
     spectrumIdx: 0, target: 50, clueText: '', clueBankIdx: null, dial: 50,
     readyIds: [], lrVotes: {}, deck: [], cardsLeft: 0,
-    suddenDeath: false, rounds: [], feed: [], winner: null,
+    suddenDeath: false, sdGains: [0, 0], sdTurns: [false, false],
+    rounds: [], feed: [], winner: null,
     round: 0, turnEndsAt: null, chat: [],
   };
 }
@@ -344,6 +350,8 @@ export function startGame(s: GameState, rng: () => number = Math.random): void {
   s.feed = [];
   s.winner = null;
   s.suddenDeath = false;
+  s.sdGains = [0, 0];
+  s.sdTurns = [false, false];
   s.round += 1;
   s.phase = 'playing';
   s.deck = shuffle(SPECTRA.map((_, i) => i), rng);
@@ -513,22 +521,32 @@ export function nextRound(s: GameState, rng: () => number = Math.random): void {
     return;
   }
   const [a, b] = s.scores;
+  const other = (1 - s.activeTeam) as 0 | 1;
   if (s.suddenDeath) {
-    // Most points THIS round wins (left/right point included).
-    const activePts = last?.points ?? 0;
-    const otherPts = last?.lrPoint ? 1 : 0;
-    if (activePts !== otherPts) {
-      endGame(s, activePts > otherPts ? s.activeTeam : ((1 - s.activeTeam) as 0 | 1));
-      return;
+    // Rulebook sudden death is PAIRED: each team takes one turn, then
+    // the points gained across the pair (wedge + left/right) decide.
+    // Completing only one turn never ends the game.
+    s.sdGains[s.activeTeam] += last?.points ?? 0;
+    s.sdGains[other] += last?.lrPoint ? 1 : 0;
+    s.sdTurns[s.activeTeam] = true;
+    if (s.sdTurns[0] && s.sdTurns[1]) {
+      if (s.sdGains[0] !== s.sdGains[1]) {
+        endGame(s, s.sdGains[0] > s.sdGains[1] ? 0 : 1);
+        return;
+      }
+      s.sdGains = [0, 0];
+      s.sdTurns = [false, false];
     }
-    s.activeTeam = (1 - s.activeTeam) as 0 | 1;
+    s.activeTeam = other;
     openRound(s, rng);
     return;
   }
   if (a >= WIN_SCORE || b >= WIN_SCORE) {
     if (a === b) {
       s.suddenDeath = true;
-      s.activeTeam = (1 - s.activeTeam) as 0 | 1;
+      s.sdGains = [0, 0];
+      s.sdTurns = [false, false];
+      s.activeTeam = other;
       openRound(s, rng);
       return;
     }
@@ -595,6 +613,7 @@ export function publicState(s: GameState) {
     readyIds: s.readyIds,
     lrVotedIds: Object.keys(s.lrVotes),
     cardsLeft: s.cardsLeft, suddenDeath: s.suddenDeath,
+    sdGains: s.sdGains, sdTurns: s.sdTurns,
     /** The just-revealed round (target included) during reveal/results. */
     reveal: revealed && last ? last : null,
     rounds: s.rounds,
@@ -605,6 +624,13 @@ export function publicState(s: GameState) {
       connected: p.connected, team: p.team, isBot: !!p.isBot,
     })),
   };
+}
+
+/** Rulebook silence: from seeing the target until the reveal, the
+ *  Psychic may not communicate at all — no chat, no reactions, no
+ *  voice. The host engine drops their chat; the client mutes voice. */
+export function psychicSilenced(s: GameState, playerId: string): boolean {
+  return s.phase === 'playing' && s.stage !== null && s.stage !== 'reveal' && s.psychicId === playerId;
 }
 
 export function privateState(s: GameState, me: Player) {

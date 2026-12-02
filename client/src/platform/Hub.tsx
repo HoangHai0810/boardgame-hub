@@ -199,7 +199,7 @@ export default function Hub() {
     },
     {
       id: 'gian-diep', name: d.spyName, tag: d.spyTag, tagWide: d.spyTagWide, tagWideFull: d.spyTagWide,
-      color: '#7C4DBD', min: 3, max: 8, minsMobile: 60, minsWide: 60,
+      color: '#7C4DBD', min: 3, max: 8, minsMobile: 30, minsWide: 30,
       hubArt: HUB_ART.spy,
       icon: <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#15122B] border-2 border-[#2B2016] flex-none"><SpyIcon size={44} /></span>,
       bannerIcon: <SpyIcon size={72} />,
@@ -264,15 +264,16 @@ export default function Hub() {
             bạn" pill used to push the VI/EN toggle off-screen on 390px
             (toggle right edge 441px in v57). Title stays on one line. */}
         <div className="flex items-center gap-2 sm:gap-2.5">
-          <span className="flex-none"><CheeseWedge size={30} /></span>
-          <span className="disp min-w-0 truncate whitespace-nowrap text-[#FFF3CF] font-extrabold text-lg sm:text-2xl leading-none">Sảnh Board Game</span>
+          <span className="flex-none [@media(max-width:359px)]:hidden"><CheeseWedge size={30} /></span>
+          <span className="disp min-w-0 truncate whitespace-nowrap text-[#FFF3CF] font-extrabold text-base max-[399px]:text-[15px] sm:text-2xl leading-none">Sảnh Board Game</span>
           <span className="flex-1" />
           {/* v60 hotfix: avatar button is big + dashed (optional, not
               required) — 40px preview, roomy padding, a small "Tùy chọn"
               label from sm up. Phone stays icon-only so the VI/EN toggle
               keeps its place (v57 lesson). */}
           <button className="flex flex-none items-center rounded-full bg-[#23233F] border-2 border-dashed border-[#8A7B63] p-1 sm:gap-2 sm:pl-1 sm:pr-3 sm:py-1 push" onClick={() => setShowAvatar(true)} title={d.pickAvatar} aria-label={d.pickAvatar}>
-            <MyAvatar size={36} />
+            <span className="sm:hidden"><MyAvatar size={32} /></span>
+            <span className="hidden sm:block"><MyAvatar size={36} /></span>
             <span className="hidden sm:inline font-extrabold text-sm text-[#FFF3CF] max-w-[150px] truncate">{myName || d.pickAvatar}</span>
             <span className="hidden sm:inline text-[11px] font-bold text-[#B9BCE0]">({d.avatarOptional})</span>
           </button>
@@ -285,19 +286,21 @@ export default function Hub() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-3 mt-2 lg:mt-4">
           {live.map((g, gi) => (
             <a key={g.id} href={playUrl(g.id)} onClick={e => goTo(e, g.id)} className="card-cream !rounded-[28px] overflow-hidden flex flex-col no-underline anim-hub-in lift-6" style={{ animationDelay: stagger(gi) }}>
-              {/* Compact tile: one art banner (64px phone / 88px laptop) +
-                  name + players·minutes. No long tag or "Chơi ngay" button
-                  on phone — that layout measured 2427px tall in v57.
-                  v60: banners shrank 84→64 / 120→88 so all NINE tiles fit
-                  one screen (phone 5 rows, laptop 3 rows) — 92px still
-                  left the laptop page 8px scrollable (scrollHeight 808). */}
-              <div className="relative h-[64px] lg:h-[88px] flex-none overflow-hidden">
+              {/* Compact tile: one art banner + name + players·minutes.
+                  No long tag or "Chơi ngay" button on phone — that layout
+                  measured 2427px tall in v57.
+                  2026-12-02 (11 games): phone banner 64→48 and the name is
+                  ONE truncated line (every current VI/EN name fits), so 6
+                  rows fit 844px; under 700px viewport height (125% zoom)
+                  banners shrink further (phone 32 / laptop 56, laptop tag
+                  hidden) so the hall still fits one screen. */}
+              <div className="relative h-[48px] lg:h-[88px] [@media(max-width:1023px)_and_(max-height:700px)]:h-[30px] [@media(min-width:1024px)_and_(max-height:700px)]:h-[56px] flex-none overflow-hidden">
                 <img src={g.hubArt} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
               </div>
               <div className="p-2.5 lg:p-3 flex flex-col flex-1">
-                <div className="disp text-[15px] lg:text-2xl font-extrabold text-[#2B2016] leading-tight line-clamp-2 min-h-[38px] lg:min-h-0">{g.name}</div>
-                <div className="hidden lg:block mt-2"><p className="font-bold text-[#5C4B33] text-[15px] leading-snug line-clamp-2" title={g.tagWideFull}>{g.tagWide}</p></div>
-                <p className="mt-1 lg:mt-auto lg:pt-3 font-bold text-[#2B2016] text-xs lg:text-[15px] whitespace-nowrap overflow-hidden text-ellipsis">{d.players(g.min, g.max)} · {d.minutesPlain(g.minsWide)}</p>
+                <div className="disp text-[15px] max-[399px]:text-[14px] lg:text-2xl font-extrabold text-[#2B2016] leading-tight truncate">{g.name}</div>
+                <div className="hidden lg:block [@media(min-width:1024px)_and_(max-height:700px)]:hidden mt-2"><p className="font-bold text-[#5C4B33] text-[15px] leading-snug line-clamp-2" title={g.tagWideFull}>{g.tagWide}</p></div>
+                <p className="mt-1 lg:mt-auto lg:pt-3 font-bold text-[#2B2016] text-xs max-[399px]:text-[11px] lg:text-[15px] whitespace-nowrap overflow-hidden text-ellipsis">{d.players(g.min, g.max)} · {d.minutesPlain(g.minsWide)}</p>
               </div>
             </a>
           ))}

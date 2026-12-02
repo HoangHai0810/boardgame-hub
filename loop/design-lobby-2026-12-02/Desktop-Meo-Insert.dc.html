@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Laptop · Mèo Nổ — Nhét mèo nổ lại</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button,input{font:inherit}
+@keyframes slideIn{0%{opacity:0;transform:translateY(-24px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(245,176,46,.6)}50%{box-shadow:0 0 0 8px rgba(245,176,46,0)}}
+.row{animation:slideIn .4s ease-out both}
+.pick{animation:glow 1.4s ease-out infinite}
+a,button{transition:transform .15s ease}
+a:active,button:active{transform:translateY(2px)}
+@media (prefers-reduced-motion:reduce){.row,.pick{animation:none}}
+/*dc-polish*/
+@keyframes dcRise{from{opacity:0;transform:translateY(14px)}}
+@keyframes dcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+x-dc>div>*{animation:dcRise .55s cubic-bezier(.2,.8,.2,1) backwards}
+x-dc>div>*:nth-child(2){animation-delay:.05s}
+x-dc>div>*:nth-child(3){animation-delay:.1s}
+x-dc>div>*:nth-child(4){animation-delay:.15s}
+x-dc>div>*:nth-child(5){animation-delay:.2s}
+x-dc>div>*:nth-child(6){animation-delay:.25s}
+x-dc>div>*:nth-child(n+7){animation-delay:.3s}
+a,button{transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+a[href]:hover,button:hover{filter:brightness(1.06)}
+a:active,button:active{transform:translateY(2px)}
+.art{animation:dcFloat 3.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){x-dc>div>*,.art{animation:none}}
+</style>
+</helmet>
+<div style="position:relative;width:1280px;height:860px;overflow:hidden;background:#15122B"><iframe src="Desktop-Meo-Table-8166-vo1e.dc.html" title="Bàn chơi" style="position:absolute;left:0;top:0;width:1280px;height:860px;border:0;pointer-events:none"></iframe><div style="position:absolute;inset:0;background:rgba(10,8,30,.72)"></div><div style="position:absolute;left:50%;top:50%;width:360px;height:780px;margin:-390px 0 0 -180px;border-radius:26px;overflow:hidden;border:3px solid #F5B02E;box-shadow:0 24px 60px rgba(0,0,0,.65)"><div style="width:390px;height:844px;transform:scale(.9231);transform-origin:0 0"><div style="position:relative;width:390px;height:844px;background:#15122B;font-family:'Nunito',system-ui,sans-serif;color:#F4EFFF;display:flex;flex-direction:column;padding:20px;gap:14px;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:12px;background:#0E7C6B;border:2px solid #0B0918;border-radius:16px;padding:10px 14px">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+    <div style="line-height:1.15"><div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:20px">Gỡ bom thành công</div><div style="font-size:13px;font-weight:700;color:#D6F5EE">Gỡ bom đã dùng · bạn vẫn còn trong ván</div></div>
+  </div>
+
+  <div><h1 style="margin:0;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:32px;line-height:1.05;color:#FFF3CF">Nhét mèo nổ vào đâu?</h1>
+    <p style="margin:6px 0 0;font-size:15px;font-weight:700;line-height:1.4;color:#CFC8F5">Chỉ bạn thấy lựa chọn này. Người khác sẽ không biết nó nằm ở đâu.</p></div>
+
+  <div style="display:flex;flex-direction:column;gap:8px;flex:1">
+    <sc-for list="{{ slots }}" as="s" hint-placeholder-count="5">
+      <a href="Meo-Table-mh8c-y9z9.dc.html" class="{{ s.cls }}" style="animation-delay:{{ s.dl }}s;display:flex;align-items:center;gap:12px;min-height:64px;border-radius:16px;border:2px solid {{ s.bd }};background:{{ s.bg }};padding:6px 14px;text-decoration:none;color:#F4EFFF">
+        <div style="width:34px;height:46px;border-radius:7px;border:2px solid #0B0918;background:{{ s.cb }};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex:none">{{ s.n }}</div>
+        <div style="flex:1;min-width:0;line-height:1.2"><div style="font-weight:800;font-size:16px">{{ s.t }}</div><div style="font-size:13px;font-weight:700;color:#B6AEDD">{{ s.d }}</div></div>
+      </a>
+    </sc-for>
+  </div>
+
+  <div style="text-align:center;font-size:13px;font-weight:700;color:#B6AEDD;line-height:1.4">Chồng đang có 17 lá. Màn này ở lại đến khi bạn chọn xong, rồi lượt chuyển cho người kế.</div>
+</div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = (n, t, d, danger, i) => ({ n, t, d, bg: danger ? '#2A1F3F' : '#1D1D38', bd: danger ? '#F5B02E' : '#3D3D63', cb: danger ? '#C23B32' : '#4B3A78', cls: danger ? 'row pick' : 'row', dl: (i * 0.07).toFixed(2) });
+    return { slots: [s('1', 'Trên cùng', 'Người kế tiếp bốc trúng ngay', true, 0), s('2', 'Lá thứ 2', 'Nổ sau một lượt', false, 1), s('3', 'Lá thứ 3', 'Nổ sau hai lượt', false, 2), s('9', 'Giữa chồng', 'Khó đoán nhất', false, 3), s('17', 'Dưới đáy', 'An toàn lâu nhất', false, 4)] };
+  }
+}
+</script>
+</body>
+</html>

@@ -10,6 +10,7 @@ import {
   GameState, Player, createGame, startGame, publicState, privateState,
   giveClue, setDial, readyDial, voteSide, skipReveal, autoStep, markReady,
   switchTeam, shuffleTeams, startError, smallerTeam, addBot, removeBot,
+  psychicSilenced,
   MAX_PLAYERS,
 } from '../../../../games/wavelength/logic';
 import { botClueBankIdx, botDialTarget, botSide } from '../../../../games/wavelength/bots';
@@ -176,6 +177,9 @@ export class HostEngine {
         if (skipReveal(s, player)) this.sync();
         break;
       case 'chat': {
+        // Rulebook silence: the Psychic cannot communicate (chat or
+        // reactions) from seeing the target until the reveal.
+        if (psychicSilenced(s, player.id)) break;
         const now = Date.now();
         if (now - (this.lastChat.get(player.id) ?? 0) < 400) return;
         this.lastChat.set(player.id, now);
@@ -197,6 +201,7 @@ export class HostEngine {
           s.phase = 'lobby'; s.stage = null; s.scores = [0, 0]; s.psychicId = null;
           s.clueText = ''; s.clueBankIdx = null; s.readyIds = []; s.lrVotes = {};
           s.rounds = []; s.winner = null; s.feed = []; s.turnEndsAt = null; s.suddenDeath = false;
+          s.sdGains = [0, 0]; s.sdTurns = [false, false];
           this.broadcast();
         }
         break;
