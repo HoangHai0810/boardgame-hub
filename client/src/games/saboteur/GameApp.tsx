@@ -4,7 +4,7 @@ import { Pub, Priv } from './hostEngine';
 import { t, Lang } from './i18n';
 import { sfx, ensureCtx } from '../../transport/sound';
 import { joinVoice, VoiceHandle } from '../../transport/voice';
-import { TopBar, ChatSheet, chatPreview, RetryDefaultButton, IcoCheck, IcoClose, IcoEye, IcoLink, IcoMic, IcoSpeaker, IcoSpinner } from '../../platform/ui';
+import { TopBar, ChatSheet, chatPreview, RetryDefaultButton, InviteJoinPanel, IcoCheck, IcoClose, IcoEye, IcoLink, IcoMic, IcoRedraw, IcoSpeaker, IcoSpinner } from '../../platform/ui';
 import { CatAvatar, MouseAvatar, WolfAvatar } from '../../platform/avatars';
 import { PlayerAvatar } from '../../platform/GameCard';
 import { MIN_PLAYERS, MAX_PLAYERS, legalCellsOnBoard, effCardEdges } from '../../../../games/saboteur/logic';
@@ -23,6 +23,13 @@ const BG = '#1E1409';
 const AMBER = '#F5B02E';
 const PANEL_CLS = 'rounded-[20px] bg-[#2B1D0E] border-2 border-[#6B4A26]';
 const INP_DARK = 'w-full px-4 py-3 font-bold mt-1 rounded-2xl bg-[#1E1409] border-2 border-[#6B4A26] text-[#FFF3CF] placeholder:text-[#D8CDB4]';
+function IcoPlus({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
 function IcoClock({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
@@ -181,12 +188,12 @@ function TunnelSvg({ edges, deadend, size = 40 }: { edges: Side[]; deadend: bool
 
 /** A path card face: rock-brown card, tunnel drawing, shape name + a
  *  small dead-end mark. `rotated` applies the 180° turn visually. */
-function PathCardFace({ card, rotated = false, size = 'md' }: { card: PathCard; rotated?: boolean; size?: 'sm' | 'md' | 'lg' | 'fan' }) {
-  const w = size === 'lg' ? 'w-[118px]' : size === 'sm' ? 'w-[64px]' : size === 'fan' ? 'w-[72px]' : 'w-[84px]';
+function PathCardFace({ card, rotated = false, size = 'md' }: { card: PathCard; rotated?: boolean; size?: 'xs' | 'sm' | 'md' | 'lg' | 'fan' }) {
+  const w = size === 'lg' ? 'w-[118px]' : size === 'sm' ? 'w-[64px]' : size === 'xs' ? 'w-[60px]' : size === 'fan' ? 'w-[72px]' : 'w-[84px]';
   const edges = effCardEdges(card, rotated);
   return (
     <span className={`relative inline-flex flex-none flex-col items-center justify-center overflow-hidden rounded-xl border-[3px] border-[#2B2016] ${w} aspect-[5/7]`} style={{ background: 'linear-gradient(165deg, #6B4A26, #3A2A18)', boxShadow: '0 3px 0 rgba(43,32,22,0.9), 0 10px 22px rgba(0,0,0,0.35)' }}>
-      <TunnelSvg edges={edges} deadend={card.path === 'deadend'} size={size === 'lg' ? 62 : size === 'sm' ? 34 : size === 'fan' ? 38 : 44} />
+      <TunnelSvg edges={edges} deadend={card.path === 'deadend'} size={size === 'lg' ? 62 : size === 'sm' ? 34 : size === 'xs' ? 32 : size === 'fan' ? 38 : 44} />
       {card.path === 'deadend' && <span className="absolute right-1 top-1 rounded-full bg-[#C23B32] text-white w-5 h-5 flex items-center justify-center border-2 border-[#2B2016]"><IcoClose size={11} /></span>}
     </span>
   );
@@ -205,13 +212,13 @@ function actionShortName(d: any, card: ActionCard): string {
 }
 
 /** An action card face: coloured by kind, tool art or map/rockfall art. */
-function ActionCardFace({ card, size = 'md', d, showName = true }: { card: ActionCard; size?: 'sm' | 'md' | 'lg' | 'fan'; d?: any; showName?: boolean }) {
-  const w = size === 'lg' ? 'w-[118px]' : size === 'sm' ? 'w-[64px]' : size === 'fan' ? 'w-[72px]' : 'w-[84px]';
+function ActionCardFace({ card, size = 'md', d, showName = true }: { card: ActionCard; size?: 'xs' | 'sm' | 'md' | 'lg' | 'fan'; d?: any; showName?: boolean }) {
+  const w = size === 'lg' ? 'w-[118px]' : size === 'sm' ? 'w-[64px]' : size === 'xs' ? 'w-[60px]' : size === 'fan' ? 'w-[72px]' : 'w-[84px]';
   const bg = card.kind === 'break' ? 'linear-gradient(165deg, #C23B32, #7F1D1D)'
     : card.kind === 'repair' ? 'linear-gradient(165deg, #0E7C6B, #134E4A)'
     : card.kind === 'map' ? 'linear-gradient(165deg, #2E7CD6, #1E3A8A)'
     : 'linear-gradient(165deg, #78716C, #44403C)';
-  const art = size === 'lg' ? 56 : size === 'sm' ? 32 : size === 'fan' ? 36 : 42;
+  const art = size === 'lg' ? 56 : size === 'sm' ? 32 : size === 'xs' ? 30 : size === 'fan' ? 36 : 42;
   const label = d && showName ? actionShortName(d, card) : null;
   return (
     <span className={`relative inline-flex flex-none flex-col items-center justify-center overflow-hidden rounded-xl border-[3px] border-[#2B2016] ${w} aspect-[5/7]`} style={{ background: bg, boxShadow: '0 3px 0 rgba(43,32,22,0.9), 0 10px 22px rgba(0,0,0,0.35)' }}>
@@ -375,7 +382,7 @@ function MineBoard({ board, legal, targetMode, onCell, peekedGoals, peekFlash, d
                   priv.mySeenGoals only (logic privateState), so nobody
                   else's page renders this pill. */}
               {cell?.kind === 'goal' && cell.faceDown && peekedGoals[k] && (
-                <span data-testid={`peek-keep-${x}-${y}`} className={`pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center rounded-full px-1.5 py-0.5 whitespace-nowrap border font-extrabold shadow ${peekedGoals[k] === 'gold' ? 'bg-[#FFD34D] text-[#2B2016] border-[#B45309]' : 'bg-[#4B5563] text-white border-[#1F2937]'}`}>
+                <span data-testid={`peek-keep-${x}-${y}`} className={`pointer-events-none absolute -top-1 z-20 flex flex-col items-center rounded-full px-1.5 py-0.5 whitespace-nowrap border font-extrabold shadow ${x === maxX ? 'right-0' : 'left-1/2 -translate-x-1/2'} ${peekedGoals[k] === 'gold' ? 'bg-[#FFD34D] text-[#2B2016] border-[#B45309]' : 'bg-[#4B5563] text-white border-[#1F2937]'}`}>
                   <span className="text-[10px] leading-tight">{peekedGoals[k] === 'gold' ? d.peekGoldShort : d.peekRockShort}</span>
                   <span className="text-[8px] leading-tight font-bold opacity-80">{d.peekOnlyYou}</span>
                 </span>
@@ -542,10 +549,7 @@ function RoleRevealOverlay({ role, seed, d, lang, onSeen }: { role: 'miner' | 's
                 {miner ? d.roleMinerGoal : d.roleSabGoal} <Nugget size={16} />
               </span>
             </div>
-            <span className={`mt-5 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-extrabold border-2 ${miner ? 'border-[#F5B02E] text-[#F5B02E] bg-[#2B1D0E]' : 'border-[#C23B32] text-white bg-[#7F1D1D]'}`}>
-              {miner ? <MinerHat size={22} /> : <SabCap size={22} />} {miner ? d.roleMiner : d.roleSaboteur}
-            </span>
-            <button className={`${BTN} btn-amber w-full max-w-[340px] mt-4 !py-4 !text-lg`} onClick={onSeen}>{d.roleSeenBtn}</button>
+            <button className={`${BTN} btn-amber w-full max-w-[340px] mt-5 !py-4 !text-lg`} onClick={onSeen}>{d.roleSeenBtn}</button>
           </div>
         </div>
       </div>
@@ -664,6 +668,8 @@ export default function SaboteurApp() {
   const [roomCodeInput, setRoomCodeInput] = useState(() => new URLSearchParams(location.search).get('room') || '');
   const [forceCreate, setForceCreate] = useState(false);
   const joinMode = !forceCreate && roomCodeInput.trim().length >= 4;
+  const inviteCode = (() => { const r = new URLSearchParams(location.search).get('room'); return r ? r.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5) : ''; })();
+  const inviteMode = !!inviteCode && !forceCreate;
   const [pub, setPub] = useState<Pub | null>(null);
   const [priv, setPriv] = useState<Priv | null>(null);
   const [joined, setJoined] = useState<{ code: string; playerId: string; isHost: boolean } | null>(null);
@@ -721,6 +727,32 @@ export default function SaboteurApp() {
     const t = setTimeout(() => setPeekFlash(null), 4000);
     return () => clearTimeout(t);
   }, [priv?.mySeenGoals]);
+
+  // Rock-goal reveal moment: when a goal flips face-down → rock the
+  // round continues, but everyone should notice the goal is dead.
+  // Detect the public board transition and flash a banner ~2.6s.
+  const [rockFlash, setRockFlash] = useState(0);
+  const prevGoalsRef = useRef<Record<string, boolean>>({});
+  useEffect(() => {
+    if (!pub) return;
+    const prev = prevGoalsRef.current;
+    const next: Record<string, boolean> = {};
+    let flippedRock = false;
+    for (const c of pub.board) {
+      if (c.kind !== 'goal') continue;
+      const k = `${c.x},${c.y}`;
+      next[k] = c.faceDown;
+      if (prev[k] === true && !c.faceDown && !c.isGold) flippedRock = true;
+    }
+    prevGoalsRef.current = next;
+    if (flippedRock) {
+      setRockFlash(f => f + 1);
+      sfx('pop', muted);
+      const t = setTimeout(() => setRockFlash(0), 2600);
+      return () => clearTimeout(t);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pub?.board]);
 
   // Gold-found moment (#37): goldPick only ever opens when miners found
   // the gold goal, so entering that phase IS the celebration moment.
@@ -968,6 +1000,9 @@ export default function SaboteurApp() {
   const playerName = (id?: string | null) => pub?.players.find(p => p.id === id)?.name ?? '';
   const others = pub?.players.filter(p => p.id !== joined?.playerId) ?? [];
   const rankings = pub ? [...pub.players].sort((a, b) => (b.nuggets ?? 0) - (a.nuggets ?? 0)) : [];
+  // Session standings (hub pattern): wins are tracked in logic and
+  // published every state — the results screen just never rendered them.
+  const standings = pub ? [...pub.players].filter(p => (p.wins ?? 0) > 0).sort((a, b) => (b.wins - a.wins) || ((b.nuggets ?? 0) - (a.nuggets ?? 0))) : [];
   const myNuggets = priv?.myNuggets ?? 0;
   const mySeen = priv?.mySeenGoals ?? {};
 
@@ -982,19 +1017,50 @@ export default function SaboteurApp() {
 
   /* ---------- landing ---------- */
   if (!joined) {
+    const landChip = 'rounded-xl min-h-[44px] min-w-[44px] px-3 py-2.5 text-base leading-none flex items-center justify-center push bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF] lg:bg-[#FFFBef] lg:border-[#2B2016] lg:text-[#2B2016] lg:shadow-[0_2px_0_#2B2016]';
+    const topRow = (invite: boolean) => (
+      <div className={`${invite ? 'absolute inset-x-0 top-0 z-20 px-5 pt-4' : 'px-3 pt-3'} flex items-center gap-2`}>
+        <button className={`${invite ? landChip : 'disp font-extrabold text-[#FFF3CF] text-sm bg-[#2B1D0E] border-2 border-[#6B4A26] rounded-full px-3 py-2.5 push'} disp font-extrabold text-sm whitespace-nowrap`} onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
+        <span className="flex-1" />
+        <button title={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} aria-label={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} className={invite ? landChip : 'w-11 h-11 push rounded-full bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF] flex items-center justify-center'} onClick={toggleMuted}><IcoSpeaker muted={muted} size={19} /></button>
+        <span className={`inline-flex rounded-full overflow-hidden border-2 text-sm font-black ${invite ? 'border-[#6B4A26] lg:border-[#2B2016]' : 'border-[#6B4A26]'}`}>
+          <button className={`px-2.5 py-1 min-h-[44px] ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : invite ? 'bg-[#2B1D0E] text-[#D8CDB4] lg:bg-[#FFFBef] lg:text-[#8A7B63]' : 'bg-[#2B1D0E] text-[#D8CDB4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
+          <button className={`px-2.5 py-1 min-h-[44px] ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : invite ? 'bg-[#2B1D0E] text-[#D8CDB4] lg:bg-[#FFFBef] lg:text-[#8A7B63]' : 'bg-[#2B1D0E] text-[#D8CDB4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
+        </span>
+        <button className={`${invite ? landChip : 'hidden lg:block disp font-extrabold text-sm bg-[#2B1D0E] border-2 border-[#6B4A26] rounded-full px-3 py-2.5 push'} disp font-extrabold text-sm whitespace-nowrap ${invite ? 'hidden lg:flex' : ''}`} onClick={() => setShowHelp(true)}>{d.how}</button>
+      </div>
+    );
+    const statusBlock = (dark: boolean) => (<>
+      {status && <p className={`text-center font-bold mt-3 ${dark ? 'text-[#2B2016]' : ''}`}>{status} <button className="text-[#FF8A80] font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
+      {error && <><p className="text-center font-bold text-[#FF8A80] mt-3">{error}</p><RetryDefaultButton d={d} /></>}
+    </>);
+    if (inviteMode) {
+      return (
+        <div className="relative">
+          {topRow(true)}
+          <InviteJoinPanel
+            eyebrow={d.invitedEyebrow} title={d.title} sub={d.invitedSub} code={inviteCode}
+            nameLabel={d.nameLabel} namePlaceholder="VD: An" nameHint={d.nameHint} errorText={d.nameRequired}
+            joinLabel={d.joinRoomCode} createLabel={d.orCreateNew}
+            name={name} onName={n => { setName(n); sessionStorage.setItem('ct_name', n); }}
+            onJoin={n => { setError(''); getNet().joinRoom(inviteCode, n); }}
+            onCreate={() => setForceCreate(true)}
+            heroBg="#241708"
+            footer={<>
+              {statusBlock(true)}
+              <p className="text-center mt-3">
+                <button className="font-bold text-sm text-[#8A7B63] underline" onClick={() => setShowHelp(true)}>{d.howLink}</button>
+              </p>
+            </>}
+          />
+          {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
+        </div>
+      );
+    }
     return (
       <div className="min-h-dvh text-[#FFF3CF]" style={{ background: `radial-gradient(ellipse 90% 45% at 50% 0%, #4A2E10 0%, ${BG} 65%)` }}>
         <div className="max-w-md lg:max-w-5xl mx-auto min-h-dvh flex flex-col">
-          <div className="flex items-center gap-2 px-3 pt-3">
-            <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#2B1D0E] border-2 border-[#6B4A26] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
-            <span className="flex-1" />
-            <button title={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} aria-label={muted ? (lang === 'vi' ? 'Bật âm thanh' : 'Unmute') : (lang === 'vi' ? 'Tắt âm thanh' : 'Mute')} className="w-11 h-11 push rounded-full bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF] flex items-center justify-center" onClick={toggleMuted}><IcoSpeaker muted={muted} size={19} /></button>
-            <span className="inline-flex rounded-full overflow-hidden border-2 border-[#6B4A26] text-sm font-black">
-              <button className={`px-2.5 py-1 ${lang === 'vi' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#2B1D0E] text-[#D8CDB4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
-              <button className={`px-2.5 py-1 ${lang === 'en' ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#2B1D0E] text-[#D8CDB4]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
-            </span>
-            <button className="hidden lg:block disp font-extrabold text-sm bg-[#2B1D0E] border-2 border-[#6B4A26] rounded-full px-3 py-2.5 push" onClick={() => setShowHelp(true)}>{d.how}</button>
-          </div>
+          {topRow(false)}
           <div className="flex-1 flex flex-col lg:grid lg:grid-cols-2 lg:gap-8 lg:items-stretch lg:px-6 lg:min-h-0">
             <div className="flex-1 flex flex-col min-h-0">
               <div className="text-center px-4 pt-6">
@@ -1003,7 +1069,6 @@ export default function SaboteurApp() {
                 <p className="text-[#F4EFFF] font-bold mt-2 leading-snug">{d.subtitle}</p>
               </div>
               <div className="hidden lg:flex flex-1 flex-col items-center justify-center gap-2 py-4">
-                <h2 className="disp text-[#FFF3CF] font-extrabold text-3xl leading-none">{d.downWeGo}</h2>
                 <PickaxeIcon size={120} />
               </div>
               <div className="mt-auto overflow-hidden pt-2 pb-9 h-[168px] lg:h-[220px] lg:pb-12 flex items-end justify-center">
@@ -1011,6 +1076,10 @@ export default function SaboteurApp() {
               </div>
             </div>
             <div className="bg-[#2B1D0E] border-2 border-[#6B4A26] rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 mt-5 lg:mt-0 lg:self-center">
+              <div className="hidden lg:block mb-3">
+                <h2 className="disp text-[#FFF3CF] font-extrabold text-3xl leading-none">{d.downWeGo}</h2>
+                <p className="text-[#D8CDB4] font-bold text-sm mt-1.5 leading-snug">{d.joinSub}</p>
+              </div>
               <label className="disp font-extrabold text-sm text-[#FFF3CF]">{d.name}</label>
               <input className={INP_DARK} placeholder="VD: An"
                 value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
@@ -1028,9 +1097,8 @@ export default function SaboteurApp() {
                 <button className={`${BTN} bg-[#0E7C6B] text-white border-2 border-[#0B0918]`} disabled={!name.trim() || !roomCodeInput.trim() || !!status}
                   onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
               </div>
-              {joinMode && (<p className="text-center mt-3"><button className="font-bold text-sm text-[#D8CDB4] underline" onClick={() => setForceCreate(true)}>＋ {d.create}</button></p>)}
-              {status && <p className="text-center font-bold mt-3">{status} <button className="text-[#FF8A80] font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
-              {error && <><p className="text-center font-bold text-[#FF8A80] mt-3">{error}</p><RetryDefaultButton d={d} /></>}
+              {joinMode && (<p className="text-center mt-3"><button className="font-bold text-sm text-[#D8CDB4] underline inline-flex items-center gap-1" onClick={() => setForceCreate(true)}><IcoPlus size={13} /> {d.create}</button></p>)}
+              {statusBlock(false)}
               <p className="text-center mt-4">
                 <button className="font-bold text-sm text-[#FFF3CF] underline" onClick={() => setShowHelp(true)}>{d.howLink}</button>
               </p>
@@ -1049,9 +1117,9 @@ export default function SaboteurApp() {
 
   return (
     <div className="min-h-dvh bg-[#1E1409] text-[#FFF3CF] transition-colors duration-1000">
-      <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-3">
+      <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-2">
         {phase !== 'lobby' && (<TopBar logo={<PickaxeIcon size={28} />} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone="navy" />)}
-        {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
+        {(phase === 'roundEnd' || phase === 'results') && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
         {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center"><IcoSpinner size={15} /> {d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border-2 border-red-400 rounded-2xl px-3 py-2 mb-2 font-bold text-red-700 text-center">{error}</div><RetryDefaultButton d={d} /></>}
@@ -1068,7 +1136,7 @@ export default function SaboteurApp() {
               </div>
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2 mb-2">
+              <div className="flex items-center gap-2 mb-1.5">
                 <button className="w-11 h-11 flex-none rounded-2xl bg-[#2B1D0E] border-2 border-[#6B4A26] push font-extrabold text-xl text-[#FFF3CF]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}>‹</button>
                 <div className="min-w-0">
                   <h2 className="disp font-extrabold text-xl leading-none text-[#FFF3CF]">{d.lobby}</h2>
@@ -1079,41 +1147,46 @@ export default function SaboteurApp() {
                 <button className="w-9 h-9 flex-none rounded-full bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF] font-extrabold text-lg push" onClick={() => setShowHelp(true)} title={d.cardGuide} aria-label={d.cardGuide}>?</button>
                 <span className="hidden sm:block font-bold text-[#D8CDB4] text-sm">{connected}/{MAX_PLAYERS}</span>
               </div>
-              <div className={`${PANEL_CLS} px-4 py-1.5 flex items-center gap-3 hard`}>
+              <div className={`${PANEL_CLS} px-4 py-1 flex items-center gap-3 hard`}>
                 <div className="min-w-0">
                   <div className="disp text-[#F5B02E] font-extrabold text-[11px] tracking-[0.18em]">{d.roomCode}</div>
-                  <div className="disp font-extrabold text-3xl tracking-[0.18em] text-[#FFF3CF] leading-none mt-1" data-testid="room-code">{pub!.roomCode}</div>
+                  <div className="disp font-extrabold text-2xl min-[360px]:text-3xl tracking-[0.18em] text-[#FFF3CF] leading-none mt-0.5" data-testid="room-code">{pub!.roomCode}</div>
                 </div>
                 <span className="flex-1" />
                 <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=saboteur&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? <span className="inline-flex items-center gap-1"><IcoCheck size={14} /> {d.copied}</span> : <span className="inline-flex items-center gap-1"><IcoLink size={14} /> {d.copyLink}</span>}</button>
               </div>
 
-              <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-4 mt-2">
-                <div className={`${PANEL_CLS} p-2.5 text-[#FFF3CF]`}>
+              <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-4 mt-1.5">
+                <div className={`${PANEL_CLS} p-2 text-[#FFF3CF]`}>
                   <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="disp font-extrabold text-xl">{d.players}</h3>
+                    <h3 className="disp font-extrabold text-lg">{d.players}</h3>
                     <span className="font-bold text-[#D8CDB4] text-sm">{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
                   </div>
-                  <div className="space-y-1.5 my-2">
-                    {pub!.players.map(p => (
-                      <div key={p.id} className={`flex items-center gap-2.5 rounded-2xl px-2.5 py-1.5 border-2 ${p.id === joined.playerId ? 'bg-[#1E1409] border-[#F5B02E]' : 'bg-[#1E1409] border-[#6B4A26]'}`}>
-                        <span className="flex-none"><SabAvatar playerId={p.id} avatarId={p.avatar} size={36} /></span>
-                        <span className="flex-1 min-w-0 font-bold truncate text-sm text-[#FFF3CF]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{!p.connected && <span className="text-[#FF8A80]"> • {d.offline}</span>}</span>
+                  {/* >6 players: 2-column compact grid so a full 10-player
+                      lobby still fits one screen (phone + 125% zoom). */}
+                  <div className={`grid gap-1 my-1.5 ${pub!.players.length > 6 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                    {pub!.players.map(p => {
+                      const many = pub!.players.length > 6;
+                      return (
+                      <div key={p.id} className={`flex items-center gap-2 rounded-2xl px-2 py-0.5 border-2 min-w-0 ${p.id === joined.playerId ? 'bg-[#1E1409] border-[#F5B02E]' : 'bg-[#1E1409] border-[#6B4A26]'}`}>
+                        <span className="flex-none"><SabAvatar playerId={p.id} avatarId={p.avatar} size={many ? 28 : 36} /></span>
+                        <span className={`flex-1 min-w-0 font-bold truncate text-[#FFF3CF] ${many ? 'text-[13px]' : 'text-sm'}`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{!p.connected && <span className="text-[#FF8A80]"> • {d.offline}</span>}</span>
                         {p.isHost && <span className="flex-none bg-[#F5B02E] text-[#2B2016] text-xs font-extrabold leading-tight rounded-full px-2 py-0.5">{d.host}</span>}
                         {joined.isHost && p.id !== joined.playerId && (
                           <button title={d.kick} aria-label={d.kick}
                             onClick={() => { getNet().kick(p.id); }}
-                            className="flex-none w-8 h-8 rounded-full bg-[#7F1D1D] text-[#FF8A80] flex items-center justify-center push"><IcoClose size={14} /></button>)}
+                            className={`flex-none ${many ? 'w-7 h-7' : 'w-8 h-8'} rounded-full bg-[#7F1D1D] text-[#FF8A80] flex items-center justify-center push`}><IcoClose size={14} /></button>)}
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
-                  <button className={`${BTN} bg-[#1E1409] text-[#FF8A80] border-2 border-[#6B4A26] w-full !py-2`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
+                  <button className={`${BTN} bg-[#1E1409] text-[#FF8A80] border-2 border-[#6B4A26] w-full !py-1.5`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
                 </div>
 
                 {/* Rule options — host only; bare labels, no long subtitles (B-05) */}
-                <div className={`${PANEL_CLS} p-2.5 mt-2 lg:mt-0 text-[#FFF3CF]`}>
-                  <h3 className="disp font-extrabold text-xl">{d.rulesTitle}{!joined.isHost && <span className="text-sm font-bold text-[#D8CDB4]"> ({d.hostOnlyShort})</span>}</h3>
-                  <div className="mt-2 space-y-2">
+                <div className={`${PANEL_CLS} p-2.5 mt-1.5 lg:mt-0 text-[#FFF3CF]`}>
+                  <h3 className="disp font-extrabold text-lg">{d.rulesTitle}{!joined.isHost && <span className="text-sm font-bold text-[#D8CDB4]"> ({d.hostOnlyShort})</span>}</h3>
+                  <div className="mt-1.5 space-y-2">
                     <div>
                       <div className="font-extrabold leading-tight">{d.ruleTurnSeconds}</div>
                       <div className="flex gap-2 mt-1.5">
@@ -1121,7 +1194,7 @@ export default function SaboteurApp() {
                           <button key={sec} data-testid={`turn-seconds-${sec}`} aria-pressed={pub!.config.turnSeconds === sec}
                             disabled={!joined.isHost}
                             onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { turnSeconds: sec } }); }}
-                            className={`disp flex-1 py-2 rounded-2xl font-extrabold hard push disabled:opacity-70 ${pub!.config.turnSeconds === sec ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#1E1409] text-[#FFF3CF] border-2 border-[#6B4A26]'}`}>{sec === 0 ? d.turnFree : `${sec}s`}</button>
+                            className={`disp flex-1 py-1.5 rounded-2xl font-extrabold hard push disabled:opacity-70 ${pub!.config.turnSeconds === sec ? 'bg-[#F5B02E] text-[#2B2016]' : 'bg-[#1E1409] text-[#FFF3CF] border-2 border-[#6B4A26]'}`}>{sec === 0 ? d.turnFree : `${sec}s`}</button>
                         ))}
                       </div>
                       <p className="font-bold text-[#D8CDB4] text-xs mt-1.5">{d.ruleTurnSecondsSub}</p>
@@ -1129,8 +1202,8 @@ export default function SaboteurApp() {
                   </div>
                   {joined.isHost ? (
                     <>
-                      <div className="flex gap-2 mt-2">
-                        <button className={`${BTN} btn-amber flex-1`} disabled={connected < MIN_PLAYERS}
+                      <div className="flex gap-2 mt-1.5">
+                        <button className={`${BTN} btn-amber flex-1 !py-2.5`} disabled={connected < MIN_PLAYERS}
                           onClick={() => { setError(''); getNet().startGame(); }}>{d.start}</button>
                         <button className="hidden lg:block disp px-4 py-3 rounded-2xl font-extrabold hard push bg-[#1E1409] border-2 border-[#6B4A26] text-[#FFF3CF]" onClick={() => setShowHelp(true)}>{d.how}</button>
                       </div>
@@ -1149,11 +1222,10 @@ export default function SaboteurApp() {
 
         {(phase === 'playing' || phase === 'goldPick') && pub && (
           <div>
-            {/* header: round + turn + timer — wraps on phone so the
-                goldPick header (round + picker + deck + timer) never
-                pushes the TimerPill past the right edge (was right:450
-                on a 390px phone). Laptop never wraps: it has room. */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* header: back + round + turn + my role/gold + deck + timer
+                in one wrapping row (saves two stacked rows on phone). */}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <button className="disp font-extrabold text-[#F5B02E] text-sm whitespace-nowrap" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
               <h2 className="disp font-extrabold text-xl sm:text-2xl leading-none whitespace-nowrap text-[#FFF3CF]">{d.roundOf(pub.round)}</h2>
               <span className={`font-extrabold text-sm whitespace-nowrap ${isMyTurn ? 'text-[#F5B02E]' : 'text-[#D8CDB4]'}`}>
                 {isMyTurn ? d.yourTurn : turnPlayer ? d.turnOf(turnPlayer.name) : ''}
@@ -1163,32 +1235,32 @@ export default function SaboteurApp() {
                   {iAmPicker ? d.pickGoldTitle : d.pickingGold(playerName(pub.goldPick.pickerId))}
                 </span>
               )}
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-extrabold border-2 ${myRole === 'saboteur' ? 'bg-[#7F1D1D] border-[#C23B32] text-white' : 'bg-[#2B1D0E] border-[#F5B02E] text-[#F5B02E]'}`} data-testid="my-role">
+                {myRole === 'saboteur' ? <SabCap size={18} /> : <MinerHat size={18} />}{myRole === 'saboteur' ? d.roleSaboteur : d.roleMiner}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[13px] font-extrabold bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF]" data-testid="my-nuggets">
+                <Nugget size={15} /> {myNuggets}<span className="hidden min-[360px]:inline">{d.nuggetsUnit}</span>
+              </span>
+              {me && me.broken.length > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[13px] font-extrabold bg-[#7F1D1D] border-2 border-[#C23B32] text-white">
+                  {me.broken.map(b => <ToolArt key={b} tool={b} size={16} />)} {d.broken}
+                </span>
+              )}
               <span className="flex-1" />
-              <span className="font-bold text-[#D8CDB4] text-sm whitespace-nowrap">{d.deckLeft(pub.deckCount)}</span>
+              <span className="font-bold text-[#D8CDB4] text-[13px] min-[360px]:text-sm whitespace-nowrap">{d.deckLeft(pub.deckCount)}</span>
               {phase === 'playing' && <TimerPill endsAt={pub.turnEndsAt} />}
               {phase === 'goldPick' && <TimerPill endsAt={pub.pickEndsAt} />}
             </div>
 
-            {/* my role + gold: one slim line (gold total is mine only) */}
-            <div className="flex items-center gap-2 mt-1 lg:mt-1.5 flex-wrap">
-              <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-extrabold border-2 ${myRole === 'saboteur' ? 'bg-[#7F1D1D] border-[#C23B32] text-white' : 'bg-[#2B1D0E] border-[#F5B02E] text-[#F5B02E]'}`} data-testid="my-role">
-                {myRole === 'saboteur' ? <SabCap size={20} /> : <MinerHat size={20} />}{myRole === 'saboteur' ? d.roleSaboteur : d.roleMiner}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-extrabold bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF]" data-testid="my-nuggets">
-                <Nugget size={16} /> {d.myNuggets(myNuggets)}
-              </span>
-              {me && me.broken.length > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-extrabold bg-[#7F1D1D] border-2 border-[#C23B32] text-white">
-                  {me.broken.map(b => <ToolArt key={b} tool={b} size={18} />)} {d.broken}
-                </span>
-              )}
-            </div>
-
             {/* players strip: avatar, tools, gold count, turn glow — tap to target with break/repair.
-                Phone: chips share the row (flex-1) so 5 fit without swiping. */}
-            <div className="flex gap-1 sm:gap-2 overflow-x-auto pb-1 mt-1 lg:mt-2">
+                ≤6 players share one row; >6 wraps to a 5×2 grid on phone
+                (compact chips, hand-count badge) so a 10-player table
+                fits one screen. The turn player's chip breathes gold
+                with a nudging arrow (hub turn-indicator standard). */}
+            <div className={`${pub.players.length > 6 ? 'grid grid-cols-5 sm:flex' : 'flex'} gap-1 sm:gap-2 mt-1 lg:mt-2 pt-2`}>
               {pub.players.map(p => {
-                const isTurn = pub.turn === p.id;
+                const many = pub.players.length > 6;
+                const isTurn = pub.turn === p.id && phase === 'playing';
                 const targetable = !!selectedCard && (selectedCard.kind === 'break' || selectedCard.kind === 'repair') && isMyTurn;
                 // Break never targets yourself (#28); repair may.
                 const canTarget = targetable && (selectedCard.kind === 'break'
@@ -1201,26 +1273,32 @@ export default function SaboteurApp() {
                   <button key={p.id} type="button" data-testid="player-chip" data-player-id={p.id}
                     disabled={!canTarget}
                     onClick={() => onPlayerTap(p.id)}
-                    className={`flex-1 min-w-0 sm:flex-none rounded-2xl px-1 sm:px-2.5 py-1 sm:py-1.5 border-2 sm:min-w-[132px] max-w-[190px] text-left
-                      ${isTurn ? 'bg-[#2B1D0E] border-[#F5B02E]' : 'bg-[#2B1D0E] border-[#6B4A26]'}
+                    className={`relative flex-1 min-w-0 rounded-2xl px-1 sm:px-2.5 py-0.5 sm:py-1.5 border-2 text-left
+                      ${isTurn ? 'bg-[#2B1D0E] border-[#F5B02E] anim-turn-glow' : 'bg-[#2B1D0E] border-[#6B4A26]'}
                       ${canTarget ? 'ring-2 ring-[#F5B02E] cursor-pointer push' : ''}
                       ${isSelfBreak ? 'opacity-25' : targetable && !canTarget ? 'opacity-50' : ''}`}>
+                    {isTurn && (
+                      <span className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 z-10 anim-turn-nudge" aria-hidden>
+                        <svg width="14" height="9" viewBox="0 0 14 9"><path d="M1 1h12L7 8Z" fill="#F5B02E" stroke="#2B2016" strokeWidth="1.2" strokeLinejoin="round" /></svg>
+                      </span>
+                    )}
                     {/* Phone: avatar on top, name + count + tools stacked below,
                         so the whole name fits in ~70px. Laptop: row layout. */}
                     <div className="flex flex-col items-center gap-0.5 sm:flex-row sm:items-center sm:gap-2">
                       <span className="relative flex-none">
-                        <SabAvatar playerId={p.id} avatarId={p.avatar} size={28} />
+                        <SabAvatar playerId={p.id} avatarId={p.avatar} size={many ? 24 : 28} />
+                        {many && <span className="sm:hidden absolute -top-1 -right-1.5 min-w-4 h-4 px-0.5 rounded-full bg-[#F5B02E] text-[#2B2016] text-[9px] font-extrabold flex items-center justify-center border border-[#2B2016]">{p.handCount}</span>}
                         {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white rounded-full px-1 py-0.5 shadow flex items-center"><IcoMic size={10} /></span>}
                       </span>
                       <span className="block min-w-0 w-full sm:flex-1">
-                        <span className="flex items-baseline justify-center sm:justify-start gap-1 min-w-0 font-extrabold text-[11px] sm:text-sm text-[#FFF3CF]"><span className="truncate min-w-0">{p.name}</span>{p.id === joined.playerId && <span className="flex-none">({d.you})</span>}{!p.connected && <span className="flex-none">({d.offline})</span>}</span>
-                        <span className="flex items-center justify-center sm:justify-start gap-0.5 font-bold text-[9px] sm:text-xs text-[#D8CDB4] whitespace-nowrap truncate"><Nugget size={11} /><span className="hidden sm:inline">{d.goldCards(p.goldCount)} · </span><span className="sm:hidden">×{p.goldCount} · </span>{d.cards} {p.handCount}</span>
+                        <span className={`flex items-baseline justify-center sm:justify-start gap-1 min-w-0 font-extrabold leading-tight text-[#FFF3CF] ${many ? 'text-[10px] sm:text-sm' : 'text-[11px] sm:text-sm'}`}><span className="truncate min-w-0">{p.name}</span>{p.id === joined.playerId && <span className="flex-none">({d.you})</span>}{!p.connected && <span className="flex-none">({d.offline})</span>}</span>
+                        <span className={`${many ? 'hidden sm:flex' : 'flex'} items-center justify-center sm:justify-start gap-0.5 font-bold text-[9px] sm:text-xs text-[#D8CDB4] whitespace-nowrap truncate`}><Nugget size={11} /><span className="hidden sm:inline">{d.goldCards(p.goldCount)} · </span><span className="sm:hidden">×{p.goldCount} · </span>{d.cards} {p.handCount}</span>
                       </span>
                     </div>
-                    <div className="flex items-center justify-center sm:justify-start gap-0.5 sm:gap-1 mt-1">
+                    <div className="flex items-center justify-center sm:justify-start gap-0.5 sm:gap-1 mt-0.5 sm:mt-1">
                       {(['pick', 'lamp', 'cart'] as Tool[]).map(t => (
                         <span key={t} className={`relative inline-flex rounded-lg border p-0 sm:border-2 sm:p-0.5 ${p.broken.includes(t) ? 'bg-[#7F1D1D] border-[#C23B32]' : 'bg-[#1E1409] border-[#6B4A26]'}`} title={toolName(d, t)}>
-                          <span className={`inline-block w-4 h-4 sm:w-5 sm:h-5 [&>svg]:w-full [&>svg]:h-full ${p.broken.includes(t) ? 'opacity-40' : ''}`}><ToolArt tool={t} size={20} /></span>
+                          <span className={`inline-block ${many ? 'w-3.5 h-3.5' : 'w-4 h-4'} sm:w-5 sm:h-5 [&>svg]:w-full [&>svg]:h-full ${p.broken.includes(t) ? 'opacity-40' : ''}`}><ToolArt tool={t} size={20} /></span>
                           {p.broken.includes(t) && <span className="absolute inset-0 flex items-center justify-center text-[#FF8A80]"><IcoClose size={13} /></span>}
                         </span>
                       ))}
@@ -1238,28 +1316,38 @@ export default function SaboteurApp() {
                     stays ~30px shorter and the one-column phone stack
                     (chips + mine + banner + hand) fits 844px; laptop
                     untouched (lg:max-w-none). */}
-                <div className="mt-1 lg:mt-2 max-w-[320px] lg:max-w-none mx-auto" data-testid="mine">
+                <div className="mt-1 lg:mt-2 max-w-[260px] min-[360px]:max-w-[300px] lg:max-w-none mx-auto" data-testid="mine">
                   <MineBoard board={pub.board} legal={legal} targetMode={targetMode} onCell={onCellTap} peekedGoals={mySeen} peekFlash={peekFlash} d={d} />
                 </div>
 
                 {/* my-turn banner (#19): full-width gold strip above the hand */}
+                {/* At 125% zoom (<360px) the banner merges into the
+                    selection bar below to save a row. */}
                 {isMyTurn && phase === 'playing' && (
-                  <div data-testid="my-turn-banner" className="mt-1 lg:mt-2 rounded-2xl border-2 border-[#F5B02E] bg-[#2B1D0E] px-3 py-2 lg:py-2.5 text-center disp font-extrabold text-lg text-[#FFF3CF] shadow-[0_0_18px_rgba(245,176,46,0.35)]">{d.yourTurn}</div>
+                  <div data-testid="my-turn-banner" className="hidden min-[360px]:block mt-1 lg:mt-2 rounded-2xl border-2 border-[#F5B02E] bg-[#2B1D0E] px-3 py-1.5 lg:py-2.5 text-center disp font-extrabold text-base sm:text-lg text-[#FFF3CF] shadow-[0_0_18px_rgba(245,176,46,0.35)]">{d.yourTurn}</div>
                 )}
 
-                {/* selection bar: card name + legal-cell count */}
-                <div className="mt-1 lg:mt-2">
-                  <p className="font-bold text-sm text-[#D8CDB4] text-center min-h-[20px]">
-                    {selectedCard ? `${cardName(d, selectedCard)} — ${cardAbility(d, selectedCard)}` : ''}
-                  </p>
-                  {selectedCard?.kind === 'path' && (
-                    <p className="text-center mt-1">
+                {/* selection bar: card name + ability + legal-cell count, one row */}
+                <div className="mt-1 lg:mt-2 flex items-center justify-center gap-2 flex-wrap min-h-[24px]">
+                  {selectedCard ? (<>
+                    {iAmBroken && selectedCard.kind === 'path' ? (
+                      <p className="font-bold text-sm text-[#FF8A80] text-center">{d.cannotPathBroken}</p>
+                    ) : (
+                      <p className="font-bold text-sm text-[#D8CDB4] text-center">
+                        {`${cardName(d, selectedCard)} — ${cardAbility(d, selectedCard)}`}
+                      </p>
+                    )}
+                    {selectedCard.kind === 'path' && (
                       <span data-testid="legal-count" className="inline-flex items-center rounded-full px-3 py-1 text-sm font-extrabold border-2 border-[#F5B02E] text-[#F5B02E] bg-[#2B1D0E]">{d.legalCount(legal.length)}</span>
-                    </p>
-                  )}
-                  {me && me.broken.length > 0 && isMyTurn && !selectedCard && (
-                    <p className="font-bold text-sm text-[#FF8A80] text-center mt-1">{d.cannotPathBroken}</p>
-                  )}
+                    )}
+                  </>) : (<>
+                    {isMyTurn && phase === 'playing' && (
+                      <p className="min-[360px]:hidden disp font-extrabold text-base text-[#F5B02E] text-center">{d.yourTurn}</p>
+                    )}
+                    {me && me.broken.length > 0 && isMyTurn && (
+                      <p className="font-bold text-sm text-[#FF8A80] text-center">{d.cannotPathBroken}</p>
+                    )}
+                  </>)}
                 </div>
               </div>
 
@@ -1269,12 +1357,12 @@ export default function SaboteurApp() {
                     the card's -translate-y-3 lift used to cover half of
                     "Xoay ↻" and eat its clicks. Zero height change. */}
                 <div className="relative z-20 flex items-center gap-2 flex-wrap">
-                  <h3 className="disp font-extrabold text-lg text-[#FFF3CF]">{d.myHand}</h3>
+                  <h3 className="disp font-extrabold text-base min-[360px]:text-lg text-[#FFF3CF]">{d.myHand}</h3>
                   <span className="font-bold text-[#D8CDB4] text-sm">{myHand.length} {d.cards}</span>
                   {selectedCard && (
                     <span className="flex items-center gap-2 ml-auto">
                       {selectedCard.kind === 'path' && (
-                        <button className="disp px-3 py-1.5 rounded-xl font-extrabold hard push bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF] text-sm" data-testid="rotate-card" onClick={doRotate}>{d.rotate}</button>
+                        <button className="disp px-3 py-1.5 rounded-xl font-extrabold hard push bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF] text-sm inline-flex items-center gap-1.5" data-testid="rotate-card" onClick={doRotate}><IcoRedraw size={15} /> {d.rotate}</button>
                       )}
                       <button className="disp px-3 py-1.5 rounded-xl font-extrabold hard push bg-[#7F1D1D] border-2 border-[#C23B32] text-white text-sm" data-testid="discard-card" onClick={doDiscard}>{d.discardBtn}</button>
                       <button className="disp px-3 py-1.5 rounded-xl font-extrabold hard push bg-[#2B1D0E] border-2 border-[#6B4A26] text-[#FFF3CF] text-sm" data-testid="cancel-select" onClick={doCancel}>{d.cancelSel}</button>
@@ -1290,7 +1378,9 @@ export default function SaboteurApp() {
                     </span>
                   )}
                 </div>
-                <div className="relative z-0 flex w-fit max-w-full mx-auto justify-start items-end mt-1 lg:mt-2 -space-x-1 sm:-space-x-3 overflow-x-auto pb-1 px-0 sm:px-1 lg:grid lg:grid-cols-3 lg:gap-2 lg:space-x-0 lg:overflow-visible lg:w-full lg:mx-0 lg:px-0 lg:justify-items-center">
+                {/* Phone fan: 60px cards; overlap 16px only under 380px
+                    (125% zoom) so labels stay readable on real phones. */}
+                <div className="relative z-0 flex justify-center items-end mt-1 lg:mt-2 -space-x-4 min-[380px]:-space-x-1 sm:-space-x-3 pb-1 lg:grid lg:grid-cols-3 lg:gap-2 lg:space-x-0 lg:w-full lg:justify-items-center">
                   {myHand.map(c => {
                     const sel = selected === c.id;
                     return (
@@ -1301,12 +1391,12 @@ export default function SaboteurApp() {
                         aria-label={cardName(d, c)}>
                         {c.kind === 'path' ? (
                           <>
-                            <span className="sm:hidden"><PathCardFace card={c as PathCard} rotated={sel && rotated} size="sm" /></span>
+                            <span className="sm:hidden"><PathCardFace card={c as PathCard} rotated={sel && rotated} size="xs" /></span>
                             <span className="hidden sm:block"><PathCardFace card={c as PathCard} rotated={sel && rotated} size="md" /></span>
                           </>
                         ) : (
                           <>
-                            <span className="sm:hidden"><ActionCardFace card={c as ActionCard} size="sm" d={d} /></span>
+                            <span className="sm:hidden"><ActionCardFace card={c as ActionCard} size="xs" d={d} /></span>
                             <span className="hidden sm:block"><ActionCardFace card={c as ActionCard} size="md" d={d} /></span>
                           </>
                         )}
@@ -1325,7 +1415,10 @@ export default function SaboteurApp() {
         {phase === 'goldPick' && pub && (
           <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
             <div className={`${PANEL_CLS} relative max-w-lg w-full text-[#FFF3CF] p-4 sm:p-5`}>
-              <h2 className="disp text-2xl font-extrabold text-center">{d.pickGoldTitle}</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="disp text-2xl font-extrabold flex-1">{d.pickGoldTitle}</h2>
+                <TimerPill endsAt={pub.pickEndsAt} />
+              </div>
               {/* pick order (#39): avatars in order, arrow between, current picker ringed */}
               {pub.goldPick && (
                 <div data-testid="gold-pick-order" className="flex items-center justify-center gap-1 mt-3 flex-wrap">
@@ -1355,7 +1448,7 @@ export default function SaboteurApp() {
                       <button key={g.id} type="button" data-testid="gold-card"
                         onClick={() => doPickGold(g.id)}
                         aria-label={lang === 'vi' ? 'Lá vàng úp, chạm để lấy' : 'Face-down gold card, tap to take'}
-                        className="relative w-[84px] aspect-[5/7] rounded-xl border-[3px] border-[#FFF3CF] push flex items-center justify-center"
+                        className="relative w-[96px] sm:w-[104px] aspect-[5/7] rounded-xl border-[3px] border-[#FFF3CF] push flex items-center justify-center"
                         style={{ background: 'linear-gradient(165deg, #E8A83C, #8A5A1E)', boxShadow: '0 3px 0 rgba(43,32,22,0.9)' }}>
                         <span className="absolute inset-[6px] rounded-lg border-2 border-[#FFF3CF]/50" aria-hidden />
                         <Nugget size={34} />
@@ -1367,7 +1460,6 @@ export default function SaboteurApp() {
               ) : (
                 <p className="font-bold text-center mt-3">{pub.goldPick ? d.pickingGold(playerName(pub.goldPick.pickerId)) : d.waitingPick}</p>
               )}
-              <TimerPill endsAt={pub.pickEndsAt} />
             </div>
           </div>
         )}
@@ -1375,13 +1467,15 @@ export default function SaboteurApp() {
         {phase === 'roundEnd' && pub && lastRound && (
           <div className="lg:max-w-4xl lg:mx-auto">
             <h2 className="disp font-extrabold text-2xl text-center text-[#FFF3CF]">{d.roundOver(lastRound.round)}</h2>
-            {/* Laptop: banner left, roles right (design 10 laptop) */}
-            <div className="lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-4 lg:items-start">
-              <div>
+            {/* Phone: banner → roles → button. Laptop: banner + button
+                left, roles right (design RoundEnd laptop). */}
+            <div className="flex flex-col lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-4 lg:items-start">
+              <div className="order-1 lg:col-start-1">
                 {/* winning-side art + big banner (#44): the winning role's cat */}
-                <div data-testid="round-win-banner" className="mt-3 rounded-[20px] border-2 border-[#F5B02E] bg-[#2B1D0E] px-4 py-4 flex flex-col items-center text-center">
-                  <RoleCat role={lastRound.winner === 'miners' ? 'miner' : 'saboteur'} seed={joined.playerId} size={110} />
-                  <p className="disp font-extrabold text-3xl text-[#FFF3CF] mt-3 leading-tight">
+                <div data-testid="round-win-banner" className="mt-3 rounded-[20px] border-2 border-[#F5B02E] bg-[#2B1D0E] px-4 py-2 flex flex-col items-center text-center">
+                  <span className="min-[360px]:hidden"><RoleCat role={lastRound.winner === 'miners' ? 'miner' : 'saboteur'} seed={joined.playerId} size={52} /></span>
+                  <span className="hidden min-[360px]:block"><RoleCat role={lastRound.winner === 'miners' ? 'miner' : 'saboteur'} seed={joined.playerId} size={pub.players.length > 6 ? 72 : 92} /></span>
+                  <p className="disp font-extrabold text-lg min-[360px]:text-2xl sm:text-3xl text-[#FFF3CF] mt-1 leading-tight">
                     {lastRound.winner === 'miners' ? d.minersWinRoundBanner(lastRound.round) : d.sabsWinRoundBanner(lastRound.round)}
                   </p>
                 </div>
@@ -1389,82 +1483,125 @@ export default function SaboteurApp() {
                   <p className="font-bold text-center text-[#D8CDB4] text-sm mt-1">{d.noSabGold}</p>
                 )}
               </div>
-              <div>
-                <div className={`${PANEL_CLS} p-4 mt-3 lg:mt-3`}>
-                  <h3 className="disp font-extrabold text-xl">{d.rolesRevealed}</h3>
-              <div className="space-y-1.5 mt-2">
-                {pub.players.map(p => {
-                  const role = lastRound.roles[p.id];
-                  const got = lastRound.goldCounts[p.id] ?? 0;
-                  return (
-                    <div key={p.id} className="flex items-center gap-2.5 rounded-2xl px-2.5 py-1.5 border-2 bg-[#1E1409] border-[#6B4A26]">
-                      <span className="flex-none"><SabAvatar playerId={p.id} avatarId={p.avatar} size={36} /></span>
-                      <span className="flex-1 min-w-0 font-bold truncate text-sm text-[#FFF3CF]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                      <span className={`flex-none inline-flex items-center gap-1 text-xs font-extrabold rounded-full px-2 py-0.5 ${role === 'saboteur' ? 'bg-[#7F1D1D] text-white' : 'bg-[#F5B02E] text-[#2B2016]'}`}>
-                        {role === 'saboteur' ? <SabCap size={16} /> : <MinerHat size={16} />} {role === 'saboteur' ? d.roleSaboteur : d.roleMiner}
-                      </span>
-                      {got > 0 && <span className="flex-none font-extrabold text-sm text-[#F5B02E]">{d.goldCardsGot(got)}</span>}
-                      {p.id === joined.playerId && <span className="flex-none font-extrabold text-sm text-[#FFF3CF]">{d.myNuggets(myNuggets)}</span>}
-                    </div>
-                  );
-                })}
+              <div className="order-3 lg:col-start-1 lg:row-start-2">
+                {joined.isHost ? (
+                  <button className={`${BTN} btn-amber w-full mt-2`} data-testid="next-round"
+                    onClick={() => getNet().nightAction('nextRound', undefined, {})}>
+                    {pub.round >= 3 ? d.seeResults : d.nextRound(pub.round + 1)}
+                  </button>
+                ) : (
+                  <p className="text-center font-bold text-[#D8CDB4] mt-3">{pub.round >= 3 ? d.waitingHostResults : d.waitingHostNext}</p>
+                )}
               </div>
-              <p className="font-bold text-xs text-[#D8CDB4] mt-3 text-center">{d.nuggetsHidden}</p>
-            </div>
-            {joined.isHost ? (
-              <button className={`${BTN} btn-amber w-full mt-3`} data-testid="next-round"
-                onClick={() => getNet().nightAction('nextRound', undefined, {})}>
-                {pub.round >= 3 ? d.seeResults : d.nextRound(pub.round + 1)}
-              </button>
-            ) : (
-              <p className="text-center font-bold text-[#D8CDB4] mt-3">{pub.round >= 3 ? d.waitingHostResults : d.waitingHostNext}</p>
-            )}
+              <div className="order-2 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+                <div className={`${PANEL_CLS} p-2.5 mt-2`}>
+                  <h3 className="disp font-extrabold text-lg min-[360px]:text-xl">{d.rolesRevealed}</h3>
+                  {/* >6 players: 2-column rows so 10 roles fit one screen */}
+                  <div className={`grid gap-1 mt-2 ${pub.players.length > 6 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                    {pub.players.map(p => {
+                      const role = lastRound.roles[p.id];
+                      const got = lastRound.goldCounts[p.id] ?? 0;
+                      return (
+                        <div key={p.id} className={`flex items-center gap-1.5 min-[360px]:gap-2 rounded-2xl px-2 py-1 border-2 bg-[#1E1409] min-w-0 ${role === 'saboteur' ? 'border-[#C23B32]' : 'border-[#6B4A26]'}`}>
+                          <span className="relative flex-none">
+                            <SabAvatar playerId={p.id} avatarId={p.avatar} size={pub.players.length > 6 ? 26 : 36} />
+                            {got > 0 && (
+                              <span className="min-[360px]:hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-0.5 rounded-full bg-[#F5B02E] text-[#2B2016] text-[10px] font-extrabold flex items-center justify-center border border-[#2B2016] shadow">{got}</span>
+                            )}
+                          </span>
+                          <span className="flex-1 min-w-0">
+                            <span className="block font-bold truncate text-[13px] min-[360px]:text-sm text-[#FFF3CF] leading-tight">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
+                            <span className="flex items-center gap-1 min-[360px]:gap-1.5 mt-0.5 min-w-0">
+                              <span className={`inline-flex items-center gap-1 text-[10px] min-[360px]:text-xs font-extrabold rounded-full px-1 min-[360px]:px-2 py-0.5 whitespace-nowrap ${role === 'saboteur' ? 'bg-[#7F1D1D] text-white' : 'bg-[#F5B02E] text-[#2B2016]'}`}>
+                                <span className="hidden min-[360px]:inline-block w-4 h-4 [&>svg]:w-full [&>svg]:h-full">{role === 'saboteur' ? <SabCap size={16} /> : <MinerHat size={16} />}</span> {role === 'saboteur' ? d.roleSaboteur : d.roleMiner}
+                              </span>
+                            </span>
+                          </span>
+                          {got > 0 && (
+                            <span className="hidden min-[360px]:flex flex-none flex-col items-center">
+                              <span className="relative w-7 aspect-[5/7] rounded-md border-2 border-[#FFF3CF] flex items-center justify-center" style={{ background: 'linear-gradient(165deg, #E8A83C, #8A5A1E)' }}><Nugget size={13} /></span>
+                              <span className="text-[11px] font-extrabold text-[#F5B02E] leading-tight whitespace-nowrap">{d.goldCardsGot(got)}</span>
+                            </span>
+                          )}
+                          {p.id === joined.playerId && <span className="flex-none font-extrabold text-[12px] min-[360px]:text-sm text-[#FFF3CF] whitespace-nowrap">{myNuggets}<span className="hidden min-[360px]:inline"> {d.nuggetsUnit}</span></span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="font-bold text-[11px] min-[360px]:text-xs text-[#D8CDB4] mt-1.5 text-center">{d.nuggetsHidden}</p>
+                </div>
               </div>
             </div>
           </div>
         )}
 
         {phase === 'results' && pub && (
-          <div className="lg:max-w-2xl lg:mx-auto relative">
+          <div className="lg:max-w-4xl lg:mx-auto relative overflow-hidden">
             <Confetti />
-            <div className="relative">
-              <h2 className="disp font-extrabold text-3xl text-center text-[#FFF3CF]">{d.finalResults}</h2>
-              {/* winner headline (#48): big crown + "{name} thắng!" + "Nhiều hạt vàng nhất" */}
-              <div data-testid="results-headline" className="flex flex-col items-center mt-3">
-                <IcoCrown size={56} />
-                {(pub.winners ?? []).length === 1 ? (
-                  <>
-                    <p className="disp font-extrabold text-4xl text-[#FFF3CF] mt-2 text-center leading-tight">{d.winHeadline(playerName(pub.winners![0]))}</p>
-                    <p className="font-bold text-[#F5B02E] mt-1">{d.mostNuggets}</p>
-                  </>
-                ) : (
-                  <>
-                    <p className="disp font-extrabold text-3xl text-[#FFF3CF] mt-2 text-center leading-tight">{d.sharedWin}</p>
-                    <p className="font-bold text-[#F5B02E] mt-1">{d.mostNuggets}</p>
-                  </>
-                )}
-              </div>
-              <div className={`${PANEL_CLS} p-4 mt-3`}>
-                <div className="space-y-1.5">
-                  {rankings.map((p, i) => {
-                    const isWinner = (pub.winners ?? []).includes(p.id);
-                    return (
-                      <div key={p.id} className={`flex items-center gap-2.5 rounded-2xl px-2.5 py-2 border-2 ${isWinner ? 'bg-[#2B1D0E] border-[#F5B02E]' : 'bg-[#1E1409] border-[#6B4A26]'}`}>
-                        <span className="flex-none w-8 text-center disp font-extrabold text-xl text-[#FFF3CF]">{i + 1}</span>
-                        <span className="flex-none"><SabAvatar playerId={p.id} avatarId={p.avatar} size={36} /></span>
-                        <span className="flex-1 min-w-0 font-bold truncate text-sm text-[#FFF3CF]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                        {isWinner && <IcoCrown size={26} />}
-                        <span className="flex-none inline-flex items-center gap-1 font-extrabold text-[#F5B02E]"><Nugget size={18} /> {p.nuggets ?? 0}</span>
-                      </div>
-                    );
-                  })}
+            {/* Phone: single column. Laptop: headline left, rankings +
+                session standings right (design Results laptop). */}
+            <div className="relative lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-6 lg:items-start">
+              <div className="lg:pt-10">
+                <h2 className="disp font-extrabold text-xl min-[360px]:text-3xl text-center text-[#FFF3CF]">{d.finalResults}</h2>
+                {/* winner headline (#48): big crown + "{name} thắng!" + "Nhiều hạt vàng nhất" */}
+                <div data-testid="results-headline" className="flex flex-col items-center mt-1.5">
+                  <span className="min-[360px]:hidden"><IcoCrown size={30} /></span>
+                  <span className="hidden min-[360px]:block"><IcoCrown size={44} /></span>
+                  {(pub.winners ?? []).length === 1 ? (
+                    <>
+                      <p className="disp font-extrabold text-2xl min-[360px]:text-4xl text-[#FFF3CF] mt-1 text-center leading-tight">{d.winHeadline(playerName(pub.winners![0]))}</p>
+                      <p className="font-bold text-sm min-[360px]:text-base text-[#F5B02E] mt-0.5">{d.mostNuggets}</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="disp font-extrabold text-2xl min-[360px]:text-3xl text-[#FFF3CF] mt-1 text-center leading-tight">{d.sharedWin}</p>
+                      <p className="font-bold text-sm min-[360px]:text-base text-[#F5B02E] mt-0.5">{d.mostNuggets}</p>
+                    </>
+                  )}
                 </div>
               </div>
-              <div className="flex gap-2 mt-3">
-                {joined.isHost && (
-                  <button className={`${BTN} btn-amber flex-1`} onClick={() => getNet().nightAction('playAgain', undefined, {})}>{d.playAgain}</button>
+              <div>
+                <div className={`${PANEL_CLS} p-2 min-[360px]:p-2.5 mt-2.5 lg:mt-0`}>
+                  {/* >6 players: two columns (1–5 / 6–10) so 10 rankings
+                      fit one screen at every size. */}
+                  <div className={`grid gap-1 min-[360px]:gap-1.5 ${pub.players.length > 6 ? 'grid-cols-2 grid-flow-col grid-rows-5' : 'grid-cols-1'}`}>
+                    {rankings.map((p, i) => {
+                      const isWinner = (pub.winners ?? []).includes(p.id);
+                      return (
+                        <div key={p.id} className={`flex items-center gap-2 rounded-2xl px-2 py-0.5 min-[360px]:py-1 border-2 min-w-0 ${isWinner ? 'bg-[#2B1D0E] border-[#F5B02E]' : 'bg-[#1E1409] border-[#6B4A26]'}`}>
+                          <span className="flex-none w-6 text-center disp font-extrabold text-base text-[#FFF3CF]">{i + 1}</span>
+                          <span className="relative flex-none">
+                            <SabAvatar playerId={p.id} avatarId={p.avatar} size={30} />
+                            <span className="min-[360px]:hidden absolute -bottom-1.5 -right-2 inline-flex items-center gap-0.5 rounded-full bg-[#2B1D0E] border border-[#F5B02E] px-1 py-px text-[10px] font-extrabold text-[#F5B02E]"><Nugget size={10} />{p.nuggets ?? 0}</span>
+                          </span>
+                          <span className="flex-1 min-w-0 font-bold truncate text-sm text-[#FFF3CF]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
+                          {isWinner && <span className="hidden min-[360px]:block flex-none"><IcoCrown size={24} /></span>}
+                          <span className="hidden min-[360px]:inline-flex flex-none items-center gap-1 font-extrabold text-[#F5B02E]"><Nugget size={18} /> {p.nuggets ?? 0}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                {standings.length > 0 && (
+                  <div className={`${PANEL_CLS} p-2 min-[360px]:p-2.5 mt-1.5`} data-testid="session-standings">
+                    <h3 className="disp font-extrabold text-base text-[#FFF3CF]">{d.standings}</h3>
+                    <div className={`grid gap-1 mt-1.5 ${standings.length > 3 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                      {standings.map(p => (
+                        <div key={p.id} className="flex items-center gap-2 rounded-xl px-2 py-0 min-[360px]:py-0.5 bg-[#1E1409] min-w-0">
+                          <span className="flex-none"><SabAvatar playerId={p.id} avatarId={p.avatar} size={22} /></span>
+                          <span className="flex-1 min-w-0 font-bold truncate text-sm text-[#FFF3CF]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
+                          <span className="flex-none inline-flex items-center gap-1 font-extrabold text-sm text-[#F5B02E]"><IcoCrown size={18} /> {p.wins} {d.wins}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 )}
-                <button className={`${BTN} bg-[#2B1D0E] text-[#FFF3CF] border-2 border-[#6B4A26] flex-1`} onClick={() => { location.href = location.pathname; }}>{d.backLobby}</button>
+                <div className="flex gap-2 mt-1.5">
+                  {joined.isHost && (
+                    <button className={`${BTN} btn-amber flex-1 !py-2 min-[360px]:!py-2.5`} onClick={() => getNet().nightAction('playAgain', undefined, {})}>{d.playAgain}</button>
+                  )}
+                  <button className={`${BTN} bg-[#2B1D0E] text-[#FFF3CF] border-2 border-[#6B4A26] flex-1 !py-2 min-[360px]:!py-2.5`} onClick={() => { location.href = location.pathname; }}>{d.backLobby}</button>
+                </div>
               </div>
             </div>
           </div>
@@ -1472,6 +1609,14 @@ export default function SaboteurApp() {
 
         {showRoleReveal && myRole && (
           <RoleRevealOverlay role={myRole === 'saboteur' ? 'saboteur' : 'miner'} seed={joined.playerId} d={d} lang={lang} onSeen={() => setRoleDismissedEntry(roleEntry)} />
+        )}
+        {rockFlash > 0 && phase === 'playing' && (
+          <div data-testid="rock-reveal-banner" className="pointer-events-none fixed left-1/2 top-[22%] z-[65] -translate-x-1/2 anim-slide-up">
+            <div className="flex items-center gap-2.5 rounded-full border-2 border-[#1F2937] bg-[#4B5563] px-5 py-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+              <svg width="26" height="26" viewBox="0 0 100 100" aria-hidden><path d="M20 78 L38 34 L58 58 L72 30 L88 78 Z" fill="#D1D5DB" stroke="#1F2937" strokeWidth="5" strokeLinejoin="round" /></svg>
+              <span className="disp font-extrabold text-lg text-white whitespace-nowrap">{d.goalRockBanner}</span>
+            </div>
+          </div>
         )}
         {showGoldMoment && (
           <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-[#1E1409]/60 px-4" data-testid="gold-found-moment" role="dialog" aria-modal="true">
