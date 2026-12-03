@@ -204,10 +204,14 @@ export class HostEngine {
     p.connected = false;
     if (s.phase === 'lobby' || s.phase === 'results') {
       s.players = s.players.filter(x => x.id !== playerId);
-      if (s.players.length && !s.players.some(x => x.isHost)) s.players[0].isHost = true;
+      if (s.players.length && !s.players.some(x => x.isHost)) {
+        const next = s.players.find(x => !x.isBot) ?? s.players[0];
+        next.isHost = true;
+      }
     } else if (p.isHost) {
       // Host migrates to a connected human when one is left.
-      const next = s.players.find(x => x.connected && x.id !== playerId);
+      const next = s.players.find(x => x.connected && !x.isBot && x.id !== playerId)
+        ?? s.players.find(x => x.connected && x.id !== playerId);
       if (next) s.players.forEach(x => { x.isHost = x.id === next.id; });
     }
     // A disconnected player never holds the table: if every connected

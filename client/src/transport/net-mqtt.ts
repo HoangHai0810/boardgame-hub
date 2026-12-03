@@ -448,7 +448,10 @@ export function createMqttNet(h: Handlers, gameId = 'cheese-thief'): Net {
     latestSnap = null;
     client.subscribe(topic(roomCode, 'claim'), { qos: 1 });
     client.subscribe(topic(roomCode, 'snap'), { qos: 1 });
-    const cands = (lastPub?.players ?? []).filter((p: any) => p.connected && !p.isHost);
+    // Rank among human candidates only: bots are host-driven and can
+    // never claim, so counting them (bots seated before a guest joins)
+    // only adds 2.5s of dead wait per bot before the guest promotes.
+    const cands = (lastPub?.players ?? []).filter((p: any) => p.connected && !p.isHost && !p.isBot);
     const rank = Math.max(0, cands.findIndex((p: any) => p.id === myId));
     const myDelay = 5000 + rank * 2500;
     claimTimer = setTimeout(() => { void tryPromote(); }, myDelay);
