@@ -687,7 +687,7 @@ export default function GianDiepApp() {
   const feedAside = pub && (phase === 'questioning' || phase === 'roundEnd') && (
     <aside className="hidden lg:flex flex-col min-h-0">
       {phase === 'questioning' && (
-        <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-[24px] p-4 mb-4">
+        <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-[24px] p-4 mb-4 [@media(max-height:700px)]:p-2.5 [@media(max-height:700px)]:mb-2">
           <div className="disp font-extrabold text-[11px] tracking-[0.18em] text-[#99F6E4]">{d.myCard}</div>
           <div className="flex items-center gap-3 mt-2">
             {isSpy ? (
@@ -707,7 +707,12 @@ export default function GianDiepApp() {
         </div>
       )}
       {phase === 'questioning' && (
-        <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-[24px] p-4 mb-4">
+        // Short viewports (125% zoom): the recent-asks panel is the one
+        // block that can go — the last-ask banner on the table already
+        // shows the latest question, and without this the timer-end
+        // accusation controls fall below the fold (probe 2026-12-03:
+        // content bottom 695px in a 640px viewport).
+        <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-[24px] p-4 mb-4 [@media(max-height:700px)]:hidden">
           <div className="disp font-extrabold text-lg mb-2 text-[#F0FDFA] flex items-center gap-2"><ChatIcon /> {d.recentAsks}</div>
           <div className="space-y-1.5">
             {pub.feed.filter(e => e.kind === 'ask').slice(-3).reverse().map((e, i) => (
@@ -720,7 +725,7 @@ export default function GianDiepApp() {
           </div>
         </div>
       )}
-      <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-[24px] p-3 flex flex-col flex-1 min-h-0 mt-4">
+      <div className="bg-[#0B403D] border-2 border-[#1E6F69] rounded-[24px] p-3 flex flex-col flex-1 min-h-0 mt-4 [@media(max-height:700px)]:mt-2">
         <div className="disp font-extrabold text-lg mb-2 text-[#F0FDFA] flex items-center gap-2"><ChatIcon /> {d.chatTitle}</div>
         <ChatPanel chat={pub.chat} myId={joined?.playerId ?? ''} d={d} height="flex" onChat={onChat} reactions={SPY_REACTIONS} />
       </div>

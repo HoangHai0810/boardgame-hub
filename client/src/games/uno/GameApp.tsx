@@ -127,6 +127,20 @@ function DirArrow({ side, flow, color }: { side: 'left' | 'right'; flow: 'down' 
   );
 }
 
+/* Next-player badge: marks who receives the turn after the current
+ * holder, so a +2/+4/Reverse target is visible before the card is
+ * played. The glyph points along the direction of play (right =
+ * forward, matching the clockwise DirArrows) and nudges that way. */
+function NextBadge({ direction, size = 26 }: { direction: 1 | -1; size?: number }) {
+  return (
+    <span data-testid="next-badge" aria-hidden className="anim-badge-pop flex items-center justify-center rounded-full border-2 border-[#2B2016] bg-[#0E7C6B] text-white shadow" style={{ width: size, height: size }}>
+      <svg className={direction === 1 ? 'anim-arrow-r' : 'anim-arrow-l'} width={size * 0.64} height={size * 0.64} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+        {direction === 1 ? <path d="M4 12 H19 M13 5 L20 12 L13 19" /> : <path d="M20 12 H5 M11 5 L4 12 L11 19" />}
+      </svg>
+    </span>
+  );
+}
+
 /* UNO bell: a big round bell button replaces the "Hô UNO" text button.
  * Ring it BEFORE playing your 2nd-to-last card (2 cards, your turn),
  * or after reaching 1 card. Armed = green + ✓ badge. */
@@ -855,9 +869,11 @@ export default function UnoApp() {
       prevDirectionRef.current = pub.direction;
       // v60: the spin is the motion — under reduced motion the arrows
       // just swap direction with no spin (the geometry is unchanged).
+      // The spin lands in the NEW direction: forward = clockwise (+360°),
+      // reverse = counter-clockwise (−360°).
       if (!prefersReducedMotion()) {
         arrowsRef.current?.animate(
-          [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
+          [{ transform: 'rotate(0deg)' }, { transform: `rotate(${pub.direction === 1 ? 360 : -360}deg)` }],
           { duration: 650, easing: 'ease-in-out' },
         );
       }
@@ -1005,6 +1021,26 @@ export default function UnoApp() {
   }, [pub?.lastEvent?.seq]);
   const others = pub?.players.filter(p => p.id !== joined?.playerId) ?? [];
   const turnPlayer = pub?.players.find(p => p.id === pub?.turn);
+  // Who receives the turn after the current holder — the same walk
+  // advanceTurn/nextPlayer do in logic.ts: from the turn seat, step by
+  // direction over the players array, skipping disconnected seats.
+  // During a pending +2/+4 the turn already sits on the decider, so
+  // this is who plays once they resolve. Hidden at 2 players when the
+  // next seat is me (the badge would only restate the obvious).
+  const nextId = (() => {
+    if (!pub || pub.phase !== 'playing' || !pub.turn) return null;
+    const seat = pub.players.findIndex(p => p.id === pub.turn);
+    if (seat < 0 || pub.players.length < 2) return null;
+    let cur = seat;
+    for (let i = 0; i < pub.players.length; i++) {
+      cur = (cur + pub.direction + pub.players.length) % pub.players.length;
+      if (pub.players[cur].connected) break;
+    }
+    const id = pub.players[cur].id;
+    if (id === pub.turn) return null;
+    if (pub.players.length === 2 && id === joined?.playerId) return null;
+    return id;
+  })();
   const unoPendingPlayer = pub?.players.find(p => p.id === pub?.unoPending);
   const draw4Player = pub?.players.find(p => p.id === pub?.pendingDraw4?.from);
   const colorLabel = (c: Color) => COLOR_LABEL[c];
@@ -1336,6 +1372,7 @@ export default function UnoApp() {
                         amber ring stays (verify-uno reads it), the dot is
                         the shared TurnDot every game now uses. */}
                     {pub.turn === p.id && <span className="absolute -top-3 -left-2 z-20"><TurnDot state="turn" size={28} /></span>}
+                    {nextId === p.id && <span className="absolute -bottom-2 -right-2 z-20"><NextBadge direction={pub.direction} size={shortH ? 22 : 26} /></span>}
                     <span className={`absolute -top-2 -right-2 z-10 w-7 h-7 rounded-full border-2 border-[#2B2016] disp font-extrabold text-base flex items-center justify-center ${shownHandCount(p) === 1 ? 'bg-[#C23B32] text-white' : 'bg-[#F5B02E] text-[#2B2016]'}`}>{shownHandCount(p)}</span>
                     <span className="relative mx-auto block w-fit">
                       <PlayerAvatar avatarId={p.avatar} size={shortH ? 28 : 40} fallback={<MouseAvatar seed={p.id} size={shortH ? 28 : 40} state="awake" />} />
@@ -1392,15 +1429,17 @@ export default function UnoApp() {
                   </div>
                 </div>
                 {/* Direction arrows hug the deck/discard row at the table's
-                    outer edges. Flow: forward = left side down, right side
-                    up; reverse = the opposite. Colour = last played card.
+                    outer edges. Flow: forward = left side up, right side
+                    down (clockwise — the turn moves right along the chip
+                    row, matching players[idx + direction]); reverse = the
+                    opposite. Colour = last played card.
                     The inner div spins (WAAPI) on Reverse; the outer div
                     only centres — a WAAPI transform must never fight the
                     Tailwind -translate-y-1/2 on the same element. */}
-                <div data-testid="dir-arrows" className="pointer-events-none absolute inset-x-1 top-1/2 -translate-y-1/2 z-10">
+                <div data-testid="dir-arrows" data-direction={pub.direction} className="pointer-events-none absolute inset-x-1 top-1/2 -translate-y-1/2 z-10">
                   <div ref={arrowsRef} className="flex items-center justify-between">
-                    <DirArrow side="left" flow={pub.direction === 1 ? 'down' : 'up'} color={FLAT_COLORS[pub.currentColor]} />
-                    <DirArrow side="right" flow={pub.direction === 1 ? 'up' : 'down'} color={FLAT_COLORS[pub.currentColor]} />
+                    <DirArrow side="left" flow={pub.direction === 1 ? 'up' : 'down'} color={FLAT_COLORS[pub.currentColor]} />
+                    <DirArrow side="right" flow={pub.direction === 1 ? 'down' : 'up'} color={FLAT_COLORS[pub.currentColor]} />
                   </div>
                 </div>
                 </div>
@@ -1484,6 +1523,7 @@ export default function UnoApp() {
                *  Coup). */}
               <div className="mt-2 relative">
                 {skipSlam?.id === joined?.playerId && <span className="absolute -top-2 left-1/2 -translate-x-1/2 z-20" aria-hidden><span className="block anim-badge-pop"><ProhibitIcon size={36} /></span></span>}
+                {nextId === joined?.playerId && <span className="absolute -top-3 right-1 z-20"><NextBadge direction={pub.direction} size={shortH ? 22 : 26} /></span>}
                 <div ref={fanRef} className={`relative ${myTurn ? 'anim-turn-glow rounded-2xl' : ''}`} style={{ height: fanH }}>
                   <div className="absolute inset-x-0 flex justify-center" style={{ top: fanTop }}>
                     {handCards.map((c, hi) => {

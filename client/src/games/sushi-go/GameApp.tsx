@@ -513,6 +513,17 @@ export default function SushiGoApp() {
 
   const me = pub?.players.find(p => p.id === joined?.playerId);
   const myHand = priv?.myHand ?? [];
+  // Who receives MY hand after this pick (logic.ts: passing left, player
+  // i receives from i+1, so my hand travels to i−1; right → i+1). The
+  // receiver's cell carries the badge so the pass target is a person,
+  // not an abstract arrow. No badge on the final card (no pass follows).
+  const receiverId = (() => {
+    if (!pub || pub.phase !== 'playing' || myHand.length <= 1) return null;
+    const n = pub.players.length;
+    const myIdx = pub.players.findIndex(p => p.id === joined?.playerId);
+    if (myIdx < 0 || n < 2) return null;
+    return pub.players[pub.passDirection === 'left' ? (myIdx - 1 + n) % n : (myIdx + 1) % n].id;
+  })();
   const myPick = priv?.myPick ?? null;
   const iPicked = !!myPick;
   const chopAvailable = !!priv?.hasChopsticks && myHand.length >= 2 && !iPicked;
@@ -1181,10 +1192,18 @@ export default function SushiGoApp() {
                 {others.map((p, oi) => {
                   const groups = groupTableau(p.tableau, p.dipped);
                   const picked = pub.picksMade.includes(p.id);
+                  const isReceiver = receiverId === p.id;
                   return (
-                    <div key={p.id} data-testid="opponent" data-player-id={p.id}
-                      className={`anim-enter rounded-2xl px-2.5 py-1.5 border-2 ${picked ? 'bg-[#432019] border-[#7A3A2C]' : 'bg-[#432019] border-[#F5B02E]'}`}
+                    <div key={p.id} data-testid="opponent" data-player-id={p.id} data-receiver={isReceiver ? '1' : undefined}
+                      className={`anim-enter relative rounded-2xl px-2.5 py-1.5 border-2 ${picked ? 'bg-[#432019] border-[#7A3A2C]' : 'bg-[#432019] border-[#F5B02E]'} ${isReceiver ? 'shadow-[0_0_0_2px_#A3E635,0_0_16px_#A3E63555]' : ''}`}
                       style={{ animationDelay: stagger(oi) }}>
+                      {isReceiver && (
+                        <span data-testid="receiver-badge" aria-hidden className="anim-badge-pop absolute -top-2.5 -right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#2B2016] bg-[#A3E635] text-[#2B2016] shadow">
+                          <svg className={pub.passDirection === 'left' ? 'anim-arrow-l' : 'anim-arrow-r'} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                            {pub.passDirection === 'left' ? <path d="M20 12 H5 M11 5 L4 12 L11 19" /> : <path d="M4 12 H19 M13 5 L20 12 L13 19" />}
+                          </svg>
+                        </span>
+                      )}
                       <div className="flex items-center gap-2">
                         <span className="relative flex-none">
                           <PlayerAvatar avatarId={p.avatar} size={32} fallback={<CatAvatar seed={p.id} size={32} />} />
