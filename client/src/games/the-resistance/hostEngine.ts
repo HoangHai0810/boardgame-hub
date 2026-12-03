@@ -12,10 +12,11 @@
 import {
   GameState, Player, createGame, startGame, publicState, privateState,
   proposeTeam, vote, playMission, autoStep, markVoted, markPlayed,
-  addBot, removeBot,
+  addBot, removeBot, markAssassination, assassinate, assassinOf,
+  setAvalonOption, normalizeAvalon, defaultAvalon,
   MIN_PLAYERS, MAX_PLAYERS,
 } from '../../../../games/the-resistance/logic';
-import { botProposeTeam, botVote, botMissionCard } from '../../../../games/the-resistance/bots';
+import { botProposeTeam, botVote, botMissionCard, botAssassinationMark, botAssassinate } from '../../../../games/the-resistance/bots';
 import type { VoteChoice, MissionCard } from '../../../../games/the-resistance/logic';
 
 export type Pub = ReturnType<typeof publicState> & {
@@ -95,6 +96,17 @@ export class HostEngine {
         if (!(s.proposedTeam ?? []).includes(b.id) || s.missionPlays[b.id]) continue;
         this.scheduleBot(`mission:${s.round}:${s.missionIndex}:${b.id}`, this.botDelay(1500, 1800), () => this.botPlayCard(b));
       }
+    } else if (s.stage === 'assassination') {
+      // Evil bots mark their Merlin candidate first; the Assassin bot
+      // shoots after the marks land (and after humans had a moment).
+      for (const b of bots) {
+        if (b.role !== 'spy') continue;
+        if (b.character === 'assassin') {
+          this.scheduleBot(`assassinate:${s.round}:${b.id}`, this.botDelay(5000, 2500), () => this.botShoot(b));
+        } else if (!s.assassination.marks[b.id]) {
+          this.scheduleBot(`mark:${s.round}:${b.id}`, this.botDelay(1800, 2200), () => this.botMark(b));
+        }
+      }
     }
   }
 
@@ -115,6 +127,18 @@ export class HostEngine {
     if (s.phase !== 'playing' || s.stage !== 'mission' || s.missionPlays[b.id]) return;
     if (playMission(s, b, botMissionCard(s, b))) this.sync();
   }
+  private botMark(b: Player) {
+    const s = this.state;
+    if (s.phase !== 'playing' || s.stage !== 'assassination' || s.assassination.marks[b.id]) return;
+    const target = botAssassinationMark(s, b);
+    if (target && markAssassination(s, b, target)) this.broadcast();
+  }
+  private botShoot(b: Player) {
+    const s = this.state;
+    if (s.phase !== 'playing' || s.stage !== 'assassination') return;
+    const target = botAssassinate(s, b);
+    if (target && assassinate(s, b, target)) this.sync();
+  }
   private armTurnTimer() {
     this.clear();
     const s = this.state;
@@ -129,7 +153,7 @@ export class HostEngine {
   addPlayer(id: string, name: string, isHost: boolean, avatar?: string): Player {
     let p = this.state.players.find(x => x.id === id);
     if (p) { p.connected = true; if (avatar) p.avatar = avatar; return p; }
-    p = { id, name: cleanName(name), isHost, connected: true, role: null, avatar };
+    p = { id, name: cleanName(name), isHost, connected: true, role: null, character: null, avatar };
     this.state.players.push(p); return p;
   }
   /** Re-arm the phase timers of a RESTORED state (host migration): the
@@ -145,9 +169,25 @@ export class HostEngine {
     switch (msg.action) {
       case 'setConfig': {
         if (!player.isHost || s.phase !== 'lobby') return;
-        const c = msg.config as Partial<{ turnSeconds: number }> | undefined;
+        const c = msg.config as Partial<{
+          turnSeconds: number; mode: string;
+          avalon: Partial<{ percival: boolean; morgana: boolean; mordred: boolean; oberon: boolean }>;
+        }> | undefined;
         if (!c) return;
         if (c.turnSeconds === 30 || c.turnSeconds === 60 || c.turnSeconds === 90 || c.turnSeconds === 0) s.config.turnSeconds = c.turnSeconds;
+        if (c.mode === 'avalon' && s.config.mode !== 'avalon') {
+          s.config.mode = 'avalon';
+          // Switching Avalon on applies the headcount defaults; the
+          // host can then flip individual characters.
+          s.config.avalon = defaultAvalon(s.players.length);
+        } else if (c.mode === 'resistance') {
+          s.config.mode = 'resistance';
+        }
+        if (c.avalon && s.config.mode === 'avalon') {
+          for (const k of ['percival', 'morgana', 'mordred', 'oberon'] as const) {
+            if (typeof c.avalon[k] === 'boolean') setAvalonOption(s, k, c.avalon[k] as boolean);
+          }
+        }
         this.broadcast();
         break;
       }
@@ -164,12 +204,12 @@ export class HostEngine {
       }
       case 'addBot': {
         if (!player.isHost || s.phase !== 'lobby') return;
-        if (addBot(s)) this.broadcast();
+        if (addBot(s)) { s.config.avalon = normalizeAvalon(s.players.length, s.config.avalon); this.broadcast(); }
         break;
       }
       case 'removeBot': {
         if (!player.isHost || s.phase !== 'lobby' || !msg.targetId) return;
-        if (removeBot(s, String(msg.targetId))) this.broadcast();
+        if (removeBot(s, String(msg.targetId))) { s.config.avalon = normalizeAvalon(s.players.length, s.config.avalon); this.broadcast(); }
         break;
       }
       case 'proposeTeam':
@@ -180,6 +220,12 @@ export class HostEngine {
         break;
       case 'playMission':
         if ((msg.card === 'success' || msg.card === 'fail') && playMission(s, player, msg.card as MissionCard)) this.sync();
+        break;
+      case 'markAssassination':
+        if (msg.targetId && markAssassination(s, player, String(msg.targetId))) this.broadcast();
+        break;
+      case 'assassinate':
+        if (msg.targetId && assassinate(s, player, String(msg.targetId))) this.sync();
         break;
       case 'chat': {
         const now = Date.now();
@@ -202,8 +248,9 @@ export class HostEngine {
         if (player.isHost && s.phase === 'results') {
           s.phase = 'lobby'; s.leaderId = null; s.missionIndex = 0; s.stage = null;
           s.rejectCount = 0; s.proposedTeam = null; s.votes = {}; s.missionPlays = {};
-          s.missions = []; s.winner = null; s.feed = []; s.turnEndsAt = null;
-          s.players.forEach(p => { p.role = null; });
+          s.missions = []; s.winner = null; s.winReason = null; s.feed = []; s.turnEndsAt = null;
+          s.assassination = { marks: {}, targetId: null, hit: null };
+          s.players.forEach(p => { p.role = null; p.character = null; });
           this.broadcast();
         }
         break;
@@ -229,6 +276,9 @@ export class HostEngine {
       if (s.stage === 'propose' && s.leaderId === playerId) autoStep(s);
       else if (s.stage === 'vote') markVoted(s, playerId);
       else if (s.stage === 'mission') markPlayed(s, playerId);
+      // A disconnected Assassin never stalls the endgame: the engine
+      // shoots the most Merlin-like candidate at once.
+      else if (s.stage === 'assassination' && assassinOf(s)?.id === playerId) autoStep(s);
     }
     this.sync();
   }

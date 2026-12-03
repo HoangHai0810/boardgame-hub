@@ -9,7 +9,7 @@ import { TopBar, ChatPanel, ChatSheet, chatPreview, RetryDefaultButton, InviteJo
 import { MouseAvatar } from '../../platform/avatars';
 import { PlayerAvatar } from '../../platform/GameCard';
 import { MIN_PLAYERS, MAX_PLAYERS, MISSION_COUNT, TEAM_SIZES, ROLE_TABLE, teamSizeFor, failsNeeded } from '../../../../games/the-resistance/logic';
-import type { FeedEntry, VoteChoice } from '../../../../games/the-resistance/logic';
+import type { FeedEntry, VoteChoice, Character } from '../../../../games/the-resistance/logic';
 
 const SESSION_KEY = 'ct_guest_session:the-resistance';
 const RES_REACTIONS = ['🤝', '🤔', '🚫', '✊', '👍', '💥', '🎉'];
@@ -111,6 +111,100 @@ function IcoEye({ size = 16, className = '' }: { size?: number; className?: stri
     </svg>
   );
 }
+/** Merlin's staff with a star. */
+function IcoStaff({ size = 16, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <path d="M14 10 L6.5 21" />
+      <path d="M16.5 2.5 L18 6 L21.5 6.2 L18.8 8.3 L19.7 11.7 L16.5 9.8 L13.3 11.7 L14.2 8.3 L11.5 6.2 L15 6 Z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+/** Percival's grail. */
+function IcoGrail({ size = 16, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <path d="M5 3h14c0 5-2.8 8-7 8S5 8 5 3Z" fill="currentColor" stroke="none" opacity="0.9" />
+      <path d="M12 11v5M7.5 20.5h9M12 16v4.5" />
+    </svg>
+  );
+}
+/** Morgana's crescent moon. */
+function IcoMoon({ size = 16, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={className}>
+      <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 6.8 6.8 0 0 0 20 14.5Z" fill="currentColor" />
+    </svg>
+  );
+}
+/** The Assassin's dagger. */
+function IcoDagger({ size = 16, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <path d="M5 19 L15.5 8.5" />
+      <path d="M15 3.5 L20.5 9 L16.5 10.5 L13.5 7.5 Z" fill="currentColor" stroke="none" />
+      <path d="M3.5 20.5 L6 18" />
+    </svg>
+  );
+}
+/** Shield (Servant bright / Minion dark by colour at the call site). */
+function IcoShield({ size = 16, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <path d="M12 3 L19 5.5 V11 C19 16 15.8 19.4 12 21 C8.2 19.4 5 16 5 11 V5.5 Z" fill="currentColor" stroke="none" opacity="0.9" />
+      <path d="M12 6.5 V18" stroke="#0E1A2E" strokeWidth="1.6" />
+    </svg>
+  );
+}
+/** Oberon's closed-eye mask. */
+function IcoMaskClosed({ size = 16, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <path d="M3 8 Q12 2 21 8 L20 14 Q17 17 12 17 Q7 17 4 14 Z" />
+      <path d="M6.5 11 Q8.5 12.5 10.5 11 M13.5 11 Q15.5 12.5 17.5 11" />
+    </svg>
+  );
+}
+function CharacterIcon({ character, size = 16, className = '' }: { character: Character | null | undefined; size?: number; className?: string }) {
+  switch (character) {
+    case 'merlin': return <IcoStaff size={size} className={className} />;
+    case 'percival': return <IcoGrail size={size} className={className} />;
+    case 'assassin': return <IcoDagger size={size} className={className} />;
+    case 'morgana': return <IcoMoon size={size} className={className} />;
+    case 'mordred': return <IcoCrown size={size} className={className} />;
+    case 'oberon': return <IcoMaskClosed size={size} className={className} />;
+    case 'servant': return <IcoShield size={size} className={className} />;
+    case 'minion': return <IcoShield size={size} className={className} />;
+    default: return <IcoPerson size={size} className={className} />;
+  }
+}
+function charName(d: any, character: Character | null | undefined): string {
+  switch (character) {
+    case 'merlin': return d.charMerlin;
+    case 'percival': return d.charPercival;
+    case 'servant': return d.charServant;
+    case 'assassin': return d.charAssassin;
+    case 'morgana': return d.charMorgana;
+    case 'mordred': return d.charMordred;
+    case 'oberon': return d.charOberon;
+    case 'minion': return d.charMinion;
+    default: return '';
+  }
+}
+function charHeroSub(d: any, character: Character | null | undefined): string {
+  switch (character) {
+    case 'merlin': return d.merlinHeroSub;
+    case 'percival': return d.percivalHeroSub;
+    case 'servant': return d.servantHeroSub;
+    case 'assassin': return d.assassinHeroSub;
+    case 'morgana': return d.morganaHeroSub;
+    case 'mordred': return d.mordredHeroSub;
+    case 'oberon': return d.oberonHeroSub;
+    case 'minion': return d.minionHeroSub;
+    default: return d.roleHeroSub;
+  }
+}
+
 /** Five-point star (Success card). */
 function IcoStar({ size = 16, className = '' }: { size?: number; className?: string }) {
   return (
@@ -328,7 +422,7 @@ function MissionPanelBody({ d, pub, myMissionStage, inTeam, iPlayed, pickedCard,
               <span className="disp font-extrabold text-white text-base mt-2">{d.successCard}</span>
             </button>
             <button data-testid="mission-fail" data-selected={pickedCard === 'fail' ? '1' : '0'} disabled={migrating || myRole !== 'spy'}
-              title={myRole !== 'spy' ? d.mustSuccess : undefined}
+              title={myRole !== 'spy' ? (pub.config.mode === 'avalon' ? d.mustSuccessAvalon : d.mustSuccess) : undefined}
               className={`relative w-[138px] h-[194px] sm:w-[150px] sm:h-[210px] lg:w-[168px] lg:h-[236px] rounded-[20px] border-4 flex flex-col items-center justify-center push ${pickedCard === 'fail' ? 'border-[#F5B02E] bg-[#C23B32]' : myRole === 'spy' ? 'border-[#FFFDF6] bg-[#C23B32]' : 'border-[#5B6B85] bg-[#5A2430]'}`}
               onClick={() => setPickedCard('fail')}>
               <span className={myRole !== 'spy' ? 'opacity-45' : ''}><IcoBurst size={52} /></span>
@@ -379,7 +473,7 @@ function RejectRow({ d, pub, dotTestId = 'reject-dot' }: { d: any; pub: Pub; dot
         ))}
       </span>
       <span className="font-extrabold text-xs text-[#FFFDF6]">{pub.rejectCount}/5</span>
-      {pub.rejectCount >= 3 && <span className="font-extrabold text-xs text-[#F87171]">{d.rejectWarning(pub.rejectCount)}</span>}
+      {pub.rejectCount >= 3 && <span className="font-extrabold text-xs text-[#F87171]">{pub.config.mode === 'avalon' ? d.rejectWarningAvalon(pub.rejectCount) : d.rejectWarning(pub.rejectCount)}</span>}
     </div>
   );
 }
@@ -413,13 +507,13 @@ function StageScreen({ testId, children }: { testId: string; children: React.Rea
  *  the big role card). Spies see their fellow names right in the
  *  pill. Phone: bottom bar. Laptop: chat rail header. Keeps the
  *  role-card testid the probes read. */
-function RolePill({ d, myRole, fellowNames }: { d: any; myRole: 'resistance' | 'spy'; fellowNames: string[] }) {
+function RolePill({ d, myRole, fellowNames, character }: { d: any; myRole: 'resistance' | 'spy'; fellowNames: string[]; character?: Character | null }) {
   const spy = myRole === 'spy';
   return (
-    <span data-testid="role-card" data-role={myRole}
+    <span data-testid="role-card" data-role={myRole} data-character={character ?? ''}
       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-extrabold border-2 ${spy ? 'bg-[#7F1D1D] border-[#C23B32] text-white' : 'bg-[#1B2A45] border-[#2E7CD6] text-[#7DB4F5]'}`}>
-      {spy ? <IcoEye size={16} /> : <IcoTorch size={16} />}
-      <span>{spy ? d.spy : d.resistance}{spy && fellowNames.length ? ` · ${fellowNames.join(', ')}` : ''}</span>
+      {character ? <CharacterIcon character={character} size={16} /> : spy ? <IcoEye size={16} /> : <IcoTorch size={16} />}
+      <span>{character ? charName(d, character) : spy ? d.spy : d.resistance}{spy && fellowNames.length ? ` · ${fellowNames.join(', ')}` : ''}</span>
     </span>
   );
 }
@@ -614,45 +708,78 @@ function HeroMissions({ d, playerCount }: { d: any; playerCount?: number }) {
  *  are where special-role names (Merlin…) and per-role night info
  *  (Merlin sees Evils, Percival sees the pair) plug in — keep the
  *  role-reveal / role-reveal-fellows / role-reveal-split testids. */
-function RoleRevealOverlay({ role, d, avatar, fellowSpies, roleSplit, onSeen }: {
+function RoleRevealOverlay({ role, d, avatar, fellowSpies, roleSplit, onSeen, character, seenEvil, percivalPair }: {
   role: 'resistance' | 'spy'; d: any; avatar: React.ReactNode;
   fellowSpies: { id: string; name: string; avatar: React.ReactNode }[];
   roleSplit: [number, number] | null;
   onSeen: () => void;
+  character?: Character | null;
+  seenEvil?: { id: string; name: string; avatar: React.ReactNode }[];
+  percivalPair?: { id: string; name: string; avatar: React.ReactNode }[];
 }) {
   const spy = role === 'spy';
+  const avalon = !!character;
+  const nightFaces = (faces: { id: string; name: string; avatar: React.ReactNode }[], ring: string, badge?: React.ReactNode) => (
+    <div className="flex gap-4 mt-2 flex-wrap justify-center">
+      {faces.map(f => (
+        <span key={f.id} className="flex flex-col items-center gap-1" data-testid="night-face" data-player-id={f.id}>
+          <span className={`relative w-14 h-14 rounded-full overflow-hidden ring-[3px] ${ring} bg-[#1B2A45] flex items-center justify-center`}>
+            {f.avatar}
+            {badge && <span className="absolute -top-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#F5B02E] border-2 border-[#2B2016] text-[#2B2016] disp font-extrabold text-[11px] flex items-center justify-center">{badge}</span>}
+          </span>
+          <span className="font-extrabold text-[#FFFDF6] text-sm">{f.name}</span>
+        </span>
+      ))}
+    </div>
+  );
   return (
-    <div className="fixed inset-0 z-[60] bg-[#0E1A2E] overflow-auto lg:overflow-hidden" data-testid="role-reveal" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-[60] bg-[#0E1A2E] overflow-auto lg:overflow-hidden" data-testid="role-reveal" data-character={character ?? ''} role="dialog" aria-modal="true">
       <div className="min-h-full lg:h-full flex flex-col lg:grid lg:grid-cols-[1fr_520px] lg:grid-rows-1">
-        <LaptopHeroPanel eyebrow={spy ? d.spyHeroEyebrow : d.roleHeroEyebrow} title={spy ? d.spyHeroTitle : d.roleHeroTitle} sub={spy ? d.spyHeroSub : d.roleHeroSub} />
+        <LaptopHeroPanel eyebrow={avalon ? (spy ? d.evilSide : d.goodSide).toUpperCase() : spy ? d.spyHeroEyebrow : d.roleHeroEyebrow}
+          title={avalon ? charName(d, character) : spy ? d.spyHeroTitle : d.roleHeroTitle}
+          sub={avalon ? charHeroSub(d, character) : spy ? d.spyHeroSub : d.roleHeroSub} />
         <div className="w-full max-w-md lg:max-w-none mx-auto lg:mx-0 flex-1 lg:flex-none flex flex-col px-4 py-5 lg:py-4 lg:px-6 lg:border-l lg:border-[#33415E] lg:overflow-y-auto">
           <h2 className="disp text-[#FFFDF6] font-extrabold text-2xl leading-tight">{d.roleSecret}</h2>
           <p className="font-bold text-[#A8B8D0] text-sm mt-0.5">{d.roleSecretSub}</p>
           <div className="flex-1 flex flex-col items-center justify-center py-4">
             <div className="relative w-full max-w-[360px] rounded-[28px] border-4 border-white px-4 pt-5 pb-6 flex flex-col items-center overflow-hidden"
               style={{ background: spy ? 'linear-gradient(165deg, #C23B32, #7F1D1D)' : 'linear-gradient(165deg, #2E7CD6, #1B3A6B)' }}>
-              <span className="absolute -right-4 top-1/2 -translate-y-1/2 opacity-[0.16] pointer-events-none" aria-hidden>
-                {spy ? <IcoEye size={150} /> : <IcoTorch size={150} />}
+              <span className="absolute -right-4 top-1/2 -translate-y-1/2 opacity-[0.16] pointer-events-none text-white" aria-hidden>
+                {avalon ? <CharacterIcon character={character} size={150} /> : spy ? <IcoEye size={150} /> : <IcoTorch size={150} />}
               </span>
-              <p className="disp relative font-extrabold text-white/90 tracking-[0.2em] text-xs">{d.roleSecretCard}</p>
+              <p className="disp relative font-extrabold text-white/90 tracking-[0.2em] text-xs">{avalon ? (spy ? d.evilSide : d.goodSide) : d.roleSecretCard}</p>
               <div className="relative mt-3 w-[104px] h-[104px] rounded-full bg-white flex items-center justify-center overflow-hidden">{avatar}</div>
               <p className="disp relative text-white font-extrabold text-4xl mt-3 text-center leading-none flex items-center gap-2">
-                {spy ? <IcoEye size={32} /> : <IcoTorch size={32} />} {spy ? d.spy : d.resistance}
+                {avalon ? <CharacterIcon character={character} size={32} /> : spy ? <IcoEye size={32} /> : <IcoTorch size={32} />} {avalon ? charName(d, character) : spy ? d.spy : d.resistance}
               </p>
             </div>
-            {spy ? (
+            {avalon && character === 'merlin' ? (
               <div className="mt-5 flex flex-col items-center" data-testid="role-reveal-fellows">
-                <p className="font-extrabold text-[#A8B8D0] text-sm">{d.fellowSpiesTitle}</p>
-                {fellowSpies.length ? (
-                  <div className="flex gap-4 mt-2">
-                    {fellowSpies.map(f => (
-                      <span key={f.id} className="flex flex-col items-center gap-1">
-                        <span className="w-14 h-14 rounded-full overflow-hidden ring-[3px] ring-[#C23B32] bg-[#1B2A45] flex items-center justify-center">{f.avatar}</span>
-                        <span className="font-extrabold text-[#FFFDF6] text-sm">{f.name}</span>
-                      </span>
-                    ))}
-                  </div>
-                ) : (
+                <p className="font-extrabold text-[#A8B8D0] text-sm">{d.nightMerlinSees}</p>
+                {nightFaces(seenEvil ?? [], 'ring-[#C23B32]')}
+              </div>
+            ) : avalon && character === 'percival' ? (
+              <div className="mt-5 flex flex-col items-center" data-testid="role-reveal-fellows">
+                <p className="font-extrabold text-[#A8B8D0] text-sm">{d.nightPercivalSees}</p>
+                {nightFaces(percivalPair ?? [], 'ring-[#F5B02E]', '?')}
+              </div>
+            ) : avalon && character === 'oberon' ? (
+              <div className="mt-5 flex flex-col items-center" data-testid="role-reveal-fellows">
+                <span className="text-[#F87171]"><IcoMaskClosed size={30} /></span>
+                <p className="font-bold text-[#A8B8D0] text-sm text-center mt-1.5 max-w-[280px]">{d.nightOberonAlone}</p>
+              </div>
+            ) : avalon && character === 'servant' && roleSplit ? (
+              <div className="mt-5 flex flex-col items-center" data-testid="role-reveal-split" aria-label={d.roleSplitAvalon(roleSplit[0], roleSplit[1])}>
+                <span className="flex items-center gap-3">
+                  <span className="flex gap-1">{Array.from({ length: roleSplit[0] }).map((_, i) => <IcoShield key={i} size={18} className="text-[#7DB4F5]" />)}</span>
+                  <span className="flex gap-1">{Array.from({ length: roleSplit[1] }).map((_, i) => <IcoDagger key={i} size={18} className="text-[#F87171]" />)}</span>
+                </span>
+                <p className="font-bold text-[#A8B8D0] text-sm text-center mt-1.5">{d.nightServant}</p>
+              </div>
+            ) : spy ? (
+              <div className="mt-5 flex flex-col items-center" data-testid="role-reveal-fellows">
+                <p className="font-extrabold text-[#A8B8D0] text-sm">{avalon ? d.nightEvilSees : d.fellowSpiesTitle}</p>
+                {fellowSpies.length ? nightFaces(fellowSpies, 'ring-[#C23B32]') : (
                   <p className="font-bold text-[#A8B8D0] text-sm text-center mt-2 max-w-[280px]">{d.noFellowSpies}</p>
                 )}
               </div>
@@ -667,6 +794,71 @@ function RoleRevealOverlay({ role, d, avatar, fellowSpies, roleSplit, onSeen }: 
         </div>
       </div>
     </div>
+  );
+}
+
+/** Avalon assassination stage: the Assassin has stepped forward and
+ *  must name Merlin. The grid lists EVERY player except the Assassin
+ *  (a Good-only grid would leak Oberon by elimination). Evil taps
+ *  leave anonymous suggestion marks (dagger badges, Evil eyes only);
+ *  the Assassin taps a target then confirms. Good watches. */
+function AssassinationStage({ d, pub, myId, myRole, assassinId, marks, myMark, pick, setPick, migrating, onMark, onShoot, avatarNode, playerName, slotTestId }: {
+  d: any; pub: Pub; myId: string; myRole: 'resistance' | 'spy' | null;
+  assassinId: string | null; marks: Record<string, number>; myMark: string | null;
+  pick: string | null; setPick: (id: string | null) => void; migrating: boolean;
+  onMark: (id: string) => void; onShoot: (id: string) => void;
+  avatarNode: (id: string, size: number) => React.ReactNode;
+  playerName: (id?: string | null) => string;
+  slotTestId?: string;
+}) {
+  const iAmAssassin = assassinId === myId;
+  const iAmEvil = myRole === 'spy';
+  const sub = iAmAssassin ? d.assassinatePick : iAmEvil ? d.markHint : d.assassinChoosing(playerName(assassinId));
+  const targets = pub.players.filter(p => p.id !== assassinId);
+  return (
+    <>
+      <StageHeader title={d.assassinateTitle} sub={sub} endsAt={pub.turnEndsAt} />
+      <MissionTrack pub={pub} final slotTestId={slotTestId} />
+      <div className="flex items-center justify-center gap-2 mt-1">
+        <span className="relative w-11 h-11 rounded-full overflow-hidden ring-[3px] ring-[#C23B32] bg-[#1B2A45] flex items-center justify-center">{avatarNode(assassinId ?? '', 40)}</span>
+        <span className="text-[#F87171]"><IcoDagger size={22} /></span>
+        <span className="font-extrabold text-[#FFFDF6]">{playerName(assassinId)}{iAmAssassin ? ` (${d.you})` : ''}</span>
+      </div>
+      <div className="grid grid-cols-3 gap-2 mt-3" data-testid="assassinate-grid">
+        {targets.map(p => {
+          const markCount = marks[p.id] ?? 0;
+          const selected = iAmAssassin ? pick === p.id : myMark === p.id;
+          const clickable = !migrating && (iAmAssassin || iAmEvil);
+          return (
+            <button key={p.id} type="button" data-testid="assassinate-target" data-player-id={p.id} data-marked={markCount > 0 ? '1' : '0'} data-selected={selected ? '1' : '0'}
+              disabled={!clickable}
+              onClick={() => { if (iAmAssassin) setPick(pick === p.id ? null : p.id); else if (iAmEvil) onMark(p.id); }}
+              className={`relative rounded-2xl px-1 py-2 border-2 transition flex flex-col items-center ${selected ? 'bg-[#C23B32]/25 border-[#C23B32] ring-2 ring-[#C23B32]' : 'bg-[#1B2A45] border-[#33415E]'} ${clickable ? 'push' : ''} ${!p.connected ? 'opacity-60' : ''}`}>
+              <span className="relative flex-none">
+                <span className={`block rounded-full overflow-hidden ${selected ? 'ring-[3px] ring-[#C23B32]' : 'ring-2 ring-[#33415E]'}`}>{avatarNode(p.id, 48)}</span>
+                {markCount > 0 && (
+                  <span className="absolute -top-1.5 -right-2 z-10 inline-flex items-center gap-0.5 rounded-full bg-[#C23B32] border-2 border-white px-1.5 py-0.5 text-white" data-testid="assassinate-mark" data-count={markCount}>
+                    <IcoDagger size={11} />{markCount > 1 && <span className="disp font-extrabold text-[11px] leading-none">{markCount}</span>}
+                  </span>
+                )}
+              </span>
+              <span className={`block font-extrabold text-[13px] leading-tight truncate w-full text-center mt-1.5 ${TXT}`}>{p.name}{p.id === myId ? ` (${d.you})` : ''}</span>
+            </button>
+          );
+        })}
+      </div>
+      {iAmAssassin ? (
+        <button data-testid="assassinate-confirm" disabled={!pick || migrating}
+          className={`${BTN} w-full mt-auto !py-3.5 !text-lg ${pick ? 'bg-[#C23B32] text-white' : 'bg-[#1B2A45] border-2 border-[#33415E] text-[#A8B8D0]'}`}
+          onClick={() => { if (pick) onShoot(pick); }}>
+          <span className="inline-flex items-center gap-2"><IcoDagger size={20} /> {pick ? `${d.assassinateConfirm} ${playerName(pick)}` : d.assassinateConfirm}</span>
+        </button>
+      ) : iAmEvil ? (
+        <p className={`font-bold text-sm text-center mt-auto pt-3 ${TXT_MUTED}`}>{d.assassinChoosing(playerName(assassinId))}</p>
+      ) : (
+        <span className="mt-auto" />
+      )}
+    </>
   );
 }
 
@@ -806,7 +998,7 @@ function MissionResultOverlay({ d, pub, missionNo, fails, teamSize, failed, resW
  *  (real ROLE_TABLE numbers) + 3 steps. Page 1: mission cards +
  *  team-size table (real TEAM_SIZES) + reject-5 rule. Laptop gets
  *  the hero column ("Ai là điệp viên?" + card fan). */
-function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
+function HelpModal({ d, onClose, isAvalon }: { d: any; onClose: () => void; isAvalon?: boolean }) {
   const [page, setPage] = useState(0);
   const steps = [
     { n: 1, t: d.stepProposeT, s: d.stepProposeD },
@@ -837,14 +1029,14 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
                   <div className="disp font-extrabold text-lg leading-none">{d.twoFactions}</div>
                   <div className="flex gap-2 mt-2.5 [@media(max-height:700px)]:mt-1.5">
                     <div className="flex-1 rounded-2xl border-2 border-[#2E7CD6] bg-[#2E7CD6]/10 px-3 py-2.5 [@media(max-height:700px)]:py-1.5 flex flex-col items-center text-center">
-                      <span className="[@media(max-height:700px)]:-my-[5px] [@media(max-height:700px)]:scale-[0.72] flex"><IcoTorch size={30} /></span>
-                      <p className="font-extrabold text-base [@media(max-height:700px)]:text-sm mt-1.5 [@media(max-height:700px)]:mt-0.5">{d.resistance}</p>
-                      <p className={`font-bold text-[13px] [@media(max-height:700px)]:text-[12px] leading-snug ${TXT_MUTED} mt-0.5`}>{d.resWinHow}</p>
+                      <span className="[@media(max-height:700px)]:-my-[5px] [@media(max-height:700px)]:scale-[0.72] flex">{isAvalon ? <span className="text-[#7DB4F5]"><IcoShield size={30} /></span> : <IcoTorch size={30} />}</span>
+                      <p className="font-extrabold text-base [@media(max-height:700px)]:text-sm mt-1.5 [@media(max-height:700px)]:mt-0.5">{isAvalon ? d.goodSide : d.resistance}</p>
+                      <p className={`font-bold text-[13px] [@media(max-height:700px)]:text-[12px] leading-snug ${TXT_MUTED} mt-0.5`}>{isAvalon ? d.goodWinHow : d.resWinHow}</p>
                     </div>
                     <div className="flex-1 rounded-2xl border-2 border-[#C23B32] bg-[#C23B32]/10 px-3 py-2.5 [@media(max-height:700px)]:py-1.5 flex flex-col items-center text-center">
-                      <span className="[@media(max-height:700px)]:-my-[5px] [@media(max-height:700px)]:scale-[0.72] flex"><IcoEye size={30} /></span>
-                      <p className="font-extrabold text-base [@media(max-height:700px)]:text-sm mt-1.5 [@media(max-height:700px)]:mt-0.5">{d.spy}</p>
-                      <p className={`font-bold text-[13px] [@media(max-height:700px)]:text-[12px] leading-snug ${TXT_MUTED} mt-0.5`}>{d.spyWinHow}</p>
+                      <span className="[@media(max-height:700px)]:-my-[5px] [@media(max-height:700px)]:scale-[0.72] flex">{isAvalon ? <span className="text-[#F87171]"><IcoDagger size={30} /></span> : <IcoEye size={30} />}</span>
+                      <p className="font-extrabold text-base [@media(max-height:700px)]:text-sm mt-1.5 [@media(max-height:700px)]:mt-0.5">{isAvalon ? d.evilSide : d.spy}</p>
+                      <p className={`font-bold text-[13px] [@media(max-height:700px)]:text-[12px] leading-snug ${TXT_MUTED} mt-0.5`}>{isAvalon ? d.evilWinHow : d.spyWinHow}</p>
                     </div>
                   </div>
                   <div className="mt-3 [@media(max-height:700px)]:mt-1.5">
@@ -862,6 +1054,19 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
                     ))}
                   </div>
                 </div>
+                {isAvalon && (
+                  <div className={`${PANEL} p-3 [@media(max-height:700px)]:p-2 mt-2.5 [@media(max-height:700px)]:mt-1.5`} data-testid="howto-avalon">
+                    <div className="disp font-extrabold text-lg leading-none">{d.avalonHelpTitle}</div>
+                    <div className="flex gap-2 mt-2 flex-wrap">
+                      {(['merlin', 'percival', 'assassin', 'morgana', 'mordred', 'oberon'] as Character[]).map(c => (
+                        <span key={c} className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-extrabold border-2 ${['merlin', 'percival'].includes(c) ? 'border-[#2E7CD6] text-[#7DB4F5] bg-[#2E7CD6]/10' : 'border-[#C23B32] text-[#F87171] bg-[#C23B32]/10'}`}>
+                          <CharacterIcon character={c} size={14} /> {charName(d, c)}
+                        </span>
+                      ))}
+                    </div>
+                    <p className={`font-bold text-[13px] [@media(max-height:700px)]:text-[12px] leading-snug ${TXT_MUTED} mt-2`}>{d.avalonHelpBody}</p>
+                  </div>
+                )}
                 <div className={`${PANEL} p-3 [@media(max-height:700px)]:p-2 mt-2.5 [@media(max-height:700px)]:mt-1.5`}>
                   <div className="disp font-extrabold text-lg leading-none">{d.eachMission}</div>
                   <div className="flex flex-col gap-2 mt-2.5 [@media(max-height:700px)]:gap-1.5 [@media(max-height:700px)]:mt-1.5">
@@ -988,6 +1193,7 @@ export default function ResistanceApp() {
   const missionWatchStartedRef = useRef(false);
   // Mission card picker (design 08): select first, then confirm.
   const [pickedCard, setPickedCard] = useState<'success' | 'fail' | null>(null);
+  const [assassinPick, setAssassinPick] = useState<string | null>(null);
   const prevPhaseRef = useRef<string | null>(null);
   useEffect(() => {
     const ph = pub?.phase ?? 'lobby';
@@ -1219,8 +1425,12 @@ export default function ResistanceApp() {
     ? pub.stage === 'propose' && isLeader ? 'propose'
       : pub.stage === 'vote' ? 'vote'
         : pub.stage === 'mission' ? 'mission'
-          : null
+          : pub.stage === 'assassination' ? 'assassination'
+            : null
     : null;
+  const isAvalon = pub?.config.mode === 'avalon';
+  const myCharacter: Character | null = priv?.myCharacter ?? null;
+  const assassinId = pub?.assassination?.assassinId ?? null;
   const teamSize = pub ? teamSizeFor(pub.players.length, pub.missionIndex) : 0;
   const myRole = priv?.myRole ?? null;
   const showRoleReveal = phase === 'playing' && !!myRole && roleEntry > 0 && roleDismissedEntry !== roleEntry;
@@ -1246,7 +1456,8 @@ export default function ResistanceApp() {
       case 'vote-rejected': return d.fedVoteRejected(e.approves ?? 0, e.rejects ?? 0);
       case 'mission-success': return d.fedMissionSuccess(e.fails ?? 0);
       case 'mission-fail': return d.fedMissionFail(e.fails ?? 0);
-      case 'win': return e.winner === 'resistance' ? d.fedWinResistance : d.fedWinSpies;
+      case 'assassination': return e.hit ? d.fedAssassinationHit(by, playerName(e.target)) : d.fedAssassinationMiss(by, playerName(e.target));
+      case 'win': return isAvalon ? (e.winner === 'resistance' ? d.winnerGood : d.winnerEvil) : e.winner === 'resistance' ? d.fedWinResistance : d.fedWinSpies;
       default: return null;
     }
   };
@@ -1261,7 +1472,8 @@ export default function ResistanceApp() {
       case 'vote-rejected': return <IcoCross size={15} className="text-[#F87171]" />;
       case 'mission-success': return <IcoStar size={15} className="text-[#7DB4F5]" />;
       case 'mission-fail': return <IcoBurst size={15} />;
-      case 'win': return e.winner === 'resistance' ? <IcoTorch size={15} /> : <IcoEye size={15} />;
+      case 'assassination': return <span className="text-[#F87171]"><IcoDagger size={15} /></span>;
+      case 'win': return isAvalon ? (e.winner === 'resistance' ? <span className="text-[#7DB4F5]"><IcoShield size={15} /></span> : <span className="text-[#F87171]"><IcoDagger size={15} /></span>) : e.winner === 'resistance' ? <IcoTorch size={15} /> : <IcoEye size={15} />;
       default: return null;
     }
   };
@@ -1273,7 +1485,7 @@ export default function ResistanceApp() {
         <div className="flex items-center gap-2 mb-2">
           <span className={`disp font-extrabold text-lg ${TXT}`}>{d.chatTitle}</span>
           <span className="flex-1" />
-          {myRole && <RolePill d={d} myRole={myRole} fellowNames={fellowNames} />}
+          {myRole && <RolePill d={d} myRole={myRole} fellowNames={fellowNames} character={myCharacter} />}
         </div>
         <ChatPanel chat={pub.chat} myId={joined?.playerId ?? ''} d={d} height="flex" onChat={onChat} reactions={RES_REACTIONS} />
       </div>
@@ -1352,7 +1564,7 @@ export default function ResistanceApp() {
             heroBg="radial-gradient(120% 60% at 50% 0%, #1E3A5F 0%, #0E1A2E 70%)"
             footer={inviteFooter}
           />
-          {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
+          {showHelp && <HelpModal d={d} isAvalon={isAvalon} onClose={() => setShowHelp(false)} />}
         </div>
       );
     }
@@ -1481,13 +1693,45 @@ export default function ResistanceApp() {
                 <div className={`${PANEL} px-3 ${lobbyCrowded ? 'py-1.5 mt-1 [@media(max-height:700px)]:py-1' : 'py-2.5 mt-2'}`}>
                   <div className="flex items-center gap-2 flex-wrap" data-testid="role-split">
                     <span className={`disp font-extrabold ${lobbyCrowded ? 'text-sm' : 'text-base'} ${TXT}`}>{pub!.players.length} {lang === 'vi' ? 'người' : 'players'}</span>
-                    <span className={`font-bold text-sm ${TXT_MUTED}`}>{ROLE_TABLE[pub!.players.length] ? d.roleSplit(ROLE_TABLE[pub!.players.length][0], ROLE_TABLE[pub!.players.length][1]) : d.needAtLeast(MIN_PLAYERS)}</span>
+                    <span className={`font-bold text-sm ${TXT_MUTED}`}>{ROLE_TABLE[pub!.players.length] ? (isAvalon ? d.roleSplitAvalon(ROLE_TABLE[pub!.players.length][0], ROLE_TABLE[pub!.players.length][1]) : d.roleSplit(ROLE_TABLE[pub!.players.length][0], ROLE_TABLE[pub!.players.length][1])) : d.needAtLeast(MIN_PLAYERS)}</span>
                     <span className="flex-1" />
                     {ROLE_TABLE[pub!.players.length] && (
                       <span className="flex items-center gap-2">
-                        <span className="flex gap-0.5">{Array.from({ length: ROLE_TABLE[pub!.players.length][0] }).map((_, i) => <IcoTorch key={i} size={lobbyCrowded ? 13 : 15} />)}</span>
-                        <span className="flex gap-0.5">{Array.from({ length: ROLE_TABLE[pub!.players.length][1] }).map((_, i) => <IcoEye key={i} size={lobbyCrowded ? 13 : 15} />)}</span>
+                        <span className="flex gap-0.5">{Array.from({ length: ROLE_TABLE[pub!.players.length][0] }).map((_, i) => isAvalon ? <IcoShield key={i} size={lobbyCrowded ? 13 : 15} className="text-[#7DB4F5]" /> : <IcoTorch key={i} size={lobbyCrowded ? 13 : 15} />)}</span>
+                        <span className="flex gap-0.5">{Array.from({ length: ROLE_TABLE[pub!.players.length][1] }).map((_, i) => isAvalon ? <IcoDagger key={i} size={lobbyCrowded ? 13 : 15} className="text-[#F87171]" /> : <IcoEye key={i} size={lobbyCrowded ? 13 : 15} />)}</span>
                       </span>
+                    )}
+                  </div>
+                  {/* Avalon mode toggle + character toggles (host-only;
+                      guests see the same pills read-only). The engine
+                      refuses over-slot Evil toggles and enforces the
+                      5-player Percival pairing. */}
+                  <div className={lobbyCrowded ? 'mt-1.5' : 'mt-2.5'}>
+                    <div className="flex gap-1.5" role="group" aria-label={d.modeAvalon}>
+                      {(['resistance', 'avalon'] as const).map(m => (
+                        <button key={m} data-testid={`mode-${m}`} aria-pressed={pub!.config.mode === m} disabled={!joined.isHost}
+                          onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { mode: m } }); }}
+                          className={`flex-1 px-1 ${lobbyCrowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push inline-flex items-center justify-center gap-1.5 ${pub!.config.mode === m ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#0E1A2E] border-[#33415E] text-[#A8B8D0]'}`}>
+                          {m === 'avalon' ? <IcoStaff size={15} /> : <IcoTorch size={15} />} {m === 'avalon' ? d.modeAvalon : d.modeResistance}
+                        </button>
+                      ))}
+                    </div>
+                    {isAvalon && (
+                      <div className="flex gap-1.5 mt-1.5 flex-wrap lg:flex-nowrap" data-testid="avalon-toggles">
+                        {(['percival', 'morgana', 'mordred', 'oberon'] as const).map(k => {
+                          const on = pub!.config.avalon[k];
+                          const evilSlots = ROLE_TABLE[pub!.players.length] ? ROLE_TABLE[pub!.players.length][1] - 1 : 1;
+                          const evilOn = (pub!.config.avalon.morgana ? 1 : 0) + (pub!.config.avalon.mordred ? 1 : 0) + (pub!.config.avalon.oberon ? 1 : 0);
+                          const slotFull = k !== 'percival' && !on && evilOn >= evilSlots;
+                          return (
+                            <button key={k} data-testid={`avalon-toggle-${k}`} aria-pressed={on} disabled={!joined.isHost || slotFull}
+                              onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { avalon: { [k]: !on } } }); }}
+                              className={`flex-1 min-w-[calc(50%-4px)] lg:min-w-0 px-1 ${lobbyCrowded ? 'py-1 min-h-[32px]' : 'py-1.5 min-h-[40px]'} rounded-full border-2 font-extrabold text-[13px] push inline-flex items-center justify-center gap-1.5 ${on ? (k === 'percival' ? 'bg-[#2E7CD6] border-[#7DB4F5] text-white' : 'bg-[#C23B32] border-[#F87171] text-white') : 'bg-[#0E1A2E] border-[#33415E] text-[#A8B8D0]'} ${slotFull ? 'opacity-40' : ''}`}>
+                              <CharacterIcon character={k} size={15} /> {charName(d, k)}
+                            </button>
+                          );
+                        })}
+                      </div>
                     )}
                   </div>
                   {joined.isHost ? (
@@ -1529,7 +1773,7 @@ export default function ResistanceApp() {
                 screen in place of the table; laptop = sheet over the
                 dimmed table, which stays mounted behind it. */}
             {stageKind && !isLaptop ? (
-              <StageScreen testId={stageKind === 'propose' ? 'propose-phone' : stageKind === 'vote' ? 'vote-phone' : 'mission-phone'}>
+              <StageScreen testId={stageKind === 'propose' ? 'propose-phone' : stageKind === 'vote' ? 'vote-phone' : stageKind === 'assassination' ? 'assassination-phone' : 'mission-phone'}>
                 {stageKind === 'propose' && (
                   <ProposeStage d={d} pub={pub} teamPick={teamPick} teamSize={teamSize} myId={joined.playerId} onTogglePick={togglePick} migrating={migrating}
                     onConfirm={() => getNet().nightAction('proposeTeam', undefined, { teamIds: teamPick })} />
@@ -1543,13 +1787,20 @@ export default function ResistanceApp() {
                     myRole={myRole} needsTwoFails={needsTwoFails} migrating={migrating}
                     onPlay={card => getNet().nightAction('playMission', undefined, { card })} avatarNode={avatarNode} playerName={playerName} />
                 )}
+                {stageKind === 'assassination' && (
+                  <AssassinationStage d={d} pub={pub} myId={joined.playerId} myRole={myRole} assassinId={assassinId}
+                    marks={priv?.evilMarks ?? {}} myMark={priv?.myMark ?? null} pick={assassinPick} setPick={setAssassinPick} migrating={migrating}
+                    onMark={id => getNet().nightAction('markAssassination', undefined, { targetId: id })}
+                    onShoot={id => getNet().nightAction('assassinate', undefined, { targetId: id })}
+                    avatarNode={avatarNode} playerName={playerName} />
+                )}
               </StageScreen>
             ) : (
           <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-4">
             <div className="min-w-0">
               {/* Table header (design TR-Table): mission + needs on
                   the left, countdown on the right. */}
-              <StageHeader title={d.missionOf(pub.missionIndex + 1, MISSION_COUNT)} sub={d.needsLine(3 - resWins, 3 - spyWins)} endsAt={pub.turnEndsAt} />
+              <StageHeader title={pub.stage === 'assassination' ? d.assassinateTitle : d.missionOf(pub.missionIndex + 1, MISSION_COUNT)} sub={isAvalon ? d.needsLineAvalon(3 - resWins, 3 - spyWins) : d.needsLine(3 - resWins, 3 - spyWins)} endsAt={pub.turnEndsAt} />
               <div className="lg:bg-[#1B2A45] lg:border-[3px] lg:border-[#33415E] lg:rounded-[24px] lg:px-3 lg:pb-2 lg:mt-2">
                 <MissionTrack pub={pub} />
                 <RejectRow d={d} pub={pub} />
@@ -1606,7 +1857,7 @@ export default function ResistanceApp() {
                   the role pill in the chat rail header instead. */}
               {myRole && (
                 <div className="lg:hidden flex items-center gap-2 mt-2">
-                  <RolePill d={d} myRole={myRole} fellowNames={fellowNames} />
+                  <RolePill d={d} myRole={myRole} fellowNames={fellowNames} character={myCharacter} />
                   <span className="flex-1" />
                   <button className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-extrabold bg-[#1B2A45] border-2 border-[#33415E] text-[#FFFDF6] push" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
                     <IcoChat size={15} /> {d.chatBtn}
@@ -1623,7 +1874,7 @@ export default function ResistanceApp() {
                 use distinct slot/dot testids here so the table's
                 mission-slot / reject-dot stay unique in the DOM. */}
             {stageKind && isLaptop && (
-              <StageSheet testId={stageKind === 'propose' ? 'propose-laptop' : stageKind === 'vote' ? 'vote-laptop' : 'mission-laptop'}>
+              <StageSheet testId={stageKind === 'propose' ? 'propose-laptop' : stageKind === 'vote' ? 'vote-laptop' : stageKind === 'assassination' ? 'assassination-laptop' : 'mission-laptop'}>
                 {stageKind === 'propose' && (
                   <ProposeStage d={d} pub={pub} teamPick={teamPick} teamSize={teamSize} myId={joined.playerId} onTogglePick={togglePick} migrating={migrating} slotTestId="stage-slot"
                     onConfirm={() => getNet().nightAction('proposeTeam', undefined, { teamIds: teamPick })} />
@@ -1636,6 +1887,13 @@ export default function ResistanceApp() {
                   <MissionStage d={d} pub={pub} myMissionStage={myMissionStage} inTeam={inTeam} iPlayed={iPlayed} pickedCard={pickedCard} setPickedCard={setPickedCard} slotTestId="stage-slot"
                     myRole={myRole} needsTwoFails={needsTwoFails} migrating={migrating}
                     onPlay={card => getNet().nightAction('playMission', undefined, { card })} avatarNode={avatarNode} playerName={playerName} />
+                )}
+                {stageKind === 'assassination' && (
+                  <AssassinationStage d={d} pub={pub} myId={joined.playerId} myRole={myRole} assassinId={assassinId}
+                    marks={priv?.evilMarks ?? {}} myMark={priv?.myMark ?? null} pick={assassinPick} setPick={setAssassinPick} migrating={migrating} slotTestId="stage-slot"
+                    onMark={id => getNet().nightAction('markAssassination', undefined, { targetId: id })}
+                    onShoot={id => getNet().nightAction('assassinate', undefined, { targetId: id })}
+                    avatarNode={avatarNode} playerName={playerName} />
                 )}
               </StageSheet>
             )}
@@ -1654,25 +1912,46 @@ export default function ResistanceApp() {
               <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs [@media(max-height:700px)]:text-[11px] text-center lg:text-left">{d.results.toUpperCase()} · {d.sessionGame(pub.sessionGame).toUpperCase()}</p>
               <div className="hidden lg:flex justify-center mt-5">
                 <span className={`w-[120px] h-[120px] rounded-[32px] border-[3px] flex items-center justify-center ${pub.winner === 'resistance' ? 'bg-[#2E7CD6]/15 border-[#2E7CD6]' : 'bg-[#C23B32]/15 border-[#C23B32]'}`}>
-                  {pub.winner === 'resistance' ? <IcoTorch size={64} /> : <IcoEye size={64} />}
+                  {isAvalon ? (pub.winner === 'resistance' ? <span className="text-[#7DB4F5]"><IcoShield size={64} /></span> : <span className="text-[#F87171]"><IcoDagger size={64} /></span>) : pub.winner === 'resistance' ? <IcoTorch size={64} /> : <IcoEye size={64} />}
                 </span>
               </div>
               <div className={`mt-1.5 lg:mt-4 [@media(max-height:700px)]:mt-1 rounded-[24px] border-[3px] px-3 py-2 [@media(max-height:700px)]:py-1.5 sm:px-4 sm:py-3 flex items-center gap-3 ${pub.winner === 'resistance' ? 'border-[#2E7CD6] bg-[#2E7CD6]/15' : 'border-[#C23B32] bg-[#C23B32]/15'}`}>
                 <span className={`flex-none w-10 h-10 [@media(max-height:700px)]:w-8 [@media(max-height:700px)]:h-8 sm:w-12 sm:h-12 lg:hidden rounded-2xl flex items-center justify-center ${pub.winner === 'resistance' ? 'bg-[#2E7CD6] text-white' : 'bg-[#C23B32] text-white'}`}>
-                  {pub.winner === 'resistance' ? <IcoTorch size={24} /> : <IcoEye size={24} />}
+                  {isAvalon ? (pub.winner === 'resistance' ? <IcoShield size={24} /> : <IcoDagger size={24} />) : pub.winner === 'resistance' ? <IcoTorch size={24} /> : <IcoEye size={24} />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span data-testid="results-title" className={`disp block font-extrabold ${pub.players.length >= 9 ? 'text-lg' : 'text-xl'} [@media(max-height:700px)]:text-base sm:text-3xl lg:text-4xl leading-tight ${pub.winner === 'resistance' ? 'text-[#7DB4F5]' : 'text-[#F87171]'}`}>
-                    {pub.winner === 'resistance' ? d.winnerResistance : d.winnerSpies}
+                    {isAvalon ? (pub.winner === 'resistance' ? d.winnerGood : d.winnerEvil) : pub.winner === 'resistance' ? d.winnerResistance : d.winnerSpies}
                   </span>
                   <span className={`block font-bold text-xs sm:text-[13px] leading-tight sm:leading-snug ${TXT_MUTED}`}>
-                    {pub.winner === 'resistance' ? d.winnerResistanceSub : (pub.rejectCount >= 5 ? d.winnerSpiesVotesSub : d.winnerSpiesSub)}
+                    {isAvalon
+                      ? pub.winReason === 'assassination-hit' ? d.winnerEvilAssassinSub
+                        : pub.winReason === 'assassination-miss' ? d.winnerGoodMissSub
+                          : pub.winner === 'resistance' ? d.winnerGoodSub : (pub.winReason === 'rejects' ? d.winnerEvilVotesSub : d.winnerEvilSub)
+                      : pub.winner === 'resistance' ? d.winnerResistanceSub : (pub.rejectCount >= 5 ? d.winnerSpiesVotesSub : d.winnerSpiesSub)}
                   </span>
                 </span>
               </div>
               <div className="lg:bg-[#1B2A45] lg:border-[3px] lg:border-[#33415E] lg:rounded-[24px] lg:px-3 lg:pb-2 lg:mt-3">
                 <MissionTrack pub={pub} final compact={pub.players.length >= 8} wrapTestId="results-track" slotTestId="results-track-slot" />
               </div>
+              {isAvalon && pub.assassination?.targetId && (
+                <div data-testid="assassination-reveal" data-hit={pub.assassination.hit ? '1' : '0'}
+                  className={`anim-award-pop mt-2 rounded-[24px] border-[3px] px-3 py-2.5 [@media(max-height:700px)]:py-1.5 flex items-center justify-center gap-3 ${pub.assassination.hit ? 'border-[#C23B32] bg-[#C23B32]/15' : 'border-[#2E7CD6] bg-[#2E7CD6]/15'}`}>
+                  <span className="flex flex-col items-center gap-0.5 min-w-0">
+                    <span className="w-11 h-11 [@media(max-height:700px)]:w-9 [@media(max-height:700px)]:h-9 rounded-full overflow-hidden ring-[3px] ring-[#C23B32] bg-[#1B2A45] flex items-center justify-center">{avatarNode(pub.assassination.assassinId ?? '', 40)}</span>
+                    <span className="font-extrabold text-xs text-[#FFFDF6] max-w-[90px] truncate">{playerName(pub.assassination.assassinId)}</span>
+                  </span>
+                  <span className="flex flex-col items-center gap-0.5 flex-none">
+                    <span className="text-[#F87171]"><IcoDagger size={26} /></span>
+                    <span className={`disp font-extrabold text-sm [@media(max-height:700px)]:text-xs whitespace-nowrap ${pub.assassination.hit ? 'text-[#F87171]' : 'text-[#7DB4F5]'}`}>{pub.assassination.hit ? d.assassinationHit : d.assassinationMiss}</span>
+                  </span>
+                  <span className="flex flex-col items-center gap-0.5 min-w-0">
+                    <span className={`w-11 h-11 [@media(max-height:700px)]:w-9 [@media(max-height:700px)]:h-9 rounded-full overflow-hidden ring-[3px] bg-[#1B2A45] flex items-center justify-center ${pub.assassination.hit ? 'ring-[#C23B32]' : 'ring-[#F5B02E]'}`}>{avatarNode(pub.assassination.targetId, 40)}</span>
+                    <span className="font-extrabold text-xs text-[#FFFDF6] max-w-[90px] truncate">{playerName(pub.assassination.targetId)}</span>
+                  </span>
+                </div>
+              )}
               <div className="hidden lg:block mt-4">
                 {joined.isHost ? (
                   <div className="flex gap-2">
@@ -1695,14 +1974,14 @@ export default function ResistanceApp() {
                     const tightRow = n >= 9;
                     const av = tightRow ? 24 : compactRow ? 28 : 36;
                     return (
-                      <div key={p.id} data-testid="results-player" data-player-id={p.id} data-role={p.role ?? ''}
+                      <div key={p.id} data-testid="results-player" data-player-id={p.id} data-role={p.role ?? ''} data-character={p.character ?? ''}
                         className={`flex items-center gap-2.5 [@media(max-height:700px)]:gap-1.5 font-bold rounded-2xl border-2 ${tightRow ? 'px-2 py-0' : compactRow ? 'px-2 py-0.5' : 'px-2.5 py-1'} [@media(max-height:700px)]:px-1.5 [@media(max-height:700px)]:py-0.5 ${p.role === 'spy' ? 'bg-[#C23B32]/10 border-[#C23B32]' : 'bg-[#2E7CD6]/10 border-[#2E7CD6]/60'}`}>
                         <span className={`flex-none rounded-full overflow-hidden ${p.role === 'spy' ? 'ring-[3px] ring-[#C23B32]' : 'ring-[3px] ring-[#2E7CD6]'}`}>
                           <PlayerAvatar avatarId={p.avatar} size={av} fallback={<MouseAvatar seed={p.id} size={av} state="awake" />} />
                         </span>
                         <span className={`flex-1 min-w-0 font-extrabold ${tightRow ? 'text-[13px]' : 'text-sm sm:text-base'} [@media(max-height:700px)]:text-[11px] leading-tight [@media(max-height:700px)]:leading-none break-words`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
                         <span className={`flex-none inline-flex items-center gap-1 rounded-full ${tightRow ? 'px-1.5 text-[10px]' : 'px-2 text-[11px] sm:text-xs'} [@media(max-height:700px)]:px-1 py-0.5 font-extrabold border-2 whitespace-nowrap ${p.role === 'spy' ? 'border-[#C23B32] text-[#F87171] bg-[#C23B32]/10' : 'border-[#2E7CD6] text-[#7DB4F5] bg-[#2E7CD6]/10'}`}>
-                          {p.role === 'spy' ? <IcoEye size={13} /> : <IcoTorch size={13} />} <span className="[@media(max-height:700px)]:hidden">{p.role === 'spy' ? d.spy : d.resistance}</span>
+                          {isAvalon && p.character ? <CharacterIcon character={p.character} size={13} /> : p.role === 'spy' ? <IcoEye size={13} /> : <IcoTorch size={13} />} <span className="[@media(max-height:700px)]:hidden">{isAvalon && p.character ? charName(d, p.character) : p.role === 'spy' ? d.spy : d.resistance}</span>
                         </span>
                       </div>
                     );
@@ -1748,9 +2027,17 @@ export default function ResistanceApp() {
         )}
 
         {showRoleReveal && myRole && pub && (
-          <RoleRevealOverlay role={myRole} d={d}
+          <RoleRevealOverlay role={myRole} d={d} character={myCharacter}
             avatar={<PlayerAvatar avatarId={me?.avatar} size={88} fallback={<MouseAvatar seed={joined.playerId} size={88} state="awake" />} />}
             fellowSpies={(priv?.fellowSpies ?? []).map(id => {
+              const fp = pub.players.find(x => x.id === id);
+              return { id, name: fp?.name ?? '', avatar: <PlayerAvatar avatarId={fp?.avatar} size={48} fallback={<MouseAvatar seed={id} size={48} state="awake" />} /> };
+            })}
+            seenEvil={(priv?.seenEvilIds ?? []).map(id => {
+              const fp = pub.players.find(x => x.id === id);
+              return { id, name: fp?.name ?? '', avatar: <PlayerAvatar avatarId={fp?.avatar} size={48} fallback={<MouseAvatar seed={id} size={48} state="awake" />} /> };
+            })}
+            percivalPair={(priv?.percivalPair ?? []).map(id => {
               const fp = pub.players.find(x => x.id === id);
               return { id, name: fp?.name ?? '', avatar: <PlayerAvatar avatarId={fp?.avatar} size={48} fallback={<MouseAvatar seed={id} size={48} state="awake" />} /> };
             })}
