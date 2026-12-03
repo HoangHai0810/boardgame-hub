@@ -142,9 +142,9 @@ function wedgePath(from: number, to: number): string {
   return `M ${x1} ${y1} A ${R_OUT} ${R_OUT} 0 ${large} 1 ${x2} ${y2} L ${x3} ${y3} A ${R_IN} ${R_IN} 0 ${large} 0 ${x4} ${y4} Z`;
 }
 
-function DialGauge({ dial, target, canDrag, onDial, coop, testId = 'dial' }: {
+function DialGauge({ dial, target, canDrag, onDial, coop, testId = 'dial', showLrArrow = false }: {
   dial: number; target: number | null; canDrag: boolean;
-  onDial: (pos: number) => void; coop: boolean; testId?: string;
+  onDial: (pos: number) => void; coop: boolean; testId?: string; showLrArrow?: boolean;
 }) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const dragging = useRef(false);
@@ -214,12 +214,62 @@ function DialGauge({ dial, target, canDrag, onDial, coop, testId = 'dial' }: {
           </g>
         );
       })}
-      {target !== null && (() => { const [tx, ty] = pt(target, R_IN - 12); return <circle cx={tx} cy={ty} r="4.5" fill="#E4572E" stroke="#2B2016" strokeWidth="1.6" />; })()}
+      {target !== null && (() => {
+        const [tx, ty] = pt(target, R_IN - 12);
+        const showArrow = showLrArrow && Math.abs(dial - target) >= 1.5;
+        // Arrow along the dot's arc from the needle to the target centre,
+        // so the left/right verdict reads off the dial itself: the centre
+        // sits on the side the arrow points to.
+        let arrow: React.ReactNode = null;
+        if (showArrow) {
+          const r = R_IN - 12;
+          const [ax, ay] = pt(dial, r);
+          const sweep = target > dial ? 1 : 0;
+          const large = Math.abs(target - dial) > 50 ? 1 : 0;
+          const aT = Math.PI * (1 - target / 100);
+          const dir = target > dial ? 1 : -1;
+          // tangent at the target point, pointing along travel direction
+          const txx = Math.sin(aT) * dir, tyy = Math.cos(aT) * dir;
+          const bx = tx - txx * 9, by = ty - tyy * 9;
+          const px = -tyy * 4.5, py = txx * 4.5;
+          arrow = (
+            <g data-testid="lr-arrow" data-side={target < dial ? 'left' : 'right'}>
+              <path d={`M ${ax} ${ay} A ${r} ${r} 0 ${large} ${sweep} ${bx} ${by}`} fill="none" stroke="#F5B02E" strokeWidth="3.5" strokeLinecap="round" />
+              <polygon points={`${tx},${ty} ${bx + px},${by + py} ${bx - px},${by - py}`} fill="#F5B02E" stroke="#2B2016" strokeWidth="1" />
+            </g>
+          );
+        }
+        return (
+          <>
+            {arrow}
+            <circle cx={tx} cy={ty} r="6" fill="none" stroke="#F5B02E" strokeWidth="2" opacity="0.9">
+              <animate attributeName="r" values="6;12" dur="1.2s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.9;0" dur="1.2s" repeatCount="indefinite" />
+            </circle>
+            <circle cx={tx} cy={ty} r="5.5" fill="#E4572E" stroke="#FFF6E0" strokeWidth="2" />
+            <circle cx={tx} cy={ty} r="5.5" fill="none" stroke="#2B2016" strokeWidth="0.8" />
+          </>
+        );
+      })()}
       {/* needle */}
       <line x1={CX} y1={CY} x2={nx} y2={ny} stroke="#C23B32" strokeWidth="6" strokeLinecap="round" style={{ transition: dragging.current ? 'none' : 'all .25s ease-out' }} />
       <circle cx={CX} cy={CY} r="13" fill="#2B2016" />
       <circle cx={CX} cy={CY} r="6" fill="#F5B02E" />
-      <circle cx={nx} cy={ny} r="11" fill="#C23B32" stroke="#FFF6E0" strokeWidth="3" style={{ transition: dragging.current ? 'none' : 'all .25s ease-out' }} />
+      <circle cx={nx} cy={ny} r="9" fill="#C23B32" stroke="#FFF6E0" strokeWidth="3" style={{ transition: dragging.current ? 'none' : 'all .25s ease-out' }} />
+    </svg>
+  );
+}
+
+/** Mini dial pictogram for the left/right buttons: needle with the
+ *  target centre dot on the claimed side of it. */
+function LrPictogram({ side }: { side: 'left' | 'right' }) {
+  const dotX = side === 'left' ? 13 : 35;
+  return (
+    <svg viewBox="0 0 48 28" className="w-11 h-auto flex-none" aria-hidden="true">
+      <path d="M 4 24 A 20 20 0 0 1 44 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" opacity="0.55" />
+      <line x1="24" y1="24" x2="24" y2="7" stroke="#C23B32" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="24" cy="24" r="2.6" fill="#2B2016" />
+      <circle cx={dotX} cy="13" r="3.6" fill="#E4572E" stroke="#FFF6E0" strokeWidth="1.4" />
     </svg>
   );
 }
@@ -835,9 +885,10 @@ export default function WavelengthApp() {
                     style={picked ? { background: TEAM_COLORS[myTeam] } : undefined}
                     disabled={migrating}
                     onClick={() => { setMyLrVote(side); getNet().nightAction('voteSide', undefined, { side }); }}>
-                    {side === 'left' && <IcoChevron dir="l" size={17} />}
-                    {side === 'left' ? d.lrLeft : d.lrRight}
-                    {side === 'right' && <IcoChevron dir="r" size={17} />}
+                    <LrPictogram side={side} />
+                    <span className="flex flex-col items-center leading-tight">
+                      <span>{side === 'left' ? d.lrBtnLeft : d.lrBtnRight}</span>
+                    </span>
                     {picked && <IcoCheck size={16} />}
                   </button>
                 );
@@ -1165,7 +1216,7 @@ export default function WavelengthApp() {
             <p className="disp font-extrabold text-2xl text-[#F5B02E] text-center leading-tight mt-1">“{clueDisplay}”</p>
             <p className="font-bold text-[#B9BCE0] text-sm text-center mt-0.5 flex items-center gap-1.5">{poles[0]} <IcoSwap size={13} /> {poles[1]}</p>
             <div className="w-full max-w-[400px] mt-1">
-              <DialGauge dial={reveal.dial} target={reveal.target} canDrag={false} onDial={() => {}} coop={coop} testId="reveal-dial" />
+              <DialGauge dial={reveal.dial} target={reveal.target} canDrag={false} onDial={() => {}} coop={coop} testId="reveal-dial" showLrArrow={!coop} />
             </div>
             <div className="anim-award-pop flex items-baseline gap-1 mt-0.5" style={{ animationDelay: '120ms' }}>
               <span className="disp font-extrabold text-5xl leading-none" style={{ color: ptsColor }} data-testid="reveal-points" data-points={reveal.points}>
@@ -1178,8 +1229,18 @@ export default function WavelengthApp() {
                 : (reveal.points === 4 ? `${d.bullseye} ${d.teamScored(activeName, 4)}` : reveal.points === 3 ? `${d.nearCenter} ${d.teamScored(activeName, 3)}` : d.teamScored(activeName, reveal.points))}
             </p>
             {!coop && (
-              <p className="font-bold text-sm text-center mt-1" style={{ color: reveal.lrPoint ? TEAM_COLORS[(1 - reveal.activeTeam) as 0 | 1] : '#B9BCE0' }}>
-                {reveal.lrPoint ? d.lrPointSide(otherName, sideName) : reveal.points === 4 ? d.lrPointBlocked : reveal.lrCall ? d.lrMissSide(otherName, sideName) : d.lrPointMiss}
+              <p className="font-bold text-sm text-center mt-1 flex items-center justify-center gap-1.5 flex-wrap" style={{ color: reveal.lrPoint ? TEAM_COLORS[(1 - reveal.activeTeam) as 0 | 1] : '#B9BCE0' }} data-testid="lr-verdict">
+                {reveal.lrPoint
+                  ? d.lrPointSide(otherName, sideName)
+                  : reveal.points === 4
+                    ? d.lrPointBlocked
+                    : reveal.lrCall
+                      ? (<>
+                          <span>{d.lrMissPrefix(otherName, sideName)}</span>
+                          <IcoChevron dir={reveal.target < reveal.dial ? 'l' : 'r'} size={15} />
+                          <span>{reveal.target < reveal.dial ? d.lrLeft : d.lrRight}</span>
+                        </>)
+                      : d.lrPointMiss}
               </p>
             )}
             {reveal.catchUp && <p className="font-extrabold text-sm text-[#F5B02E] text-center mt-1">{d.catchUpNote}</p>}
