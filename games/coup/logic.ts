@@ -187,7 +187,11 @@ export function removeBot(s: GameState, id: string): boolean {
 }
 
 function pushFeed(s: GameState, e: FeedEntry): void {
-  s.feed = [e, ...s.feed].slice(0, 8);
+  // The state keeps a long public record so the bot claim ledger can
+  // rebuild after a host migration (bots.ts updateBotMemory); the
+  // public view below still ships only the newest 8 entries, which is
+  // all the UI reads. 128 entries cover a full round in practice.
+  s.feed = [e, ...s.feed].slice(0, 128);
 }
 
 /** Actions the player may legally declare right now. At 10+ coins the
@@ -761,7 +765,7 @@ export function publicState(s: GameState) {
     turn: s.turn, turnEndsAt: s.turnEndsAt,
     pending: s.pending,
     courtCount: s.court.length,
-    feed: s.feed,
+    feed: s.feed.slice(0, 8),
     winner: s.winner,
     eliminationOrder: s.eliminationOrder,
     chat: s.chat,

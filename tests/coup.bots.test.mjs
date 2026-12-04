@@ -413,6 +413,18 @@ t('ledger: an Exchange clears claim inferences for that player', () => {
   assert.deepEqual(mem.players.p0.provenThenSwapped, {});
 });
 
+t('ledger: host migration rebuilds the whole round from the retained feed', () => {
+  const s = mk(6, 42);
+  const mem = createBotMemory(); updateBotMemory(mem, s);
+  simulate(s, { rng: mkRng(7), mem, maxSteps: 40 });
+  assert.ok(s.feed.length > 8, `state feed retains history (len=${s.feed.length})`);
+  assert.equal(publicState(s).feed.length, 8, 'public view still ships 8 entries');
+  // A successor host starts with an empty memory and rebuilds.
+  const rebuilt = createBotMemory(); updateBotMemory(rebuilt, s);
+  assert.equal(rebuilt.claimsTotal, mem.claimsTotal, 'claims total rebuilt');
+  assert.deepEqual(rebuilt.players, mem.players, 'per-player ledger rebuilt identically');
+});
+
 t('botDeclare always returns a legal action with a legal target', () => {
   for (const count of [2, 4, 6]) {
     for (let g = 0; g < 30; g++) {

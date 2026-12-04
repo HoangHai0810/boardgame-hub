@@ -11,9 +11,10 @@
 // count logic.ts hides until results) or `_pendingBluff`.
 //
 // Two facts of the shipped logic shape the ledger:
-//  - The feed keeps only the last 8 entries, so the ledger is updated
-//    incrementally on every broadcast (new feed entries diffed by
-//    reference) instead of being rebuilt from the feed.
+//  - The state feed keeps the last 128 entries (the public view ships
+//    only 8), so the ledger updates incrementally on every broadcast
+//    (new entries diffed by reference) and a fresh memory after a host
+//    migration rebuilds the whole round's ledger from the feed.
 //  - A proven claim swaps the shown card back into the Court and draws
 //    a replacement (`replaceShownCard`). "Just proved Duke" therefore
 //    means that Duke is GONE — an immediate Duke re-claim from the same
@@ -134,9 +135,8 @@ function applyFeed(mem: BotMemory, e: FeedEntry): void {
 /** Fold every feed entry the ledger has not seen yet into the memory.
  *  Called by the host on every broadcast (and by tests after every
  *  logic step). A round change resets the ledger; a restored state
- *  (host migration) rebuilds from the visible feed, so history older
- *  than the 8-entry feed is lost — bots keep playing, slightly less
- *  informed. */
+ *  (host migration) rebuilds from the state feed, whose 128-entry
+ *  retention covers a full round in practice. */
 export function updateBotMemory(mem: BotMemory, s: GameState): void {
   if (mem.round !== s.round) {
     mem.round = s.round;

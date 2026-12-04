@@ -12,8 +12,9 @@
 // Bots (games/coup/bots.ts) live inside the engine: the host adds them
 // in the lobby, they read the state directly (public record + own hand
 // only) and act through the same validated logic functions as humans.
-// The claim ledger is updated on every broadcast before bots are driven,
-// because the 8-entry feed alone cannot remember a whole game's claims.
+// The claim ledger is updated on every broadcast before bots are driven;
+// the state feed retains 128 entries so the ledger also rebuilds whole
+// after a host migration (the public view still ships only 8).
 import {
   GameState, Player, createGame, startGame, publicState, privateState,
   declareAction, respond, respondBlockWindow, respondBlock, chooseLose,
@@ -215,7 +216,7 @@ export class HostEngine {
   /** Re-arm the phase timers of a RESTORED state (host migration): the
    *  turn deadline lives in the state itself, so the successor engine
    *  simply re-schedules whatever the dead host had pending. The claim
-   *  ledger rebuilds from the visible feed (older history is lost). */
+   *  ledger rebuilds from the state feed (128 entries — a full round). */
   resumeTimers() {
     if (this.state.phase === 'playing') {
       updateBotMemory(this.botMemory, this.state);
