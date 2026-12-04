@@ -3,13 +3,13 @@
 // earlier in the player list (host adds bots before a guest joins, then
 // drops). A bot host could never press start/next-round for the table.
 // Run:
-//   for g in the-resistance sushi-go ma-soi uno cheese-thief gian-diep wavelength meo-no love-letter; do
+//   for g in the-resistance sushi-go ma-soi uno cheese-thief gian-diep wavelength meo-no love-letter coup; do
 //     client/node_modules/.bin/esbuild client/src/games/$g/hostEngine.ts --bundle --format=esm --outfile=/tmp/host-$g.mjs
 //   done
 //   node tests/host-succession.test.mjs
 import { strict as assert } from 'node:assert';
 
-const GAMES = ['the-resistance', 'sushi-go', 'ma-soi', 'uno', 'cheese-thief', 'gian-diep', 'wavelength', 'meo-no', 'love-letter'];
+const GAMES = ['the-resistance', 'sushi-go', 'ma-soi', 'uno', 'cheese-thief', 'gian-diep', 'wavelength', 'meo-no', 'love-letter', 'coup'];
 const hooks = () => ({ sendPub: () => {}, sendPriv: () => {}, sendError: () => {} });
 let fails = 0;
 const t = (name, fn) => {

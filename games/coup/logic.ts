@@ -25,7 +25,9 @@
 // be challenged). After a block, anyone except the blocker may challenge
 // it. A window closes when every eligible player has passed or the timer
 // expires. The 2-player set-of-5 variant, the Inquisitor and Reformation
-// are NOT in v1.
+// are NOT in v1. Engine-side bots (games/coup/bots.ts) play through
+// these same validated functions, so a bot can never do anything a
+// human in its seat couldn't.
 export type CharKind = 'duke' | 'assassin' | 'captain' | 'ambassador' | 'contessa';
 export type ActionKind = 'income' | 'foreign-aid' | 'coup' | 'tax' | 'assassinate' | 'steal' | 'exchange';
 export type Phase = 'lobby' | 'playing' | 'results';
@@ -61,6 +63,11 @@ export interface ChatMsg { fromId: string; fromName: string; text: string; ts: n
 export interface Player {
   id: string; name: string; avatar?: string; isHost: boolean; connected: boolean;
   hand: Card[]; revealed: Card[]; coins: number; eliminated: boolean;
+  /** Engine-side bot (added by the host in the lobby; always connected,
+   *  counts toward the 2-player minimum so Coup plays solo). Bots are
+   *  dealt, take turns and open lose/exchange choices exactly like
+   *  humans — their decisions live in games/coup/bots.ts. */
+  isBot?: boolean;
 }
 
 export interface DeclaredAction {
@@ -148,6 +155,36 @@ export function shuffle<T>(arr: T[], rng: () => number = Math.random): T[] {
 const byId = (s: GameState, id?: string | null) => s.players.find(p => p.id === id);
 const alivePlayers = (s: GameState) => s.players.filter(p => !p.eliminated);
 const isAlive = (p?: Player | null) => !!p && !p.eliminated;
+
+/** Bot names (Vietnamese first names — the UI badges them BOT). */
+export const BOT_NAMES = ['An', 'Bình', 'Chi', 'Dũng', 'Hà', 'Khánh', 'Linh', 'Minh', 'Ngọc', 'Phúc', 'Quân', 'Trang'];
+
+/** Monotonic suffix so two bots added in the same millisecond (or with
+ *  a seeded rng in tests) can never share an id. */
+let botSeq = 0;
+
+/** Add an engine-side bot to the lobby (host only). Returns the bot, or
+ *  null when the room is full. Bots are always "connected" and count
+ *  toward the minimum player count, so one human plus bots can start. */
+export function addBot(s: GameState, rng: () => number = Math.random): Player | null {
+  if (s.players.length >= MAX_PLAYERS) return null;
+  const used = new Set(s.players.map(p => p.name));
+  const name = BOT_NAMES.find(n => !used.has(`Bot ${n}`)) ?? `Bot ${s.players.length + 1}`;
+  const bot: Player = {
+    id: `bot-${(botSeq++).toString(36)}${Math.floor(rng() * 1e9).toString(36)}${Date.now().toString(36)}`,
+    name: `Bot ${name}`, isHost: false, connected: true, isBot: true,
+    hand: [], revealed: [], coins: 0, eliminated: false,
+  };
+  s.players.push(bot);
+  return bot;
+}
+
+export function removeBot(s: GameState, id: string): boolean {
+  const p = s.players.find(x => x.id === id);
+  if (!p || !p.isBot) return false;
+  s.players = s.players.filter(x => x.id !== id);
+  return true;
+}
 
 function pushFeed(s: GameState, e: FeedEntry): void {
   s.feed = [e, ...s.feed].slice(0, 8);
@@ -733,6 +770,7 @@ export function publicState(s: GameState) {
     stats: s.phase === 'results' ? s.stats : null,
     players: s.players.map(p => ({
       id: p.id, name: p.name, avatar: p.avatar ?? null, isHost: p.isHost, connected: p.connected,
+      isBot: !!p.isBot,
       handCount: p.hand.length, revealed: p.revealed,
       coins: p.coins, eliminated: p.eliminated,
     })),

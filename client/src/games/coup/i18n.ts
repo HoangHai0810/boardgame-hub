@@ -22,6 +22,7 @@ const dict = {
     roomCode: 'MÃ PHÒNG', needAtLeast: (n: number) => `cần ít nhất ${n}`,
     kickHint: 'Chạm vào người chơi để đuổi.',
     players: 'Người chơi', host: 'Chủ phòng', you: 'Bạn', start: 'Bắt đầu ván', need2: 'Cần ít nhất 2 người để bắt đầu',
+    addBot: 'Thêm bot', botTag: 'BOT', removeBot: 'Bỏ bot',
     waiting: 'Chờ chủ phòng…', leave: 'Rời phòng', offline: 'mất mạng',
     yourTurn: 'Lượt của bạn!', turnOf: (n: string) => `Lượt của ${n}`,
     turnTimeout: 'Hết giờ: tự thu nhập 1 xu',
@@ -145,6 +146,7 @@ const dict = {
     tutorial: [
       'Mỗi người 2 lá úp + 2 xu. Đến lượt, chọn 1 hành động.',
       'Nói dối được — ai cũng có thể thách thức hoặc chặn. Mất cả 2 lá là bị loại.',
+      'Chơi một mình: chủ phòng bấm Thêm bot ở phòng chờ (tối đa 5 bot).',
     ],
   },
   en: {
@@ -163,6 +165,7 @@ const dict = {
     roomCode: 'ROOM CODE', needAtLeast: (n: number) => `need at least ${n}`,
     kickHint: 'Tap a player to kick them.',
     players: 'Players', host: 'Host', you: 'You', start: 'Start game', need2: 'Need at least 2 players to start',
+    addBot: 'Add bot', botTag: 'BOT', removeBot: 'Remove bot',
     waiting: 'Waiting for host…', leave: 'Leave room', offline: 'offline',
     yourTurn: 'Your turn!', turnOf: (n: string) => `${n}'s turn`,
     turnTimeout: 'Timeout: takes 1 coin income',
@@ -286,6 +289,7 @@ const dict = {
     tutorial: [
       'Everyone gets 2 face-down cards + 2 coins. On your turn, pick 1 action.',
       'You may bluff — anyone can challenge or block. Lose both cards and you are out.',
+      'Solo: the host taps Add bot in the lobby (up to 5 bots).',
     ],
   },
 } as const;

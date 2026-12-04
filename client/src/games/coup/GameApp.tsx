@@ -111,6 +111,16 @@ function IcoMask({ size = 14, className = 'flex-none' }: { size?: number; classN
     </svg>
   );
 }
+function IcoBot({ size = 14, className = 'flex-none' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className={className}>
+      <path d="M12 3v3" /><circle cx="12" cy="2.6" r="1" fill="currentColor" stroke="none" />
+      <rect x="4" y="7" width="16" height="11" rx="3" />
+      <circle cx="9" cy="12" r="1.3" fill="currentColor" stroke="none" /><circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none" />
+      <path d="M9.5 15.5h5" />
+    </svg>
+  );
+}
 /** True on short viewports (125% zoom ≈ 675px tall): stage cards drop
  *  one size so sheets/modals fit without internal scroll. */
 function useShortViewport() {
@@ -697,6 +707,9 @@ export default function CoupApp() {
   // renders in its dark ('navy') variant on it.
   const tone = 'navy' as const;
   const connected = pub?.players.filter(p => p.connected).length ?? 0;
+  // A full 6-seat table (the solo 1-human + 5-bot lobby included)
+  // compacts lobby/results spacing so every screen stays one viewport.
+  const crowded6 = (pub?.players.length ?? 0) >= 6;
   const playerName = (id?: string | null) => pub?.players.find(p => p.id === id)?.name ?? '';
   const others = pub?.players.filter(p => p.id !== joined?.playerId) ?? [];
   const turnPlayer = pub?.players.find(p => p.id === pub?.turn);
@@ -993,40 +1006,46 @@ export default function CoupApp() {
             </div>
             <div className="min-w-0">
             <div className="flex items-center gap-3 mb-1">
-              <button className={`w-11 h-11 flex-none rounded-2xl bg-[#2A1A47] border-2 border-[#4B2F7A] push font-extrabold text-xl ${TXT}`} onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}>‹</button>
+              <button className={`${crowded6 ? 'w-9 h-9 text-lg lg:w-9 lg:h-9' : 'w-11 h-11 text-xl'} flex-none rounded-2xl bg-[#2A1A47] border-2 border-[#4B2F7A] push font-extrabold ${TXT}`} onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}>‹</button>
               <div className="min-w-0">
                 <h2 className={`disp font-extrabold text-xl sm:text-2xl leading-none ${TXT}`}>{d.title} · {d.lobby}</h2>
                 {!joined.isHost && <p className={`font-bold ${TXT_MUTED} text-sm mt-1 hidden sm:block`}>{d.waiting}</p>}
               </div>
             </div>
-            <div className="bg-[#2A1A47] border-[3px] border-[#F5B02E]/70 rounded-[20px] px-4 py-1.5 flex items-center gap-3 shadow-[0_4px_0_#16082E]">
+            <div className={`bg-[#2A1A47] border-[3px] border-[#F5B02E]/70 rounded-[20px] px-4 ${crowded6 ? 'py-1' : 'py-1.5'} flex items-center gap-3 shadow-[0_4px_0_#16082E]`}>
               <div className="min-w-0">
                 <div className="disp text-[#F5B02E] font-extrabold text-[11px] tracking-[0.18em]">{d.roomCode}</div>
                 {/* v58 LOB-2: one big text, not letter tiles (design). */}
-                <div className="disp font-extrabold text-3xl tracking-[0.18em] text-[#FFFDF6] leading-none mt-1" data-testid="room-code">{pub!.roomCode}</div>
+                <div className={`disp font-extrabold ${crowded6 ? 'text-2xl' : 'text-3xl'} tracking-[0.18em] text-[#FFFDF6] leading-none mt-1`} data-testid="room-code">{pub!.roomCode}</div>
               </div>
               <span className="flex-1" />
               <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=coup&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? <span className="inline-flex items-center gap-1"><IcoCheck size={13} /> {d.copied}</span> : <span className="inline-flex items-center gap-1"><IcoLink size={13} /> {d.copyLink}</span>}</button>
             </div>
-            <div className="mt-2">
-              <div className={`${PANEL} p-3`}>
+            <div className={crowded6 ? 'mt-1.5' : 'mt-2'}>
+              <div className={`${PANEL} ${crowded6 ? 'p-2' : 'p-3'}`}>
                 <div className="flex items-baseline justify-between gap-2">
-                  <h3 className={`disp font-extrabold text-xl ${TXT}`}>{d.players}</h3>
-                  <span className={`font-bold ${TXT_MUTED} text-sm`}>{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
+                  <h3 className={`disp font-extrabold ${crowded6 ? 'text-lg' : 'text-xl'} ${TXT}`}>{d.players}</h3>
+                  <span className="flex items-center gap-2">
+                    {joined.isHost && pub!.players.length < MAX_PLAYERS && (
+                      <button data-testid="add-bot" className="disp font-extrabold text-xs bg-[#1A0F2E] border-2 border-[#4B2F7A] text-[#F5B02E] rounded-full px-2.5 py-1 push inline-flex items-center gap-1" onClick={() => { getNet().nightAction('addBot'); }}><IcoPlus size={11} /> {d.addBot}</button>
+                    )}
+                    <span className={`font-bold ${TXT_MUTED} text-sm`}>{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
+                  </span>
                 </div>
-                <div className="flex flex-col gap-1 my-1.5 lg:gap-1 lg:my-1">
+                <div className={crowded6 ? 'flex flex-col gap-0.5 my-1' : 'flex flex-col gap-1 my-1.5 lg:gap-1 lg:my-1'}>
                   {pub!.players.map(p => (
-                    <div key={p.id} className={`flex items-center gap-2.5 lg:gap-2 rounded-2xl px-3 py-1 lg:py-0.5 ${p.id === joined.playerId ? 'bg-[#1A0F2E] ring-2 ring-amber-400' : 'bg-[#1A0F2E]'} ${TXT}`}>
-                      <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={32} fallback={<MouseAvatar seed={p.id} size={32} state="awake" />} /></span>
+                    <div key={p.id} className={`flex items-center gap-2.5 lg:gap-2 rounded-2xl px-3 ${crowded6 ? 'py-0.5' : 'py-1 lg:py-0.5'} ${p.id === joined.playerId ? 'bg-[#1A0F2E] ring-2 ring-amber-400' : 'bg-[#1A0F2E]'} ${TXT}`}>
+                      <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={crowded6 ? 26 : 32} fallback={<MouseAvatar seed={p.id} size={crowded6 ? 26 : 32} state="awake" />} /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-extrabold truncate">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
                         {!p.connected && <span className="text-red-400 text-xs font-bold">{d.offline}</span>}
                       </span>
                       {p.isHost && <span className="flex-none inline-flex items-center gap-0.5 text-xs font-extrabold bg-[#F5B02E] text-[#2B2016] rounded-full px-2 py-1"><IcoCrown size={12} /> {d.host}</span>}
+                      {p.isBot && <span className="flex-none inline-flex items-center gap-1 text-xs font-extrabold bg-[#4B2F7A] text-[#D9C8FF] rounded-full px-2 py-1"><IcoBot size={12} /> {d.botTag}</span>}
                       {joined.isHost && p.id !== joined.playerId && (
-                        <span role="button" title={d.kick}
-                          onClick={() => { getNet().kick(p.id); }}
-                          className="flex-none inline-flex items-center gap-1 text-xs bg-red-500/20 text-red-300 font-bold rounded-full px-2 py-1 cursor-pointer hover:bg-red-500/30"><IcoClose size={11} /> {d.kick}</span>)}
+                        <span role="button" title={p.isBot ? d.removeBot : d.kick}
+                          onClick={() => { if (p.isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}
+                          className="flex-none inline-flex items-center gap-1 text-xs bg-red-500/20 text-red-300 font-bold rounded-full px-2 py-1 cursor-pointer hover:bg-red-500/30"><IcoClose size={11} /> {p.isBot ? d.removeBot : d.kick}</span>)}
                     </div>
                   ))}
                   {6 - pub!.players.length > 0 && (
@@ -1037,7 +1056,7 @@ export default function CoupApp() {
                  *  already say it, and the line cost ~20px at 6 players. */}
                 <button className={`${BTN} !py-2 bg-[#1A0F2E] text-[#F87171] border-2 border-[#4B2F7A] w-full mt-1.5 hidden lg:block`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
               </div>
-              <div className={`${PANEL} p-3 mt-2 lg:mt-0`}>
+              <div className={`${PANEL} ${crowded6 ? 'p-2 mt-1.5 lg:mt-0' : 'p-3 mt-2 lg:mt-0'}`}>
                 {/* Redesign: no "Cài đặt ván" heading — the timer label
                  *  heads the merged panel (design). */}
                 {joined.isHost && (
@@ -1048,7 +1067,7 @@ export default function CoupApp() {
                         {[30, 60, 90].map(v => (
                           <button key={v} data-testid="pill-turnSeconds" data-val={String(v)}
                             onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { turnSeconds: v } }); }}
-                            className={`flex-1 px-1 py-2 min-h-[44px] rounded-full border-2 font-extrabold text-sm push ${pub!.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#1A0F2E] border-[#4B2F7A] text-[#D9C8FF]'}`}>{d.secondsUnit(v)}</button>
+                            className={`flex-1 px-1 py-2 min-h-[44px] ${crowded6 ? 'lg:min-h-[36px] lg:py-1' : ''} rounded-full border-2 font-extrabold text-sm push ${pub!.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#1A0F2E] border-[#4B2F7A] text-[#D9C8FF]'}`}>{d.secondsUnit(v)}</button>
                         ))}
                       </div>
                     </div>
@@ -1136,6 +1155,7 @@ export default function CoupApp() {
                          *  pops once they have answered (pending.passed).
                          *  No "Lượt của X" text anywhere. */}
                         <span className="absolute -top-1.5 -right-1.5 z-10"><TurnDot state={pub.turn === p.id ? 'turn' : passedIds.includes(p.id) ? 'done' : 'idle'} size={20} label={pub.turn === p.id ? d.turnOf(p.name) : undefined} /></span>
+                        {p.isBot && <span className="absolute -bottom-1 -right-1 bg-[#4B2F7A] text-[#D9C8FF] rounded-full p-0.5 shadow flex items-center" title={d.botTag}><IcoBot size={11} /></span>}
                         {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white rounded-full px-1 py-0.5 shadow flex items-center"><IcoMic size={10} /></span>}
                       </span>
                       <span className="min-w-0">
@@ -1383,15 +1403,15 @@ export default function CoupApp() {
               </div>
             </div>
             <div>
-              <div className={`${PANEL} !rounded-[28px] p-3 sm:p-4 mt-4 lg:mt-0 text-left ${TXT}`}>
+              <div className={`${PANEL} !rounded-[28px] ${crowded6 ? 'p-2.5 sm:p-3 mt-3 lg:mt-0' : 'p-3 sm:p-4 mt-4 lg:mt-0'} text-left ${TXT}`}>
               <div className="disp font-extrabold text-lg">{d.standings}</div>
-              <div className="mt-2 space-y-1.5">
+              <div className={crowded6 ? 'mt-1.5 space-y-1' : 'mt-2 space-y-1.5'}>
                 {standings.map((pid, i) => {
                   const p = pub.players.find(x => x.id === pid);
                   if (!p) return null;
                   const isWinner = p.id === pub.winner;
                   return (
-                    <div key={pid} className={`flex items-center gap-2 font-bold rounded-2xl px-2 py-1 ${isWinner ? 'ring-2 ring-[#F5B02E] bg-[#F5B02E]/10' : 'bg-[#1A0F2E] border-2 border-[#4B2F7A]'}`}>
+                    <div key={pid} className={`flex items-center gap-2 font-bold rounded-2xl px-2 ${crowded6 ? 'py-0.5' : 'py-1'} ${isWinner ? 'ring-2 ring-[#F5B02E] bg-[#F5B02E]/10' : 'bg-[#1A0F2E] border-2 border-[#4B2F7A]'}`}>
                       <span className="flex-none w-7 text-center disp font-extrabold">{i + 1}</span>
                       <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={32} fallback={<MouseAvatar seed={p.id} size={32} state="awake" />} /></span>
                       {/* Redesign (design): name + status line, coins big
@@ -1399,7 +1419,7 @@ export default function CoupApp() {
                        *  shows as face-down backs ×N — the engine never
                        *  publishes the winner's card faces. */}
                       <span className="flex-1 min-w-0">
-                        <span className="block leading-tight break-words">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{p.id === pub.winner ? <> <IcoCrown size={12} className="inline-block align-[-0.1em]" /></> : ''}</span>
+                        <span className="block leading-tight break-words">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{p.isBot ? <> <span className="inline-flex items-center gap-1 align-middle text-[10px] font-extrabold bg-[#4B2F7A] text-[#D9C8FF] rounded-full px-1.5 py-0.5"><IcoBot size={10} /> {d.botTag}</span></> : ''}{p.id === pub.winner ? <> <IcoCrown size={12} className="inline-block align-[-0.1em]" /></> : ''}</span>
                         <span className={`flex items-center gap-1.5 text-xs font-bold ${TXT_MUTED} mt-0.5`}>
                           {p.eliminated ? d.out : (
                             <>
@@ -1416,7 +1436,7 @@ export default function CoupApp() {
                 })}
               </div>
               {pub.stats && joined?.playerId && pub.stats[joined.playerId] && (
-                <div className="flex flex-wrap gap-1.5 mt-2">
+                <div className={`flex flex-wrap gap-1.5 ${crowded6 ? 'mt-1.5' : 'mt-2'}`}>
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs"><IcoTarget size={13} /> {d.statChallengeWins} {pub.stats[joined.playerId].challengeWins}</span>
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs"><IcoMask size={13} /> {d.statBluffs} {pub.stats[joined.playerId].bluffs}</span>
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1A0F2E] border-2 border-[#4B2F7A] font-extrabold text-xs"><IcoDice size={13} /> {d.statTurns(pub.stats[joined.playerId].actions)}</span>
