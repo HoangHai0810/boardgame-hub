@@ -11,9 +11,12 @@
 import {
   GameState, Player, createGame, startGame, publicState, privateState,
   playPath, playAction, discardCard, autoDiscard, pickGold, autoPickGold,
-  goldPickCurrent, advanceAfterRoundEnd, MIN_PLAYERS, MAX_PLAYERS,
+  goldPickCurrent, advanceAfterRoundEnd, addBot, removeBot, MIN_PLAYERS, MAX_PLAYERS,
 } from '../../../../games/saboteur/logic';
 import type { Config, Tool } from '../../../../games/saboteur/logic';
+import {
+  BotMemory, createBotMemory, updateBotMemory, botTurn, botPickGold,
+} from '../../../../games/saboteur/bots';
 
 export type Pub = ReturnType<typeof publicState>;
 export type Priv = ReturnType<typeof privateState>;
@@ -31,15 +34,96 @@ export class HostEngine {
   state: GameState;
   timers: ReturnType<typeof setTimeout>[] = [];
   lastChat = new Map<string, number>();
+  /** The turn/pick clock, tracked apart from bot timers: re-arming the
+   *  clock must not wipe a bot decision already counting down. */
+  private turnTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Bot actions already scheduled (one key per decision). driveBots()
+   *  re-runs after every broadcast, so without this a bot would collect
+   *  a new timer on every state change. */
+  private botPending = new Set<string>();
+  private botPhaseKey = '';
+  /** Host-side move counter: increments on every state-changing sync,
+   *  so bot schedule keys (`turn:{round}:{moveSeq}:{botId}`) name one
+   *  exact decision and never depend on the turn clock — the "Tự do"
+   *  (no-clock) mode drives bots the same way. */
+  private moveSeq = 0;
+  /** Public-record behaviour ledger shared by the bots (each bot
+   *  combines it with its own hand/role/peeks; it holds no secrets). */
+  private botMemory: BotMemory = createBotMemory();
   constructor(code: string, private hooks: EngineHooks) { this.state = createGame(code); }
   private later(ms: number, fn: () => void) { this.timers.push(setTimeout(fn, ms)); }
-  private clear() { this.timers.forEach(clearTimeout); this.timers = []; }
+  private clear() {
+    this.timers.forEach(clearTimeout); this.timers = [];
+    if (this.turnTimer) { clearTimeout(this.turnTimer); this.turnTimer = null; }
+    this.botPending.clear();
+  }
   broadcast() {
+    updateBotMemory(this.botMemory, this.state);
     const pub = publicState(this.state);
     this.hooks.sendPub(pub);
-    for (const p of this.state.players) this.hooks.sendPriv(p.id, privateState(this.state, p));
+    // Bots live inside the engine — they read the state directly and
+    // have no connection to send a private snapshot to.
+    for (const p of this.state.players) if (!p.isBot) this.hooks.sendPriv(p.id, privateState(this.state, p));
+    this.driveBots();
   }
-  private sync() { this.armTimers(); this.broadcast(); }
+  private sync() { this.moveSeq++; this.armTimers(); this.broadcast(); }
+
+  /** Schedule one bot decision (guarded by botPending). The delay is
+   *  human-like on purpose: an instant bot betrays that it is a bot. */
+  private scheduleBot(key: string, ms: number, fn: () => void) {
+    if (this.botPending.has(key)) return;
+    this.botPending.add(key);
+    this.later(ms, () => { this.botPending.delete(key); fn(); });
+  }
+  private botDelay() { return 1200 + Math.random() * 1400; }
+
+  /** Make sure the bot that owes an action has one scheduled. Called
+   *  after every broadcast; stale timers re-validate and no-op. Bots
+   *  never act at roundEnd/results — the (human) host presses
+   *  next-round. */
+  private driveBots() {
+    const s = this.state;
+    const phaseKey = s.phase === 'playing'
+      ? `turn:${s.round}:${this.moveSeq}:${s.turn ?? ''}`
+      : s.phase === 'goldPick'
+        ? `pick:${s.round}:${s.goldPick?.idx ?? -1}:${goldPickCurrent(s)?.id ?? ''}`
+        : '';
+    if (phaseKey !== this.botPhaseKey) { this.botPhaseKey = phaseKey; this.botPending.clear(); }
+    if (!phaseKey) return;
+    if (s.phase === 'playing') {
+      const b = s.players.find(p => p.isBot && p.connected && p.id === s.turn);
+      if (b) this.scheduleBot(`${phaseKey}:${b.id}`, this.botDelay(), () => this.botTurnNow(b));
+    } else if (s.phase === 'goldPick') {
+      const b = s.players.find(p => p.isBot && p.connected && p.id === goldPickCurrent(s)?.id);
+      if (b) this.scheduleBot(`${phaseKey}:${b.id}`, this.botDelay(), () => this.botPickNow(b));
+    }
+  }
+
+  /* One bot action, run through the same validated logic a human's
+   * tap goes through. Each re-validates the open decision first, so a
+   * timer that outlived its turn no-ops instead of acting stale. */
+  private botTurnNow(b: Player) {
+    const s = this.state;
+    if (s.phase !== 'playing' || s.turn !== b.id) return;
+    const move = botTurn(s, b, this.botMemory);
+    let ok = false;
+    if (move.type === 'path') ok = playPath(s, b, move.cardId, move.x, move.y, move.rotated);
+    else if (move.type === 'action') ok = playAction(s, b, move.cardId, move.target);
+    else ok = discardCard(s, b, move.cardId);
+    if (ok) { this.sync(); return; }
+    // Defensive: botTurn only returns legal moves (locked by tests),
+    // but a bot must never stall the table — fall back to the timeout
+    // default (a pass-discard).
+    autoDiscard(s);
+    this.sync();
+  }
+  private botPickNow(b: Player) {
+    const s = this.state;
+    if (s.phase !== 'goldPick' || goldPickCurrent(s)?.id !== b.id) return;
+    if (pickGold(s, b, botPickGold(s, b))) { this.sync(); return; }
+    autoPickGold(s);
+    this.sync();
+  }
   /** The turn clock re-arms from turnEndsAt after every broadcast; on
    *  expiry the current player auto-discards a random card (a pass —
    *  never an automatic path play). The gold-pick clock re-arms from
@@ -48,22 +132,22 @@ export class HostEngine {
    *  is a no-op — one AFK player can then hold the table, by the host's
    *  explicit choice. */
   private armTimers() {
-    this.clear();
+    if (this.turnTimer) { clearTimeout(this.turnTimer); this.turnTimer = null; }
     const s = this.state;
     if (s.phase === 'playing' && s.turnEndsAt) {
       const ms = Math.max(0, s.turnEndsAt - Date.now());
-      this.later(ms, () => {
+      this.turnTimer = setTimeout(() => {
         if (this.state.phase !== 'playing') return;
         autoDiscard(this.state);
         this.sync();
-      });
+      }, ms);
     } else if (s.phase === 'goldPick' && s.pickEndsAt) {
       const ms = Math.max(0, s.pickEndsAt - Date.now());
-      this.later(ms, () => {
+      this.turnTimer = setTimeout(() => {
         if (this.state.phase !== 'goldPick') return;
         autoPickGold(this.state);
         this.sync();
-      });
+      }, ms);
     }
   }
   addPlayer(id: string, name: string, isHost: boolean, avatar?: string): Player {
@@ -92,9 +176,16 @@ export class HostEngine {
   }
   /** Re-arm the phase timers of a RESTORED state (host migration): the
    *  deadline lives in the state itself, so the successor engine simply
-   *  re-schedules whatever the dead host had pending. */
+   *  re-schedules whatever the dead host had pending. The behaviour
+   *  ledger rebuilds from the state feed (128 entries — a full round)
+   *  and driveBots() re-schedules a bot whose turn or gold pick was
+   *  pending when the old host dropped. */
   resumeTimers() {
-    if (this.state.phase === 'playing' || this.state.phase === 'goldPick') this.armTimers();
+    updateBotMemory(this.botMemory, this.state);
+    if (this.state.phase === 'playing' || this.state.phase === 'goldPick') {
+      this.armTimers();
+      this.driveBots();
+    }
   }
   /** Stop a superseded engine (its room migrated to a successor host). */
   dispose() { this.clear(); }
@@ -107,6 +198,16 @@ export class HostEngine {
         if (!c) return;
         if (typeof c.turnSeconds === 'number' && [45, 60, 90, 0].includes(c.turnSeconds)) s.config.turnSeconds = c.turnSeconds as 45 | 60 | 90 | 0;
         this.broadcast();
+        break;
+      }
+      case 'addBot': {
+        if (!player.isHost || s.phase !== 'lobby') return;
+        if (addBot(s)) this.broadcast();
+        break;
+      }
+      case 'removeBot': {
+        if (!player.isHost || s.phase !== 'lobby' || !msg.targetId) return;
+        if (removeBot(s, String(msg.targetId))) this.broadcast();
         break;
       }
       case 'startGame': {
@@ -185,10 +286,18 @@ export class HostEngine {
     p.connected = false;
     if (s.phase === 'lobby' || s.phase === 'results') {
       s.players = s.players.filter(x => x.id !== playerId);
-      if (s.players.length && !s.players.some(x => x.isHost)) s.players[0].isHost = true;
+      if (s.players.length && !s.players.some(x => x.isHost)) {
+        // Host flag goes to a connected HUMAN first — a bot host could
+        // never press start/next-round for the table.
+        const next = s.players.find(x => x.connected && !x.isBot) ?? s.players.find(x => x.connected) ?? s.players[0];
+        next.isHost = true;
+      }
     } else if (p.isHost) {
-      // Host migrates to a connected human when one is left.
-      const next = s.players.find(x => x.connected && x.id !== playerId);
+      // Host migrates to a connected human when one is left (bots are
+      // always "connected", so an unfiltered pick could crown a bot
+      // seated before the guest).
+      const next = s.players.find(x => x.connected && !x.isBot && x.id !== playerId)
+        ?? s.players.find(x => x.connected && x.id !== playerId);
       if (next) s.players.forEach(x => { x.isHost = x.id === next.id; });
     }
     // A disconnected player never holds the table: if it was their turn,

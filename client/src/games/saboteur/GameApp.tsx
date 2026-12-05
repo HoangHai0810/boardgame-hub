@@ -30,6 +30,16 @@ function IcoPlus({ size = 16 }: { size?: number }) {
     </svg>
   );
 }
+function IcoBot({ size = 14, className = 'flex-none' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className={className}>
+      <path d="M12 3v3" /><circle cx="12" cy="2.6" r="1" fill="currentColor" stroke="none" />
+      <rect x="4" y="7" width="16" height="11" rx="3" />
+      <circle cx="9" cy="12" r="1.3" fill="currentColor" stroke="none" /><circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none" />
+      <path d="M9.5 15.5h5" />
+    </svg>
+  );
+}
 function IcoClock({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
@@ -1160,7 +1170,12 @@ export default function SaboteurApp() {
                 <div className={`${PANEL_CLS} p-2 [@media(max-height:650px)]:p-1.5 text-[#FFF3CF]`}>
                   <div className="flex items-baseline justify-between gap-2">
                     <h3 className="disp font-extrabold text-lg [@media(max-height:650px)]:text-base">{d.players}</h3>
-                    <span className="font-bold text-[#D8CDB4] text-sm">{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
+                    <span className="flex items-center gap-2">
+                      {joined.isHost && pub!.players.length < MAX_PLAYERS && (
+                        <button data-testid="add-bot" className="disp font-extrabold text-xs bg-[#1E1409] border-2 border-[#6B4A26] text-[#F5B02E] rounded-full px-2.5 py-1 push inline-flex items-center gap-1" onClick={() => { getNet().nightAction('addBot'); }}><IcoPlus size={11} /> {d.addBot}</button>
+                      )}
+                      <span className="font-bold text-[#D8CDB4] text-sm">{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
+                    </span>
                   </div>
                   {/* >6 players: 2-column compact grid so a full 10-player
                       lobby still fits one screen (phone + 125% zoom). */}
@@ -1170,11 +1185,15 @@ export default function SaboteurApp() {
                       return (
                       <div key={p.id} className={`flex items-center gap-2 rounded-2xl px-2 py-0.5 border-2 min-w-0 ${p.id === joined.playerId ? 'bg-[#1E1409] border-[#F5B02E]' : 'bg-[#1E1409] border-[#6B4A26]'}`}>
                         <span className="flex-none"><SabAvatar playerId={p.id} avatarId={p.avatar} size={many ? 28 : 36} /></span>
-                        <span className={`flex-1 min-w-0 font-bold truncate text-[#FFF3CF] ${many ? 'text-[13px]' : 'text-sm'}`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{!p.connected && <span className="text-[#FF8A80]"> • {d.offline}</span>}</span>
-                        {p.isHost && <span className="flex-none bg-[#F5B02E] text-[#2B2016] text-xs font-extrabold leading-tight rounded-full px-2 py-0.5">{d.host}</span>}
+                        {/* Crowded lobby: drop the "Bot " prefix so the
+                            distinguishing name survives truncation (the
+                            BOT pill already marks the seat). */}
+                        <span className={`flex-1 min-w-0 font-bold truncate text-[#FFF3CF] ${many ? 'text-[13px]' : 'text-sm'}`}>{many && p.isBot ? p.name.replace(/^Bot /, '') : p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{!p.connected && <span className="text-[#FF8A80]"> • {d.offline}</span>}</span>
+                        {p.isHost && <span title={d.host} className="flex-none inline-flex items-center gap-1 bg-[#F5B02E] text-[#2B2016] text-xs font-extrabold leading-tight rounded-full px-2 py-0.5">{many ? <IcoCrown size={12} /> : d.host}</span>}
+                        {p.isBot && <span data-testid="bot-badge" title={d.botTag} className="flex-none inline-flex items-center gap-1 text-[10px] font-extrabold bg-[#4B2F7A] text-[#D9C8FF] rounded-full px-1.5 py-0.5"><IcoBot size={10} />{!many && <> {d.botTag}</>}</span>}
                         {joined.isHost && p.id !== joined.playerId && (
-                          <button title={d.kick} aria-label={d.kick}
-                            onClick={() => { getNet().kick(p.id); }}
+                          <button title={p.isBot ? d.removeBot : d.kick} aria-label={p.isBot ? d.removeBot : d.kick}
+                            onClick={() => { if (p.isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}
                             className={`flex-none ${many ? 'w-7 h-7 [@media(max-height:650px)]:w-6 [@media(max-height:650px)]:h-6' : 'w-8 h-8'} rounded-full bg-[#7F1D1D] text-[#FF8A80] flex items-center justify-center push`}><IcoClose size={14} /></button>)}
                       </div>
                       );
@@ -1288,6 +1307,7 @@ export default function SaboteurApp() {
                       <span className="relative flex-none">
                         <SabAvatar playerId={p.id} avatarId={p.avatar} size={many ? 24 : 28} />
                         {many && <span className="sm:hidden absolute -top-1 -right-1.5 min-w-4 h-4 px-0.5 rounded-full bg-[#F5B02E] text-[#2B2016] text-[9px] font-extrabold flex items-center justify-center border border-[#2B2016]">{p.handCount}</span>}
+                        {p.isBot && <span data-testid="bot-badge" className="absolute -bottom-1 -right-1 bg-[#4B2F7A] text-[#D9C8FF] rounded-full p-0.5 shadow flex items-center" title={d.botTag}><IcoBot size={11} /></span>}
                         {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 bg-green-500 text-white rounded-full px-1 py-0.5 shadow flex items-center"><IcoMic size={10} /></span>}
                       </span>
                       <span className="block min-w-0 w-full sm:flex-1">
@@ -1502,23 +1522,31 @@ export default function SaboteurApp() {
                     {pub.players.map(p => {
                       const role = lastRound.roles[p.id];
                       const got = lastRound.goldCounts[p.id] ?? 0;
+                      const many = pub.players.length > 6;
                       return (
-                        <div key={p.id} className={`flex items-center gap-1.5 min-[360px]:gap-2 rounded-2xl px-2 py-1 [@media(max-height:650px)]:py-0.5 border-2 bg-[#1E1409] min-w-0 ${role === 'saboteur' ? 'border-[#C23B32]' : 'border-[#6B4A26]'}`}>
+                        <div key={p.id} className={`flex items-center ${many ? 'gap-1 px-1.5' : 'gap-1.5 min-[360px]:gap-2 px-2'} rounded-2xl py-1 [@media(max-height:650px)]:py-0.5 border-2 bg-[#1E1409] min-w-0 ${role === 'saboteur' ? 'border-[#C23B32]' : 'border-[#6B4A26]'}`}>
                           <span className="relative flex-none">
-                            <SabAvatar playerId={p.id} avatarId={p.avatar} size={pub.players.length > 6 ? 26 : 36} />
+                            <SabAvatar playerId={p.id} avatarId={p.avatar} size={many ? 22 : 36} />
                             {got > 0 && (
                               <span className="min-[360px]:hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-0.5 rounded-full bg-[#F5B02E] text-[#2B2016] text-[10px] font-extrabold flex items-center justify-center border border-[#2B2016] shadow">{got}</span>
                             )}
                           </span>
                           <span className="flex-1 min-w-0 [@media(max-height:650px)]:flex [@media(max-height:650px)]:items-center [@media(max-height:650px)]:gap-2">
-                            <span className="block font-bold truncate text-[13px] min-[360px]:text-sm [@media(max-height:650px)]:text-xs text-[#FFF3CF] leading-tight">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
+                            {/* Crowded rows: drop the "Bot " prefix so the
+                                distinguishing name survives truncation. */}
+                            <span className="block font-bold truncate text-[13px] min-[360px]:text-sm [@media(max-height:650px)]:text-xs text-[#FFF3CF] leading-tight">{many && p.isBot ? p.name.replace(/^Bot /, '') : p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{p.isBot ? <> <span data-testid="bot-badge" title={d.botTag} className="inline-flex items-center gap-1 align-middle text-[10px] font-extrabold bg-[#4B2F7A] text-[#D9C8FF] rounded-full px-1.5 py-0.5"><IcoBot size={10} />{!many && <> {d.botTag}</>}</span></> : ''}</span>
                             <span className="flex items-center gap-1 min-[360px]:gap-1.5 mt-0.5 [@media(max-height:650px)]:mt-0 [@media(max-height:650px)]:flex-none min-w-0">
-                              <span className={`inline-flex items-center gap-1 text-[10px] min-[360px]:text-xs font-extrabold rounded-full px-1 min-[360px]:px-2 py-0.5 whitespace-nowrap ${role === 'saboteur' ? 'bg-[#7F1D1D] text-white' : 'bg-[#F5B02E] text-[#2B2016]'}`}>
-                                <span className="hidden min-[360px]:inline-block w-4 h-4 [&>svg]:w-full [&>svg]:h-full">{role === 'saboteur' ? <SabCap size={16} /> : <MinerHat size={16} />}</span> {role === 'saboteur' ? d.roleSaboteur : d.roleMiner}
+                              <span className={`inline-flex items-center gap-1 text-[10px] min-[360px]:text-xs font-extrabold rounded-full ${many ? 'px-1.5' : 'px-1 min-[360px]:px-2'} py-0.5 whitespace-nowrap ${role === 'saboteur' ? 'bg-[#7F1D1D] text-white' : 'bg-[#F5B02E] text-[#2B2016]'}`}>
+                                <span className={`${many ? 'hidden' : 'hidden min-[360px]:inline-block'} w-4 h-4 [&>svg]:w-full [&>svg]:h-full`}>{role === 'saboteur' ? <SabCap size={16} /> : <MinerHat size={16} />}</span> {role === 'saboteur' ? d.roleSaboteur : d.roleMiner}
                               </span>
                             </span>
                           </span>
-                          {got > 0 && (
+                          {got > 0 && (many ? (
+                            /* Crowded rows: compact gold pill — the card
+                               graphic + long label overlapped the role
+                               pill in 2-column rows. */
+                            <span className="hidden min-[360px]:inline-flex flex-none items-center gap-0.5 rounded-full bg-[#F5B02E] text-[#2B2016] px-1.5 py-0.5 text-[11px] font-extrabold whitespace-nowrap"><Nugget size={11} />×{got}</span>
+                          ) : (
                             <span className="hidden min-[360px]:flex flex-none flex-col items-center">
                               {/* Short viewports: the gold-card graphic makes
                                   saboteur rows ~20px taller and pushes the
@@ -1527,8 +1555,8 @@ export default function SaboteurApp() {
                               <span className="relative w-7 aspect-[5/7] rounded-md border-2 border-[#FFF3CF] flex items-center justify-center [@media(max-height:650px)]:hidden" style={{ background: 'linear-gradient(165deg, #E8A83C, #8A5A1E)' }}><Nugget size={13} /></span>
                               <span className="text-[11px] font-extrabold text-[#F5B02E] leading-tight whitespace-nowrap [@media(max-height:650px)]:rounded-full [@media(max-height:650px)]:bg-[#F5B02E] [@media(max-height:650px)]:text-[#2B2016] [@media(max-height:650px)]:px-1.5 [@media(max-height:650px)]:py-0.5">{d.goldCardsGot(got)}</span>
                             </span>
-                          )}
-                          {p.id === joined.playerId && <span className="flex-none font-extrabold text-[12px] min-[360px]:text-sm text-[#FFF3CF] whitespace-nowrap">{myNuggets}<span className="hidden min-[360px]:inline"> {d.nuggetsUnit}</span></span>}
+                          ))}
+                          {p.id === joined.playerId && <span className="flex-none inline-flex items-center gap-0.5 font-extrabold text-[12px] min-[360px]:text-sm text-[#FFF3CF] whitespace-nowrap">{many && <Nugget size={12} />}{myNuggets}<span className={`hidden min-[360px]:inline ${many ? 'min-[360px]:hidden' : ''}`}> {d.nuggetsUnit}</span></span>}
                         </div>
                       );
                     })}
@@ -1573,17 +1601,22 @@ export default function SaboteurApp() {
                   <div className={`grid gap-1 min-[360px]:gap-1.5 [@media(max-height:650px)]:gap-0.5 ${pub.players.length > 6 ? 'grid-cols-2 grid-flow-col grid-rows-5' : 'grid-cols-1'}`}>
                     {rankings.map((p, i) => {
                       const isWinner = (pub.winners ?? []).includes(p.id);
+                      const many = pub.players.length > 6;
                       return (
-                        <div key={p.id} className={`flex items-center gap-2 rounded-2xl px-2 py-0.5 min-[360px]:py-1 [@media(max-height:650px)]:py-0 border-2 min-w-0 ${isWinner ? 'bg-[#2B1D0E] border-[#F5B02E]' : 'bg-[#1E1409] border-[#6B4A26]'}`}>
-                          <span className="flex-none w-6 text-center disp font-extrabold text-base [@media(max-height:650px)]:text-sm text-[#FFF3CF]">{i + 1}</span>
+                        <div key={p.id} className={`flex items-center ${many ? 'gap-1.5 px-1.5' : 'gap-2 px-2'} rounded-2xl py-0.5 min-[360px]:py-1 [@media(max-height:650px)]:py-0 border-2 min-w-0 ${isWinner ? 'bg-[#2B1D0E] border-[#F5B02E]' : 'bg-[#1E1409] border-[#6B4A26]'}`}>
+                          <span className={`flex-none ${many ? 'w-5' : 'w-6'} text-center disp font-extrabold text-base [@media(max-height:650px)]:text-sm text-[#FFF3CF]`}>{i + 1}</span>
                           <span className="relative flex-none">
-                            <span className="[@media(max-height:650px)]:hidden"><SabAvatar playerId={p.id} avatarId={p.avatar} size={30} /></span>
+                            <span className="[@media(max-height:650px)]:hidden"><SabAvatar playerId={p.id} avatarId={p.avatar} size={many ? 22 : 30} /></span>
                             <span className="hidden [@media(max-height:650px)]:block"><SabAvatar playerId={p.id} avatarId={p.avatar} size={22} /></span>
                             <span className="min-[360px]:hidden absolute -bottom-1.5 -right-2 inline-flex items-center gap-0.5 rounded-full bg-[#2B1D0E] border border-[#F5B02E] px-1 py-px text-[10px] font-extrabold text-[#F5B02E]"><Nugget size={10} />{p.nuggets ?? 0}</span>
+                            {/* Crowded rows: bot badge rides the avatar
+                                corner (like the table chips) so the name
+                                keeps its full width. */}
+                            {many && p.isBot && <span data-testid="bot-badge" title={d.botTag} className="absolute -bottom-1 -right-1 bg-[#4B2F7A] text-[#D9C8FF] rounded-full p-0.5 shadow flex items-center"><IcoBot size={10} /></span>}
                           </span>
-                          <span className="flex-1 min-w-0 font-bold truncate text-sm text-[#FFF3CF]">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
-                          {isWinner && <span className="hidden min-[360px]:block flex-none"><span className="[@media(max-height:650px)]:hidden"><IcoCrown size={24} /></span><span className="hidden [@media(max-height:650px)]:block"><IcoCrown size={18} /></span></span>}
-                          <span className="hidden min-[360px]:inline-flex flex-none items-center gap-1 font-extrabold text-[#F5B02E]"><Nugget size={18} /> {p.nuggets ?? 0}</span>
+                          <span className={`flex-1 min-w-0 font-bold truncate ${many ? 'text-[13px]' : 'text-sm'} text-[#FFF3CF]`}>{many && p.isBot ? p.name.replace(/^Bot /, '') : p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{p.isBot && !many ? <> <span data-testid="bot-badge" title={d.botTag} className="inline-flex items-center gap-1 align-middle text-[10px] font-extrabold bg-[#4B2F7A] text-[#D9C8FF] rounded-full px-1.5 py-0.5"><IcoBot size={10} /> {d.botTag}</span></> : ''}</span>
+                          {isWinner && <span className="hidden min-[360px]:block flex-none"><span className="[@media(max-height:650px)]:hidden"><IcoCrown size={many ? 18 : 24} /></span><span className="hidden [@media(max-height:650px)]:block"><IcoCrown size={18} /></span></span>}
+                          <span className="hidden min-[360px]:inline-flex flex-none items-center gap-1 font-extrabold text-[#F5B02E]"><Nugget size={many ? 14 : 18} /> {p.nuggets ?? 0}</span>
                         </div>
                       );
                     })}

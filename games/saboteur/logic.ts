@@ -46,6 +46,9 @@ export const DEFAULT_CONFIG: Config = { turnSeconds: 60 };
 
 export interface Player {
   id: string; name: string; avatar?: string; isHost: boolean; connected: boolean;
+  /** Engine-side bot seat (host adds bots in the lobby; bots are always
+   *  connected, never host, and act through bots.ts decisions). */
+  isBot?: boolean;
   role: Role | null;
   hand: Card[];
   /** Broken tools lying in front of this player (public). */
@@ -219,9 +222,45 @@ export const nuggets = (p: Player): number => p.gold.reduce((a, c) => a + c.valu
 
 const byId = (s: GameState, id?: string | null) => s.players.find(p => p.id === id);
 
+/* ---------- bots (lobby seats; brains in bots.ts) ---------- */
+
+/** Bot names (Vietnamese first names — the UI badges them BOT). */
+export const BOT_NAMES = ['An', 'Bình', 'Chi', 'Dũng', 'Hà', 'Khánh', 'Linh', 'Minh', 'Ngọc', 'Phúc', 'Quân', 'Trang'];
+
+/** Monotonic suffix so two bots added in the same millisecond (or with
+ *  a seeded rng in tests) can never share an id. */
+let botSeq = 0;
+
+/** Add an engine-side bot to the lobby (host only). Returns the bot, or
+ *  null when the room is full. Bots are always "connected" and count
+ *  toward the minimum player count, so one human plus bots can start. */
+export function addBot(s: GameState, rng: () => number = Math.random): Player | null {
+  if (s.players.length >= MAX_PLAYERS) return null;
+  const used = new Set(s.players.map(p => p.name));
+  const name = BOT_NAMES.find(n => !used.has(`Bot ${n}`)) ?? `Bot ${s.players.length + 1}`;
+  const bot: Player = {
+    id: `bot-${(botSeq++).toString(36)}${Math.floor(rng() * 1e9).toString(36)}${Date.now().toString(36)}`,
+    name: `Bot ${name}`, isHost: false, connected: true, isBot: true,
+    role: null, hand: [], broken: [], gold: [], wins: 0,
+  };
+  s.players.push(bot);
+  return bot;
+}
+
+export function removeBot(s: GameState, id: string): boolean {
+  const p = s.players.find(x => x.id === id);
+  if (!p || !p.isBot) return false;
+  s.players = s.players.filter(x => x.id !== id);
+  return true;
+}
+
 function feed(s: GameState, actorId: string, kind: string, targetId?: string, count?: number): void {
   s.feed.push({ ts: Date.now(), actorId, kind, targetId, count });
-  if (s.feed.length > 30) s.feed = s.feed.slice(-30);
+  // The state keeps 128 entries so the bot behavior ledger (bots.ts) can
+  // rebuild a whole round after a host migration; publicState still
+  // ships only the newest 20, so guest payloads are unchanged. A round
+  // has at most ~80 feed events (67 cards + goal/round events).
+  if (s.feed.length > 128) s.feed = s.feed.slice(-128);
 }
 
 /* ---------- setup ---------- */
@@ -419,7 +458,9 @@ export function playPath(
   if (!canPlaceAt(s, card, x, y, rotated)) return false;
   player.hand.splice(idx, 1);
   s.board[keyOf(x, y)] = { x, y, kind: 'tunnel', card, rotated };
-  feed(s, player.id, 'place-path');
+  // The cell key is public (the card lies face-up on the board); the bot
+  // ledger needs it to score placements retrospectively (bots.ts).
+  feed(s, player.id, 'place-path', keyOf(x, y));
   // Goal reveal: only a PASSAGE card opens an uninterrupted path to a
   // goal; a dead-end stub toward a goal reveals nothing.
   let goldFound = false;
@@ -745,6 +786,7 @@ export function publicState(s: GameState) {
     chat: s.chat,
     players: s.players.map(p => ({
       id: p.id, name: p.name, avatar: p.avatar ?? null, isHost: p.isHost, connected: p.connected,
+      isBot: !!p.isBot,
       role: revealRoles ? p.role : null,
       handCount: p.hand.length,
       broken: [...p.broken],
