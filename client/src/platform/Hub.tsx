@@ -2,7 +2,7 @@
 // 17:38, hub-weplay/brief.md): one big art tile per game — illustration
 // fills the tile, name top-left, player-count chip bottom-left. No
 // descriptions, no long chips, no status labels, no "Chơi ngay" buttons:
-// tapping the tile enters the game. Wavelength (newest) is the feature
+// tapping the tile enters the game. Codenames (newest) is the feature
 // tile with a MỚI badge; phone scrolls lightly (~1100px, a browse
 // screen), laptop fits one screen incl. 125% zoom.
 // Room-code entry resolves the code to its game before navigating:
@@ -84,6 +84,46 @@ function DialArt() {
       <circle cx={nx} cy={ny} r="14" fill="#C23B32" stroke="#FFF6E0" strokeWidth="4" />
       <circle cx={cx} cy={cy} r="15" fill="#2B2016" />
       <circle cx={cx} cy={cy} r="6.5" fill="#F5B02E" />
+    </svg>
+  );
+}
+
+/** Codenames feature art: the 5×5 word board — a few cards already
+ *  flipped red/blue, one black assassin card with a skull. Inline SVG
+ *  so it scales cleanly from the phone strip to the 2×2 tile. */
+function GridArt() {
+  const cells: { w: string; k: 'red' | 'blue' | 'cream' | 'black' }[] = [
+    { w: 'BIỂN', k: 'red' }, { w: 'CÁ', k: 'cream' }, { w: 'SAO', k: 'blue' }, { w: 'LÁ', k: 'cream' }, { w: 'ĐÁ', k: 'red' },
+    { w: 'MƯA', k: 'cream' }, { w: 'NẮNG', k: 'blue' }, { w: 'RỪNG', k: 'cream' }, { w: 'NÚI', k: 'red' }, { w: 'SÔNG', k: 'cream' },
+    { w: 'CHIM', k: 'cream' }, { w: 'HOA', k: 'blue' }, { w: 'TRÁI', k: 'cream' }, { w: 'CÂY', k: 'red' }, { w: 'NHÀ', k: 'cream' },
+    { w: 'XE', k: 'cream' }, { w: 'ĐƯỜNG', k: 'blue' }, { w: 'SÁCH', k: 'cream' }, { w: 'TRƯỜNG', k: 'red' }, { w: 'BỆNH', k: 'cream' },
+    { w: 'VIỆN', k: 'cream' }, { w: 'THẦY', k: 'blue' }, { w: 'CƠM', k: 'cream' }, { w: 'PHỞ', k: 'red' }, { w: '', k: 'black' },
+  ];
+  const fill = { red: '#C23B32', blue: '#2E7CD6', cream: '#FFF6E0', black: '#14101C' } as const;
+  const W = 480, H = 280, gap = 8, cw = (W - gap * 6) / 5, ch = (H - gap * 6) / 5;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" aria-hidden>
+      <rect x="0" y="0" width={W} height={H} fill="#241532" />
+      {cells.map((c, i) => {
+        const col = i % 5, row = Math.floor(i / 5);
+        const x = gap + col * (cw + gap), y = gap + row * (ch + gap);
+        return (
+          <g key={i}>
+            <rect x={x} y={y} width={cw} height={ch} rx="10" fill={fill[c.k]} stroke="#0D0824" strokeWidth="2.5" />
+            {c.k === 'black' ? (
+              <g transform={`translate(${x + cw / 2} ${y + ch / 2})`}>
+                <circle r="11" fill="#FFF6E0" />
+                <rect x="-7" y="4" width="14" height="7" rx="2" fill="#FFF6E0" />
+                <circle cx="-4" cy="-1" r="2.2" fill="#14101C" /><circle cx="4" cy="-1" r="2.2" fill="#14101C" />
+              </g>
+            ) : (
+              <text x={x + cw / 2} y={y + ch / 2} textAnchor="middle" dominantBaseline="central" fontSize={c.w.length > 5 ? 15 : 19} fontWeight="800" fill={c.k === 'cream' ? '#2B2016' : '#FFFFFF'} className="disp">
+                {c.w}
+              </text>
+            )}
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -227,7 +267,8 @@ export default function Hub() {
   };
 
   const games = [
-    { id: 'wavelength', name: d.wlName, min: 2, max: 12, art: HUB_ART.wavelength, pos: '50% 50%', feature: true },
+    { id: 'codenames', name: d.cnName, min: 4, max: 10, art: null, pos: '50% 50%', feature: true },
+    { id: 'wavelength', name: d.wlName, min: 2, max: 12, art: HUB_ART.wavelength, pos: '50% 50%' },
     { id: 'cheese-thief', name: d.cheeseName, min: 4, max: 8, art: HUB_ART.cheese, pos: '50% 42%' },
     { id: 'ma-soi', name: d.wolfName, min: 6, max: 12, art: HUB_ART.wolf, pos: '50% 50%' },
     { id: 'uno', name: d.unoName, min: 2, max: 10, art: HUB_ART.uno, pos: '50% 50%' },
@@ -309,17 +350,13 @@ export default function Hub() {
                 className="relative block col-span-2 lg:row-span-2 aspect-[19/10] lg:aspect-auto lg:h-full rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] bg-[#14102E] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                <DialArt />
+                <GridArt />
                 <span className="absolute top-2.5 left-3 disp text-white font-extrabold text-[22px] lg:text-[30px] leading-none [text-shadow:0_2px_8px_rgba(0,0,0,0.6)]">{g.name}</span>
                 <span className="absolute top-0 right-0 bg-[#E4572E] text-white text-[11px] lg:text-[12px] font-black px-2.5 py-1 rounded-bl-[14px] tracking-wide">{d.newBadge}</span>
-                {/* Chip stacked ABOVE the LẠNH pill — the design render had
-                    them overlapping; the stack keeps both readable. */}
                 <span className="absolute bottom-2 left-2 flex flex-col items-start gap-1.5">
                   {chip(g)}
-                  <span className="rounded-full bg-[#2E7CD6] text-white font-black text-[12px] lg:text-[14px] px-3 py-1 leading-none">{d.cold}</span>
                 </span>
                 <span className="absolute bottom-2 right-2 flex items-center gap-2">
-                  <span className="rounded-full bg-[#F08A1D] text-white font-black text-[12px] lg:text-[14px] px-3 py-1 leading-none">{d.hot}</span>
                   <span className="w-10 h-10 lg:w-11 lg:h-11 rounded-full bg-[#F5B02E] border-[3px] border-[#0D0824] shadow-[0_3px_0_#0D0824] grid place-items-center" aria-hidden>
                     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
                       <path d="M8 5v14l11-7Z" fill="#2B2016" />
@@ -335,7 +372,7 @@ export default function Hub() {
                 className="relative block aspect-[4/3] lg:aspect-[9/5] [@media(min-width:1024px)_and_(max-height:720px)]:aspect-[21/10] rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                <img src={g.art} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: g.pos }} draggable={false} />
+                <img src={g.art ?? ''} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: g.pos }} draggable={false} />
                 <span className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-black/30 to-transparent pointer-events-none" />
                 <span className="absolute top-2 left-2.5 right-2 disp text-white font-extrabold text-[15px] max-[359px]:text-[13px] lg:text-[19px] leading-tight truncate [text-shadow:0_2px_6px_rgba(0,0,0,0.55)]">{g.name}</span>
                 <span className="absolute bottom-2 left-2">{chip(g)}</span>
