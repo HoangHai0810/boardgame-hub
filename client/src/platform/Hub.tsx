@@ -2,7 +2,7 @@
 // 17:38, hub-weplay/brief.md): one big art tile per game — illustration
 // fills the tile, name top-left, player-count chip bottom-left. No
 // descriptions, no long chips, no status labels, no "Chơi ngay" buttons:
-// tapping the tile enters the game. Codenames (newest) is the feature
+// tapping the tile enters the game. Just One (newest) is the feature
 // tile with a MỚI badge; phone scrolls lightly (~1100px, a browse
 // screen), laptop fits one screen incl. 125% zoom.
 // Room-code entry resolves the code to its game before navigating:
@@ -124,6 +124,50 @@ function GridArt() {
           </g>
         );
       })}
+    </svg>
+  );
+}
+
+/** Just One feature art: the cream mystery card (5 numbered words,
+ *  the picked one gold) with clue chips below — one struck through
+ *  (cancelled), two surviving. Inline SVG so it scales cleanly from
+ *  the phone strip to the 2×2 tile. */
+function JustOneArt() {
+  const rows: { n: number; w: string; gold: boolean }[] = [
+    { n: 1, w: 'BIỂN', gold: false },
+    { n: 2, w: 'CÁ', gold: true },
+    { n: 3, w: 'SAO', gold: false },
+    { n: 4, w: 'LÁ', gold: false },
+    { n: 5, w: 'ĐÁ', gold: false },
+  ];
+  return (
+    <svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" aria-hidden>
+      <rect x="0" y="0" width="480" height="280" fill="#0B2626" />
+      <rect x="90" y="14" width="300" height="196" rx="20" fill="#FFF6E0" stroke="#0D0824" strokeWidth="4" />
+      {rows.map((r, i) => {
+        const y = 26 + i * 37;
+        return (
+          <g key={r.n}>
+            {r.gold && <rect x="102" y={y - 4} width="276" height="33" rx="10" fill="#F5B02E" />}
+            <circle cx="122" cy={y + 12} r="12" fill={r.gold ? '#2B2016' : '#2A5A52'} />
+            <text x="122" y={y + 17} textAnchor="middle" fontSize="15" fontWeight="800" fill={r.gold ? '#F5B02E' : '#FFFFFF'} className="disp">{r.n}</text>
+            <text x="146" y={y + 19} fontSize="19" fontWeight="800" fill="#2B2016" className="disp">{r.w}</text>
+            {r.gold && (
+              <g transform="translate(358 12)">
+                <path d="M0 9 L3.5 12.5 L9 6" fill="none" stroke="#2B2016" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              </g>
+            )}
+          </g>
+        );
+      })}
+      <g fontWeight="800" className="disp">
+        <rect x="84" y="226" width="104" height="38" rx="12" fill="#0B2626" stroke="#2A5A52" strokeWidth="2.5" transform="rotate(3 136 245)" />
+        <text x="136" y="252" textAnchor="middle" fontSize="17" fill="#6E948B" transform="rotate(3 136 245)" style={{ textDecoration: 'line-through' }}>nước</text>
+        <rect x="200" y="224" width="84" height="38" rx="12" fill="#FFF6E0" stroke="#0D0824" strokeWidth="2.5" />
+        <text x="242" y="250" textAnchor="middle" fontSize="17" fill="#2B2016">bơi</text>
+        <rect x="296" y="224" width="84" height="38" rx="12" fill="#FFF6E0" stroke="#0D0824" strokeWidth="2.5" />
+        <text x="338" y="250" textAnchor="middle" fontSize="17" fill="#2B2016">vây</text>
+      </g>
     </svg>
   );
 }
@@ -267,7 +311,8 @@ export default function Hub() {
   };
 
   const games = [
-    { id: 'codenames', name: d.cnName, min: 4, max: 10, art: null, pos: '50% 50%', feature: true },
+    { id: 'just-one', name: d.joName, min: 3, max: 7, art: null, pos: '50% 50%', feature: true },
+    { id: 'codenames', name: d.cnName, min: 4, max: 10, art: HUB_ART.codenames, pos: '50% 50%' },
     { id: 'wavelength', name: d.wlName, min: 2, max: 12, art: HUB_ART.wavelength, pos: '50% 50%' },
     { id: 'cheese-thief', name: d.cheeseName, min: 4, max: 8, art: HUB_ART.cheese, pos: '50% 42%' },
     { id: 'ma-soi', name: d.wolfName, min: 6, max: 12, art: HUB_ART.wolf, pos: '50% 50%' },
@@ -350,7 +395,7 @@ export default function Hub() {
                 className="relative block col-span-2 lg:row-span-2 aspect-[19/10] lg:aspect-auto lg:h-full rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] bg-[#14102E] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                <GridArt />
+                {g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
                 <span className="absolute top-2.5 left-3 disp text-white font-extrabold text-[22px] lg:text-[30px] leading-none [text-shadow:0_2px_8px_rgba(0,0,0,0.6)]">{g.name}</span>
                 <span className="absolute top-0 right-0 bg-[#E4572E] text-white text-[11px] lg:text-[12px] font-black px-2.5 py-1 rounded-bl-[14px] tracking-wide">{d.newBadge}</span>
                 <span className="absolute bottom-2 left-2 flex flex-col items-start gap-1.5">
