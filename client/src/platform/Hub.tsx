@@ -172,6 +172,32 @@ function JustOneArt() {
   );
 }
 
+/** Skull feature art: face-down discs, a flipped rose, a skull disc
+ *  and the gold bid chip — inline SVG so it scales cleanly from the
+ *  phone strip to the 2×2 tile. */
+function SkullArt() {
+  return (
+    <svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" aria-hidden>
+      <rect x="0" y="0" width="480" height="280" fill="#17110D" />
+      <circle cx="104" cy="128" r="52" fill="#2A1F16" stroke="#4A3524" strokeWidth="4" />
+      <circle cx="104" cy="128" r="30" fill="none" stroke="#F5B02E" strokeWidth="3" opacity="0.7" />
+      <circle cx="212" cy="128" r="52" fill="#2A1F16" stroke="#4A3524" strokeWidth="4" />
+      <circle cx="212" cy="128" r="30" fill="none" stroke="#F5B02E" strokeWidth="3" opacity="0.7" />
+      <circle cx="320" cy="128" r="56" fill="#F3EAD8" stroke="#0D0824" strokeWidth="4" />
+      <circle cx="320" cy="128" r="34" fill="#E4572E" />
+      <circle cx="320" cy="128" r="18" fill="#C73E24" />
+      <circle cx="320" cy="128" r="7" fill="#7E2A18" />
+      <circle cx="420" cy="128" r="50" fill="#F3EAD8" stroke="#0D0824" strokeWidth="4" />
+      <circle cx="402" cy="120" r="9" fill="#17110D" />
+      <circle cx="438" cy="120" r="9" fill="#17110D" />
+      <path d="M420 134 L414 144 H426 Z" fill="#17110D" />
+      <path d="M408 158v10M420 158v10M432 158v10" stroke="#17110D" strokeWidth="2.5" strokeLinecap="round" />
+      <rect x="170" y="214" width="140" height="42" rx="12" fill="#F5B02E" stroke="#0D0824" strokeWidth="3" />
+      <text x="240" y="243" textAnchor="middle" fontSize="22" fontWeight="800" fill="#17110D" className="disp">TỐ 2 ĐĨA</text>
+    </svg>
+  );
+}
+
 /** Which game has this device already played this code in? */
 function resolveLocal(code: string): string | null {
   try {
@@ -311,7 +337,8 @@ export default function Hub() {
   };
 
   const games = [
-    { id: 'just-one', name: d.joName, min: 3, max: 7, art: null, pos: '50% 50%', feature: true },
+    { id: 'skull', name: d.skullName, min: 3, max: 6, art: null, pos: '50% 50%', feature: true },
+    { id: 'just-one', name: d.joName, min: 3, max: 7, art: null, pos: '50% 50%' },
     { id: 'codenames', name: d.cnName, min: 4, max: 10, art: HUB_ART.codenames, pos: '50% 50%' },
     { id: 'wavelength', name: d.wlName, min: 2, max: 12, art: HUB_ART.wavelength, pos: '50% 50%' },
     { id: 'cheese-thief', name: d.cheeseName, min: 4, max: 8, art: HUB_ART.cheese, pos: '50% 42%' },
@@ -395,7 +422,7 @@ export default function Hub() {
                 className="relative block col-span-2 lg:row-span-2 aspect-[19/10] lg:aspect-auto lg:h-full rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] bg-[#14102E] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                {g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
+                {g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
                 <span className="absolute top-2.5 left-3 disp text-white font-extrabold text-[22px] lg:text-[30px] leading-none [text-shadow:0_2px_8px_rgba(0,0,0,0.6)]">{g.name}</span>
                 <span className="absolute top-0 right-0 bg-[#E4572E] text-white text-[11px] lg:text-[12px] font-black px-2.5 py-1 rounded-bl-[14px] tracking-wide">{d.newBadge}</span>
                 <span className="absolute bottom-2 left-2 flex flex-col items-start gap-1.5">

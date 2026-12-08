@@ -18,6 +18,7 @@ A multi-boardgame platform that runs in the browser — no install, works on mob
 - 🌈 **Wavelength** — LIVE. Wavelength for **2–12 players** (see below).
 - 🔑 **Codenames** — LIVE. Codenames (Czech Games Edition) for **4–10 players** (see below).
 - 💡 **Just One** — LIVE. Just One (Repos Production) for **3–7 players** (see below).
+- 💀 **Skull** — LIVE. Skull (Lui-même, Hervé Marly) for **3–6 players** (see below).
 
 ## Layout
 - `client/src/platform/` — the shell: hub (`Hub.tsx`), game registry (`games.ts`), routing (`PlatformApp.tsx`, `?game=<id>`).
@@ -34,6 +35,7 @@ A multi-boardgame platform that runs in the browser — no install, works on mob
 - `client/src/games/wavelength/` — Wavelength game (UI, engine host, i18n).
 - `client/src/games/codenames/` — the Codenames game (UI, engine host, i18n, 400-word VI/EN banks).
 - `client/src/games/just-one/` — the Just One game (UI, engine host, i18n; reuses the Codenames 400-word VI/EN banks).
+- `client/src/games/skull/` — the Skull game (UI, engine host, i18n; round SVG discs, mats grid, bid stepper).
 - `client/src/transport/` — the shared multiplayer transport (MQTT default, PeerJS, Socket.IO), voice and sound.
 - `games/cheese-thief/logic.ts` — the Cheese Thief rules engine, shared by the browser host and the dedicated server.
 - `games/ma-soi/logic.ts` — the Ma Sói rules engine (browser-hosted; the dedicated server still runs Cheese Thief only for now — Ma Sói rooms opened with `?server=` get `GAME_NOT_SUPPORTED`).
@@ -48,6 +50,7 @@ A multi-boardgame platform that runs in the browser — no install, works on mob
 - `games/wavelength/logic.ts` — Wavelength rules engine (browser-hosted; same `?server=` limitation).
 - `games/codenames/logic.ts` — Codenames rules engine (browser-hosted; same `?server=` limitation).
 - `games/just-one/logic.ts` — Just One rules engine (browser-hosted; same `?server=` limitation).
+- `games/skull/logic.ts` — Skull rules engine (browser-hosted; same `?server=` limitation).
 - `server/` — Socket.IO server, one process for all games; rooms are namespaced `(game, code)`.
 
 Adding a game = one entry in `client/src/platform/games.ts` + its component (and, for server mode, an engine in `games/<id>/` + an id in the server's `GAME_IDS` set). Rooms never collide across games: MQTT/voice topics live under `ct1/<game>/<code>/`, PeerJS ids under `ct-<game>-v1-`.
@@ -155,6 +158,12 @@ Adding a game = one entry in `client/src/platform/games.ts` + its component (and
 - **Each round:** the guesser draws the top card without looking, holds it facing everyone else, and picks a number 1–5 — the word at that number is the Mystery Word. Everyone else secretly writes ONE clue word (with 3–4 players, TWO different clues each). The guesser closes their eyes while the table compares clues: identical clues (including spelling variants) are cancelled. If every clue is cancelled, the card is lost and the round ends at once. Otherwise the guesser opens their eyes and gets exactly ONE guess, or passes. Correct: the card is won (+1). Wrong: this card AND the top card of the deck are lost (if the deck is empty, a previously won card is removed instead). Pass: only this card is lost. The game ends when the deck is empty; the score is the number of won cards, read against the rulebook scale (13 Perfect, 12 Impressive, 11 Very good, 9–10 Good, 7–8 Average, 4–6 Not bad, 0–3 Eek…).
 - **Clue legality (rulebook):** a clue is a single word, a compound word, a proper noun, a number, onomatopoeia or an acronym; it cannot be a translation of the Mystery Word, a word from the same family, a made-up word or a homophone. The app blocks clues that are or contain the Mystery Word (accent-aware: a fully undiacriticed "cho" is blocked by "chó" or "chợ") and cancels duplicates on verbatim or diacritic-stripped match; the spirit rules are kept by the table, as on paper. The Mystery Word and cancelled clues never reach the guesser — verified by a private-state invariance check.
 - **Lobby options** (host): word language VI/EN (default VI), phase timer off/30/60/90 s (default off). Timeout defaults: a forgotten number pick picks a random number; a forgotten clue leaves that writer's slot empty (no clues at all loses the card); a forgotten guess passes; a guesser who disconnects loses the round like a pass. No bots in v1 (a bot cannot clue honestly); needs at least 3 real players.
+
+## Skull — rules & flow
+- **Skull (Lui-même, 2011; Hervé Marly, As d'Or 2011) for 3–6 players.** A bluffing game of discs: each player has 4 discs (3 roses + 1 skull) and the table is a stack of face-down discs per player.
+- **Each round:** everyone antes 1 disc face-down at the same time; then clockwise from the first player, each player either adds another disc to their stack or opens a challenge — bidding 1 up to the total number of discs on the table (a player with an empty hand must challenge; the first player may challenge at once, before anyone has added a disc). Bidding goes around: raise or pass; a player who passes is out of the bidding but their discs still count; bidding at the total ends the bidding at once; the highest bidder is the challenger. The challenger flips exactly the bid number of discs — their own stack first, top-down, then any opponent's top disc. All roses: the challenge is won (+1 point; 2 points wins the game). A skull: the challenge fails and the challenger loses 1 disc for good — an opponent's skull means that opponent picks the lost disc blind (the server draws it at random and its kind stays secret); the challenger's own skull means they choose which of their discs to lose. Losing your last disc eliminates you; the last player standing wins.
+- **Next round:** the first player is the challenger — unless the challenger was eliminated: by an opponent's skull, that opponent starts; by their own skull, the web game picks the next player clockwise (BGA-style; the box lets the challenger choose).
+- **Lobby options** (host): turn timer off/30/60/90 s (default off); up to 5 bots (solo play: 1 human + 5 bots). Timeout defaults: a forgotten ante places a random disc; a forgotten place opens a challenge at 1; a forgotten bid passes; a forgotten flip picks a random flippable stack; a forgotten lose-disc loses a random disc; a disconnected player is auto-anted a random disc so the round never stalls. Bots are stateless — no public signal predicts an opponent's top disc, so they keep no cross-round memory — and never see hidden discs (verified by a permutation leak test). No `?server=` (GAME_NOT_SUPPORTED).
 
 ## Session & social features
 - 🔗 **Invite links** — a link with `?room=CODE` opens the landing in join mode: the room code is prefilled, **Vào Phòng** becomes the big amber primary button and **Tạo Phòng** hides behind a small “＋ Tạo Phòng” link, so nobody creates a new room by habit instead of joining. Browser check: `check/verify-join-mode.mjs` (7 checks).
