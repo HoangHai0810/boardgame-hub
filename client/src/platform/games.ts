@@ -21,6 +21,7 @@ const WavelengthApp = lazy(() => import('../games/wavelength/GameApp'));
 const CodenamesApp = lazy(() => import('../games/codenames/GameApp'));
 const JustOneApp = lazy(() => import('../games/just-one/GameApp'));
 const SkullApp = lazy(() => import('../games/skull/GameApp'));
+const CockroachPokerApp = lazy(() => import('../games/cockroach-poker/GameApp'));
 
 export interface GameDef {
   id: string;
@@ -44,6 +45,7 @@ export const GAMES: GameDef[] = [
   { id: 'codenames', component: CodenamesApp },
   { id: 'just-one', component: JustOneApp },
   { id: 'skull', component: SkullApp },
+  { id: 'cockroach-poker', component: CockroachPokerApp },
 ];
 
 export const GAME_IDS = new Set(GAMES.filter(g => !g.comingSoon).map(g => g.id));

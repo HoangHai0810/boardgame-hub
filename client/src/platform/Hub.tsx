@@ -198,6 +198,38 @@ function SkullArt() {
   );
 }
 
+/** Cockroach Poker feature art: a fan of face-down cards, one flipped
+ *  cockroach card and the claim chip — inline SVG so it scales cleanly
+ *  from the phone strip to the 2×2 tile. */
+function CockroachArt() {
+  return (
+    <svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" aria-hidden>
+      <rect x="0" y="0" width="480" height="280" fill="#141A10" />
+      <g transform="rotate(-12 130 140)">
+        <rect x="92" y="78" width="76" height="104" rx="14" fill="#2A331F" stroke="#3D4A2E" strokeWidth="4" />
+        <rect x="112" y="104" width="36" height="26" rx="8" fill="none" stroke="#F5B02E" strokeWidth="3" opacity="0.7" />
+        <text x="130" y="140" textAnchor="middle" fontSize="30" fontWeight="800" fill="#F5B02E" opacity="0.8" className="disp">?</text>
+      </g>
+      <g transform="rotate(10 350 140)">
+        <rect x="312" y="78" width="76" height="104" rx="14" fill="#2A331F" stroke="#3D4A2E" strokeWidth="4" />
+        <rect x="332" y="104" width="36" height="26" rx="8" fill="none" stroke="#F5B02E" strokeWidth="3" opacity="0.7" />
+        <text x="350" y="140" textAnchor="middle" fontSize="30" fontWeight="800" fill="#F5B02E" opacity="0.8" className="disp">?</text>
+      </g>
+      <g>
+        <rect x="196" y="66" width="88" height="120" rx="14" fill="#8B5A2B" stroke="#141A10" strokeWidth="4" />
+        <ellipse cx="240" cy="126" rx="26" ry="34" fill="#8B5A2B" />
+        <ellipse cx="240" cy="126" rx="20" ry="28" fill="#5E3A17" opacity="0.55" />
+        <circle cx="240" cy="88" r="11" fill="#8B5A2B" />
+        <path d="M232 80C226 72 218 70 212 73M248 80c6-8 14-10 20-7" stroke="#2A1A08" strokeWidth="3" fill="none" strokeLinecap="round" />
+        <circle cx="236" cy="86" r="2.6" fill="#1B1206" /><circle cx="244" cy="86" r="2.6" fill="#1B1206" />
+        <path d="M218 112 202 102M218 126 200 126M218 140 202 150M262 112l16-10M262 126l18 0M262 140l16 10" stroke="#2A1A08" strokeWidth="3.4" strokeLinecap="round" />
+      </g>
+      <rect x="150" y="214" width="180" height="42" rx="12" fill="#F5B02E" stroke="#0D0824" strokeWidth="3" />
+      <text x="240" y="243" textAnchor="middle" fontSize="22" fontWeight="800" fill="#17110D" className="disp">“ĐÂY LÀ GIÁN!”</text>
+    </svg>
+  );
+}
+
 /** Which game has this device already played this code in? */
 function resolveLocal(code: string): string | null {
   try {
@@ -337,7 +369,8 @@ export default function Hub() {
   };
 
   const games = [
-    { id: 'skull', name: d.skullName, min: 3, max: 6, art: null, pos: '50% 50%', feature: true },
+    { id: 'cockroach-poker', name: d.cpName, min: 2, max: 6, art: null, pos: '50% 50%', feature: true },
+    { id: 'skull', name: d.skullName, min: 3, max: 6, art: null, pos: '50% 50%' },
     { id: 'just-one', name: d.joName, min: 3, max: 7, art: null, pos: '50% 50%' },
     { id: 'codenames', name: d.cnName, min: 4, max: 10, art: HUB_ART.codenames, pos: '50% 50%' },
     { id: 'wavelength', name: d.wlName, min: 2, max: 12, art: HUB_ART.wavelength, pos: '50% 50%' },
@@ -422,7 +455,7 @@ export default function Hub() {
                 className="relative block col-span-2 lg:row-span-2 aspect-[19/10] lg:aspect-auto lg:h-full rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] bg-[#14102E] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                {g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
+                {g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
                 <span className="absolute top-2.5 left-3 disp text-white font-extrabold text-[22px] lg:text-[30px] leading-none [text-shadow:0_2px_8px_rgba(0,0,0,0.6)]">{g.name}</span>
                 <span className="absolute top-0 right-0 bg-[#E4572E] text-white text-[11px] lg:text-[12px] font-black px-2.5 py-1 rounded-bl-[14px] tracking-wide">{d.newBadge}</span>
                 <span className="absolute bottom-2 left-2 flex flex-col items-start gap-1.5">
@@ -444,7 +477,9 @@ export default function Hub() {
                 className="relative block aspect-[4/3] lg:aspect-[9/5] [@media(min-width:1024px)_and_(max-height:720px)]:aspect-[21/10] rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                <img src={g.art ?? ''} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: g.pos }} draggable={false} />
+                {g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : (
+                  <img src={g.art ?? ''} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: g.pos }} draggable={false} />
+                )}
                 <span className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-black/30 to-transparent pointer-events-none" />
                 <span className="absolute top-2 left-2.5 right-2 disp text-white font-extrabold text-[15px] max-[359px]:text-[13px] lg:text-[19px] leading-tight truncate [text-shadow:0_2px_6px_rgba(0,0,0,0.55)]">{g.name}</span>
                 <span className="absolute bottom-2 left-2">{chip(g)}</span>

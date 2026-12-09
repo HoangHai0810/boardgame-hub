@@ -17,6 +17,7 @@ import { HostEngine as WavelengthEngine } from '../games/wavelength/hostEngine';
 import { HostEngine as CodenamesEngine } from '../games/codenames/hostEngine';
 import { HostEngine as JustOneEngine } from '../games/just-one/hostEngine';
 import { HostEngine as SkullEngine } from '../games/skull/hostEngine';
+import { HostEngine as CockroachPokerEngine } from '../games/cockroach-poker/hostEngine';
 
 export interface EngineLike {
   state: any;
@@ -46,6 +47,7 @@ export const ENGINES: Record<string, EngineCtor> = {
   'codenames': CodenamesEngine as unknown as EngineCtor,
   'just-one': JustOneEngine as unknown as EngineCtor,
   'skull': SkullEngine as unknown as EngineCtor,
+  'cockroach-poker': CockroachPokerEngine as unknown as EngineCtor,
 };
 
 export function engineFor(gameId: string): EngineCtor | null {
