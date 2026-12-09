@@ -65,6 +65,54 @@ t('botOffer targets the opponent displaying the most of the offered kind', () =>
   assert.equal(bot.hand.find(c => c.id === o.cardId).kind, 'cockroach');
 });
 
+// ---- anti-loop: never pass straight back to the last round partner ----
+// Regression: one real solo game had 25 of 26 rounds between the
+// same two bots (An↔Chi) while the other two never received a card.
+// The taker of a round opens the next one, so danger-max kept
+// picking the same partner both ways.
+t('botOffer never passes back to the last round partner when others exist (bot was giver)', () => {
+  const s = start(mk(4));
+  const bot = s.players[0];
+  setHand(s, 'p0', ['cockroach', 'bat', 'fly']);
+  // p1 is the most dangerous target for a bat WITHOUT the fix
+  // (3 bats on display) — the fix must still not pick them.
+  setDisplay(s, 'p1', ['cockroach', 'cockroach', 'cockroach', 'bat', 'bat', 'bat']);
+  s.turnId = 'p0';
+  doOffer(s, 'cockroach', 'p1', 'cockroach');
+  assert.ok(judge(s, s.players[1], true), 'judge guesses true, correct');
+  assert.equal(s.turnId, 'p0', 'giver takes the card and offers next');
+  const o = botOffer(s, bot, rng0);
+  assert.ok(o, 'an offer exists');
+  assert.notEqual(o.targetId, 'p1', 'does not pass straight back to the judge');
+  assert.ok(['p2', 'p3'].includes(o.targetId), 'targets someone else');
+});
+t('botOffer never passes back to the last round partner when others exist (bot was judge)', () => {
+  const s = start(mk(4));
+  setHand(s, 'p0', ['cockroach']);
+  setHand(s, 'p1', ['bat', 'fly', 'toad']);
+  setDisplay(s, 'p0', ['bat', 'bat', 'bat']);
+  s.turnId = 'p0';
+  doOffer(s, 'cockroach', 'p1', 'cockroach');
+  assert.ok(judge(s, s.players[1], false), 'judge guesses false, wrong');
+  assert.equal(s.turnId, 'p1', 'judge takes the card and offers next');
+  const o = botOffer(s, s.players[1], rng0);
+  assert.ok(o, 'an offer exists');
+  assert.notEqual(o.targetId, 'p0', 'does not pass straight back to the giver');
+  assert.ok(['p2', 'p3'].includes(o.targetId), 'targets someone else');
+});
+t('botOffer in a 2-player game still offers to the only opponent', () => {
+  const s = start(mk(2));
+  setHand(s, 'p0', ['cockroach', 'bat']);
+  setDisplay(s, 'p1', ['cockroach', 'cockroach', 'cockroach']);
+  s.turnId = 'p0';
+  doOffer(s, 'cockroach', 'p1', 'cockroach');
+  assert.ok(judge(s, s.players[1], true), 'judge guesses true, correct');
+  assert.equal(s.turnId, 'p0', 'giver takes the card and offers next');
+  const o = botOffer(s, s.players[0], rng0);
+  assert.ok(o, 'an offer exists');
+  assert.equal(o.targetId, 'p1', 'the only legal target stays available');
+});
+
 // ---- decide ----
 t('botDecide: 3 of the claimed kind on display -> judge "true" (safe)', () => {
   const s = start(mk(4));
@@ -246,6 +294,56 @@ t('200 bot-only games terminate with zero rejected bot moves', () => {
     assert.ok(s.loserId);
   }
   assert.equal(rejected, 0, 'no rejected bot moves in 200 games');
+});
+
+// ---- spread: no more An↔Chi loop, nobody stands and watches ----
+// Same 200-game simulation, tracking who the cards actually reach:
+// before the fix, 127/200 games had a same-pair run ≥ 10 rounds and
+// 134/200 had a player who never received a card at all.
+t('200 bot-only games: no same-pair run, every player receives a card', () => {
+  let maxRun = 0;
+  let neverReceived = 0;
+  for (let g = 0; g < 200; g++) {
+    const s = start(mk(2 + Math.floor(rngSeed() * 5)), rngSeed);
+    for (const p of s.players) p.isBot = true;
+    const received = new Set();
+    let prevPair = null, run = 0, seenRounds = 0, guard = 0, rejected = 0;
+    while (s.phase === 'playing' && guard++ < 1000) {
+      const p = s.players.find(x => x.id === s.turnId);
+      if (!p) { rejected += 1; break; }
+      if (s.stage === 'offer') {
+        const o = botOffer(s, p, rngSeed);
+        if (!o || !offer(s, p, o.cardId, o.targetId, o.claim)) { rejected += 1; break; }
+        received.add(o.targetId);
+      } else if (s.stage === 'decide') {
+        const d = botDecide(s, p, rngSeed);
+        if (d.kind === 'judge') { if (!judge(s, p, d.guess)) { rejected += 1; break; } }
+        else if (!peek(s, p)) { rejected += 1; break; }
+      } else if (s.stage === 'pass') {
+        const po = botPassOn(s, p, s.current.card.kind, rngSeed);
+        if (!po || !passOn(s, p, po.targetId, po.claim)) { rejected += 1; break; }
+        received.add(po.targetId);
+      }
+      if (s.rounds.length > seenRounds) {
+        seenRounds = s.rounds.length;
+        // A 2-player game has only one possible pair, so a "run"
+        // there is the whole game by design — only 3+ player games
+        // can (and must) break the pair.
+        if (s.players.length >= 3) {
+          const r = s.rounds[s.rounds.length - 1];
+          const pair = [r.giverId, r.judgeId].sort().join('|');
+          run = pair === prevPair ? run + 1 : 1;
+          prevPair = pair;
+          if (run > maxRun) maxRun = run;
+        }
+      }
+    }
+    assert.equal(rejected, 0, `game ${g}: no rejected bot moves`);
+    assert.equal(s.phase, 'results', `game ${g} terminates`);
+    if (s.players.some(p => !received.has(p.id))) neverReceived += 1;
+  }
+  assert.ok(maxRun <= 1, `no two consecutive rounds share a pair, max run ${maxRun}`);
+  assert.equal(neverReceived, 0, 'every player receives a card in every game');
 });
 
 console.log(`\n${n} tests, ${process.exitCode ? 'FAILURES' : 'all passed'}`);
