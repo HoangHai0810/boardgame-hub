@@ -370,6 +370,7 @@ export default function Hub() {
 
   const games = [
     { id: 'cockroach-poker', name: d.cpName, min: 2, max: 6, art: null, pos: '50% 50%', feature: true },
+    { id: 'dixit', name: d.dxName, min: 3, max: 8, art: '/art/dixit/dixit-01.webp', pos: '50% 50%' },
     { id: 'skull', name: d.skullName, min: 3, max: 6, art: null, pos: '50% 50%' },
     { id: 'just-one', name: d.joName, min: 3, max: 7, art: null, pos: '50% 50%' },
     { id: 'codenames', name: d.cnName, min: 4, max: 10, art: HUB_ART.codenames, pos: '50% 50%' },
