@@ -19,6 +19,7 @@ import { HostEngine as JustOneEngine } from '../games/just-one/hostEngine';
 import { HostEngine as SkullEngine } from '../games/skull/hostEngine';
 import { HostEngine as CockroachPokerEngine } from '../games/cockroach-poker/hostEngine';
 import { HostEngine as DixitEngine } from '../games/dixit/hostEngine';
+import { HostEngine as NimmtEngine } from '../games/6-nimmt/hostEngine';
 
 export interface EngineLike {
   state: any;
@@ -50,6 +51,7 @@ export const ENGINES: Record<string, EngineCtor> = {
   'skull': SkullEngine as unknown as EngineCtor,
   'cockroach-poker': CockroachPokerEngine as unknown as EngineCtor,
   'dixit': DixitEngine as unknown as EngineCtor,
+  '6-nimmt': NimmtEngine as unknown as EngineCtor,
 };
 
 export function engineFor(gameId: string): EngineCtor | null {

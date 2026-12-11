@@ -230,6 +230,71 @@ function CockroachArt() {
   );
 }
 
+/** 6 Nimmt! feature art: the rulebook's example row starters (12, 37,
+ *  43, 58) with the 55 card — 7 bullheads — flying in as the 6th card,
+ *  inline SVG so it scales cleanly from the phone strip to the 2×2 tile. */
+function NimmtArt() {
+  const bull = (x: number, y: number, s = 1) => (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-4.4 -1.2C-6.2 -3.4 -8.2 -4.6 -10.2 -4.2c1.6 2.3 3.4 4 5.4 5.1Z" fill="#FFF3D6" stroke="#7A2A1D" strokeWidth="0.7" strokeLinejoin="round" />
+      <path d="M4.4 -1.2c1.8-2.2 3.8-3.4 5.8-3-1.6 2.3-3.4 4-5.4 5.1Z" fill="#FFF3D6" stroke="#7A2A1D" strokeWidth="0.7" strokeLinejoin="round" />
+      <path d="M0 -3.4 4.4 -1.6 3.9 5.4c-.3 2.6-2 4.4-3.9 4.4s-3.6-1.8-3.9-4.4L-4.4 -1.6Z" fill="#B0341F" stroke="#7A2A1D" strokeWidth="0.7" strokeLinejoin="round" />
+      <circle cx="-2.6" cy="1.6" r="1.1" fill="#FFF3D6" />
+      <circle cx="2.6" cy="1.6" r="1.1" fill="#FFF3D6" />
+    </g>
+  );
+  const numCard = (x: number, y: number, n: string, bhs: number, tilt = 0) => (
+    <g transform={`rotate(${tilt} ${x + 34} ${y + 48})`}>
+      <rect x={x} y={y} width="68" height="96" rx="12" fill="#FFF8E7" stroke="#123B22" strokeWidth="4" />
+      <text x={x + 34} y={y + 48} textAnchor="middle" fontSize="30" fontWeight="800" fill="#123B22" className="disp">{n}</text>
+      <g transform={`translate(${x + 34} ${y + 76})`}>
+        {Array.from({ length: Math.min(bhs, 4) }).map((_, i) => (
+          <g key={i} transform={`translate(${(i - (Math.min(bhs, 4) - 1) / 2) * 15} 0) scale(0.85)`}>{bull(0, 0)}</g>
+        ))}
+        {bhs > 4 && (
+          <g transform="translate(0 13)">
+            {Array.from({ length: bhs - 4 }).map((_, i) => (
+              <g key={i} transform={`translate(${(i - (bhs - 5) / 2) * 15} 0) scale(0.85)`}>{bull(0, 0)}</g>
+            ))}
+          </g>
+        )}
+      </g>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" aria-hidden>
+      <defs>
+        <radialGradient id="nm-felt" cx="50%" cy="0%" r="120%">
+          <stop offset="0%" stopColor="#1D5C33" />
+          <stop offset="100%" stopColor="#0E2E1B" />
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="480" height="280" fill="#0E2E1B" />
+      <rect x="0" y="0" width="480" height="280" fill="url(#nm-felt)" opacity="0.25" />
+      {numCard(36, 72, '12', 1, -6)}
+      {numCard(122, 72, '37', 1, -2)}
+      {numCard(208, 72, '43', 1, 2)}
+      {numCard(294, 72, '58', 1, 6)}
+      <g transform="rotate(10 414 120)">
+        <rect x="380" y="72" width="68" height="96" rx="12" fill="#FFF8E7" stroke="#E4572E" strokeWidth="5" />
+        <text x="414" y="120" textAnchor="middle" fontSize="30" fontWeight="800" fill="#123B22" className="disp">55</text>
+        <g transform="translate(414 148)">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <g key={i} transform={`translate(${(i - 1.5) * 15} 0) scale(0.85)`}>{bull(0, 0)}</g>
+          ))}
+        </g>
+        <g transform="translate(414 161)">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <g key={i} transform={`translate(${(i - 1) * 15} 0) scale(0.85)`}>{bull(0, 0)}</g>
+          ))}
+        </g>
+      </g>
+      <rect x="150" y="214" width="180" height="42" rx="12" fill="#F5B02E" stroke="#0D0824" strokeWidth="3" />
+      <text x="240" y="243" textAnchor="middle" fontSize="22" fontWeight="800" fill="#123B22" className="disp">LÁ THỨ 6!</text>
+    </svg>
+  );
+}
+
 /** Which game has this device already played this code in? */
 function resolveLocal(code: string): string | null {
   try {
@@ -369,7 +434,8 @@ export default function Hub() {
   };
 
   const games = [
-    { id: 'cockroach-poker', name: d.cpName, min: 2, max: 6, art: null, pos: '50% 50%', feature: true },
+    { id: '6-nimmt', name: d.nmName, min: 2, max: 10, art: null, pos: '50% 50%', feature: true },
+    { id: 'cockroach-poker', name: d.cpName, min: 2, max: 6, art: null, pos: '50% 50%' },
     { id: 'dixit', name: d.dxName, min: 3, max: 8, art: '/art/dixit/dixit-01.webp', pos: '50% 50%' },
     { id: 'skull', name: d.skullName, min: 3, max: 6, art: null, pos: '50% 50%' },
     { id: 'just-one', name: d.joName, min: 3, max: 7, art: null, pos: '50% 50%' },
@@ -456,7 +522,7 @@ export default function Hub() {
                 className="relative block col-span-2 lg:row-span-2 aspect-[19/10] lg:aspect-auto lg:h-full rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] bg-[#14102E] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                {g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
+                {g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
                 <span className="absolute top-2.5 left-3 disp text-white font-extrabold text-[22px] lg:text-[30px] leading-none [text-shadow:0_2px_8px_rgba(0,0,0,0.6)]">{g.name}</span>
                 <span className="absolute top-0 right-0 bg-[#E4572E] text-white text-[11px] lg:text-[12px] font-black px-2.5 py-1 rounded-bl-[14px] tracking-wide">{d.newBadge}</span>
                 <span className="absolute bottom-2 left-2 flex flex-col items-start gap-1.5">
