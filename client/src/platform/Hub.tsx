@@ -295,6 +295,33 @@ function NimmtArt() {
   );
 }
 
+/** Secret Hitler hub art: a Liberal tile and a Fascist tile fanned
+ *  over a dark parliament table, with a Ja! ballot. */
+function SecretHitlerArt() {
+  const tile = (x: number, y: number, tilt: number, fill: string, stroke: string, label: string, sub: string) => (
+    <g transform={`rotate(${tilt} ${x + 52} ${y + 74})`}>
+      <rect x={x} y={y} width="104" height="148" rx="14" fill={fill} stroke={stroke} strokeWidth="5" />
+      <rect x={x + 10} y={y + 10} width="84" height="128" rx="9" fill="none" stroke={stroke} strokeWidth="2" opacity="0.55" />
+      <text x={x + 52} y={y + 66} textAnchor="middle" fontSize="26" fontWeight="800" fill="#FFF3D6" className="disp">{label}</text>
+      <text x={x + 52} y={y + 100} textAnchor="middle" fontSize="15" fontWeight="700" fill="#FFF3D6" opacity="0.85">{sub}</text>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" aria-hidden>
+      <rect x="0" y="0" width="480" height="280" fill="#141B2E" />
+      <rect x="0" y="0" width="480" height="280" fill="#1E2A4A" opacity="0.5" />
+      <rect x="24" y="206" width="432" height="10" rx="5" fill="#0D1220" />
+      {tile(52, 44, -8, '#2E6DB4', '#BFD9F2', 'TỰ DO', 'LIBERAL')}
+      {tile(196, 36, 2, '#B0341F', '#F2C4BC', 'PHÁT XÍT', 'FASCIST')}
+      <g transform="rotate(10 380 120)">
+        <rect x="336" y="76" width="88" height="112" rx="12" fill="#FFF8E7" stroke="#141B2E" strokeWidth="5" />
+        <text x="380" y="122" textAnchor="middle" fontSize="30" fontWeight="800" fill="#141B2E" className="disp">JA!</text>
+        <text x="380" y="152" textAnchor="middle" fontSize="14" fontWeight="700" fill="#5A6478">ĐỒNG Ý</text>
+      </g>
+    </svg>
+  );
+}
+
 /** Which game has this device already played this code in? */
 function resolveLocal(code: string): string | null {
   try {
@@ -434,7 +461,8 @@ export default function Hub() {
   };
 
   const games = [
-    { id: '6-nimmt', name: d.nmName, min: 2, max: 10, art: null, pos: '50% 50%', feature: true },
+    { id: 'secret-hitler', name: d.shName, min: 5, max: 10, art: null, pos: '50% 50%', feature: true },
+    { id: '6-nimmt', name: d.nmName, min: 2, max: 10, art: null, pos: '50% 50%' },
     { id: 'cockroach-poker', name: d.cpName, min: 2, max: 6, art: null, pos: '50% 50%' },
     { id: 'dixit', name: d.dxName, min: 3, max: 8, art: '/art/dixit/dixit-01.webp', pos: '50% 50%' },
     { id: 'skull', name: d.skullName, min: 3, max: 6, art: null, pos: '50% 50%' },
@@ -522,7 +550,7 @@ export default function Hub() {
                 className="relative block col-span-2 lg:row-span-2 aspect-[19/10] lg:aspect-auto lg:h-full rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] bg-[#14102E] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                {g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
+                {g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
                 <span className="absolute top-2.5 left-3 disp text-white font-extrabold text-[22px] lg:text-[30px] leading-none [text-shadow:0_2px_8px_rgba(0,0,0,0.6)]">{g.name}</span>
                 <span className="absolute top-0 right-0 bg-[#E4572E] text-white text-[11px] lg:text-[12px] font-black px-2.5 py-1 rounded-bl-[14px] tracking-wide">{d.newBadge}</span>
                 <span className="absolute bottom-2 left-2 flex flex-col items-start gap-1.5">
