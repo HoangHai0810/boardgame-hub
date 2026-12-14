@@ -25,6 +25,7 @@ const CockroachPokerApp = lazy(() => import('../games/cockroach-poker/GameApp'))
 const DixitApp = lazy(() => import('../games/dixit/GameApp'));
 const NimmtApp = lazy(() => import('../games/6-nimmt/GameApp'));
 const SecretHitlerApp = lazy(() => import('../games/secret-hitler/GameApp'));
+const HanabiApp = lazy(() => import('../games/hanabi/GameApp'));
 
 export interface GameDef {
   id: string;
@@ -52,6 +53,7 @@ export const GAMES: GameDef[] = [
   { id: 'dixit', component: DixitApp },
   { id: '6-nimmt', component: NimmtApp },
   { id: 'secret-hitler', component: SecretHitlerApp },
+  { id: 'hanabi', component: HanabiApp },
 ];
 
 export const GAME_IDS = new Set(GAMES.filter(g => !g.comingSoon).map(g => g.id));
