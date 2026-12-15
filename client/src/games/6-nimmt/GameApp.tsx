@@ -917,7 +917,7 @@ export default function NimmtApp() {
                   {lastChat ? (
                     <>
                       <span className={`font-bold text-sm ${TXT_MUTED} shrink-0 inline-flex items-center gap-1`}><IcoChat size={14} /> {lastChat.fromName}: </span>
-                      <span className={`font-bold text-sm truncate flex-1 ${TXT}`}>{chatPreview(d, lastChat.text, NM_REACTIONS)}</span>
+                      <span className={`font-bold text-sm truncate flex-1 min-w-0 ${TXT}`}>{chatPreview(d, lastChat.text, NM_REACTIONS)}</span>
                     </>
                   ) : (
                     <span className={`font-bold text-sm ${TXT_MUTED} inline-flex items-center gap-1.5`}><IcoChat size={14} /> {d.chatTitle}</span>
@@ -971,7 +971,7 @@ export default function NimmtApp() {
                     {sorted.map(p => (
                       <div key={p.id} data-testid="results-player" data-player-id={p.id} data-points={p.points} className="flex items-center gap-2 rounded-xl bg-[#0E2E1B] border border-[#2A5C38] px-2.5 py-0.5">
                         <span className="flex-none">{avatarNode(p.id, 22)}</span>
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1`}>{p.name}{winners.some(w => w.id === p.id) ? ' · 👑' : ''}</span>
+                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>{p.name}{winners.some(w => w.id === p.id) ? ' · 👑' : ''}</span>
                         <span className="inline-flex items-center gap-1 font-extrabold text-sm" style={{ color: p.points > 0 ? '#FF8A7A' : TXT_FAINT }}>
                           <IcoBull size={14} /> {p.points}
                         </span>
@@ -986,7 +986,7 @@ export default function NimmtApp() {
                   <div className="flex flex-col gap-1 mt-1.5 max-h-[120px] sm:max-h-[190px] lg:max-h-[400px] overflow-y-auto">
                     {pub.rounds.map((r, i) => (
                       <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#0E2E1B] border border-[#2A5C38] px-2.5 py-1">
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1`}>
+                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>
                           {d.roundNo(r.round)}: {r.gained.map(g => `${g.playerName} ${d.recapGain(g.points)}`).join(' · ')}
                         </span>
                       </div>

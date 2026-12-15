@@ -1221,7 +1221,7 @@ export default function SecretHitlerApp() {
                   {lastChat ? (
                     <>
                       <span className={`font-bold text-sm ${TXT_MUTED} shrink-0 inline-flex items-center gap-1`}><IcoChat size={14} /> {lastChat.fromName}: </span>
-                      <span className={`font-bold text-sm truncate flex-1 ${TXT}`}>{chatPreview(d, lastChat.text, SH_REACTIONS)}</span>
+                      <span className={`font-bold text-sm truncate flex-1 min-w-0 ${TXT}`}>{chatPreview(d, lastChat.text, SH_REACTIONS)}</span>
                     </>
                   ) : (
                     <span className={`font-bold text-sm ${TXT_MUTED} inline-flex items-center gap-1.5`}><IcoChat size={14} /> {d.chatTitle}</span>
@@ -1306,7 +1306,7 @@ export default function SecretHitlerApp() {
                     {pub.players.map(p => (
                       <div key={p.id} data-testid="results-player" data-player-id={p.id} data-role={p.role ?? ''} className="flex items-center gap-2 rounded-xl bg-[#12141F] border border-[#33415E] px-2.5 py-0.5">
                         <span className="flex-none">{avatarNode(p.id, 22)}</span>
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
+                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
                         {!p.alive && <span className="flex-none text-[#F87171]"><IcoSkull size={13} /></span>}
                         <span className="disp font-extrabold text-xs rounded-full px-2 py-0.5 text-white"
                           style={{ background: p.role === 'liberal' ? LIB : FAS }}>
@@ -1324,7 +1324,7 @@ export default function SecretHitlerApp() {
                     {pub.records.length === 0 && <p className={`font-bold text-sm ${TXT_FAINT}`}>{d.historyEmpty}</p>}
                     {[...pub.records].reverse().map((r, i) => (
                       <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#12141F] border border-[#33415E] px-2.5 py-1">
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1`}>
+                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>
                           {r.result === 'chaos'
                             ? <>{d.historyChaos} · {r.enacted === 'fascist' ? d.fascist : d.liberal}</>
                             : r.result === 'veto'

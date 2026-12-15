@@ -867,7 +867,7 @@ export default function CoupApp() {
   const chatPreviewBar = pub && lastChat && (
     <button className="lg:hidden w-full text-left bg-[#2A1A47] border-2 border-[#4B2F7A] rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
       <span className={`font-bold text-sm ${TXT_MUTED} shrink-0`}>{lastChat.fromName}: </span>
-      <span className={`font-bold text-sm truncate flex-1 ${TXT}`}>{chatPreview(d, lastChat.text, COUP_REACTIONS)}</span>
+      <span className={`font-bold text-sm truncate flex-1 min-w-0 ${TXT}`}>{chatPreview(d, lastChat.text, COUP_REACTIONS)}</span>
       {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
     </button>
   );
@@ -1116,7 +1116,7 @@ export default function CoupApp() {
                *  still told by TurnDot + the glowing table, not text. */}
               <div className="flex items-center gap-2 mb-1.5">
                 <button className="disp font-extrabold text-[#F5B02E] text-sm whitespace-nowrap" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
-                <span className={`font-bold text-sm ${TXT_MUTED} truncate flex-1`}>
+                <span className={`font-bold text-sm ${TXT_MUTED} truncate flex-1 min-w-0`}>
                   <span className="sm:hidden">{d.tableInfoShort(pub.players.length, pub.courtCount)}</span>
                   <span className="hidden sm:inline">{d.tableInfo(pub.players.length, pub.courtCount)}</span>
                 </span>

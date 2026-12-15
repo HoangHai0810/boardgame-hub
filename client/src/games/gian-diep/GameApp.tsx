@@ -734,7 +734,7 @@ export default function GianDiepApp() {
   const chatPreviewBar = pub && lastChat && (
     <button className="lg:hidden w-full text-left bg-[#0B403D] border-2 border-[#1E6F69] rounded-2xl px-3 py-2 mb-1.5 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
       <span className="font-bold text-sm text-[#99F6E4] shrink-0 flex items-center gap-1"><ChatIcon size={15} /> {lastChat.fromName}: </span>
-      <span className="font-bold text-sm text-[#F0FDFA] truncate flex-1">{chatPreview(d, lastChat.text, SPY_REACTIONS)}</span>
+      <span className="font-bold text-sm text-[#F0FDFA] truncate flex-1 min-w-0">{chatPreview(d, lastChat.text, SPY_REACTIONS)}</span>
       {unreadChat > 0 && <span className="flex-none bg-[#DC2626] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
     </button>
   );

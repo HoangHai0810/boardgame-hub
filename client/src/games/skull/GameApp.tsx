@@ -657,7 +657,7 @@ export default function SkullApp() {
             } ${passed ? 'opacity-50' : ''} ${p.eliminated ? 'opacity-40' : ''}`}>
             <span className="flex items-center gap-1.5 min-w-0">
               <span className="flex-none w-6 h-6 rounded-full overflow-hidden bg-[#17110D] flex items-center justify-center">{avatarNode(p.id, 22)}</span>
-              <span className={`font-extrabold text-xs truncate flex-1 ${TXT}`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
+              <span className={`font-extrabold text-xs truncate flex-1 min-w-0 ${TXT}`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
               {isBidder && <span className="flex-none disp font-extrabold text-[11px] bg-[#F5B02E] text-[#17110D] rounded-full px-1.5 py-0.5" data-testid="bid-chip">{pub.bid!.amount}</span>}
               {p.isHost && <span className="flex-none"><IcoCrown size={11} /></span>}
             </span>
@@ -925,7 +925,7 @@ export default function SkullApp() {
                   {lastChat ? (
                     <>
                       <span className={`font-bold text-sm ${TXT_MUTED} shrink-0 inline-flex items-center gap-1`}><IcoChat size={14} /> {lastChat.fromName}: </span>
-                      <span className={`font-bold text-sm truncate flex-1 ${TXT}`}>{chatPreview(d, lastChat.text, SK_REACTIONS)}</span>
+                      <span className={`font-bold text-sm truncate flex-1 min-w-0 ${TXT}`}>{chatPreview(d, lastChat.text, SK_REACTIONS)}</span>
                     </>
                   ) : (
                     <span className={`font-bold text-sm ${TXT_MUTED} inline-flex items-center gap-1.5`}><IcoChat size={14} /> {d.chatTitle}</span>
@@ -977,7 +977,7 @@ export default function SkullApp() {
                     {pub.players.map(p => (
                       <div key={p.id} data-testid="results-player" data-player-id={p.id} data-points={p.points} className="flex items-center gap-2 rounded-xl bg-[#17110D] border border-[#4A3524] px-2.5 py-1.5">
                         <span className="flex-none">{avatarNode(p.id, 26)}</span>
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1`}>{p.name}{p.eliminated ? ` · ${d.eliminated}` : ''}</span>
+                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>{p.name}{p.eliminated ? ` · ${d.eliminated}` : ''}</span>
                         <span className="flex gap-0.5" aria-hidden>
                           {[0, 1].map(i => (
                             <span key={i} className="w-2.5 h-2.5 rounded-full border border-[#F5B02E]" style={{ background: p.points > i ? GOLD : 'transparent' }} />
@@ -999,7 +999,7 @@ export default function SkullApp() {
                     {pub.rounds.map((r, i) => (
                       <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#17110D] border border-[#4A3524] px-2.5 py-1.5">
                         <span className="flex-none w-2.5 h-2.5 rounded-full" style={{ background: r.outcome === 'win' ? GREEN : RED }} />
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1`}>
+                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>
                           {d.roundNo(r.round)}: {r.challengerName} · {d.recapBid(r.bid)}
                           {r.outcome === 'fail' && r.skullOwnerName ? ` · ${d.skullOwner(r.skullOwnerName)}` : ''}
                         </span>

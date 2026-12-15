@@ -22,6 +22,7 @@ import { HostEngine as DixitEngine } from '../games/dixit/hostEngine';
 import { HostEngine as NimmtEngine } from '../games/6-nimmt/hostEngine';
 import { HostEngine as SecretHitlerEngine } from '../games/secret-hitler/hostEngine';
 import { HostEngine as HanabiEngine } from '../games/hanabi/hostEngine';
+import { HostEngine as ForSaleEngine } from '../games/for-sale/hostEngine';
 
 export interface EngineLike {
   state: any;
@@ -56,6 +57,7 @@ export const ENGINES: Record<string, EngineCtor> = {
   '6-nimmt': NimmtEngine as unknown as EngineCtor,
   'secret-hitler': SecretHitlerEngine as unknown as EngineCtor,
   'hanabi': HanabiEngine as unknown as EngineCtor,
+  'for-sale': ForSaleEngine as unknown as EngineCtor,
 };
 
 export function engineFor(gameId: string): EngineCtor | null {

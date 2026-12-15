@@ -1074,7 +1074,7 @@ export default function WavelengthApp() {
                   {lastChat ? (
                     <>
                       <span className={`font-bold text-sm ${TXT_MUTED} shrink-0 inline-flex items-center gap-1`}><IcoChat size={14} /> {lastChat.fromName}: </span>
-                      <span className={`font-bold text-sm truncate flex-1 ${TXT}`}>{chatPreview(d, lastChat.text, WL_REACTIONS)}</span>
+                      <span className={`font-bold text-sm truncate flex-1 min-w-0 ${TXT}`}>{chatPreview(d, lastChat.text, WL_REACTIONS)}</span>
                     </>
                   ) : (
                     <span className={`font-bold text-sm ${TXT_MUTED} inline-flex items-center gap-1.5`}><IcoChat size={14} /> {d.chatTitle}</span>
@@ -1179,7 +1179,7 @@ export default function WavelengthApp() {
                       return (
                         <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#14102E] border border-[#3D3480] px-2.5 py-1.5">
                           <span className="flex-none w-2.5 h-2.5 rounded-full" style={{ background: coop ? '#F5B02E' : TEAM_COLORS[r.activeTeam] }} />
-                          <span className={`font-bold text-sm ${TXT} truncate flex-1`}>“{rc}”</span>
+                          <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>“{rc}”</span>
                           {r.lrPoint && <span className="flex-none text-[11px] font-extrabold text-white rounded-full px-1.5 py-px" style={{ background: TEAM_COLORS[(1 - r.activeTeam) as 0 | 1] }}>+1</span>}
                           <span className={`font-extrabold text-sm ${r.points >= 3 ? 'text-[#34D399]' : r.points > 0 ? 'text-[#F5B02E]' : 'text-[#F87171]'}`}>+{r.points}</span>
                         </div>

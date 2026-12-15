@@ -820,7 +820,7 @@ export default function HanabiApp() {
       {lastChat ? (
         <>
           <span className={`font-bold text-sm ${TXT_MUTED} shrink-0 inline-flex items-center gap-1`}><IcoChat size={14} /> {lastChat.fromName}: </span>
-          <span className={`font-bold text-sm truncate flex-1 ${TXT}`}>{chatPreview(d, lastChat.text, HB_REACTIONS)}</span>
+          <span className={`font-bold text-sm truncate flex-1 min-w-0 ${TXT}`}>{chatPreview(d, lastChat.text, HB_REACTIONS)}</span>
         </>
       ) : (
         <span className={`font-bold text-sm ${TXT_MUTED} inline-flex items-center gap-1.5`}><IcoChat size={14} /> {d.chatTitle}</span>
@@ -1092,7 +1092,7 @@ export default function HanabiApp() {
                     {pub.players.map(p => (
                       <div key={p.id} data-testid="results-player" data-player-id={p.id} data-points={pub.score} data-score={pub.score} className={`flex items-center gap-2 rounded-xl bg-[#14102E] border border-[#3A2F6B] px-2.5 ${short ? 'py-0' : 'py-0.5'}`}>
                         <span className="flex-none">{avatarNode(p.id, 22)}</span>
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1`}>{p.name}{pub.winnerIds.includes(p.id) ? ' · 👑' : ''}</span>
+                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>{p.name}{pub.winnerIds.includes(p.id) ? ' · 👑' : ''}</span>
                         <span className="inline-flex items-center gap-1 font-extrabold text-sm" style={{ color: GOLD }}>
                           <IcoBurst size={14} /> {pub.score}
                         </span>
@@ -1107,7 +1107,7 @@ export default function HanabiApp() {
                   <div className={`flex flex-col gap-1 mt-1.5 ${short ? 'max-h-[120px]' : 'max-h-[120px] sm:max-h-[190px] lg:max-h-[400px]'} overflow-y-auto`}>
                     {pub.rounds.map((r, i) => (
                       <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#14102E] border border-[#3A2F6B] px-2.5 py-1">
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1`}>
+                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>
                           {d.turnNo(r.turn)}: {r.playerName} — {recapText(r)}
                         </span>
                       </div>

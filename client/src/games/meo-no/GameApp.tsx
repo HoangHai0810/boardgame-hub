@@ -842,7 +842,7 @@ export default function MeoNoApp() {
   const chatPreviewBar = pub && lastChat && (
     <button className="lg:hidden w-full text-left bg-[#FFFBef] hard-sm rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
       <span className="font-bold text-sm text-[#5C4B33] shrink-0 inline-flex items-center gap-1"><IconChat size={16} /> {lastChat.fromName}: </span>
-      <span className="font-bold text-sm truncate flex-1">{chatPreview(d, lastChat.text, MEO_REACTIONS)}</span>
+      <span className="font-bold text-sm truncate flex-1 min-w-0">{chatPreview(d, lastChat.text, MEO_REACTIONS)}</span>
       {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
     </button>
   );

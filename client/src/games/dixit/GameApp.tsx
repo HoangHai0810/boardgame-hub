@@ -690,7 +690,7 @@ export default function DixitApp() {
             return (
               <div key={g.playerId} className="flex items-center gap-2 rounded-xl bg-[#12162E] border border-[#39447A] px-2.5 py-1" data-testid="reveal-gain" data-player-id={g.playerId} data-points={g.points}>
                 <span className="flex-none">{avatarNode(g.playerId, 22)}</span>
-                <span className={`font-bold text-sm ${TXT} truncate flex-1`}>{g.name}</span>
+                <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>{g.name}</span>
                 <span className={`disp font-extrabold text-sm whitespace-nowrap flex-none`} style={{ color: g.points > 0 ? GREEN : TXT_FAINT }}>
                   +{g.points} · {parts.join(' · ') || d.noGain}
                 </span>
@@ -944,7 +944,7 @@ export default function DixitApp() {
                   {lastChat ? (
                     <>
                       <span className={`font-bold text-sm ${TXT_MUTED} shrink-0 inline-flex items-center gap-1`}><IcoChat size={14} /> {lastChat.fromName}: </span>
-                      <span className={`font-bold text-sm truncate flex-1 ${TXT}`}>{chatPreview(d, lastChat.text, SK_REACTIONS)}</span>
+                      <span className={`font-bold text-sm truncate flex-1 min-w-0 ${TXT}`}>{chatPreview(d, lastChat.text, SK_REACTIONS)}</span>
                     </>
                   ) : (
                     <span className={`font-bold text-sm ${TXT_MUTED} inline-flex items-center gap-1.5`}><IcoChat size={14} /> {d.chatTitle}</span>
@@ -993,7 +993,7 @@ export default function DixitApp() {
                     {sorted.map(p => (
                       <div key={p.id} data-testid="results-player" data-player-id={p.id} data-winner={pub.winnerIds.includes(p.id) ? '1' : '0'} className="flex items-center gap-2 rounded-xl bg-[#12162E] border border-[#39447A] px-2.5 py-1.5">
                         <span className="flex-none">{avatarNode(p.id, 26)}</span>
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1 text-left`}>{p.name}</span>
+                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0 text-left`}>{p.name}</span>
                         {pub.winnerIds.includes(p.id) && <IcoTrophy size={14} />}
                         <span className="disp font-extrabold text-lg" style={{ color: GOLD }}>{p.score}</span>
                       </div>
@@ -1007,13 +1007,13 @@ export default function DixitApp() {
                   <div className={`flex flex-col gap-1 mt-1.5 ${wideVp ? 'max-h-[400px]' : 'max-h-[140px]'} overflow-y-auto`}>
                     {pub.rounds.map((r, i) => (
                       <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#12162E] border border-[#39447A] px-2.5 py-1.5">
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1`}>
+                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>
                           {d.roundNo(r.round)}: {d.recapStory(r.storytellerName, r.clue)}
                         </span>
                         <span className="flex-none" aria-hidden>
                           <DixitCard cardId={r.storytellerCardId} width={22} />
                         </span>
-                        <span className="disp font-extrabold text-sm flex-none truncate" style={{ color: GOLD }}>
+                        <span className="disp font-extrabold text-sm flex-none truncate min-w-0 max-w-[52%] text-right" style={{ color: GOLD }}>
                           {r.gains.filter(g => g.points > 0).map(g => `${g.name} +${g.points}`).join(' · ') || '—'}
                         </span>
                       </div>

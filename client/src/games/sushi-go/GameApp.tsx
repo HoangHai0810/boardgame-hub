@@ -807,7 +807,7 @@ export default function SushiGoApp() {
   const chatPreviewBar = pub && lastChat && (
     <button className="lg:hidden w-full text-left bg-[#432019] border-2 border-[#7A3A2C] rounded-2xl px-3 py-2 [@media(max-height:700px)]:py-1.5 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
       <span className="font-bold text-sm text-[#D8CDB4] shrink-0 flex items-center gap-1"><IcoChat /> {lastChat.fromName}: </span>
-      <span className="font-bold text-sm truncate flex-1 text-[#FFF3CF]">{chatPreview(d, lastChat.text, SUSHI_REACTIONS)}</span>
+      <span className="font-bold text-sm truncate flex-1 min-w-0 text-[#FFF3CF]">{chatPreview(d, lastChat.text, SUSHI_REACTIONS)}</span>
       {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
     </button>
   );
@@ -816,7 +816,7 @@ export default function SushiGoApp() {
   const stageChatBtn = pub && (
     <button className="w-full text-left bg-[#432019] border-2 border-[#7A3A2C] rounded-2xl px-3 py-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
       <span className="font-bold text-sm text-[#D8CDB4] shrink-0 flex items-center gap-1"><IcoChat /> {lastChat ? lastChat.fromName : d.chatTitle}</span>
-      <span className="font-bold text-sm truncate flex-1 text-[#FFF3CF]">{lastChat ? chatPreview(d, lastChat.text, SUSHI_REACTIONS) : d.chatPh}</span>
+      <span className="font-bold text-sm truncate flex-1 min-w-0 text-[#FFF3CF]">{lastChat ? chatPreview(d, lastChat.text, SUSHI_REACTIONS) : d.chatPh}</span>
       {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
     </button>
   );
@@ -1321,9 +1321,9 @@ export default function SushiGoApp() {
               <button className="w-full text-left bg-[#432019] border-2 border-[#7A3A2C] rounded-2xl px-3 py-2.5 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
                 <span className="font-bold text-sm text-[#D8CDB4] shrink-0 flex items-center gap-1"><IcoChat /> {lastChat ? lastChat.fromName : d.chatTitle}</span>
                 {lastChat ? (
-                  <span className="font-bold text-sm truncate flex-1 text-[#FFF3CF]">{chatPreview(d, lastChat.text, SUSHI_REACTIONS)}</span>
+                  <span className="font-bold text-sm truncate flex-1 min-w-0 text-[#FFF3CF]">{chatPreview(d, lastChat.text, SUSHI_REACTIONS)}</span>
                 ) : (
-                  <span className="font-bold text-sm truncate flex-1 text-[#FFF3CF]">{d.chatPh}</span>
+                  <span className="font-bold text-sm truncate flex-1 min-w-0 text-[#FFF3CF]">{d.chatPh}</span>
                 )}
                 {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
               </button>

@@ -1020,7 +1020,7 @@ export default function SaboteurApp() {
   const chatPreviewBar = pub && lastChat && (
     <button className="lg:hidden w-full text-left bg-[#2B1D0E] border-2 border-[#6B4A26] rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
       <span className="font-bold text-sm text-[#D8CDB4] shrink-0">{lastChat.fromName}: </span>
-      <span className="font-bold text-sm truncate flex-1 text-[#FFF3CF]">{chatPreview(d, lastChat.text, SABOTEUR_REACTIONS)}</span>
+      <span className="font-bold text-sm truncate flex-1 min-w-0 text-[#FFF3CF]">{chatPreview(d, lastChat.text, SABOTEUR_REACTIONS)}</span>
       {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
     </button>
   );

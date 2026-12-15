@@ -277,6 +277,38 @@ function HanabiArt() {
   );
 }
 
+/** For Sale hub art: house cards escalating from a cardboard box to a
+ *  castle under a sunny sky, a cheque and a gavel — inline SVG so it
+ *  scales cleanly from the phone strip to the 2×2 tile. */
+function ForSaleArt() {
+  const house = (x: number, y: number, w: number, h: number, wall: string, roof: string, num: string, tilt = 0) => (
+    <g transform={`rotate(${tilt} ${x + w / 2} ${y + h / 2})`}>
+      <rect x={x} y={y} width={w} height={h} rx="12" fill="#BDE8F5" stroke="#0D0824" strokeWidth="4" />
+      <rect x={x} y={y + h - 18} width={w} height="18" fill="#7FBF6A" />
+      <rect x={x + w * 0.22} y={y + h * 0.42} width={w * 0.56} height={h * 0.4} fill={wall} stroke="#22303A" strokeWidth="2.4" />
+      <path d={`M${x + w * 0.14} ${y + h * 0.44} L${x + w / 2} ${y + h * 0.2} L${x + w * 0.86} ${y + h * 0.44} Z`} fill={roof} stroke="#22303A" strokeWidth="2.4" strokeLinejoin="round" />
+      <rect x={x + w * 0.44} y={y + h * 0.62} width={w * 0.13} height={h * 0.2} rx="3" fill="#5B3A17" />
+      <rect x={x + 5} y={y + 5} width="30" height="24" rx="7" fill="#F5B02E" stroke="#22303A" strokeWidth="2.4" />
+      <text x={x + 20} y={y + 23} textAnchor="middle" fontSize="17" fontWeight="800" fill="#22303A" className="disp">{num}</text>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" aria-hidden>
+      <rect x="0" y="0" width="480" height="280" fill="#0C2E2A" />
+      <circle cx="404" cy="58" r="20" fill="#FFD93B" stroke="#E8A87C" strokeWidth="4" />
+      <path d="M196 46 q14-16 30 0 q16-13 30 2" stroke="#FFF6E0" strokeWidth="9" fill="none" strokeLinecap="round" opacity="0.8" />
+      {house(36, 118, 84, 112, '#C68B4E', '#8A4B2A', '1', -9)}
+      {house(128, 104, 92, 126, '#F2C894', '#B84A2B', '9', -4)}
+      {house(224, 92, 100, 138, '#F5E0B8', '#2E7D6B', '17', 0)}
+      {house(330, 104, 92, 126, '#D9E6F2', '#44546A', '26', 5)}
+      <g transform="rotate(-6 240 252)">
+        <rect x="150" y="232" width="180" height="42" rx="12" fill="#F5B02E" stroke="#0D0824" strokeWidth="3" />
+        <text x="240" y="261" textAnchor="middle" fontSize="22" fontWeight="800" fill="#22303A" className="disp">ĐẤU GIÁ NHÀ!</text>
+      </g>
+    </svg>
+  );
+}
+
 /** 6 Nimmt! feature art: the rulebook's example row starters (12, 37,
  *  43, 58) with the 55 card — 7 bullheads — flying in as the 6th card,
  *  inline SVG so it scales cleanly from the phone strip to the 2×2 tile. */
@@ -508,7 +540,8 @@ export default function Hub() {
   };
 
   const games = [
-    { id: 'hanabi', name: d.hbName, min: 2, max: 5, art: null, pos: '50% 50%', feature: true },
+    { id: 'for-sale', name: d.fsName, min: 3, max: 6, art: null, pos: '50% 50%', feature: true },
+    { id: 'hanabi', name: d.hbName, min: 2, max: 5, art: null, pos: '50% 50%' },
     { id: 'secret-hitler', name: d.shName, min: 5, max: 10, art: null, pos: '50% 50%' },
     { id: '6-nimmt', name: d.nmName, min: 2, max: 10, art: null, pos: '50% 50%' },
     { id: 'cockroach-poker', name: d.cpName, min: 2, max: 6, art: null, pos: '50% 50%' },
@@ -598,7 +631,7 @@ export default function Hub() {
                 className="relative block col-span-2 lg:row-span-2 aspect-[19/10] lg:aspect-auto lg:h-full rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] bg-[#14102E] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                {g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
+                {g.id === 'for-sale' ? <ForSaleArt /> : g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
                 <span className="absolute top-2.5 left-3 disp text-white font-extrabold text-[22px] lg:text-[30px] leading-none [text-shadow:0_2px_8px_rgba(0,0,0,0.6)]">{g.name}</span>
                 <span className="absolute top-0 right-0 bg-[#E4572E] text-white text-[11px] lg:text-[12px] font-black px-2.5 py-1 rounded-bl-[14px] tracking-wide">{d.newBadge}</span>
                 <span className="absolute bottom-2 left-2 flex flex-col items-start gap-1.5">
@@ -620,7 +653,7 @@ export default function Hub() {
                 className="relative block aspect-[4/3] lg:aspect-[9/5] [@media(min-width:1024px)_and_(max-height:720px)]:aspect-[21/10] rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                {g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : (
+                {g.id === 'for-sale' ? <ForSaleArt /> : g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : (
                   <img src={g.art ?? ''} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: g.pos }} draggable={false} />
                 )}
                 <span className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-black/30 to-transparent pointer-events-none" />

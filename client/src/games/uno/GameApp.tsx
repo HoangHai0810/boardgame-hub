@@ -1101,7 +1101,7 @@ export default function UnoApp() {
       <span className="flex-none"><ChatIcon size={17} /></span>
       {lastChat ? (<>
         <span className="font-bold text-sm text-[#5C4B33] shrink-0">{lastChat.fromName}: </span>
-        <span className="font-bold text-sm truncate flex-1">{chatPreview(d, lastChat.text, UNO_REACTIONS)}</span>
+        <span className="font-bold text-sm truncate flex-1 min-w-0">{chatPreview(d, lastChat.text, UNO_REACTIONS)}</span>
       </>) : <span className="font-bold text-sm flex-1">{d.chatTitle}</span>}
       {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
     </button>
