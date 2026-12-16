@@ -1017,7 +1017,7 @@ export default function JustOneApp() {
                     {pub.rounds.map((r, i) => (
                       <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#0B2626] border border-[#2A5A52] px-2.5 py-1.5">
                         <span className="flex-none w-2.5 h-2.5 rounded-full" style={{ background: outcomeColor(r.outcome) }} />
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>
+                        <span className={`font-bold text-sm ${TXT} break-words leading-snug flex-1 min-w-0`}>
                           {r.guesserName}: <span className="font-extrabold" style={{ color: GOLD }}>{r.mysteryWord ?? '?'}</span>
                           {r.clues.length > 0 && <span className={TXT_MUTED}> · {r.clues.map(c => c.text).join(', ')}</span>}
                         </span>

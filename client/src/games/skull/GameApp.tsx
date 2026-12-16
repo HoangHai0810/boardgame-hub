@@ -999,7 +999,7 @@ export default function SkullApp() {
                     {pub.rounds.map((r, i) => (
                       <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#17110D] border border-[#4A3524] px-2.5 py-1.5">
                         <span className="flex-none w-2.5 h-2.5 rounded-full" style={{ background: r.outcome === 'win' ? GREEN : RED }} />
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>
+                        <span className={`font-bold text-sm ${TXT} break-words leading-snug flex-1 min-w-0`}>
                           {d.roundNo(r.round)}: {r.challengerName} · {d.recapBid(r.bid)}
                           {r.outcome === 'fail' && r.skullOwnerName ? ` · ${d.skullOwner(r.skullOwnerName)}` : ''}
                         </span>

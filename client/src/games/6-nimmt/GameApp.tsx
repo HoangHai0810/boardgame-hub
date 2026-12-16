@@ -986,7 +986,7 @@ export default function NimmtApp() {
                   <div className="flex flex-col gap-1 mt-1.5 max-h-[120px] sm:max-h-[190px] lg:max-h-[400px] overflow-y-auto">
                     {pub.rounds.map((r, i) => (
                       <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#0E2E1B] border border-[#2A5C38] px-2.5 py-1">
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>
+                        <span className={`font-bold text-sm ${TXT} break-words leading-snug flex-1 min-w-0`}>
                           {d.roundNo(r.round)}: {r.gained.map(g => `${g.playerName} ${d.recapGain(g.points)}`).join(' · ')}
                         </span>
                       </div>

@@ -22,7 +22,13 @@ wsStream.createServer({ server }, aedes.handle);
 await new Promise(r => server.listen(9001, r));
 console.log('local MQTT broker on ws://127.0.0.1:9001');
 
-const { createMqttNet } = await import('../client/.testbuild/client/src/net-mqtt.js');
+// Run: client/node_modules/.bin/esbuild client/src/transport/net-mqtt.ts --bundle --format=esm --platform=node \
+//        --define:import.meta.env='{"BASE_URL":"/"}' \
+//        --banner:js="import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" \
+//        --outfile=client/.testbuild/net-mqtt.js
+//      ln -s ../client/node_modules tests/node_modules   (aedes + websocket-stream live there)
+//      node tests/mqtt.transport.test.mjs; rm tests/node_modules
+const { createMqttNet } = await import('../client/.testbuild/net-mqtt.js');
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function until(fn, timeout = 20000, label = '') {

@@ -277,6 +277,65 @@ function HanabiArt() {
   );
 }
 
+
+/** Trio hub art: three golden avocado 7s fanned over fiesta bunting,
+ *  flanked by a tomato 2 and a pumpkin 11 — inline SVG so it scales
+ *  cleanly from the phone strip to the 2x2 tile. */
+function TrioArt() {
+  const card = (x: number, y: number, w: number, h: number, bg: string, num: string, tilt = 0, motif?: React.ReactNode) => (
+    <g transform={`rotate(${tilt} ${x + w / 2} ${y + h / 2})`}>
+      <rect x={x} y={y} width={w} height={h} rx="12" fill={bg} stroke="#241031" strokeWidth="4" />
+      {motif}
+      <rect x={x + 5} y={y + 5} width="30" height="24" rx="7" fill={num === '7' ? '#F5B02E' : '#FFF6E0'} stroke="#241031" strokeWidth="2.4" />
+      <text x={x + 20} y={y + 23} textAnchor="middle" fontSize="17" fontWeight="800" fill="#241031" className="disp">{num}</text>
+    </g>
+  );
+  const avocado = (cx: number, cy: number, s: number) => (
+    <g transform={`translate(${cx} ${cy}) scale(${s})`}>
+      <path d="M0 -34 Q10 -34 13 -20 Q26 -8 24 8 Q22 30 0 30 Q-22 30 -24 8 Q-26 -8 -13 -20 Q-10 -34 0 -34Z" fill="#F5B02E" stroke="#B8860B" strokeWidth="3" />
+      <path d="M0 -24 Q7 -24 9 -14 Q18 -4 16 7 Q14 22 0 22 Q-14 22 -16 7 Q-18 -4 -9 -14 Q-7 -24 0 -24Z" fill="#FFE066" />
+      <circle cx="0" cy="12" r="8" fill="#8A5A2B" stroke="#5B3A17" strokeWidth="2" />
+      <circle cx="-6" cy="-8" r="2.2" fill="#241031" /><circle cx="6" cy="-8" r="2.2" fill="#241031" />
+    </g>
+  );
+  const tomato = (cx: number, cy: number) => (
+    <g transform={`translate(${cx} ${cy})`}>
+      <circle r="24" fill="#E63946" stroke="#9E1B25" strokeWidth="3" />
+      <path d="M0 -24 l3 7 9-3-5 7 8 2-9 3 2 8-8-5-8 5 2-8-9-3 8-2-5-7 9 3Z" fill="#2E9E5B" />
+      <circle cx="-6" cy="2" r="2.2" fill="#241031" /><circle cx="6" cy="2" r="2.2" fill="#241031" />
+    </g>
+  );
+  const pumpkin = (cx: number, cy: number) => (
+    <g transform={`translate(${cx} ${cy})`}>
+      <ellipse rx="27" ry="23" fill="#F2762E" stroke="#B84A14" strokeWidth="3" />
+      <path d="M-12 -18 Q-18 0 -12 18 M12 -18 Q18 0 12 18" stroke="#B84A14" strokeWidth="2.2" fill="none" opacity="0.6" />
+      <path d="M-2 -22 Q-3 -32 6 -35 Q5 -26 3 -22Z" fill="#2E7D4F" />
+      <circle cx="-6" cy="-2" r="2.2" fill="#241031" /><circle cx="6" cy="-2" r="2.2" fill="#241031" />
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" aria-hidden>
+      <rect x="0" y="0" width="480" height="280" fill="#241031" />
+      {['#2EC4B6', '#E93D82', '#F5B02E', '#7FBF3F'].map((c, row) => (
+        <g key={row} opacity="0.85">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map(col => (
+            <path key={col} d={`M${col * 60 + (row % 2) * 30 - 30} ${row * 16} h60 l-30 26Z`} fill={c} />
+          ))}
+        </g>
+      ))}
+      {card(28, 112, 84, 116, '#FFE0D6', '2', -10, tomato(70, 176))}
+      {card(116, 96, 92, 128, '#FFF3C4', '7', -5, avocado(162, 168, 1.05))}
+      {card(194, 86, 100, 140, '#FFF3C4', '7', 0, avocado(244, 164, 1.2))}
+      {card(272, 96, 92, 128, '#FFF3C4', '7', 5, avocado(318, 168, 1.05))}
+      {card(368, 112, 84, 116, '#FFE8CC', '11', 10, pumpkin(410, 176))}
+      <g transform="rotate(-3 240 252)">
+        <rect x="150" y="232" width="180" height="42" rx="12" fill="#F5B02E" stroke="#241031" strokeWidth="3" />
+        <text x="240" y="261" textAnchor="middle" fontSize="22" fontWeight="800" fill="#241031" className="disp">BỘ BA 7!</text>
+      </g>
+    </svg>
+  );
+}
+
 /** For Sale hub art: house cards escalating from a cardboard box to a
  *  castle under a sunny sky, a cheque and a gavel — inline SVG so it
  *  scales cleanly from the phone strip to the 2×2 tile. */
@@ -540,7 +599,8 @@ export default function Hub() {
   };
 
   const games = [
-    { id: 'for-sale', name: d.fsName, min: 3, max: 6, art: null, pos: '50% 50%', feature: true },
+    { id: 'trio', name: d.trioName, min: 3, max: 6, art: null, pos: '50% 50%', feature: true },
+    { id: 'for-sale', name: d.fsName, min: 3, max: 6, art: null, pos: '50% 50%' },
     { id: 'hanabi', name: d.hbName, min: 2, max: 5, art: null, pos: '50% 50%' },
     { id: 'secret-hitler', name: d.shName, min: 5, max: 10, art: null, pos: '50% 50%' },
     { id: '6-nimmt', name: d.nmName, min: 2, max: 10, art: null, pos: '50% 50%' },
@@ -631,7 +691,7 @@ export default function Hub() {
                 className="relative block col-span-2 lg:row-span-2 aspect-[19/10] lg:aspect-auto lg:h-full rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] bg-[#14102E] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                {g.id === 'for-sale' ? <ForSaleArt /> : g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
+                {g.id === 'trio' ? <TrioArt /> : g.id === 'for-sale' ? <ForSaleArt /> : g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
                 <span className="absolute top-2.5 left-3 disp text-white font-extrabold text-[22px] lg:text-[30px] leading-none [text-shadow:0_2px_8px_rgba(0,0,0,0.6)]">{g.name}</span>
                 <span className="absolute top-0 right-0 bg-[#E4572E] text-white text-[11px] lg:text-[12px] font-black px-2.5 py-1 rounded-bl-[14px] tracking-wide">{d.newBadge}</span>
                 <span className="absolute bottom-2 left-2 flex flex-col items-start gap-1.5">
@@ -653,7 +713,7 @@ export default function Hub() {
                 className="relative block aspect-[4/3] lg:aspect-[9/5] [@media(min-width:1024px)_and_(max-height:720px)]:aspect-[21/10] rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                {g.id === 'for-sale' ? <ForSaleArt /> : g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : (
+                {g.id === 'trio' ? <TrioArt /> : g.id === 'for-sale' ? <ForSaleArt /> : g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : (
                   <img src={g.art ?? ''} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: g.pos }} draggable={false} />
                 )}
                 <span className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-black/30 to-transparent pointer-events-none" />

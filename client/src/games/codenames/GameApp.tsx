@@ -1025,7 +1025,7 @@ export default function CodenamesApp() {
                     {pub.rounds.map((r, i) => (
                       <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#191423] border border-[#4A3D66] px-2.5 py-1.5">
                         <span className="flex-none w-2.5 h-2.5 rounded-full" style={{ background: TEAM_COLORS[r.team] }} />
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>“{r.clueWord}” · {r.clueNumber === null ? '∞' : r.clueNumber}</span>
+                        <span className={`font-bold text-sm ${TXT} break-words leading-snug flex-1 min-w-0`}>“{r.clueWord}” · {r.clueNumber === null ? '∞' : r.clueNumber}</span>
                         <span className="flex gap-0.5 flex-none">
                           {r.guessed.map((g, gi) => (
                             <span key={gi} className="w-2.5 h-2.5 rounded-full border border-[#2B2016]" style={{ background: KIND_COLORS[g.kind] }} title={g.word} />

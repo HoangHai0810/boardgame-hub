@@ -1007,13 +1007,13 @@ export default function DixitApp() {
                   <div className={`flex flex-col gap-1 mt-1.5 ${wideVp ? 'max-h-[400px]' : 'max-h-[140px]'} overflow-y-auto`}>
                     {pub.rounds.map((r, i) => (
                       <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#12162E] border border-[#39447A] px-2.5 py-1.5">
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>
+                        <span className={`font-bold text-sm ${TXT} break-words leading-snug flex-1 min-w-0`}>
                           {d.roundNo(r.round)}: {d.recapStory(r.storytellerName, r.clue)}
                         </span>
                         <span className="flex-none" aria-hidden>
                           <DixitCard cardId={r.storytellerCardId} width={22} />
                         </span>
-                        <span className="disp font-extrabold text-sm flex-none truncate min-w-0 max-w-[52%] text-right" style={{ color: GOLD }}>
+                        <span className="disp font-extrabold text-sm break-words leading-snug min-w-0 max-w-[52%] text-right" style={{ color: GOLD }}>
                           {r.gains.filter(g => g.points > 0).map(g => `${g.name} +${g.points}`).join(' · ') || '—'}
                         </span>
                       </div>

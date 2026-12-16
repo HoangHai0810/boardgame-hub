@@ -1324,7 +1324,7 @@ export default function SecretHitlerApp() {
                     {pub.records.length === 0 && <p className={`font-bold text-sm ${TXT_FAINT}`}>{d.historyEmpty}</p>}
                     {[...pub.records].reverse().map((r, i) => (
                       <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#12141F] border border-[#33415E] px-2.5 py-1">
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>
+                        <span className={`font-bold text-sm ${TXT} break-words leading-snug flex-1 min-w-0`}>
                           {r.result === 'chaos'
                             ? <>{d.historyChaos} · {r.enacted === 'fascist' ? d.fascist : d.liberal}</>
                             : r.result === 'veto'

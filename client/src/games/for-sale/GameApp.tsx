@@ -1174,7 +1174,7 @@ export default function ForSaleApp() {
                   <div className={`flex flex-col gap-1 mt-1.5 ${short ? 'max-h-[120px]' : 'max-h-[120px] sm:max-h-[190px] lg:max-h-[400px]'} overflow-y-auto`}>
                     {pub.rounds.map((r, i) => (
                       <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#0C2E2A] border border-[#1F5A50] px-2.5 py-1">
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>
+                        <span className={`font-bold text-sm ${TXT} break-words leading-snug flex-1 min-w-0`}>
                           {r.kind === 'buy' ? d.recapBuy(r.round) : d.recapSell(r.round)}: {r.kind === 'buy'
                             ? (r.buys ?? []).map(b => d.recapBuyLine(b.playerName, b.house, b.paid)).join(' · ')
                             : (r.sells ?? []).map(x => d.recapSellLine(x.playerName, x.house, x.check)).join(' · ')}
