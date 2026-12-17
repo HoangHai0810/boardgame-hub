@@ -117,6 +117,32 @@ function IcoKey({ size = 20, className = '' }: { size?: number; className?: stri
     </svg>
   );
 }
+function IcoShield({ size = 20, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <path d="M12 3 5 5.5v5c0 4.6 3 8.4 7 10 4-1.6 7-5.4 7-10v-5Z" />
+    </svg>
+  );
+}
+function IcoStar({ size = 12, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
+      <path d="M12 2.5 14.9 8.6 21.5 9.5 16.7 14.1 17.9 20.7 12 17.5 6.1 20.7 7.3 14.1 2.5 9.5 9.1 8.6Z" />
+    </svg>
+  );
+}
+/** Geometric key mark (design 2026-12-17): circle = Red, diamond =
+ *  Blue, square = bystander, skull = assassin — colourblind-safe. */
+function KindMark({ kind, color, size = 12 }: { kind: string; color: string; size?: number }) {
+  if (kind === 'assassin') return <span style={{ color }}><IcoSkull size={size + 2} /></span>;
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      {kind === 'red' && <circle cx="12" cy="12" r="8" fill={color} />}
+      {kind === 'blue' && <path d="M12 3 21 12 12 21 3 12Z" fill={color} />}
+      {kind === 'bystander' && <rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke={color} strokeWidth="3" />}
+    </svg>
+  );
+}
 
 function TimerPill({ endsAt }: { endsAt: number | null | undefined }) {
   const [secs, setSecs] = useState<number | null>(() => (endsAt ? Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)) : null));
@@ -133,42 +159,49 @@ function TimerPill({ endsAt }: { endsAt: number | null | undefined }) {
 }
 
 /* ---------- the 5×5 board ----------
- * A word card: cream while hidden (Operative view), tinted by its secret
- * colour for the Spymaster, solid colour once revealed. Tap = guess;
- * press-and-hold = pin the team's "considering" marker. */
-function WordCard({ word, idx, kind, revealed, pinned, pinColor, canGuess, canPin, onGuess, onPin }: {
+ * Design 2026-12-17 (+ legibility points confirmed 2026-12-07):
+ * Operative view — cream while hidden, solid colour + geometric mark
+ * once revealed. Spymaster view — solid key colour + mark while the
+ * card is still in play, dimmed with a struck-through word once
+ * revealed, so flipped vs unflipped reads at a glance. Tap = guess;
+ * press-and-hold = pin the team's "considering" marker (gold ring +
+ * gold star). */
+function WordCard({ word, idx, kind, revealed, spyView, pinned, canGuess, canPin, onGuess, onPin }: {
   word: string; idx: number;
   kind: string | null; // revealed kind, or the Spymaster's secret kind
-  revealed: boolean; pinned: boolean; pinColor: string;
+  revealed: boolean; spyView: boolean; pinned: boolean;
   canGuess: boolean; canPin: boolean;
   onGuess: (idx: number) => void; onPin: (idx: number) => void;
 }) {
   const timer = useRef(0);
   const pinFired = useRef(false);
   const clearTimer = () => { if (timer.current) { clearTimeout(timer.current); timer.current = 0; } };
-  const bg = revealed
-    ? kind === 'bystander'
-      ? 'bg-[#D8CDB2] text-[#2B2016] border-[#2B2016]'
-      : kind === 'assassin'
-        ? 'bg-[#14101C] text-[#FFF6E0] border-[#C23B32]'
-        : `text-white border-[#2B2016]`
+  const dimmed = spyView && revealed; // flipped card in the key view
+  const solid = kind === 'red' || kind === 'blue';
+  const bg = dimmed
+    ? 'bg-[#241C33] text-[#8E84AC]'
     : kind === null
-      ? 'bg-[#FFF6E0] text-[#2B2016] border-[#2B2016]'
+      ? 'bg-[#FFF6E0] text-[#2B2016]'
       : kind === 'assassin'
-        ? 'bg-[#14101C]/60 text-[#FFF6E0] border-[#C23B32]/70'
+        ? 'bg-[#14101C] text-[#FFF6E0]'
         : kind === 'bystander'
-          ? 'bg-[#FFF6E0]/15 text-[#D8CDB2] border-[#8A7B63]'
-          : 'text-[#FFF6E0] border-[#2B2016]';
-  const bgStyle = revealed && (kind === 'red' || kind === 'blue')
-    ? { background: KIND_COLORS[kind] }
-    : !revealed && (kind === 'red' || kind === 'blue')
-      ? { background: kind === 'red' ? 'rgba(194,59,50,0.28)' : 'rgba(46,124,214,0.28)' }
-      : undefined;
+          ? spyView && !revealed ? 'bg-[#3A3049] text-[#D8CDB2]' : 'bg-[#D8CDB2] text-[#2B2016]'
+          : 'text-white';
+  const borderColor = pinned
+    ? '#F5B02E'
+    : dimmed
+      ? kind === 'bystander' ? '#8A7B63' : KIND_COLORS[kind ?? 'bystander']
+      : kind === 'assassin' ? '#C23B32' : '#2B2016';
+  const markColor = dimmed
+    ? kind === 'bystander' ? '#8A7B63' : KIND_COLORS[kind ?? 'bystander']
+    : kind === 'assassin' ? '#F87171'
+      : kind === 'bystander' ? (spyView && !revealed ? '#D8CDB2' : 'rgba(43,32,22,0.45)')
+        : '#FFFFFF';
   return (
     <button
       data-testid="word-card" data-idx={idx} data-kind={kind ?? 'hidden'} data-revealed={revealed ? '1' : '0'} data-pinned={pinned ? '1' : '0'}
-      className={`relative w-full min-h-[42px] lg:min-h-[56px] rounded-xl lg:rounded-2xl border-[2.5px] px-1 py-1.5 flex flex-col items-center justify-center push select-none touch-none ${bg} ${revealed ? 'anim-card-flip' : ''} ${canGuess ? 'cursor-pointer' : 'cursor-default'}`}
-      style={bgStyle}
+      className={`relative w-full min-h-[clamp(34px,5.8dvh,50px)] lg:min-h-[clamp(44px,8.5dvh,84px)] rounded-xl lg:rounded-2xl border-[2.5px] px-1 py-1.5 flex flex-col items-center justify-center push select-none touch-none ${bg} ${revealed && !spyView ? 'anim-card-flip' : ''} ${pinned ? 'ring-[3px] ring-[#F5B02E]/60' : ''} ${canGuess ? 'cursor-pointer' : 'cursor-default'}`}
+      style={{ borderColor, ...(solid && !dimmed ? { background: KIND_COLORS[kind!] } : {}) }}
       disabled={!canGuess && !canPin}
       onContextMenu={e => e.preventDefault()}
       onPointerDown={e => {
@@ -183,17 +216,16 @@ function WordCard({ word, idx, kind, revealed, pinned, pinColor, canGuess, canPi
       onPointerCancel={clearTimer}
     >
       {pinned && (
-        <span className="absolute -top-1.5 -right-1 w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#191423] anim-badge-pop" style={{ background: pinColor }} aria-hidden>
-          <IcoPin size={11} />
+        <span className="absolute -top-2 -right-1.5 w-5 h-5 rounded-full bg-[#F5B02E] text-[#2B2016] flex items-center justify-center border-2 border-[#191423] anim-badge-pop z-10" aria-hidden>
+          <IcoStar size={11} />
         </span>
       )}
-      {kind === 'assassin' && (
-        <span className={`absolute ${revealed ? 'top-0.5 right-1' : 'top-0.5 right-1 opacity-80'}`} aria-hidden><IcoSkull size={revealed ? 16 : 13} /></span>
+      {kind !== null && (
+        <span className="absolute top-1 right-1.5" aria-hidden>
+          <KindMark kind={kind} color={markColor} size={11} />
+        </span>
       )}
-      {!revealed && kind !== null && kind !== 'assassin' && (
-        <span className="absolute top-1 left-1.5 w-2 h-2 rounded-full" style={{ background: kind === 'bystander' ? '#D8CDB2' : KIND_COLORS[kind] }} aria-hidden />
-      )}
-      <span className="disp font-extrabold text-[12px] sm:text-[14px] lg:text-[15px] leading-[1.15] text-center line-clamp-2 break-words px-0.5">{word}</span>
+      <span className={`disp font-extrabold text-[clamp(11px,3.4vw,13px)] lg:text-[17px] leading-[1.15] text-center line-clamp-2 break-words px-0.5 ${dimmed ? 'line-through decoration-2' : ''}`}>{word}</span>
     </button>
   );
 }
@@ -208,7 +240,7 @@ function HeroGrid() {
     { w: 'viện', k: null }, { w: 'thầy', k: 'blue' }, { w: 'cơm', k: null }, { w: 'phở', k: 'red' }, { w: 'trăng', k: 'assassin' },
   ];
   return (
-    <div className="w-full max-w-[340px] lg:max-w-[420px] mx-auto grid grid-cols-5 gap-1.5" aria-hidden>
+    <div className="w-full max-w-[340px] lg:max-w-[420px] mx-auto grid grid-cols-5 gap-1.5 -rotate-1" aria-hidden>
       {cells.map((c, i) => (
         <div key={i} className={`min-h-[44px] lg:min-h-[52px] rounded-lg lg:rounded-xl border-2 flex items-center justify-center px-0.5 ${c.k === null ? 'bg-[#FFF6E0] border-[#2B2016]' : c.k === 'assassin' ? 'bg-[#14101C] border-[#C23B32]' : ''}`}
           style={c.k === 'red' ? { background: '#C23B32', borderColor: '#2B2016' } : c.k === 'blue' ? { background: '#2E7CD6', borderColor: '#2B2016' } : undefined}>
@@ -225,7 +257,9 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
   const steps = [
     { n: 1, t: d.step1T, s: d.step1D },
     { n: 2, t: d.step2T, s: d.step2D },
+    { n: 3, t: d.step3T, s: d.step3D },
   ];
+  const keyCells = ['red', 'blue', 'bystander', 'red', 'blue', 'bystander', 'red', 'assassin', 'blue', 'red', 'bystander', 'blue', 'red', 'bystander', 'blue', 'red', 'blue', 'red', 'bystander', 'blue', 'red', 'bystander', 'blue', 'red', 'blue']; // 9 red / 8 blue / 7 bystander / 1 assassin
   const section = (title: string, body: React.ReactNode) => (
     <div className="mt-4 first:mt-0">
       <div className="disp font-extrabold text-lg leading-none text-[#F5B02E]">{title}</div>
@@ -252,6 +286,26 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
                   <p className="font-bold text-[13px] leading-snug"><span className="font-extrabold text-[#FFF6E0]">{s.t}. </span><span className={TXT_MUTED}>{s.s}</span></p>
                 </div>
               ))}
+            </div>
+          ))}
+          {section(d.keyTitle, (
+            <div className="mt-2">
+              <div className="grid grid-cols-5 gap-1.5 w-full max-w-[280px] mx-auto" aria-hidden>
+                {keyCells.map((k, i) => (
+                  <div key={i} className="h-9 rounded-lg border-2 flex items-center justify-center"
+                    style={{ background: k === 'bystander' ? '#FFF6E0' : KIND_COLORS[k], borderColor: k === 'assassin' ? '#C23B32' : '#2B2016' }}>
+                    {k === 'assassin' && <IcoSkull size={15} className="text-[#FFF6E0]" />}
+                  </div>
+                ))}
+              </div>
+              <p className={`font-bold text-[13px] leading-snug ${TXT_MUTED} mt-2 text-center`}>{d.keyNote}</p>
+              <div className="flex items-center justify-center gap-4 mt-1.5" aria-hidden>
+                {([['red', d.legendRed], ['blue', d.legendBlue], ['bystander', d.legendNeutral], ['assassin', d.legendAssassin]] as const).map(([k, label]) => (
+                  <span key={k} className={`inline-flex items-center gap-1.5 font-extrabold text-xs ${TXT_MUTED}`}>
+                    <KindMark kind={k} color={k === 'bystander' ? '#D8CDB2' : KIND_COLORS[k]} size={11} /> {label}
+                  </span>
+                ))}
+              </div>
             </div>
           ))}
           {section(d.scoringTitle, note(d.scoringNote))}
@@ -578,8 +632,7 @@ export default function CodenamesApp() {
               </div>
               {joinMode && (<p className="text-center mt-3"><button className={`font-bold text-sm ${TXT_MUTED} underline inline-flex items-center gap-1`} onClick={() => setForceCreate(true)}><IcoPlus size={13} /> {d.create}</button></p>)}
               {statusBlock(false)}
-              {!status && !error && <p className={`text-center ${TXT_MUTED} font-bold text-sm mt-3`}>{d.landingFoot}</p>}
-              <p className="text-center mt-2">
+              <p className="text-center mt-3">
                 <button className={`font-bold text-sm ${TXT_MUTED} underline`} onClick={() => setShowHelp(true)}>{d.howScoring}</button>
               </p>
             </div>
@@ -649,8 +702,8 @@ export default function CodenamesApp() {
     <div className="flex items-center gap-2">
       <button className="w-9 h-9 flex-none rounded-2xl bg-[#2A2138] border-2 border-[#4A3D66] push flex items-center justify-center text-[#FFF6E0]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
       <div className="min-w-0">
-        <h2 className={`disp font-extrabold leading-none text-lg ${TXT}`}>{pub.activeTeam === 0 ? d.teamRed : d.teamBlue}</h2>
-        <p className={`font-bold text-[13px] ${TXT_MUTED} truncate`}>{headerSub} · {d.spymasterIs(playerName(activeSpyId))}</p>
+        <h2 className={`disp font-extrabold leading-none text-xl ${TXT}`}>{d.roundLabel(pub.rounds.length + 1)}</h2>
+        <p className={`font-bold text-[13px] ${TXT_MUTED} truncate`}>{headerSub}</p>
       </div>
       <span className="flex-1" />
       <TimerPill endsAt={pub.turnEndsAt} />
@@ -666,13 +719,13 @@ export default function CodenamesApp() {
           <div key={ti} className={`${PANEL} flex-1 px-3 py-1 flex items-center gap-2 ${pub.activeTeam === ti && phase === 'playing' ? 'anim-turn-glow' : ''}`} style={{ borderColor: TEAM_COLORS[ti] }}>
             <span className="w-3.5 h-3.5 rounded-full flex-none" style={{ background: TEAM_COLORS[ti] }} />
             <span className={`disp font-extrabold text-sm sm:text-base ${TXT} truncate`}>{ti === 0 ? d.teamRed : d.teamBlue}</span>
-            <span className="flex gap-0.5" aria-hidden>
+            <span className="flex gap-0.5 lg:gap-1" aria-hidden>
               {Array.from({ length: total }).map((_, i) => (
-                <span key={i} className="w-1.5 h-1.5 rounded-full" style={{ background: i < left ? TEAM_COLORS[ti] : '#4A3D66' }} />
+                <span key={i} className="w-1.5 h-1.5 lg:w-2 lg:h-2 rounded-full" style={{ background: i < left ? TEAM_COLORS[ti] : '#4A3D66' }} />
               ))}
             </span>
             <span className="flex-1" />
-            <span className="disp font-extrabold text-2xl leading-none" style={{ color: TEAM_COLORS[ti] }} data-testid={`remaining-${ti}`} data-remaining={left}><RollingNumber value={left} /></span>
+            <span className="disp font-extrabold text-[28px] leading-none" style={{ color: TEAM_COLORS[ti] }} data-testid={`remaining-${ti}`} data-remaining={left}><RollingNumber value={left} /></span>
           </div>
         );
       })}
@@ -701,18 +754,16 @@ export default function CodenamesApp() {
               <button data-testid="send-clue" className={`${BTN} btn-amber !py-2 !px-4 flex-none`} disabled={migrating} onClick={submitClue}>{d.sendClue}</button>
             </div>
             {clueErr && <p className="font-bold text-sm text-red-400 mt-1.5 text-center">{clueErr}</p>}
-            <div className="flex items-center gap-1 mt-1.5">
-              <span className={`font-bold text-xs ${TXT_FAINT} flex-none`}>{d.clueNumber}:</span>
-              <span className="flex flex-wrap gap-1">
-                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => (
-                  <button key={n} data-testid={`clue-num-${n}`} aria-pressed={clueNum === n}
-                    className={`w-7 h-7 rounded-full border-2 font-extrabold text-xs push ${clueNum === n ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#191423] border-[#4A3D66] text-[#FFF6E0]'}`}
-                    onClick={() => setClueNum(n)}>{n}</button>
-                ))}
-                <button data-testid="clue-num-inf" aria-pressed={clueNum === null}
-                  className={`w-7 h-7 rounded-full border-2 font-extrabold text-xs push ${clueNum === null ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#191423] border-[#4A3D66] text-[#FFF6E0]'}`}
-                  onClick={() => setClueNum(null)}>∞</button>
-              </span>
+            <p className={`font-bold text-xs ${TXT_MUTED} mt-2`}>{d.clueNumber}</p>
+            <div className="flex gap-1 mt-1">
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => (
+                <button key={n} data-testid={`clue-num-${n}`} aria-pressed={clueNum === n}
+                  className={`flex-1 h-10 rounded-xl border-2 font-extrabold text-sm push ${clueNum === n ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#191423] border-[#4A3D66] text-[#FFF6E0]'}`}
+                  onClick={() => setClueNum(n)}>{n}</button>
+              ))}
+              <button data-testid="clue-num-inf" aria-pressed={clueNum === null}
+                className={`flex-1 h-10 rounded-xl border-2 font-extrabold text-sm push ${clueNum === null ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#191423] border-[#4A3D66] text-[#FFF6E0]'}`}
+                onClick={() => setClueNum(null)}>∞</button>
             </div>
           </div>
         ) : (
@@ -729,10 +780,11 @@ export default function CodenamesApp() {
       )}
       {pub.stage === 'guess' && (
         iAmActiveSpy ? (
-          <p className={`font-extrabold text-base ${TXT_MUTED} text-center py-2 flex items-center justify-center gap-2`} data-testid="spymaster-silent"><IcoMute size={20} className="text-[#F5B02E]" /> {d.spymasterSilent}</p>
+          <p className={`font-extrabold text-base ${TXT_MUTED} text-center py-2.5 flex items-center justify-center gap-2`} data-testid="spymaster-silent"><IcoShield size={20} className="text-[#F5B02E]" /> {d.spymasterSilent}</p>
         ) : iAmGuesser ? (
           <div>
             <p className={`disp font-extrabold text-base text-center ${TXT}`}>{d.yourTurnGuess}</p>
+            <p className={`font-bold text-xs text-center ${TXT_MUTED} mt-0.5`}>{d.pinHint}</p>
             <button data-testid="end-guessing" className={`${BTN} w-full mt-1.5 !py-1.5 ${pub.guessesMade < 1 ? 'bg-[#191423] border-2 border-[#4A3D66] text-[#FFF6E0]' : 'btn-amber'}`}
               disabled={migrating || pub.guessesMade < 1}
               onClick={() => getNet().nightAction('endGuessing')}>
@@ -740,7 +792,10 @@ export default function CodenamesApp() {
             </button>
           </div>
         ) : (
-          <p className={`font-bold text-sm ${TXT_MUTED} text-center py-2`}>{d.waitingOther}</p>
+          <div className="text-center py-2">
+            <p className={`font-extrabold text-base ${TXT_MUTED}`}>{d.waitingOther}</p>
+            <p className={`font-bold text-xs ${TXT_FAINT} mt-0.5`}>{d.waitingOtherSub}</p>
+          </div>
         )
       )}
     </div>
@@ -760,7 +815,7 @@ export default function CodenamesApp() {
             <div className="bg-[#2A2138] border-[3px] border-[#F5B02E]/70 rounded-[20px] px-4 py-1.5 flex items-center gap-3 shadow-[0_4px_0_#0A0714]">
               <div>
                 <div className={`font-extrabold text-[11px] tracking-wide ${TXT_FAINT}`}>{d.roomCode}</div>
-                <div className="disp font-extrabold text-3xl tracking-[0.18em] text-[#FFF6E0] leading-none mt-0.5" data-testid="room-code">{pub.roomCode}</div>
+                <div className={`disp font-extrabold ${crowded ? 'text-2xl' : 'text-3xl'} tracking-[0.18em] text-[#FFF6E0] leading-none mt-0.5`} data-testid="room-code">{pub.roomCode}</div>
               </div>
               <span className="flex-1" />
               <button className="disp font-extrabold text-sm bg-[#191423] border-2 border-[#4A3D66] text-[#F5B02E] rounded-full px-3 py-2 push"
@@ -772,17 +827,17 @@ export default function CodenamesApp() {
           const lobbyRow = (p: Pub['players'][number]) => {
             const mine = p.id === joined.playerId;
             const inner = (<>
-              <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={crowded ? 20 : 30} fallback={<MouseAvatar seed={p.id} size={crowded ? 20 : 30} state="awake" />} /></span>
+              <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={crowded ? 18 : 30} fallback={<MouseAvatar seed={p.id} size={crowded ? 18 : 30} state="awake" />} /></span>
               <span className={`flex-1 min-w-0 font-extrabold truncate ${crowded ? 'text-[13px]' : ''} ${p.connected ? '' : 'opacity-50'}`}>{p.name}{mine && !crowded ? ` (${d.you})` : ''}</span>
               {p.isHost && <span className="flex-none"><IcoCrown size={14} /></span>}
               {mine ? (
                 <button data-testid="set-spymaster" aria-pressed={p.isSpymaster} title={d.spymasterHint}
-                  className={`flex-none w-8 h-8 rounded-full border-2 push flex items-center justify-center ${p.isSpymaster ? 'bg-[#F5B02E] border-[#2B2016]' : 'bg-[#191423] border-[#4A3D66]'}`}
+                  className={`flex-none ${crowded ? 'w-6 h-6' : 'w-8 h-8'} rounded-full border-2 push flex items-center justify-center ${p.isSpymaster ? 'bg-[#F5B02E] border-[#2B2016]' : 'bg-[#191423] border-[#4A3D66]'}`}
                   onClick={e => { e.stopPropagation(); getNet().nightAction('setSpymaster'); }}>
                   <IcoCrown size={15} filled={p.isSpymaster} />
                 </button>
               ) : p.isSpymaster ? (
-                <span className="flex-none w-8 h-8 rounded-full bg-[#F5B02E] border-2 border-[#2B2016] flex items-center justify-center"><IcoCrown size={15} /></span>
+                <span className={`flex-none ${crowded ? 'w-6 h-6' : 'w-8 h-8'} rounded-full bg-[#F5B02E] border-2 border-[#2B2016] flex items-center justify-center`}><IcoCrown size={15} /></span>
               ) : null}
               {mine && (
                 <span className={`flex-none inline-flex items-center gap-1 font-extrabold text-white rounded-full ${crowded ? 'text-[10px] px-1.5 py-0.5' : 'text-[11px] px-2 py-1'}`} style={{ background: TEAM_COLORS[p.team] }}>
@@ -796,7 +851,7 @@ export default function CodenamesApp() {
                 </span>
               )}
             </>);
-            const cls = `flex items-center ${crowded ? 'gap-1.5 px-2' : 'gap-2 px-2.5'} rounded-2xl border-2 w-full text-left ${crowded ? 'py-1' : 'py-1.5'} bg-[#191423] ${TXT} ${mine ? 'ring-2 ring-amber-400' : ''}`;
+            const cls = `flex items-center ${crowded ? 'gap-1.5 px-2' : 'gap-2 px-2.5'} rounded-2xl border-2 w-full text-left ${crowded ? 'py-0.5' : 'py-1.5'} bg-[#191423] ${TXT} ${mine ? 'ring-2 ring-amber-400' : ''}`;
             const border = { borderColor: TEAM_COLORS[p.team] };
             return mine ? (
               <button key={p.id} data-testid="lobby-player" data-player-id={p.id} data-team={p.team} data-switch="1"
@@ -833,7 +888,7 @@ export default function CodenamesApp() {
                 )}
               </div>
               <div className="lg:hidden mt-2 md:col-span-2">{codeCard}</div>
-              <div className={`${PANEL} ${crowded ? 'p-2 mt-1.5' : 'p-2.5 mt-2'}`}>
+              <div className={`${PANEL} ${crowded ? 'p-1.5 mt-1' : 'p-2.5 mt-2'}`}>
                 <div className="flex items-center gap-2">
                   <span className={`font-extrabold ${crowded ? 'text-sm' : 'text-base'} ${TXT}`}>{d.playersCount(pub.players.length)}</span>
                   <span className={`font-bold text-sm ${TXT_MUTED}`}>{pub.players.length}/{MAX_PLAYERS}</span>
@@ -846,59 +901,49 @@ export default function CodenamesApp() {
                         <span className="disp font-extrabold text-sm truncate" style={{ color: TEAM_COLORS[ti] }}>{ti === 0 ? d.teamRed : d.teamBlue}</span>
                         <span className={`font-bold text-xs ${TXT_MUTED}`}>· {teamCounts[ti]}</span>
                       </div>
-                      <div className={`flex flex-col ${crowded ? 'gap-1 mt-1' : 'gap-1.5 mt-1.5'}`}>
+                      <div className={`flex flex-col ${crowded ? 'gap-0.5 mt-1' : 'gap-1.5 mt-1.5'}`}>
                         {pub.players.filter(p => p.team === ti).map(p => lobbyRow(p))}
                       </div>
                     </div>
                   ))}
                 </div>
-                <p className={`font-bold text-xs ${TXT_FAINT} mt-2`}>{d.spymasterHint}</p>
+                <p className={`font-bold ${crowded ? 'text-[11px] mt-1' : 'text-xs mt-2'} ${TXT_FAINT}`}>{d.spymasterHint}</p>
               </div>
-              <div className={`${PANEL} ${crowded ? 'p-2 mt-1.5' : 'p-2.5 mt-2'}`}>
+              <div className={`${PANEL} ${crowded ? 'p-1.5 mt-1' : 'p-2.5 mt-2'}`}>
                 <h3 className={`disp font-extrabold ${crowded ? 'text-base' : 'text-xl'} ${TXT}`}>{d.settingsTitle}</h3>
-                <div className="flex items-center gap-2 mt-2">
-                  <span className={`font-bold text-xs ${TXT_FAINT} flex-none w-[86px]`}>{d.turnTime}</span>
-                  <span className="flex flex-1 gap-1.5">
-                    {[30, 60, 90, 0].map(v => (
-                      <button key={v} data-testid={`turn-seconds-${v}`} aria-pressed={pub.config.turnSeconds === v}
-                        disabled={!me?.isHost}
-                        className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${pub.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#191423] border-[#4A3D66] text-[#B9B0D8]'} disabled:opacity-60`}
-                        onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { turnSeconds: v } }); }}>
-                        {v === 0 ? d.freeTime : d.secondsUnit(v)}
-                      </button>
-                    ))}
-                  </span>
+                <div className={`flex gap-1.5 ${crowded ? 'mt-1.5' : 'mt-2'}`}>
+                  {(['vi', 'en'] as const).map(wl => (
+                    <button key={wl} data-testid={`word-lang-${wl}`} aria-pressed={pub.config.wordLang === wl}
+                      disabled={!me?.isHost}
+                      className={`flex-1 px-1 ${crowded ? 'py-1 min-h-[32px]' : 'py-2.5 min-h-[44px]'} rounded-2xl border-2 font-extrabold text-sm push ${pub.config.wordLang === wl ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#191423] border-[#4A3D66] text-[#B9B0D8]'} disabled:opacity-60`}
+                      onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { wordLang: wl } }); }}>
+                      {wl === 'vi' ? d.wordLangVi : d.wordLangEn}
+                    </button>
+                  ))}
                 </div>
-                <div className="flex items-center gap-2 mt-2">
-                  <span className={`font-bold text-xs ${TXT_FAINT} flex-none w-[86px]`}>{d.wordLangTitle}</span>
-                  <span className="flex flex-1 gap-1.5">
-                    {(['vi', 'en'] as const).map(wl => (
-                      <button key={wl} data-testid={`word-lang-${wl}`} aria-pressed={pub.config.wordLang === wl}
-                        disabled={!me?.isHost}
-                        className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${pub.config.wordLang === wl ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#191423] border-[#4A3D66] text-[#B9B0D8]'} disabled:opacity-60`}
-                        onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { wordLang: wl } }); }}>
-                        {wl === 'vi' ? d.wordLangVi : d.wordLangEn}
-                      </button>
-                    ))}
-                  </span>
+                <div className="flex gap-1.5 mt-1.5">
+                  {[30, 60, 90, 0].map(v => (
+                    <button key={v} data-testid={`turn-seconds-${v}`} aria-pressed={pub.config.turnSeconds === v}
+                      disabled={!me?.isHost}
+                      className={`flex-1 px-1 ${crowded ? 'py-1 min-h-[32px]' : 'py-2 min-h-[44px]'} rounded-2xl border-2 font-extrabold text-sm push ${pub.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#191423] border-[#4A3D66] text-[#B9B0D8]'} disabled:opacity-60`}
+                      onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { turnSeconds: v } }); }}>
+                      {v === 0 ? d.freeTime : d.secondsUnit(v)}
+                    </button>
+                  ))}
                 </div>
-                <div className="flex items-center gap-2 mt-2">
-                  <span className={`font-bold text-xs ${TXT_FAINT} flex-none w-[86px]`}>{d.rotateTitle}</span>
-                  <span className="flex flex-1 gap-1.5">
-                    {[true, false].map(v => (
-                      <button key={String(v)} data-testid={`rotate-${v ? 'on' : 'off'}`} aria-pressed={pub.config.rotateSpymaster === v}
-                        disabled={!me?.isHost}
-                        className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${pub.config.rotateSpymaster === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#191423] border-[#4A3D66] text-[#B9B0D8]'} disabled:opacity-60`}
-                        onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { rotateSpymaster: v } }); }}>
-                        {v ? d.rotateOn : d.rotateOff}
-                      </button>
-                    ))}
-                  </span>
+                <div className={`flex items-center gap-2.5 ${crowded ? 'mt-1.5' : 'mt-2.5'}`}>
+                  <button data-testid={pub.config.rotateSpymaster ? 'rotate-on' : 'rotate-off'} role="switch" aria-checked={pub.config.rotateSpymaster}
+                    aria-label={d.rotateTitle} disabled={!me?.isHost}
+                    className={`flex-none w-12 h-7 rounded-full border-2 push relative transition-colors ${pub.config.rotateSpymaster ? 'bg-[#F5B02E] border-[#2B2016]' : 'bg-[#191423] border-[#4A3D66]'} disabled:opacity-60`}
+                    onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { rotateSpymaster: !pub.config.rotateSpymaster } }); }}>
+                    <span className={`absolute top-1/2 -translate-y-1/2 w-5 h-5 rounded-full transition-all ${pub.config.rotateSpymaster ? 'left-[24px] bg-[#2B2016]' : 'left-[3px] bg-[#B9B0D8]'}`} />
+                  </button>
+                  <span className={`font-extrabold text-sm ${TXT}`}>{d.rotateTitle}</span>
                 </div>
-                <p className={`font-bold text-xs ${TXT_FAINT} ${crowded ? 'mt-1.5' : 'mt-2'}`}>{d.startInfo}</p>
+                <p className={`font-bold ${crowded ? 'text-[11px] mt-1' : 'text-xs mt-2'} ${TXT_FAINT}`}>{d.startInfo}</p>
                 {me?.isHost ? (
                   <>
-                    <button data-testid="start-game" className={`${BTN} btn-amber w-full ${crowded ? 'mt-1.5 !py-2.5' : 'mt-2 !py-3'}`} disabled={!!startBlocked}
+                    <button data-testid="start-game" className={`${BTN} btn-amber w-full ${crowded ? 'mt-1.5 !py-2' : 'mt-2 !py-3'}`} disabled={!!startBlocked}
                       onClick={() => { setError(''); getNet().startGame(); }}>{d.start}</button>
                     {startBlocked && <p className={`font-bold text-sm text-center mt-1.5 ${TXT_MUTED}`}>{startBlocked}</p>}
                   </>
@@ -917,7 +962,7 @@ export default function CodenamesApp() {
               {gameHeader}
               {scoreBar}
               {clueBanner}
-              <div className="grid grid-cols-5 gap-1 lg:gap-1.5 w-full max-w-[560px] mx-auto" data-testid="word-grid">
+              <div className="grid grid-cols-5 gap-1 lg:gap-1.5 w-full max-w-[560px] lg:max-w-[680px] mx-auto" data-testid="word-grid">
                 {pub.words.map((w, idx) => {
                   const revealed = pub.revealed[idx];
                   const kind = revealed ? pub.revealedKinds[idx] : (iAmSpymaster ? myKey?.[idx] ?? null : null);
@@ -926,13 +971,22 @@ export default function CodenamesApp() {
                   const canPin = iAmGuesser && pub.stage === 'guess' && !revealed;
                   return (
                     <WordCard key={`${idx}-${revealed ? 'r' : 'h'}`} word={w} idx={idx} kind={kind} revealed={revealed}
-                      pinned={pinned} pinColor={TEAM_COLORS[pub.activeTeam]}
+                      spyView={iAmSpymaster} pinned={pinned}
                       canGuess={canGuess} canPin={canPin}
                       onGuess={(i) => getNet().nightAction('guess', undefined, { idx: i })}
                       onPin={(i) => getNet().nightAction('togglePin', undefined, { idx: i })} />
                   );
                 })}
               </div>
+              {iAmSpymaster && (
+                <div className="flex items-center justify-center gap-4 py-0.5" data-testid="key-legend" aria-hidden>
+                  {([['red', d.legendRed], ['blue', d.legendBlue], ['bystander', d.legendNeutral], ['assassin', d.legendAssassin]] as const).map(([k, label]) => (
+                    <span key={k} className={`inline-flex items-center gap-1.5 font-extrabold text-xs ${TXT_MUTED}`}>
+                      <KindMark kind={k} color={k === 'bystander' ? '#D8CDB2' : KIND_COLORS[k]} size={11} /> {label}
+                    </span>
+                  ))}
+                </div>
+              )}
               {stagePanel}
               <div className="lg:hidden">
                 <div className="flex flex-wrap justify-center gap-x-1.5 gap-y-1" data-testid="players-strip">
@@ -987,7 +1041,7 @@ export default function CodenamesApp() {
                 <span className={`mx-2 ${TXT_FAINT}`}>-</span>
                 <span style={{ color: TEAM_COLORS[1] }}>{(pub.startingTeam === 1 ? 9 : 8) - pub.remaining[1]}</span>
               </p>
-              {pub.assassinHit && <p className="font-extrabold text-sm text-[#F87171] mt-1.5 flex items-center justify-center gap-1.5"><IcoSkull size={15} /> {d.assassinLose(pub.winner === 0 ? d.teamBlue : d.teamRed)}</p>}
+              {pub.assassinHit && <p className="font-extrabold text-sm text-[#F87171] mt-1.5 flex items-center justify-center gap-1.5"><IcoSkull size={15} /> {d.assassinResultsSub(pub.winner === 0 ? d.teamBlue : d.teamRed)}</p>}
             </div>
           );
           return (
@@ -1000,19 +1054,27 @@ export default function CodenamesApp() {
               <div>
                 {winnerCard}
                 {pub.key && (
-                  <div className="grid grid-cols-5 gap-1 mt-2" data-testid="results-key-grid" aria-label="key">
-                    {pub.words.map((w, idx) => {
-                      const k = pub.key![idx];
-                      return (
-                        <div key={idx} className="min-h-[34px] rounded-lg border-2 flex items-center justify-center px-0.5"
-                          style={{ background: KIND_COLORS[k], borderColor: k === 'assassin' ? '#C23B32' : '#2B2016' }}>
-                          {k === 'assassin'
-                            ? <IcoSkull size={14} className="text-[#FFF6E0]" />
-                            : <span className={`disp font-extrabold text-[10px] leading-none text-center ${k === 'bystander' ? 'text-[#2B2016]' : 'text-white'}`}>{w}</span>}
-                        </div>
-                      );
-                    })}
-                  </div>
+                  <>
+                    <h3 className={`disp font-extrabold text-[13px] tracking-[0.14em] ${TXT_MUTED} mt-2.5`}>{d.keyBoardTitle}</h3>
+                    <div className="grid grid-cols-5 gap-1 mt-1.5" data-testid="results-key-grid" aria-label="key">
+                      {pub.words.map((w, idx) => {
+                        const k = pub.key![idx];
+                        const rev = pub.revealed[idx];
+                        return (
+                          <div key={idx} className={`relative min-h-[34px] lg:min-h-[48px] rounded-lg border-2 flex items-center justify-center px-0.5 ${rev ? 'bg-[#241C33]' : ''}`}
+                            style={{
+                              background: rev ? undefined : k === 'bystander' ? '#3A3049' : KIND_COLORS[k],
+                              borderColor: k === 'assassin' ? '#C23B32' : rev && k === 'bystander' ? '#8A7B63' : rev ? KIND_COLORS[k] : '#2B2016',
+                            }}>
+                            <span className="absolute top-0.5 right-1" aria-hidden>
+                              <KindMark kind={k} color={rev ? (k === 'bystander' ? '#8A7B63' : KIND_COLORS[k]) : k === 'bystander' ? '#D8CDB2' : k === 'assassin' ? '#F87171' : '#FFFFFF'} size={9} />
+                            </span>
+                            <span className={`disp font-extrabold text-[11px] lg:text-[13px] leading-none text-center ${rev ? 'text-[#8E84AC] line-through decoration-2' : k === 'bystander' ? 'text-[#D8CDB2]' : 'text-white'}`}>{w}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
                 )}
                 <div className="flex flex-wrap justify-center gap-x-1.5 gap-y-1 mt-2">
                   {pub.players.map(p => playerStripItem(p))}
@@ -1021,23 +1083,22 @@ export default function CodenamesApp() {
               <div>
                 <div className={`${PANEL} px-3 py-2.5 mt-2 lg:mt-0`}>
                   <h3 className={`disp font-extrabold text-[13px] tracking-[0.14em] ${TXT_MUTED}`}>{d.recapTitle.toUpperCase()}</h3>
-                  <div className="flex flex-col gap-1 mt-1.5 max-h-[190px] lg:max-h-[400px] overflow-y-auto">
+                  <div className="flex flex-col gap-1 mt-1.5 max-h-[138px] lg:max-h-[400px] overflow-y-auto">
                     {pub.rounds.map((r, i) => (
                       <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#191423] border border-[#4A3D66] px-2.5 py-1.5">
                         <span className="flex-none w-2.5 h-2.5 rounded-full" style={{ background: TEAM_COLORS[r.team] }} />
-                        <span className={`font-bold text-sm ${TXT} break-words leading-snug flex-1 min-w-0`}>“{r.clueWord}” · {r.clueNumber === null ? '∞' : r.clueNumber}</span>
-                        <span className="flex gap-0.5 flex-none">
+                        <span className={`font-bold text-sm ${TXT} break-words leading-snug flex-none`}>“{r.clueWord}” · {r.clueNumber === null ? '∞' : r.clueNumber}</span>
+                        <span className={`font-bold text-sm ${TXT_MUTED} break-words leading-snug flex-1 min-w-0 text-right`}>
                           {r.guessed.map((g, gi) => (
-                            <span key={gi} className="w-2.5 h-2.5 rounded-full border border-[#2B2016]" style={{ background: KIND_COLORS[g.kind] }} title={g.word} />
+                            <span key={gi}>{gi > 0 ? ' · ' : ''}{g.word} <span style={{ color: g.kind === (r.team === 0 ? 'red' : 'blue') ? '#34C77B' : '#F87171' }}>{g.kind === (r.team === 0 ? 'red' : 'blue') ? '✓' : '✗'}</span></span>
                           ))}
                         </span>
-                        <span className={`font-extrabold text-sm ${TXT}`}>{r.guessed.filter(g => g.kind === (r.team === 0 ? 'red' : 'blue')).length}/{r.guessed.length}</span>
                       </div>
                     ))}
                   </div>
                 </div>
                 {me?.isHost ? (
-                  <div className="flex flex-col lg:flex-row gap-2 mt-2">
+                  <div className="flex gap-2 mt-2">
                     <button className={`${BTN} btn-amber flex-1 !py-2.5`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
                     <button className={`${BTN} bg-[#2A2138] border-2 border-[#4A3D66] text-[#FFF6E0] flex-1 !py-2.5`} onClick={() => getNet().nightAction('playAgain')}>{d.backLobby}</button>
                   </div>
@@ -1053,16 +1114,24 @@ export default function CodenamesApp() {
 
       {/* assassin: the black card zooms over a darkened table, then the
           results screen takes over (dismiss by tapping anywhere). */}
-      {pub && phase === 'results' && pub.assassinHit && !assassinDismissed && (
-        <div className="fixed inset-0 z-[70] bg-[#0A0714]/85 flex items-center justify-center p-4" data-testid="assassin-overlay" role="dialog" aria-modal="true"
-          onClick={() => setAssassinDismissed(true)}>
-          <div className="anim-award-pop w-full max-w-md bg-[#14101C] border-[3px] border-[#C23B32] rounded-[24px] shadow-[0_6px_0_#0A0714] px-4 py-6 flex flex-col items-center">
-            <IcoSkull size={64} className="text-[#FFF6E0]" />
-            <p className="disp font-extrabold text-3xl text-[#F87171] text-center leading-tight mt-3">{d.assassinHit}</p>
-            <p className="font-bold text-[#B9B0D8] text-sm text-center mt-1.5">{d.assassinLose(pub.winner === 0 ? d.teamBlue : d.teamRed)}</p>
+      {pub && phase === 'results' && pub.assassinHit && !assassinDismissed && (() => {
+        const loserTeam = pub.winner === 0 ? 1 : 0;
+        const assassinIdx = pub.key ? pub.key.indexOf('assassin') : -1;
+        const assassinWord = assassinIdx >= 0 ? pub.words[assassinIdx] : '';
+        return (
+        <div className="fixed inset-0 z-[70] bg-[#0A0714]/85 flex items-center justify-center p-4" data-testid="assassin-overlay" role="dialog" aria-modal="true">
+          <div className="anim-award-pop w-full max-w-md bg-[#171126] border-[3px] border-[#C23B32] rounded-[24px] shadow-[0_6px_0_#0A0714] px-5 py-6 flex flex-col items-center">
+            <span className="w-20 h-20 rounded-full bg-[#2A0F0C] border-[3px] border-[#C23B32] flex items-center justify-center">
+              <IcoSkull size={44} className="text-[#F87171]" />
+            </span>
+            <p className="disp font-extrabold tracking-[0.22em] text-sm text-[#F87171] mt-3">{d.assassinHit}</p>
+            <p className="disp font-extrabold text-3xl text-[#FFF6E0] text-center leading-tight mt-1.5">{d.assassinTouched(loserTeam === 0 ? d.teamRed : d.teamBlue, assassinWord)}</p>
+            <p className="font-bold text-[#B9B0D8] text-sm text-center mt-2">{d.assassinLose(loserTeam === 0 ? d.teamRed : d.teamBlue)} {d.assassinWinSub(pub.winner === 0 ? d.teamRed : d.teamBlue)}</p>
+            <button data-testid="assassin-view-results" className={`${BTN} btn-amber w-full mt-4`} onClick={() => setAssassinDismissed(true)}>{d.viewResults}</button>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
       {pub && (

@@ -1,10 +1,11 @@
-// Sảnh game — the platform front door, WePlay-style (design 2026-12-02
-// 17:38, hub-weplay/brief.md): one big art tile per game — illustration
-// fills the tile, name top-left, player-count chip bottom-left. No
-// descriptions, no long chips, no status labels, no "Chơi ngay" buttons:
-// tapping the tile enters the game. Just One (newest) is the feature
-// tile with a MỚI badge; phone scrolls lightly (~1100px, a browse
-// screen), laptop fits one screen incl. 125% zoom.
+// Sảnh game — the platform front door, WePlay-style (design 2026-12-02,
+// refreshed 2026-12-17): one big art tile per game — illustration fills
+// the tile, name top-left, player-count chip bottom-left, no text banner
+// on the art. No descriptions, no long chips, no status labels, no
+// "Chơi ngay" buttons: tapping the tile enters the game. The newest
+// game is the feature tile with a MỚI badge; the rest follow release
+// order (design 2026-12-17). The hub is a browse screen and scrolls
+// lightly on phone and laptop at 22 games.
 // Room-code entry resolves the code to its game before navigating:
 // device memory first (ct_room_players / guest sessions), then a live
 // probe — MQTT wildcard sub on ct1/+/<code>/pub (the retained public
@@ -179,6 +180,7 @@ function SkullArt() {
   return (
     <svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" aria-hidden>
       <rect x="0" y="0" width="480" height="280" fill="#17110D" />
+      <g transform="translate(-36 -7) scale(1.15)">
       <circle cx="104" cy="128" r="52" fill="#2A1F16" stroke="#4A3524" strokeWidth="4" />
       <circle cx="104" cy="128" r="30" fill="none" stroke="#F5B02E" strokeWidth="3" opacity="0.7" />
       <circle cx="212" cy="128" r="52" fill="#2A1F16" stroke="#4A3524" strokeWidth="4" />
@@ -192,8 +194,7 @@ function SkullArt() {
       <circle cx="438" cy="120" r="9" fill="#17110D" />
       <path d="M420 134 L414 144 H426 Z" fill="#17110D" />
       <path d="M408 158v10M420 158v10M432 158v10" stroke="#17110D" strokeWidth="2.5" strokeLinecap="round" />
-      <rect x="170" y="214" width="140" height="42" rx="12" fill="#F5B02E" stroke="#0D0824" strokeWidth="3" />
-      <text x="240" y="243" textAnchor="middle" fontSize="22" fontWeight="800" fill="#17110D" className="disp">TỐ 2 ĐĨA</text>
+      </g>
     </svg>
   );
 }
@@ -205,6 +206,7 @@ function CockroachArt() {
   return (
     <svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" aria-hidden>
       <rect x="0" y="0" width="480" height="280" fill="#141A10" />
+      <g transform="translate(-43 -25) scale(1.18)">
       <g transform="rotate(-12 130 140)">
         <rect x="92" y="78" width="76" height="104" rx="14" fill="#2A331F" stroke="#3D4A2E" strokeWidth="4" />
         <rect x="112" y="104" width="36" height="26" rx="8" fill="none" stroke="#F5B02E" strokeWidth="3" opacity="0.7" />
@@ -224,8 +226,7 @@ function CockroachArt() {
         <circle cx="236" cy="86" r="2.6" fill="#1B1206" /><circle cx="244" cy="86" r="2.6" fill="#1B1206" />
         <path d="M218 112 202 102M218 126 200 126M218 140 202 150M262 112l16-10M262 126l18 0M262 140l16 10" stroke="#2A1A08" strokeWidth="3.4" strokeLinecap="round" />
       </g>
-      <rect x="150" y="214" width="180" height="42" rx="12" fill="#F5B02E" stroke="#0D0824" strokeWidth="3" />
-      <text x="240" y="243" textAnchor="middle" fontSize="22" fontWeight="800" fill="#17110D" className="disp">“ĐÂY LÀ GIÁN!”</text>
+      </g>
     </svg>
   );
 }
@@ -266,13 +267,13 @@ function HanabiArt() {
       {burst(240, 52, '#F5B02E', 26)}
       {burst(96, 84, '#E4572E', 16)}
       {burst(392, 88, '#2E7CD6', 16)}
+      <g transform="translate(0 16)">
       {card(48, 118, '#E4572E', '1', '#FFFFFF', -10)}
       {card(124, 128, '#F5B02E', '2', '#2B2016', -5)}
       {card(206, 132, '#34C77B', '3', '#FFFFFF', 0)}
       {card(288, 128, '#2E7CD6', '4', '#FFFFFF', 5)}
       {card(364, 118, '#F5F1E6', '5', '#14102E', 10)}
-      <rect x="150" y="232" width="180" height="42" rx="12" fill="#F5B02E" stroke="#0D0824" strokeWidth="3" />
-      <text x="240" y="261" textAnchor="middle" fontSize="22" fontWeight="800" fill="#2B2016" className="disp">PHÁO HOA!</text>
+      </g>
     </svg>
   );
 }
@@ -310,14 +311,12 @@ function NoThanksArt() {
           ))}
         </g>
       ))}
+      <g transform="translate(0 12)">
       {card(36, 104, 92, 128, '#DFF7F2', '#2EC4B6', '7', -10)}
       {card(188, 78, 104, 144, '#F0E0F7', '#B565D8', '35', 0)}
       {card(352, 104, 92, 128, '#FFE3D6', '#FF6B4A', '24', 10)}
       {chip(150, 226, 21)}{chip(186, 240, 21)}{chip(168, 208, 21)}
       {chip(312, 226, 21)}{chip(330, 206, 21)}
-      <g transform="rotate(-3 240 252)">
-        <rect x="138" y="232" width="204" height="42" rx="12" fill="#FF6B4A" stroke="#0B2E35" strokeWidth="3" />
-        <text x="240" y="261" textAnchor="middle" fontSize="22" fontWeight="800" fill="#FFFFFF" className="disp">NO THANKS!</text>
       </g>
     </svg>
   );
@@ -361,21 +360,19 @@ function TrioArt() {
   return (
     <svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" aria-hidden>
       <rect x="0" y="0" width="480" height="280" fill="#241031" />
-      {['#2EC4B6', '#E93D82', '#F5B02E', '#7FBF3F'].map((c, row) => (
+      {['#2EC4B6', '#E93D82'].map((c, row) => (
         <g key={row} opacity="0.85">
           {[0, 1, 2, 3, 4, 5, 6, 7].map(col => (
             <path key={col} d={`M${col * 60 + (row % 2) * 30 - 30} ${row * 16} h60 l-30 26Z`} fill={c} />
           ))}
         </g>
       ))}
+      <g transform="translate(0 14)">
       {card(28, 112, 84, 116, '#FFE0D6', '2', -10, tomato(70, 176))}
       {card(116, 96, 92, 128, '#FFF3C4', '7', -5, avocado(162, 168, 1.05))}
       {card(194, 86, 100, 140, '#FFF3C4', '7', 0, avocado(244, 164, 1.2))}
       {card(272, 96, 92, 128, '#FFF3C4', '7', 5, avocado(318, 168, 1.05))}
       {card(368, 112, 84, 116, '#FFE8CC', '11', 10, pumpkin(410, 176))}
-      <g transform="rotate(-3 240 252)">
-        <rect x="150" y="232" width="180" height="42" rx="12" fill="#F5B02E" stroke="#241031" strokeWidth="3" />
-        <text x="240" y="261" textAnchor="middle" fontSize="22" fontWeight="800" fill="#241031" className="disp">BỘ BA 7!</text>
       </g>
     </svg>
   );
@@ -401,13 +398,11 @@ function ForSaleArt() {
       <rect x="0" y="0" width="480" height="280" fill="#0C2E2A" />
       <circle cx="404" cy="58" r="20" fill="#FFD93B" stroke="#E8A87C" strokeWidth="4" />
       <path d="M196 46 q14-16 30 0 q16-13 30 2" stroke="#FFF6E0" strokeWidth="9" fill="none" strokeLinecap="round" opacity="0.8" />
+      <g transform="translate(0 14)">
       {house(36, 118, 84, 112, '#C68B4E', '#8A4B2A', '1', -9)}
       {house(128, 104, 92, 126, '#F2C894', '#B84A2B', '9', -4)}
       {house(224, 92, 100, 138, '#F5E0B8', '#2E7D6B', '17', 0)}
       {house(330, 104, 92, 126, '#D9E6F2', '#44546A', '26', 5)}
-      <g transform="rotate(-6 240 252)">
-        <rect x="150" y="232" width="180" height="42" rx="12" fill="#F5B02E" stroke="#0D0824" strokeWidth="3" />
-        <text x="240" y="261" textAnchor="middle" fontSize="22" fontWeight="800" fill="#22303A" className="disp">ĐẤU GIÁ NHÀ!</text>
       </g>
     </svg>
   );
@@ -454,6 +449,7 @@ function NimmtArt() {
       </defs>
       <rect x="0" y="0" width="480" height="280" fill="#0E2E1B" />
       <rect x="0" y="0" width="480" height="280" fill="url(#nm-felt)" opacity="0.25" />
+      <g transform="translate(-29 32) scale(1.12)">
       {numCard(36, 72, '12', 1, -6)}
       {numCard(122, 72, '37', 1, -2)}
       {numCard(208, 72, '43', 1, 2)}
@@ -472,8 +468,7 @@ function NimmtArt() {
           ))}
         </g>
       </g>
-      <rect x="150" y="214" width="180" height="42" rx="12" fill="#F5B02E" stroke="#0D0824" strokeWidth="3" />
-      <text x="240" y="243" textAnchor="middle" fontSize="22" fontWeight="800" fill="#123B22" className="disp">LÁ THỨ 6!</text>
+      </g>
     </svg>
   );
 }
@@ -643,19 +638,11 @@ export default function Hub() {
     window.setTimeout(() => { location.href = roomUrl(found, c); }, 240);
   };
 
+  // Design 2026-12-17 (p2 hub, 19 games): newest game is the featured
+  // MỚI tile, the rest follow release order. For Sale / Trio / Hanabi
+  // (shipped after the design) slot in by release order at the end.
   const games = [
     { id: 'no-thanks', name: d.ntName, min: 3, max: 7, art: null, pos: '50% 50%', feature: true },
-    { id: 'trio', name: d.trioName, min: 3, max: 6, art: null, pos: '50% 50%' },
-    { id: 'for-sale', name: d.fsName, min: 3, max: 6, art: null, pos: '50% 50%' },
-    { id: 'hanabi', name: d.hbName, min: 2, max: 5, art: null, pos: '50% 50%' },
-    { id: 'secret-hitler', name: d.shName, min: 5, max: 10, art: null, pos: '50% 50%' },
-    { id: '6-nimmt', name: d.nmName, min: 2, max: 10, art: null, pos: '50% 50%' },
-    { id: 'cockroach-poker', name: d.cpName, min: 2, max: 6, art: null, pos: '50% 50%' },
-    { id: 'dixit', name: d.dxName, min: 3, max: 8, art: '/art/dixit/dixit-01.webp', pos: '50% 50%' },
-    { id: 'skull', name: d.skullName, min: 3, max: 6, art: null, pos: '50% 50%' },
-    { id: 'just-one', name: d.joName, min: 3, max: 7, art: null, pos: '50% 50%' },
-    { id: 'codenames', name: d.cnName, min: 4, max: 10, art: HUB_ART.codenames, pos: '50% 50%' },
-    { id: 'wavelength', name: d.wlName, min: 2, max: 12, art: HUB_ART.wavelength, pos: '50% 50%' },
     { id: 'cheese-thief', name: d.cheeseName, min: 4, max: 8, art: HUB_ART.cheese, pos: '50% 42%' },
     { id: 'ma-soi', name: d.wolfName, min: 6, max: 12, art: HUB_ART.wolf, pos: '50% 50%' },
     { id: 'uno', name: d.unoName, min: 2, max: 10, art: HUB_ART.uno, pos: '50% 50%' },
@@ -666,6 +653,17 @@ export default function Hub() {
     { id: 'sushi-go', name: d.sushiName, min: 2, max: 5, art: HUB_ART.sushi, pos: '50% 45%' },
     { id: 'saboteur', name: d.sabName, min: 3, max: 10, art: HUB_ART.saboteur, pos: '50% 45%' },
     { id: 'the-resistance', name: d.resName, min: 5, max: 10, art: HUB_ART.resistance, pos: '50% 45%' },
+    { id: 'wavelength', name: d.wlName, min: 2, max: 12, art: HUB_ART.wavelength, pos: '50% 50%' },
+    { id: 'codenames', name: d.cnName, min: 4, max: 10, art: null, pos: '50% 50%' },
+    { id: 'just-one', name: d.joName, min: 3, max: 7, art: null, pos: '50% 50%' },
+    { id: 'skull', name: d.skullName, min: 3, max: 6, art: null, pos: '50% 50%' },
+    { id: 'cockroach-poker', name: d.cpName, min: 2, max: 6, art: null, pos: '50% 50%' },
+    { id: 'dixit', name: d.dxName, min: 3, max: 8, art: '/art/dixit/dixit-01.webp', pos: '50% 50%' },
+    { id: '6-nimmt', name: d.nmName, min: 2, max: 10, art: null, pos: '50% 50%' },
+    { id: 'secret-hitler', name: d.shName, min: 5, max: 10, art: null, pos: '50% 50%' },
+    { id: 'hanabi', name: d.hbName, min: 2, max: 5, art: null, pos: '50% 50%' },
+    { id: 'for-sale', name: d.fsName, min: 3, max: 6, art: null, pos: '50% 50%' },
+    { id: 'trio', name: d.trioName, min: 3, max: 6, art: null, pos: '50% 50%' },
   ];
 
   const chip = (g: (typeof games)[number], extra = '') => (
@@ -759,7 +757,7 @@ export default function Hub() {
                 className="relative block aspect-[4/3] lg:aspect-[9/5] [@media(min-width:1024px)_and_(max-height:720px)]:aspect-[21/10] rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                {g.id === 'no-thanks' ? <NoThanksArt /> : g.id === 'trio' ? <TrioArt /> : g.id === 'for-sale' ? <ForSaleArt /> : g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : (
+                {g.id === 'no-thanks' ? <NoThanksArt /> : g.id === 'trio' ? <TrioArt /> : g.id === 'for-sale' ? <ForSaleArt /> : g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : g.id === 'codenames' ? <GridArt /> : (
                   <img src={g.art ?? ''} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: g.pos }} draggable={false} />
                 )}
                 <span className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-black/30 to-transparent pointer-events-none" />

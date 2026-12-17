@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chuột Phô Mai — Laptop trang chủ</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button,input{font:inherit}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+@keyframes twinkle{0%,100%{opacity:.35}50%{opacity:1}}
+.cheese-float{animation:floaty 5s ease-in-out infinite}
+.stars{animation:twinkle 3.4s ease-in-out infinite}
+/*dc-polish*/
+@keyframes dcRise{from{opacity:0;transform:translateY(14px)}}
+@keyframes dcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+x-dc>div>*{animation:dcRise .55s cubic-bezier(.2,.8,.2,1) backwards}
+x-dc>div>*:nth-child(2){animation-delay:.05s}
+x-dc>div>*:nth-child(3){animation-delay:.1s}
+x-dc>div>*:nth-child(4){animation-delay:.15s}
+x-dc>div>*:nth-child(5){animation-delay:.2s}
+x-dc>div>*:nth-child(6){animation-delay:.25s}
+x-dc>div>*:nth-child(n+7){animation-delay:.3s}
+a,button{transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+a[href]:hover,button:hover{filter:brightness(1.06)}
+a:active,button:active{transform:translateY(2px)}
+.art{animation:dcFloat 3.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){x-dc>div>*,.art{animation:none}}
+</style>
+</helmet>
+<div style="min-height:800px;display:flex;flex-wrap:wrap;font-family:'Nunito',system-ui,sans-serif;color:#2B2016;background:#FFF3CF">
+
+  <!-- Hero đêm -->
+  <div style="position:relative;flex:1 1 560px;min-width:0;min-height:520px;background:#15122B;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:96px 32px 0">
+    <div class="stars" style="position:absolute;inset:0;background-image:radial-gradient(2px 2px at 8% 20%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 22% 8%,#FFE9A8 50%,transparent 51%),radial-gradient(2px 2px at 48% 12%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 26%,#C7D2FE 50%,transparent 51%),radial-gradient(2px 2px at 90% 10%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 6% 52%,#FFE9A8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 94% 48%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 36% 40%,#fff 50%,transparent 51%)"></div>
+    <svg style="position:absolute;left:48px;top:48px" width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><path d="M30 4a26 26 0 1 0 22 36A21 21 0 0 1 30 4z" fill="#FFE9A8"></path></svg>
+
+    <div style="position:relative;text-align:center;max-width:560px">
+      <div style="font-size:13px;font-weight:800;letter-spacing:.18em;color:#F5B02E">TRÒ CHƠI SUY LUẬN · 4–8 NGƯỜI</div>
+      <h1 style="margin:10px 0 0;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:76px;line-height:1;color:#FFF3CF">Chuột Phô Mai</h1>
+      <p style="margin:14px auto 0;font-size:20px;font-weight:700;line-height:1.4;color:#CFC8F5;max-width:420px;text-wrap:balance">Ai đã trộm phô mai trong lúc mọi người ngủ?</p>
+    </div>
+
+    <div style="position:relative;margin-top:auto;width:100%;max-width:640px;height:230px">
+      <svg style="position:absolute;left:30px;bottom:48px" width="88" height="88" viewBox="0 0 64 64" aria-hidden="true"><circle cx="14" cy="19" r="11" fill="#C9B8A6" stroke="#2B2016" stroke-width="2.5"></circle><circle cx="50" cy="19" r="11" fill="#C9B8A6" stroke="#2B2016" stroke-width="2.5"></circle><circle cx="14" cy="19" r="5.5" fill="#F4A6B0"></circle><circle cx="50" cy="19" r="5.5" fill="#F4A6B0"></circle><ellipse cx="32" cy="40" rx="23" ry="19" fill="#C9B8A6" stroke="#2B2016" stroke-width="2.5"></ellipse><circle cx="23" cy="37" r="2.8" fill="#2B2016"></circle><circle cx="41" cy="37" r="2.8" fill="#2B2016"></circle><ellipse cx="32" cy="46" rx="3.6" ry="2.8" fill="#E0708A"></ellipse></svg>
+      <svg style="position:absolute;left:140px;bottom:48px" width="88" height="88" viewBox="0 0 64 64" aria-hidden="true"><circle cx="14" cy="19" r="11" fill="#F2C6A0" stroke="#2B2016" stroke-width="2.5"></circle><circle cx="50" cy="19" r="11" fill="#F2C6A0" stroke="#2B2016" stroke-width="2.5"></circle><circle cx="14" cy="19" r="5.5" fill="#F4A6B0"></circle><circle cx="50" cy="19" r="5.5" fill="#F4A6B0"></circle><ellipse cx="32" cy="40" rx="23" ry="19" fill="#F2C6A0" stroke="#2B2016" stroke-width="2.5"></ellipse><circle cx="23" cy="37" r="2.8" fill="#2B2016"></circle><circle cx="41" cy="37" r="2.8" fill="#2B2016"></circle><ellipse cx="32" cy="46" rx="3.6" ry="2.8" fill="#E0708A"></ellipse></svg>
+      <svg style="position:absolute;right:140px;bottom:48px" width="88" height="88" viewBox="0 0 64 64" aria-hidden="true"><circle cx="14" cy="19" r="11" fill="#B7C4E0" stroke="#2B2016" stroke-width="2.5"></circle><circle cx="50" cy="19" r="11" fill="#B7C4E0" stroke="#2B2016" stroke-width="2.5"></circle><circle cx="14" cy="19" r="5.5" fill="#F4A6B0"></circle><circle cx="50" cy="19" r="5.5" fill="#F4A6B0"></circle><ellipse cx="32" cy="40" rx="23" ry="19" fill="#B7C4E0" stroke="#2B2016" stroke-width="2.5"></ellipse><path d="M9 33 Q32 26 55 33 L53 43 Q32 36 11 43Z" fill="#2B2016"></path><circle cx="23" cy="37" r="2.4" fill="#FFF3CF"></circle><circle cx="41" cy="37" r="2.4" fill="#FFF3CF"></circle><ellipse cx="32" cy="47" rx="3.6" ry="2.8" fill="#E0708A"></ellipse></svg>
+      <svg style="position:absolute;right:30px;bottom:48px" width="88" height="88" viewBox="0 0 64 64" aria-hidden="true"><circle cx="14" cy="19" r="11" fill="#D9C2F0" stroke="#2B2016" stroke-width="2.5"></circle><circle cx="50" cy="19" r="11" fill="#D9C2F0" stroke="#2B2016" stroke-width="2.5"></circle><circle cx="14" cy="19" r="5.5" fill="#F4A6B0"></circle><circle cx="50" cy="19" r="5.5" fill="#F4A6B0"></circle><ellipse cx="32" cy="40" rx="23" ry="19" fill="#D9C2F0" stroke="#2B2016" stroke-width="2.5"></ellipse><circle cx="23" cy="37" r="2.8" fill="#2B2016"></circle><circle cx="41" cy="37" r="2.8" fill="#2B2016"></circle><ellipse cx="32" cy="46" rx="3.6" ry="2.8" fill="#E0708A"></ellipse></svg>
+      <svg class="cheese-float" style="position:absolute;left:50%;margin-left:-80px;bottom:40px" width="160" height="120" viewBox="0 0 120 90" aria-hidden="true"><path d="M8 64V46Q8 38 16 36L100 14Q112 11 112 24V64Q112 70 106 70H14Q8 70 8 64Z" fill="#F7B731" stroke="#2B2016" stroke-width="3" stroke-linejoin="round"></path><path d="M18 40L98 19" stroke="#FFE08A" stroke-width="3.5" stroke-linecap="round"></path><circle cx="34" cy="55" r="7" fill="#E09A1C"></circle><circle cx="70" cy="50" r="5" fill="#E09A1C"></circle><circle cx="92" cy="58" r="6" fill="#E09A1C"></circle><circle cx="58" cy="62" r="3.5" fill="#E09A1C"></circle></svg>
+    </div>
+    <div style="position:absolute;left:0;right:0;bottom:0;height:64px;background:#8A5A2E;border-top:3px solid #2B2016;box-shadow:inset 0 4px 0 #B07A45"></div>
+  </div>
+
+  <!-- Biểu mẫu -->
+  <div style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;padding:28px 56px 40px">
+    <div style="display:flex;justify-content:flex-end;gap:8px;align-items:center">
+      <button aria-label="Âm thanh" style="width:44px;height:44px;border-radius:14px;border:2px solid #2B2016;background:#FFFBEF;color:#2B2016;display:flex;align-items:center;justify-content:center;cursor:pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 9a4 4 0 0 1 0 6"></path></svg>
+      </button>
+      <div style="display:flex;border:2px solid #2B2016;border-radius:14px;overflow:hidden;background:#FFFBEF;height:44px">
+        <button style="padding:0 14px;border:0;background:#2B2016;color:#FFF3CF;font-weight:800;font-size:14px;cursor:pointer">VI</button>
+        <button style="padding:0 14px;border:0;background:transparent;color:#2B2016;font-weight:800;font-size:14px;cursor:pointer">EN</button>
+      </div>
+      <button style="height:44px;padding:0 16px;border-radius:14px;border:2px solid #2B2016;background:#FFFBEF;color:#2B2016;font-weight:800;font-size:14px;cursor:pointer">Cách chơi</button>
+    </div>
+
+    <div style="margin:auto 0;width:100%;max-width:420px;align-self:center;display:flex;flex-direction:column;gap:16px;padding:24px 0">
+      <div style="line-height:1.1">
+        <div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:36px">Vào bàn nào!</div>
+        <div style="font-size:16px;font-weight:700;color:#6A5A44;margin-top:4px">Tạo phòng và gửi mã cho bạn bè, hoặc nhập mã để vào.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label for="n" style="font-size:13px;font-weight:800;color:#6A5A44;letter-spacing:.04em">TÊN CỦA BẠN</label>
+        <input id="n" readonly="" value="Hải" style="height:56px;border:2px solid #2B2016;border-radius:16px;background:#FFFBEF;padding:0 16px;font-size:18px;font-weight:800;color:#2B2016">
+      </div>
+      <a href="Desktop-Lobby.dc.html" style="height:60px;border-radius:16px;border:2px solid #2B2016;background:#F5B02E;box-shadow:0 4px 0 #2B2016;display:flex;align-items:center;justify-content:center;gap:10px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:22px;color:#2B2016;text-decoration:none">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"></path></svg>
+        Tạo phòng mới
+      </a>
+      <div style="display:flex;align-items:center;gap:12px;color:#6A5A44;font-size:13px;font-weight:800">
+        <div style="flex:1;height:2px;background:#E4D39C"></div>HOẶC VÀO PHÒNG CỦA BẠN BÈ<div style="flex:1;height:2px;background:#E4D39C"></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <input aria-label="Mã phòng" placeholder="K7QX2" maxlength="5" style="flex:1;min-width:0;height:56px;border:2px solid #2B2016;border-radius:16px;background:#FFFBEF;padding:0 16px;font-size:20px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:#2B2016">
+        <a href="Desktop-Lobby.dc.html" style="height:56px;padding:0 24px;border-radius:16px;border:2px solid #2B2016;background:#2B2016;color:#FFF3CF;box-shadow:0 4px 0 #8A5A2E;display:flex;align-items:center;font-weight:800;font-size:16px;text-decoration:none">Vào phòng</a>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;font-weight:700;color:#6A5A44;margin-top:8px">
+        <span>4–8 người</span><span>5–15 phút</span><span>Chơi ngay, không cần cài</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
