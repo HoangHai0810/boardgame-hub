@@ -1,0 +1,317 @@
+## Desktop-NM-Choose-Row-Wait.dc.html
+Lượt 4/10 · Chờ chọn hàng | Vòng 2 · mốc 66 điểm · ít đầu bò nhất thắng | Hàng 1 | 3 | 3/5 lá | 12 | ×1 | 17 | ×1 | 23 | ×1 | Hàng 2 | 2 | 2/5 lá | 31 | ×1 | 38 | ×1 | Hàng 3 | 17 | Đầy! | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Hàng 4 | 5 | 1/5 lá | 88 | ×5 | Gấu đang chọn hàng để lấy… | 6 | ×1 | Lá 6 của Gấu thấp hơn mọi hàng | Hải | 41 | Bơ | 52 | Gấu | 38 | MítBOT | 47 | Sóc | 60
+
+## Desktop-NM-Choose-Row.dc.html
+Lượt 4/10 · Chọn hàng | Vòng 2 · mốc 66 điểm · ít đầu bò nhất thắng | Hàng 1 | 3 | 3/5 lá | 12 | ×1 | 17 | ×1 | 23 | ×1 | Hàng 2 | 2 | 2/5 lá | 31 | ×1 | 38 | ×1 | Hàng 3 | 17 | Đầy! | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Hàng 4 | 5 | 1/5 lá | 88 | ×5 | Lá của bạn quá thấp! | 6 | ×1 | Không vừa hàng nào. | Chạm 1 hàng để lấy hết. | Lấy Hàng 1 · +3 đầu bò | Hải | 41 | Bơ | 52 | Gấu | 38 | MítBOT | 47 | Sóc | 60
+
+## Desktop-NM-Choose-Sel.dc.html
+Lượt 4/10 · Úp lá | Vòng 2 · mốc 66 điểm · ít đầu bò nhất thắng | Hàng 1 | 3 | 3/5 lá | 12 | ×1 | 17 | ×1 | 23 | ×1 | Hàng 2 | 2 | 2/5 lá | 31 | ×1 | 38 | ×1 | Hàng 3 | 17 | Đầy! | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Hàng 4 | 5 | 1/5 lá | 88 | ×5 | LÁ CỦA BẠN | 7 | ×1 | 19 | ×1 | 28 | ×1 | 35 | ×2 | 44 | ×5 | 52 | ×1 | 66 | ×5 | Úp lá 44? | 44 | ×5 | Lá này sẽ vào Hàng 2 | (lá cuối nhỏ hơn: 38) | Úp lá 44 | Hải | 41 | đang chọn | Bơ | 52 | xong | Gấu | 38 | xong | MítBOT | 47 | đang chọn | Sóc | 60 | xong
+
+## Desktop-NM-Choose-Wait.dc.html
+Lượt 4/10 · Chờ úp | Vòng 2 · mốc 66 điểm · ít đầu bò nhất thắng | Hàng 1 | 3 | 3/5 lá | 12 | ×1 | 17 | ×1 | 23 | ×1 | Hàng 2 | 2 | 2/5 lá | 31 | ×1 | 38 | ×1 | Hàng 3 | 17 | Đầy! | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Hàng 4 | 5 | 1/5 lá | 88 | ×5 | Đã úp xong — chờ mọi người | Lá đã úp · còn Hải và Mít (3/5) | Hải | 41 | đang chọn | Bơ | 52 | xong | Gấu | 38 | xong | MítBOT | 47 | đang chọn | Sóc | 60 | xong
+
+## Desktop-NM-Choose.dc.html
+Lượt 4/10 · Úp lá | Vòng 2 · mốc 66 điểm · ít đầu bò nhất thắng | Hàng 1 | 3 | 3/5 lá | 12 | ×1 | 17 | ×1 | 23 | ×1 | Hàng 2 | 2 | 2/5 lá | 31 | ×1 | 38 | ×1 | Hàng 3 | 17 | Đầy! | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Hàng 4 | 5 | 1/5 lá | 88 | ×5 | LÁ CỦA BẠN | 7 | ×1 | 19 | ×1 | 28 | ×1 | 35 | ×2 | 44 | ×5 | 52 | ×1 | 66 | ×5 | Úp 1 lá xuống | Chạm 1 lá để úp xuống — mọi người cùng úp rồi mới lật! | Hải | 41 | đang chọn | Bơ | 52 | xong | Gấu | 38 | xong | MítBOT | 47 | đang chọn | Sóc | 60 | xong
+
+## Desktop-NM-Guide.dc.html
+Sảnh game | 6 Nimmt! | 23 | ×1 | 55 | ×7 | 6 | ×1 | Cách chơi | 6 Nimmt! · Wolfgang Kramer, 1994 | Đầu bò trên lá | 42 | ×1 | mặc định | 25 | ×2 | tận 5 | 40 | ×3 | bội 10 | 33 | ×5 | đôi 11 | 55 | ×7 | đặc biệt | Mỗi đầu bò = 1 điểm phạt. Ít đầu bò nhất thắng. | Mỗi lượt | 1 | Úp 1 lá cùng lúc | Mọi người cùng chọn 1 lá trên tay và úp xuống. Tất cả úp xong mới lật hết. | 2 | Xử lý từ thấp lên cao | Lá thấp nhất đặt trước. Lá chỉ vào hàng có lá cuối nhỏ hơn, và vào hàng có lá cuối gần nhất. | 3 | Lá thứ 6 thì lấy hàng | Mỗi hàng tối đa 5 lá. Lá của bạn là lá thứ 6: bạn lấy 5 lá cũ vào chồng phạt, lá của bạn mở hàng mới. | 4 | Lá quá thấp thì chọn hàng | Lá thấp hơn cuối cả 4 hàng: bạn chọn 1 hàng bất kỳ để lấy hết, lá của bạn mở hàng đó. | Thắng thua | Vòng: hết 10 lượt thì đếm đầu bò trong chồng phạt, cộng vào tổng, xào lại bài. | Mốc: 33, 66 hoặc 100 điểm. Có người chạm mốc thì ít đầu bò nhất thắng, hòa thấp nhất thì cùng thắng. | Mẹo chơi | Đừng vội đánh lá thấp khi hàng còn trống. Lá 55 và bội của 11 rất đắt, tránh để chúng rơi vào hàng đầy.
+
+## Desktop-NM-Home.dc.html
+Sảnh game | ĐÁNH SỐ CÙNG LÚC · 2–10 NGƯỜI | 6 Nimmt! | Đừng để lá của bạn là lá thứ 6. Ít đầu bò nhất thắng! | 23 | ×1 | 55 | ×7 | 6 | ×1 | Cách chơi | Vào cuộc nào! | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG CỦA BẠN BÈ | Vào phòng | 2–10 người | ~45 phút | Có bot
+
+## Desktop-NM-Lobby-Solo.dc.html
+ĐANG CHỜ BẠN BÈ | 6 Nimmt! | 23 | ×1 | 55 | ×7 | 6 | ×1 | MÃ PHÒNG | K7QX2 | Chép link | Phòng chờ · 4/10 | + Thêm bot | Hải (Bạn) | An | BOT | Bình | BOT | Chi | BOT | Cài đặt ván | Mốc điểm | 33 điểm | 66 điểm | 100 điểm | Thời gian mỗi lượt | 30s | 60s | 90s | Tự do | Bắt đầu ván
+
+## Desktop-NM-Lobby.dc.html
+ĐANG CHỜ BẠN BÈ | 6 Nimmt! | 23 | ×1 | 55 | ×7 | 6 | ×1 | MÃ PHÒNG | K7QX2 | Chép link | Phòng chờ · 5/10 | + Thêm bot | Hải (Bạn) | Bơ | Gấu | Mít | BOT | Sóc | BOT | Cài đặt ván | Mốc điểm | 33 điểm | 66 điểm | 100 điểm | Thời gian mỗi lượt | 30s | 60s | 90s | Tự do | Bắt đầu ván
+
+## Desktop-NM-Resolve.dc.html
+Lượt 4/10 · Xử lý | Vòng 2 · mốc 66 điểm · ít đầu bò nhất thắng | Hàng 1 | 3 | 3/5 lá | 12 | ×1 | 17 | ×1 | 23 | ×1 | Hàng 2 | 2 | 2/5 lá | 31 | ×1 | 38 | ×1 | Hàng 3 | 17 | Đầy! | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Hàng 4 | 5 | 1/5 lá | 88 | ×5 | Đang xử lý… | Các lá được lật từ thấp lên cao, vào hàng theo quy tắc. | LÁ VỪA ĐÁNH | 19 | ×1 | Hải ✓ | 28 | ×1 | Gấu ✓ | 44 | ×5 | Bơ | 52 | ×1 | Mít | 66 | ×5 | Sóc | Hải | 41 | Bơ | 52 | Gấu | 38 | MítBOT | 47 | Sóc | 60
+
+## Desktop-NM-Results-33.dc.html
+KẾT QUẢ · MỐC 33 | Bơ thắng! | Gấu chạm mốc 33 · Bơ ít đầu bò nhất | Chơi ván tiếp | Về phòng chờ | 1 | Bơ | thắng | 21 | 2 | Hải | 26 | 3 | Gấu | 33
+
+## Desktop-NM-Results-Tie.dc.html
+KẾT QUẢ · MỐC 100 | Gấu và Bơ cùng thắng! | Mít chạm mốc 100 · hòa điểm thấp nhất | Chơi ván tiếp | Về phòng chờ | 1 | Gấu | thắng | 72 | 2 | Bơ | thắng | 72 | 3 | Hải | 88 | 4 | Mít | 101
+
+## Desktop-NM-Results.dc.html
+KẾT QUẢ · MỐC 66 | Gấu thắng! | Sóc chạm mốc 66 · Gấu ít đầu bò nhất | Chơi ván tiếp | Về phòng chờ | 1 | Gấu | thắng | 41 | 2 | Bơ | 52 | 3 | Hải | 58 | 4 | Mít | 63 | 5 | Sóc | 68
+
+## Desktop-NM-Round.dc.html
+Hết vòng 2 | Mốc 66 điểm · chưa ai chạm mốc · xào lại bài, chia 10 lá mới | Hải | +9 | 41 | Bơ | +14 | 52 | Gấu | +3 | 38 | Mít | +12 | 47 | Sóc | +20 | 60 | Vòng 3
+
+## Desktop-NM-Sixth.dc.html
+Lượt 4/10 · Xử lý | Vòng 2 · mốc 66 điểm · ít đầu bò nhất thắng | Hàng 1 | 3 | 3/5 lá | 12 | ×1 | 17 | ×1 | 23 | ×1 | Hàng 2 | 2 | 2/5 lá | 31 | ×1 | 38 | ×1 | Hàng 3 | 17 | Đầy! | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Hàng 4 | 5 | 1/5 lá | 88 | ×5 | Đang xử lý… | Các lá được lật từ thấp lên cao, vào hàng theo quy tắc. | LÁ VỪA ĐÁNH | 19 | ×1 | Hải ✓ | 28 | ×1 | Gấu ✓ | 44 | ×5 | Bơ | 52 | ×1 | Mít | 66 | ×5 | Sóc | Hải | 41 | Bơ | 52 | Gấu | 38 | MítBOT | 47 | Sóc | 60 | LÁ THỨ 6 | Bạn lấy 1 hàng | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Lá 78 của bạn là lá thứ 6 của Hàng 3 | +17 đầu bò | Tiếp tục
+
+## Desktop-NM-Took-Low.dc.html
+Lượt 4/10 · Chọn hàng | Vòng 2 · mốc 66 điểm · ít đầu bò nhất thắng | Hàng 1 | 3 | 3/5 lá | 12 | ×1 | 17 | ×1 | 23 | ×1 | Hàng 2 | 2 | 2/5 lá | 31 | ×1 | 38 | ×1 | Hàng 3 | 17 | Đầy! | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Hàng 4 | 5 | 1/5 lá | 88 | ×5 | Lá của bạn quá thấp! | 6 | ×1 | Không vừa hàng nào. | Chạm 1 hàng để lấy hết. | Lấy Hàng 1 · +3 đầu bò | Hải | 41 | Bơ | 52 | Gấu | 38 | MítBOT | 47 | Sóc | 60 | LÁ QUÁ THẤP | Bạn lấy Hàng 1 | 12 | ×1 | 17 | ×1 | 23 | ×1 | Lá 6 thấp hơn mọi hàng — lá 6 mở hàng mới | +3 đầu bò | Tiếp tục
+
+## Desktop-SH-Chancellor-Discard-Wait.dc.html
+Vòng 5 · Chính sách | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Thủ tướng | Thỏ | Cú | Sóc đang chọn lá ban hành… | 2 lá đã đưa. Chỉ Thủ tướng được xem.
+
+## Desktop-SH-Chancellor-Discard.dc.html
+Vòng 5 · Chính sách | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Thủ tướng | Gấu | Tổng thống | Mít | BOT | Sóc | Thỏ | Cú | Thủ tướng ban hành 1 lá | Chạm 1 lá để bỏ úp xuống, lá còn lại lên bàn | Phát xít | Chạm để bỏ | Tự do | Chạm để bỏ
+
+## Desktop-SH-Chaos.dc.html
+Vòng 5 · Bỏ phiếu | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải |  đã phiếu | Bơ (Bạn) |  đã phiếu | Gấu |  đã phiếu | Mít | BOT |  đã phiếu | Sóc | đang chọn… | Thỏ |  đã phiếu | Cú | đang chọn… | Đã bỏ phiếu 5/7 | Phiếu của bạn đã gửi kín. Chờ Sóc và Cú. | HỖN LOẠN! | Phát xít | Bầu thất bại 3 lần | Lá trên cùng được ban hành ngay, không kích hoạt quyền. Giới hạn nhiệm kỳ bị xoá. | Tiếp tục
+
+## Desktop-SH-Enacted-Fascist.dc.html
+Vòng 5 · Chính sách | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Thủ tướng | Thỏ | Cú | Sóc đang chọn lá ban hành… | 2 lá đã đưa. Chỉ Thủ tướng được xem. | CHÍNH SÁCH ĐƯỢC BAN HÀNH | Phát xít | Chính sách Phát xít | Phát xít: 4/6 · Tổng thống được quyền Xử tử | Tiếp tục
+
+## Desktop-SH-Enacted-Liberal.dc.html
+Vòng 5 · Chính sách | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Thủ tướng | Thỏ | Cú | Sóc đang chọn lá ban hành… | 2 lá đã đưa. Chỉ Thủ tướng được xem. | CHÍNH SÁCH ĐƯỢC BAN HÀNH | Tự do | Chính sách Tự do | Tự do: 3/5 | Tiếp tục
+
+## Desktop-SH-Execute-Confirm.dc.html
+Vòng 5 · Quyền TT | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Chạm để chọn | Bơ (Bạn) | Tổng thống | Gấu | Chạm để chọn | Mít | BOT | Chạm để chọn | Sóc | Chạm để chọn | Thỏ | Chạm để chọn | Cú | Chạm để chọn | Xử tử | Chạm 1 ghế để xử tử người đó. Người bị xử tử mất quyền chơi. | XÁC NHẬN | Xử tử Gấu? | Xử tử | Huỷ
+
+## Desktop-SH-Execute.dc.html
+Vòng 5 · Quyền TT | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Chạm để chọn | Bơ (Bạn) | Tổng thống | Gấu | Chạm để chọn | Mít | BOT | Chạm để chọn | Sóc | Chạm để chọn | Thỏ | Chạm để chọn | Cú | Chạm để chọn | Xử tử | Chạm 1 ghế để xử tử người đó. Người bị xử tử mất quyền chơi.
+
+## Desktop-SH-Executed.dc.html
+Vòng 5 · Quyền TT | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Chạm để chọn | Bơ (Bạn) | Tổng thống | Gấu | Chạm để chọn | Mít | BOT | Chạm để chọn | Sóc | Chạm để chọn | Thỏ | Chạm để chọn | Cú | Chạm để chọn | Xử tử | Chạm 1 ghế để xử tử người đó. Người bị xử tử mất quyền chơi. | ĐÃ XỬ TỬ | Gấu | Gấu đã bị xử tử | Gấu không còn bỏ phiếu hay chơi nữa. | Tiếp tục
+
+## Desktop-SH-Guide.dc.html
+Sảnh game | Secret Hitler | Tự do | Phát xít | Cách chơi | Secret Hitler · Goat, Wolf & Cabbage, 2016 | Vai trò | Tự do | Phát xít | Tự do: đa số, không biết ai là ai. | Phát xít + Hitler: Phát xít biết nhau và biết Hitler (Hitler chỉ biết ở bàn 5–6 người). | 5 người: 3 Tự do · 1 Phát xít · 1 Hitler | 6 người: 4 Tự do · 1 Phát xít · 1 Hitler | 7 người: 4 Tự do · 2 Phát xít · 1 Hitler | 8 người: 5 Tự do · 2 Phát xít · 1 Hitler | 9 người: 5 Tự do · 3 Phát xít · 1 Hitler | 10 người: 6 Tự do · 3 Phát xít · 1 Hitler | Một vòng chơi | 1 | Bầu cử | Tổng thống đề cử 1 Thủ tướng. Mọi người bỏ phiếu Ja!/Nein cùng lúc; quá nửa số người còn sống đồng ý thì chính phủ được bầu. | 2 | Ban hành chính sách | Tổng thống rút 3 lá, bỏ úp 1 lá, đưa 2 lá cho Thủ tướng. Thủ tướng bỏ úp 1 lá và ban hành lá còn lại. Lá bị bỏ không bao giờ lộ. | 3 | Quyền Tổng thống | Lá Phát xít có thể cho quyền: điều tra phe 1 người, bầu cử đặc biệt, xem trước 3 lá, hoặc xử tử 1 người. | 4 | Bầu thất bại & hỗn loạn | Bầu thất bại 3 lần liên tiếp thì lá trên cùng được ban hành ngay (không có quyền) và giới hạn nhiệm kỳ bị xoá. | Thắng thua | Tự do thắng: 5 lá Tự do, hoặc xử tử Hitler. | Phát xít thắng: 6 lá Phát xít, hoặc Hitler làm Thủ tướng sau khi có 3 lá Phát xít. | Mẹo chơi | Tổng thống và Thủ tướng đều có thể nói dối về những lá họ đã thấy. Hãy nhìn lá phiếu và lá được ban hành, đừng chỉ nghe lời hứa.
+
+## Desktop-SH-Home.dc.html
+Sảnh game | BẦU CỬ · BỎ PHIẾU KÍN · 5–10 NGƯỜI | Secret Hitler | Tìm ra Hitler trước khi Phát xít thắng! | Tự do | Phát xít | Cách chơi | Vào cuộc nào! | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG CỦA BẠN BÈ | Vào phòng | 5–10 người | ~30 phút | Có bot
+
+## Desktop-SH-Investigate-Result.dc.html
+Vòng 5 · Quyền TT | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Chạm để chọn | Bơ (Bạn) | Tổng thống | Gấu | Chạm để chọn | Mít | BOT | Chạm để chọn | Sóc | Chạm để chọn | Thỏ | Chạm để chọn | Cú | Chạm để chọn | Điều tra lòng trung thành | Chạm 1 ghế để xem phe của người đó (bí mật) | Chỉ mình bạn thấy kết quả | KẾT QUẢ ĐIỀU TRA · CHỈ MÌNH BẠN THẤY | Gấu thuộc phe | Phát xít | Bạn có thể nói thật hoặc nói dối với mọi người. | Tiếp tục
+
+## Desktop-SH-Investigate.dc.html
+Vòng 5 · Quyền TT | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Chạm để chọn | Bơ (Bạn) | Tổng thống | Gấu | Chạm để chọn | Mít | BOT | Chạm để chọn | Sóc | Chạm để chọn | Thỏ | Chạm để chọn | Cú | Chạm để chọn | Điều tra lòng trung thành | Chạm 1 ghế để xem phe của người đó (bí mật) | Chỉ mình bạn thấy kết quả
+
+## Desktop-SH-Lobby-Solo.dc.html
+ĐANG CHỜ BẠN BÈ | Secret Hitler | Tự do | Phát xít | MÃ PHÒNG | K7QX2 | Chép link | Phòng chờ · 5/10 | + Thêm bot | Hải (Bạn) | Mít | BOT | An | BOT | Bình | BOT | Chi | BOT | Cài đặt ván | Thời gian mỗi lượt | 30s | 60s | 90s | Tự do | 5 người: 3 Tự do · 1 Phát xít · 1 Hitler | Bắt đầu ván
+
+## Desktop-SH-Lobby.dc.html
+ĐANG CHỜ BẠN BÈ | Secret Hitler | Tự do | Phát xít | MÃ PHÒNG | K7QX2 | Chép link | Phòng chờ · 6/10 | + Thêm bot | Hải (Bạn) | Bơ | Gấu | Sóc | Mít | BOT | Thỏ | BOT | Cài đặt ván | Thời gian mỗi lượt | 30s | 60s | 90s | Tự do | 6 người: 4 Tự do · 1 Phát xít · 1 Hitler | Bắt đầu ván
+
+## Desktop-SH-Nominate-Wait.dc.html
+Vòng 5 · Đề cử | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Thỏ | Cú | Gấu đang đề cử Thủ tướng… | Chờ Tổng thống chọn ứng viên.
+
+## Desktop-SH-Nominate.dc.html
+Vòng 5 · Đề cử | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Không đề cử | Bơ (Bạn) | Tổng thống | Gấu | Chạm để chọn | Mít | BOT | Chạm để chọn | Sóc | Chạm để chọn | Thỏ | Chạm để chọn | Cú | Không đề cử | Đề cử Thủ tướng | Chạm 1 ghế đang sáng để đề cử. Hải và Cú không được đề cử lượt này.
+
+## Desktop-SH-Peek.dc.html
+Vòng 5 · Quyền TT | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Xem 3 lá | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Tổng thống | Gấu | Mít | BOT | Sóc | Thỏ | 3 lá trên cùng | Phát xít | 1 · trên cùng | Tự do | 2 | Phát xít | 3 | Thứ tự giữ nguyên — lá đầu tiên là lá trên cùng | Xong
+
+## Desktop-SH-Power-Wait.dc.html
+Vòng 5 · Quyền TT | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Thỏ | Cú | Gấu đang dùng quyền Tổng thống… | Quyền: Xử tử — Gấu chọn 1 người.
+
+## Desktop-SH-President-Discard-Wait.dc.html
+Vòng 5 · Chính sách | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Thủ tướng | Thỏ | Cú | Gấu đang chọn lá bỏ… | Tổng thống đang xem 3 lá bí mật.
+
+## Desktop-SH-President-Discard.dc.html
+Vòng 5 · Chính sách | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Tổng thống | Gấu | Mít | BOT | Sóc | Thủ tướng | Thỏ | Cú | Tổng thống bỏ 1 lá | Chạm 1 lá để bỏ úp xuống, 2 lá còn lại đưa cho Thủ tướng | Phát xít | Bỏ lá này | Phát xít | Chạm để bỏ | Tự do | Chạm để bỏ
+
+## Desktop-SH-Results-Fas-Hitler.dc.html
+Phe Phát xít thắng! | Hitler đã được bầu làm Thủ tướng | Chơi ván tiếp | Về phòng chờ | VAI TRÒ | Hải | Tự do | Bơ | Tự do | Gấu | Tự do | Mít | Tự do | Sóc | Hitler | Thỏ | Phát xít | Cú | Phát xít | TỪNG VÒNG | Gấu + Sóc | Thông qua | Mít → Cú | Thất bại | Sóc + Hải | Thông qua | Hỗn loạn | Hỗn loạn | Bơ + Thỏ | Phủ quyết
+
+## Desktop-SH-Results-Fas.dc.html
+Phe Phát xít thắng! | 6 chính sách Phát xít đã được ban hành | Chơi ván tiếp | Về phòng chờ | VAI TRÒ | Hải | Tự do | Bơ | Tự do | Gấu | Tự do | Mít | Tự do | Sóc | Hitler | Thỏ | Phát xít | Cú | Phát xít | TỪNG VÒNG | Gấu + Sóc | Thông qua | Mít → Cú | Thất bại | Sóc + Hải | Thông qua | Hỗn loạn | Hỗn loạn | Bơ + Thỏ | Phủ quyết
+
+## Desktop-SH-Results-Lib-Exec.dc.html
+Phe Tự do thắng! | Hitler đã bị xử tử | Chơi ván tiếp | Về phòng chờ | VAI TRÒ | Hải | Tự do | Bơ | Tự do | Gấu | Tự do | Mít | Tự do | Sóc | Hitler | Thỏ | Phát xít | Cú | Phát xít | TỪNG VÒNG | Gấu + Sóc | Thông qua | Mít → Cú | Thất bại | Sóc + Hải | Thông qua | Hỗn loạn | Hỗn loạn | Bơ + Thỏ | Phủ quyết
+
+## Desktop-SH-Results-Lib.dc.html
+Phe Tự do thắng! | 5 chính sách Tự do đã được ban hành | Chơi ván tiếp | Về phòng chờ | VAI TRÒ | Hải | Tự do | Bơ | Tự do | Gấu | Tự do | Mít | Tự do | Sóc | Hitler | Thỏ | Phát xít | Cú | Phát xít | TỪNG VÒNG | Gấu + Sóc | Thông qua | Mít → Cú | Thất bại | Sóc + Hải | Thông qua | Hỗn loạn | Hỗn loạn | Bơ + Thỏ | Phủ quyết
+
+## Desktop-SH-Role-Fascist.dc.html
+Secret Hitler | Đừng để ai nhìn màn hình! | Vai trò bí mật | Chỉ mình bạn thấy lá này | Đừng để ai nhìn màn hình! | Phát xít | VAI TRÒ BÍ MẬT | ĐỒNG ĐỘI PHÁT XÍT CỦA BẠN | Thỏ | Phát xít | Sóc | Hitler | Hitler là Sóc | Bạn biết Hitler là ai — hãy bảo vệ người đó. | Đã rõ!
+
+## Desktop-SH-Role-Hitler-Known.dc.html
+Secret Hitler | Đừng để ai nhìn màn hình! | Vai trò bí mật | Chỉ mình bạn thấy lá này | Đừng để ai nhìn màn hình! | Hitler | VAI TRÒ BÍ MẬT | ĐỒNG ĐỘI PHÁT XÍT CỦA BẠN | Thỏ | Phát xít | Ở bàn 5–6 người, Hitler biết Phát xít duy nhất. | Đã rõ!
+
+## Desktop-SH-Role-Hitler.dc.html
+Secret Hitler | Đừng để ai nhìn màn hình! | Vai trò bí mật | Chỉ mình bạn thấy lá này | Đừng để ai nhìn màn hình! | Hitler | VAI TRÒ BÍ MẬT | Bạn là Hitler — bạn không biết ai là Phát xít. Hãy cẩn thận! | Đã rõ!
+
+## Desktop-SH-Role-Liberal.dc.html
+Secret Hitler | Đừng để ai nhìn màn hình! | Vai trò bí mật | Chỉ mình bạn thấy lá này | Đừng để ai nhìn màn hình! | Tự do | VAI TRÒ BÍ MẬT | Bạn không biết ai là ai. Hãy quan sát từng lá phiếu! | Đã rõ!
+
+## Desktop-SH-Special.dc.html
+Vòng 5 · Quyền TT | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Chạm để chọn | Bơ (Bạn) | Tổng thống | Gấu | Chạm để chọn | Mít | BOT | Chạm để chọn | Sóc | Chạm để chọn | Thỏ | Chạm để chọn | Cú | Chạm để chọn | Bầu cử đặc biệt | Chạm 1 ghế để chọn Tổng thống tiếp theo
+
+## Desktop-SH-Veto-Answer.dc.html
+Vòng 5 · Phủ quyết | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Tổng thống | Gấu | Mít | BOT | Sóc | Thủ tướng | Thỏ | Cú | Sóc xin phủ quyết… | Thủ tướng xin phủ quyết cả 2 lá. Đồng ý thì cả 2 lá bị bỏ. | Đồng ý | Từ chối
+
+## Desktop-SH-Veto-Ask.dc.html
+Vòng 5 · Phủ quyết | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Thủ tướng | Gấu | Tổng thống | Mít | BOT | Sóc | Thỏ | Cú | Phủ quyết? | Đã có 5 lá Phát xít — bạn có thể xin phủ quyết cả 2 lá. | Phát xít | Tự do | Phủ quyết | Ban hành 1 lá
+
+## Desktop-SH-Veto-Passed.dc.html
+Vòng 5 · Phủ quyết | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Thủ tướng | Thỏ | Cú | Chờ Gấu trả lời phủ quyết… | Sóc đã xin phủ quyết cả 2 lá. | PHỦ QUYẾT | Phát xít | Tự do | Cả 2 lá bị bỏ | Lượt bầu thất bại tăng 1 | Tiếp tục
+
+## Desktop-SH-Veto-Wait.dc.html
+Vòng 5 · Phủ quyết | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Thủ tướng | Thỏ | Cú | Chờ Gấu trả lời phủ quyết… | Sóc đã xin phủ quyết cả 2 lá.
+
+## Desktop-SH-Vote-Failed.dc.html
+Vòng 5 · Bỏ phiếu | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải |  đã phiếu | Bơ (Bạn) |  đã phiếu | Gấu |  đã phiếu | Mít | BOT |  đã phiếu | Sóc | đang chọn… | Thỏ |  đã phiếu | Cú | đang chọn… | Đã bỏ phiếu 5/7 | Phiếu của bạn đã gửi kín. Chờ Sóc và Cú. | BẦU CỬ THẤT BẠI | Ja! 2 – Nein 5 | Hải | Nein | Bơ | Nein | Gấu | Ja! | Mít | Nein | Sóc | Ja! | Thỏ | Nein | Cú | Nein | Lượt bầu thất bại: 2/3 — Tổng thống chuyển sang người kế | Tiếp tục
+
+## Desktop-SH-Vote-Passed.dc.html
+Vòng 5 · Bỏ phiếu | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải |  đã phiếu | Bơ (Bạn) |  đã phiếu | Gấu |  đã phiếu | Mít | BOT |  đã phiếu | Sóc | đang chọn… | Thỏ |  đã phiếu | Cú | đang chọn… | Đã bỏ phiếu 5/7 | Phiếu của bạn đã gửi kín. Chờ Sóc và Cú. | CHÍNH PHỦ ĐƯỢC BẦU | Ja! 5 – Nein 2 | Hải | Ja! | Bơ | Ja! | Gấu | Ja! | Mít | Ja! | Sóc | Nein | Thỏ | Ja! | Cú | Nein | Tổng thống Gấu · Thủ tướng Sóc | Tiếp tục
+
+## Desktop-SH-Vote-Wait.dc.html
+Vòng 5 · Bỏ phiếu | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải |  đã phiếu | Bơ (Bạn) |  đã phiếu | Gấu |  đã phiếu | Mít | BOT |  đã phiếu | Sóc | đang chọn… | Thỏ |  đã phiếu | Cú | đang chọn… | Đã bỏ phiếu 5/7 | Phiếu của bạn đã gửi kín. Chờ Sóc và Cú.
+
+## Desktop-SH-Vote.dc.html
+Vòng 5 · Bỏ phiếu | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Ứng viên | Thỏ | Cú | Bỏ phiếu bầu chính phủ | Tổng thống: Gấu · Ứng viên: Sóc | Ja! là đồng ý, Nein là phản đối — phiếu lật cùng lúc | Ja! | Nein
+
+## NM-Choose-Row-Wait.dc.html
+Lượt 4/10 · Chờ chọn hàng | Vòng 2 · mốc 66 điểm · ít đầu bò nhất thắng | Hàng 1 | 3 | 3/5 lá | 12 | ×1 | 17 | ×1 | 23 | ×1 | Hàng 2 | 2 | 2/5 lá | 31 | ×1 | 38 | ×1 | Hàng 3 | 17 | Đầy! | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Hàng 4 | 5 | 1/5 lá | 88 | ×5 | Hải | 41 | Bơ | 52 | Gấu | 38 | MítBOT | 47 | Sóc | 60 | Gấu đang chọn hàng để lấy… | 6 | ×1 | Lá 6 của Gấu thấp hơn mọi hàng
+
+## NM-Choose-Row.dc.html
+Lượt 4/10 · Chọn hàng | Vòng 2 · mốc 66 điểm · ít đầu bò nhất thắng | Hàng 1 | 3 | 3/5 lá | 12 | ×1 | 17 | ×1 | 23 | ×1 | Hàng 2 | 2 | 2/5 lá | 31 | ×1 | 38 | ×1 | Hàng 3 | 17 | Đầy! | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Hàng 4 | 5 | 1/5 lá | 88 | ×5 | Hải | 41 | Bơ | 52 | Gấu | 38 | MítBOT | 47 | Sóc | 60 | Lá của bạn quá thấp! | 6 | ×1 | Không vừa hàng nào. | Chạm 1 hàng để lấy hết. | Lấy Hàng 1 · +3 đầu bò
+
+## NM-Choose-Sel.dc.html
+Lượt 4/10 · Úp lá | Vòng 2 · mốc 66 điểm · ít đầu bò nhất thắng | Hàng 1 | 3 | 3/5 lá | 12 | ×1 | 17 | ×1 | 23 | ×1 | Hàng 2 | 2 | 2/5 lá | 31 | ×1 | 38 | ×1 | Hàng 3 | 17 | Đầy! | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Hàng 4 | 5 | 1/5 lá | 88 | ×5 | Hải | 41 | đang chọn | Bơ | 52 | xong | Gấu | 38 | xong | MítBOT | 47 | đang chọn | Sóc | 60 | xong | Úp lá 44? | 44 | ×5 | Lá này sẽ vào Hàng 2 | (lá cuối nhỏ hơn: 38) | Úp lá 44 | LÁ CỦA BẠN | 7 | ×1 | 19 | ×1 | 28 | ×1 | 35 | ×2 | 44 | ×5 | 52 | ×1 | 66 | ×5
+
+## NM-Choose-Wait.dc.html
+Lượt 4/10 · Chờ úp | Vòng 2 · mốc 66 điểm · ít đầu bò nhất thắng | Hàng 1 | 3 | 3/5 lá | 12 | ×1 | 17 | ×1 | 23 | ×1 | Hàng 2 | 2 | 2/5 lá | 31 | ×1 | 38 | ×1 | Hàng 3 | 17 | Đầy! | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Hàng 4 | 5 | 1/5 lá | 88 | ×5 | Hải | 41 | đang chọn | Bơ | 52 | xong | Gấu | 38 | xong | MítBOT | 47 | đang chọn | Sóc | 60 | xong | Đã úp xong — chờ mọi người | Lá đã úp · còn Hải và Mít (3/5)
+
+## NM-Choose.dc.html
+Lượt 4/10 · Úp lá | Vòng 2 · mốc 66 điểm · ít đầu bò nhất thắng | Hàng 1 | 3 | 3/5 lá | 12 | ×1 | 17 | ×1 | 23 | ×1 | Hàng 2 | 2 | 2/5 lá | 31 | ×1 | 38 | ×1 | Hàng 3 | 17 | Đầy! | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Hàng 4 | 5 | 1/5 lá | 88 | ×5 | Hải | 41 | đang chọn | Bơ | 52 | xong | Gấu | 38 | xong | MítBOT | 47 | đang chọn | Sóc | 60 | xong | Úp 1 lá xuống | Chạm 1 lá để úp xuống — mọi người cùng úp rồi mới lật! | LÁ CỦA BẠN | 7 | ×1 | 19 | ×1 | 28 | ×1 | 35 | ×2 | 44 | ×5 | 52 | ×1 | 66 | ×5
+
+## NM-Guide.dc.html
+Cách chơi | 6 Nimmt! · Wolfgang Kramer, 1994 | Đầu bò trên lá | 42 | ×1 | mặc định | 25 | ×2 | tận 5 | 40 | ×3 | bội 10 | 33 | ×5 | đôi 11 | 55 | ×7 | đặc biệt | Mỗi đầu bò = 1 điểm phạt. Ít đầu bò nhất thắng. | Mỗi lượt | 1 | Úp 1 lá cùng lúc | Mọi người cùng chọn 1 lá trên tay và úp xuống. Tất cả úp xong mới lật hết. | 2 | Xử lý từ thấp lên cao | Lá thấp nhất đặt trước. Lá chỉ vào hàng có lá cuối nhỏ hơn, và vào hàng có lá cuối gần nhất. | 3 | Lá thứ 6 thì lấy hàng | Mỗi hàng tối đa 5 lá. Lá của bạn là lá thứ 6: bạn lấy 5 lá cũ vào chồng phạt, lá của bạn mở hàng mới. | 4 | Lá quá thấp thì chọn hàng | Lá thấp hơn cuối cả 4 hàng: bạn chọn 1 hàng bất kỳ để lấy hết, lá của bạn mở hàng đó. | Thắng thua | Vòng: hết 10 lượt thì đếm đầu bò trong chồng phạt, cộng vào tổng, xào lại bài. | Mốc: 33, 66 hoặc 100 điểm. Có người chạm mốc thì ít đầu bò nhất thắng, hòa thấp nhất thì cùng thắng. | Mẹo chơi | Đừng vội đánh lá thấp khi hàng còn trống. Lá 55 và bội của 11 rất đắt, tránh để chúng rơi vào hàng đầy.
+
+## NM-Home.dc.html
+ĐÁNH SỐ CÙNG LÚC · 2–10 NGƯỜI | 6 Nimmt! | Đừng để lá của bạn là lá thứ 6. Ít đầu bò nhất thắng! | 23 | ×1 | 55 | ×7 | 6 | ×1 | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG | Vào phòng | 2–10 người · ~45 phút · Chơi được với bot
+
+## NM-Lobby-Solo.dc.html
+Phòng chờ | 6 Nimmt! · 2–10 người | MÃ PHÒNG | K7QX2 | Chép link | NGƯỜI CHƠI · 4/10 | + Thêm bot | Hải (Bạn) | An | BOT | Bình | BOT | Chi | BOT | Cài đặt ván | Mốc điểm | 33 điểm | 66 điểm | 100 điểm | Thời gian mỗi lượt | 30s | 60s | 90s | Tự do | Bắt đầu ván | Mỗi người 10 lá (số 1–104) · 4 hàng trên bàn
+
+## NM-Lobby.dc.html
+Phòng chờ | 6 Nimmt! · 2–10 người | MÃ PHÒNG | K7QX2 | Chép link | NGƯỜI CHƠI · 5/10 | + Thêm bot | Hải (Bạn) | Bơ | Gấu | Mít | BOT | Sóc | BOT | Cài đặt ván | Mốc điểm | 33 điểm | 66 điểm | 100 điểm | Thời gian mỗi lượt | 30s | 60s | 90s | Tự do | Bắt đầu ván | Mỗi người 10 lá (số 1–104) · 4 hàng trên bàn
+
+## NM-Resolve.dc.html
+Lượt 4/10 · Xử lý | Vòng 2 · mốc 66 điểm · ít đầu bò nhất thắng | Hàng 1 | 3 | 3/5 lá | 12 | ×1 | 17 | ×1 | 23 | ×1 | Hàng 2 | 2 | 2/5 lá | 31 | ×1 | 38 | ×1 | Hàng 3 | 17 | Đầy! | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Hàng 4 | 5 | 1/5 lá | 88 | ×5 | Hải | 41 | Bơ | 52 | Gấu | 38 | MítBOT | 47 | Sóc | 60 | Đang xử lý… | Các lá được lật từ thấp lên cao, vào hàng theo quy tắc. | LÁ VỪA ĐÁNH | 19 | ×1 | Hải ✓ | 28 | ×1 | Gấu ✓ | 44 | ×5 | Bơ | 52 | ×1 | Mít | 66 | ×5 | Sóc
+
+## NM-Results-33.dc.html
+Kết quả | Ván 1 | KẾT QUẢ · MỐC 33 | Bơ thắng! | Gấu chạm mốc 33 · Bơ ít đầu bò nhất | 1 | Bơ | thắng | 21 | 2 | Hải | 26 | 3 | Gấu | 33 | TỪNG VÒNG (Bạn: Bơ) | Vòng 1 | +14 | Vòng 2 | +18 | Vòng 3 | +20 | Chơi ván tiếp | Về phòng chờ
+
+## NM-Results-Tie.dc.html
+Kết quả | Ván 1 | KẾT QUẢ · MỐC 100 | Gấu và Bơ cùng thắng! | Mít chạm mốc 100 · hòa điểm thấp nhất | 1 | Gấu | thắng | 72 | 2 | Bơ | thắng | 72 | 3 | Hải | 88 | 4 | Mít | 101 | TỪNG VÒNG (Bạn: Bơ) | Vòng 1 | +14 | Vòng 2 | +18 | Vòng 3 | +20 | Chơi ván tiếp | Về phòng chờ
+
+## NM-Results.dc.html
+Kết quả | Ván 1 | KẾT QUẢ · MỐC 66 | Gấu thắng! | Sóc chạm mốc 66 · Gấu ít đầu bò nhất | 1 | Gấu | thắng | 41 | 2 | Bơ | 52 | 3 | Hải | 58 | 4 | Mít | 63 | 5 | Sóc | 68 | TỪNG VÒNG (Bạn: Bơ) | Vòng 1 | +14 | Vòng 2 | +18 | Vòng 3 | +20 | Chơi ván tiếp | Về phòng chờ
+
+## NM-Round.dc.html
+Hết vòng 2 | Mốc 66 điểm · chưa ai chạm mốc | ĐẦU BÒ SAU VÒNG 2 / MỐC 66 | Hải | +9 | 41 | Bơ | +14 | 52 | Gấu | +3 | 38 | Mít | +12 | 47 | Sóc | +20 | 60 | Xào lại bài, chia 10 lá mới cho mỗi người. | Vòng 3
+
+## NM-Sixth.dc.html
+Lượt 4/10 · Xử lý | Vòng 2 · mốc 66 điểm · ít đầu bò nhất thắng | Hàng 1 | 3 | 3/5 lá | 12 | ×1 | 17 | ×1 | 23 | ×1 | Hàng 2 | 2 | 2/5 lá | 31 | ×1 | 38 | ×1 | Hàng 3 | 17 | Đầy! | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Hàng 4 | 5 | 1/5 lá | 88 | ×5 | Hải | 41 | Bơ | 52 | Gấu | 38 | MítBOT | 47 | Sóc | 60 | Đang xử lý… | Các lá được lật từ thấp lên cao, vào hàng theo quy tắc. | LÁ VỪA ĐÁNH | 19 | ×1 | Hải ✓ | 28 | ×1 | Gấu ✓ | 44 | ×5 | Bơ | 52 | ×1 | Mít | 66 | ×5 | Sóc | LÁ THỨ 6 | Bạn lấy 1 hàng | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Lá 78 của bạn là lá thứ 6 của Hàng 3 | +17 đầu bò | Tiếp tục
+
+## NM-Took-Low.dc.html
+Lượt 4/10 · Chọn hàng | Vòng 2 · mốc 66 điểm · ít đầu bò nhất thắng | Hàng 1 | 3 | 3/5 lá | 12 | ×1 | 17 | ×1 | 23 | ×1 | Hàng 2 | 2 | 2/5 lá | 31 | ×1 | 38 | ×1 | Hàng 3 | 17 | Đầy! | 55 | ×7 | 60 | ×3 | 63 | ×1 | 71 | ×1 | 77 | ×5 | Hàng 4 | 5 | 1/5 lá | 88 | ×5 | Hải | 41 | Bơ | 52 | Gấu | 38 | MítBOT | 47 | Sóc | 60 | Lá của bạn quá thấp! | 6 | ×1 | Không vừa hàng nào. | Chạm 1 hàng để lấy hết. | Lấy Hàng 1 · +3 đầu bò | LÁ QUÁ THẤP | Bạn lấy Hàng 1 | 12 | ×1 | 17 | ×1 | 23 | ×1 | Lá 6 thấp hơn mọi hàng — lá 6 mở hàng mới | +3 đầu bò | Tiếp tục
+
+## SH-Chancellor-Discard-Wait.dc.html
+Vòng 5 · Chính sách | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Thủ tướng | Thỏ | Cú | Sóc đang chọn lá ban hành… | 2 lá đã đưa. Chỉ Thủ tướng được xem.
+
+## SH-Chancellor-Discard.dc.html
+Vòng 5 · Chính sách | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Thủ tướng | Gấu | Tổng thống | Mít | BOT | Sóc | Thỏ | Cú | Thủ tướng ban hành 1 lá | Chạm 1 lá để bỏ úp xuống, lá còn lại lên bàn | Phát xít | Chạm để bỏ | Tự do | Chạm để bỏ
+
+## SH-Chaos.dc.html
+Vòng 5 · Bỏ phiếu | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải |  đã phiếu | Bơ (Bạn) |  đã phiếu | Gấu |  đã phiếu | Mít | BOT |  đã phiếu | Sóc | đang chọn… | Thỏ |  đã phiếu | Cú | đang chọn… | Đã bỏ phiếu 5/7 | Phiếu của bạn đã gửi kín. Chờ Sóc và Cú. | HỖN LOẠN! | Phát xít | Bầu thất bại 3 lần | Lá trên cùng được ban hành ngay, không kích hoạt quyền. Giới hạn nhiệm kỳ bị xoá. | Tiếp tục
+
+## SH-Enacted-Fascist.dc.html
+Vòng 5 · Chính sách | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Thủ tướng | Thỏ | Cú | Sóc đang chọn lá ban hành… | 2 lá đã đưa. Chỉ Thủ tướng được xem. | CHÍNH SÁCH ĐƯỢC BAN HÀNH | Phát xít | Chính sách Phát xít | Phát xít: 4/6 · Tổng thống được quyền Xử tử | Tiếp tục
+
+## SH-Enacted-Liberal.dc.html
+Vòng 5 · Chính sách | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Thủ tướng | Thỏ | Cú | Sóc đang chọn lá ban hành… | 2 lá đã đưa. Chỉ Thủ tướng được xem. | CHÍNH SÁCH ĐƯỢC BAN HÀNH | Tự do | Chính sách Tự do | Tự do: 3/5 | Tiếp tục
+
+## SH-Execute-Confirm.dc.html
+Vòng 5 · Quyền TT | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Chạm để chọn | Bơ (Bạn) | Tổng thống | Gấu | Chạm để chọn | Mít | BOT | Chạm để chọn | Sóc | Chạm để chọn | Thỏ | Chạm để chọn | Cú | Chạm để chọn | Xử tử | Chạm 1 ghế để xử tử người đó. Người bị xử tử mất quyền chơi. | XÁC NHẬN | Xử tử Gấu? | Xử tử | Huỷ
+
+## SH-Execute.dc.html
+Vòng 5 · Quyền TT | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Chạm để chọn | Bơ (Bạn) | Tổng thống | Gấu | Chạm để chọn | Mít | BOT | Chạm để chọn | Sóc | Chạm để chọn | Thỏ | Chạm để chọn | Cú | Chạm để chọn | Xử tử | Chạm 1 ghế để xử tử người đó. Người bị xử tử mất quyền chơi.
+
+## SH-Executed.dc.html
+Vòng 5 · Quyền TT | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Chạm để chọn | Bơ (Bạn) | Tổng thống | Gấu | Chạm để chọn | Mít | BOT | Chạm để chọn | Sóc | Chạm để chọn | Thỏ | Chạm để chọn | Cú | Chạm để chọn | Xử tử | Chạm 1 ghế để xử tử người đó. Người bị xử tử mất quyền chơi. | ĐÃ XỬ TỬ | Gấu | Gấu đã bị xử tử | Gấu không còn bỏ phiếu hay chơi nữa. | Tiếp tục
+
+## SH-Guide.dc.html
+Cách chơi | Secret Hitler · Goat, Wolf & Cabbage, 2016 | Vai trò | Tự do | Phát xít | Tự do: đa số, không biết ai là ai. | Phát xít + Hitler: Phát xít biết nhau và biết Hitler (Hitler chỉ biết ở bàn 5–6 người). | 5 người: 3 Tự do · 1 Phát xít · 1 Hitler | 6 người: 4 Tự do · 1 Phát xít · 1 Hitler | 7 người: 4 Tự do · 2 Phát xít · 1 Hitler | 8 người: 5 Tự do · 2 Phát xít · 1 Hitler | 9 người: 5 Tự do · 3 Phát xít · 1 Hitler | 10 người: 6 Tự do · 3 Phát xít · 1 Hitler | Một vòng chơi | 1 | Bầu cử | Tổng thống đề cử 1 Thủ tướng. Mọi người bỏ phiếu Ja!/Nein cùng lúc; quá nửa số người còn sống đồng ý thì chính phủ được bầu. | 2 | Ban hành chính sách | Tổng thống rút 3 lá, bỏ úp 1 lá, đưa 2 lá cho Thủ tướng. Thủ tướng bỏ úp 1 lá và ban hành lá còn lại. Lá bị bỏ không bao giờ lộ. | 3 | Quyền Tổng thống | Lá Phát xít có thể cho quyền: điều tra phe 1 người, bầu cử đặc biệt, xem trước 3 lá, hoặc xử tử 1 người. | 4 | Bầu thất bại & hỗn loạn | Bầu thất bại 3 lần liên tiếp thì lá trên cùng được ban hành ngay (không có quyền) và giới hạn nhiệm kỳ bị xoá. | Thắng thua | Tự do thắng: 5 lá Tự do, hoặc xử tử Hitler. | Phát xít thắng: 6 lá Phát xít, hoặc Hitler làm Thủ tướng sau khi có 3 lá Phát xít. | Mẹo chơi | Tổng thống và Thủ tướng đều có thể nói dối về những lá họ đã thấy. Hãy nhìn lá phiếu và lá được ban hành, đừng chỉ nghe lời hứa.
+
+## SH-Home.dc.html
+BẦU CỬ · BỎ PHIẾU KÍN · 5–10 NGƯỜI | Secret Hitler | Tìm ra Hitler trước khi Phát xít thắng! | Tự do | Phát xít | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG | Vào phòng | 5–10 người · ~30 phút · Chơi được với bot
+
+## SH-Investigate-Result.dc.html
+Vòng 5 · Quyền TT | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Chạm để chọn | Bơ (Bạn) | Tổng thống | Gấu | Chạm để chọn | Mít | BOT | Chạm để chọn | Sóc | Chạm để chọn | Thỏ | Chạm để chọn | Cú | Chạm để chọn | Điều tra lòng trung thành | Chạm 1 ghế để xem phe của người đó (bí mật) | Chỉ mình bạn thấy kết quả | KẾT QUẢ ĐIỀU TRA · CHỈ MÌNH BẠN THẤY | Gấu thuộc phe | Phát xít | Bạn có thể nói thật hoặc nói dối với mọi người. | Tiếp tục
+
+## SH-Investigate.dc.html
+Vòng 5 · Quyền TT | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Chạm để chọn | Bơ (Bạn) | Tổng thống | Gấu | Chạm để chọn | Mít | BOT | Chạm để chọn | Sóc | Chạm để chọn | Thỏ | Chạm để chọn | Cú | Chạm để chọn | Điều tra lòng trung thành | Chạm 1 ghế để xem phe của người đó (bí mật) | Chỉ mình bạn thấy kết quả
+
+## SH-Lobby-Solo.dc.html
+Phòng chờ | Secret Hitler · 5–10 người | MÃ PHÒNG | K7QX2 | Chép link | NGƯỜI CHƠI · 5/10 | + Thêm bot | Hải (Bạn) | Mít | BOT | An | BOT | Bình | BOT | Chi | BOT | Cài đặt ván | Thời gian mỗi lượt | 30s | 60s | 90s | Tự do | 5 người: 3 Tự do · 1 Phát xít · 1 Hitler | Bắt đầu ván | 17 lá chính sách (6 Tự do · 11 Phát xít)
+
+## SH-Lobby.dc.html
+Phòng chờ | Secret Hitler · 5–10 người | MÃ PHÒNG | K7QX2 | Chép link | NGƯỜI CHƠI · 6/10 | + Thêm bot | Hải (Bạn) | Bơ | Gấu | Sóc | Mít | BOT | Thỏ | BOT | Cài đặt ván | Thời gian mỗi lượt | 30s | 60s | 90s | Tự do | 6 người: 4 Tự do · 1 Phát xít · 1 Hitler | Bắt đầu ván | 17 lá chính sách (6 Tự do · 11 Phát xít)
+
+## SH-Nominate-Wait.dc.html
+Vòng 5 · Đề cử | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Thỏ | Cú | Gấu đang đề cử Thủ tướng… | Chờ Tổng thống chọn ứng viên.
+
+## SH-Nominate.dc.html
+Vòng 5 · Đề cử | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Không đề cử | Bơ (Bạn) | Tổng thống | Gấu | Chạm để chọn | Mít | BOT | Chạm để chọn | Sóc | Chạm để chọn | Thỏ | Chạm để chọn | Cú | Không đề cử | Đề cử Thủ tướng | Chạm 1 ghế đang sáng để đề cử. Hải và Cú không được đề cử lượt này.
+
+## SH-Peek.dc.html
+Vòng 5 · Quyền TT | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Xem 3 lá | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Tổng thống | Gấu | Mít | BOT | Sóc | Thỏ | 3 lá trên cùng | Phát xít | 1 · trên cùng | Tự do | 2 | Phát xít | 3 | Thứ tự giữ nguyên — lá đầu tiên là lá trên cùng | Xong
+
+## SH-Power-Wait.dc.html
+Vòng 5 · Quyền TT | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Thỏ | Cú | Gấu đang dùng quyền Tổng thống… | Quyền: Xử tử — Gấu chọn 1 người.
+
+## SH-President-Discard-Wait.dc.html
+Vòng 5 · Chính sách | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Thủ tướng | Thỏ | Cú | Gấu đang chọn lá bỏ… | Tổng thống đang xem 3 lá bí mật.
+
+## SH-President-Discard.dc.html
+Vòng 5 · Chính sách | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Tổng thống | Gấu | Mít | BOT | Sóc | Thủ tướng | Thỏ | Cú | Tổng thống bỏ 1 lá | Chạm 1 lá để bỏ úp xuống, 2 lá còn lại đưa cho Thủ tướng | Phát xít | Bỏ lá này | Phát xít | Chạm để bỏ | Tự do | Chạm để bỏ
+
+## SH-Results-Fas-Hitler.dc.html
+Kết quả | Mọi vai trò đã lộ | Phe Phát xít thắng! | Hitler đã được bầu làm Thủ tướng | VAI TRÒ | Hải | Tự do | Bơ | Tự do | Gấu | Tự do | Mít | Tự do | Sóc | Hitler | Thỏ | Phát xít | Cú | Phát xít | TỪNG VÒNG | Gấu + Sóc | Thông qua | Mít → Cú | Thất bại | Sóc + Hải | Thông qua | Hỗn loạn | Hỗn loạn | Bơ + Thỏ | Phủ quyết | Chơi ván tiếp | Về phòng chờ
+
+## SH-Results-Fas.dc.html
+Kết quả | Mọi vai trò đã lộ | Phe Phát xít thắng! | 6 chính sách Phát xít đã được ban hành | VAI TRÒ | Hải | Tự do | Bơ | Tự do | Gấu | Tự do | Mít | Tự do | Sóc | Hitler | Thỏ | Phát xít | Cú | Phát xít | TỪNG VÒNG | Gấu + Sóc | Thông qua | Mít → Cú | Thất bại | Sóc + Hải | Thông qua | Hỗn loạn | Hỗn loạn | Bơ + Thỏ | Phủ quyết | Chơi ván tiếp | Về phòng chờ
+
+## SH-Results-Lib-Exec.dc.html
+Kết quả | Mọi vai trò đã lộ | Phe Tự do thắng! | Hitler đã bị xử tử | VAI TRÒ | Hải | Tự do | Bơ | Tự do | Gấu | Tự do | Mít | Tự do | Sóc | Hitler | Thỏ | Phát xít | Cú | Phát xít | TỪNG VÒNG | Gấu + Sóc | Thông qua | Mít → Cú | Thất bại | Sóc + Hải | Thông qua | Hỗn loạn | Hỗn loạn | Bơ + Thỏ | Phủ quyết | Chơi ván tiếp | Về phòng chờ
+
+## SH-Results-Lib.dc.html
+Kết quả | Mọi vai trò đã lộ | Phe Tự do thắng! | 5 chính sách Tự do đã được ban hành | VAI TRÒ | Hải | Tự do | Bơ | Tự do | Gấu | Tự do | Mít | Tự do | Sóc | Hitler | Thỏ | Phát xít | Cú | Phát xít | TỪNG VÒNG | Gấu + Sóc | Thông qua | Mít → Cú | Thất bại | Sóc + Hải | Thông qua | Hỗn loạn | Hỗn loạn | Bơ + Thỏ | Phủ quyết | Chơi ván tiếp | Về phòng chờ
+
+## SH-Role-Fascist.dc.html
+Vai trò bí mật | Chỉ mình bạn thấy lá này | Đừng để ai nhìn màn hình! | Phát xít | VAI TRÒ BÍ MẬT | ĐỒNG ĐỘI PHÁT XÍT CỦA BẠN | Thỏ | Phát xít | Sóc | Hitler | Hitler là Sóc | Bạn biết Hitler là ai — hãy bảo vệ người đó. | Đã rõ!
+
+## SH-Role-Hitler-Known.dc.html
+Vai trò bí mật | Chỉ mình bạn thấy lá này | Đừng để ai nhìn màn hình! | Hitler | VAI TRÒ BÍ MẬT | ĐỒNG ĐỘI PHÁT XÍT CỦA BẠN | Thỏ | Phát xít | Ở bàn 5–6 người, Hitler biết Phát xít duy nhất. | Đã rõ!
+
+## SH-Role-Hitler.dc.html
+Vai trò bí mật | Chỉ mình bạn thấy lá này | Đừng để ai nhìn màn hình! | Hitler | VAI TRÒ BÍ MẬT | Bạn là Hitler — bạn không biết ai là Phát xít. Hãy cẩn thận! | Đã rõ!
+
+## SH-Role-Liberal.dc.html
+Vai trò bí mật | Chỉ mình bạn thấy lá này | Đừng để ai nhìn màn hình! | Tự do | VAI TRÒ BÍ MẬT | Bạn không biết ai là ai. Hãy quan sát từng lá phiếu! | Đã rõ!
+
+## SH-Special.dc.html
+Vòng 5 · Quyền TT | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Chạm để chọn | Bơ (Bạn) | Tổng thống | Gấu | Chạm để chọn | Mít | BOT | Chạm để chọn | Sóc | Chạm để chọn | Thỏ | Chạm để chọn | Cú | Chạm để chọn | Bầu cử đặc biệt | Chạm 1 ghế để chọn Tổng thống tiếp theo
+
+## SH-Veto-Answer.dc.html
+Vòng 5 · Phủ quyết | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Tổng thống | Gấu | Mít | BOT | Sóc | Thủ tướng | Thỏ | Cú | Sóc xin phủ quyết… | Thủ tướng xin phủ quyết cả 2 lá. Đồng ý thì cả 2 lá bị bỏ. | Đồng ý | Từ chối
+
+## SH-Veto-Ask.dc.html
+Vòng 5 · Phủ quyết | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Thủ tướng | Gấu | Tổng thống | Mít | BOT | Sóc | Thỏ | Cú | Phủ quyết? | Đã có 5 lá Phát xít — bạn có thể xin phủ quyết cả 2 lá. | Phát xít | Tự do | Phủ quyết | Ban hành 1 lá
+
+## SH-Veto-Passed.dc.html
+Vòng 5 · Phủ quyết | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Thủ tướng | Thỏ | Cú | Chờ Gấu trả lời phủ quyết… | Sóc đã xin phủ quyết cả 2 lá. | PHỦ QUYẾT | Phát xít | Tự do | Cả 2 lá bị bỏ | Lượt bầu thất bại tăng 1 | Tiếp tục
+
+## SH-Veto-Wait.dc.html
+Vòng 5 · Phủ quyết | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Thủ tướng | Thỏ | Cú | Chờ Gấu trả lời phủ quyết… | Sóc đã xin phủ quyết cả 2 lá.
+
+## SH-Vote-Failed.dc.html
+Vòng 5 · Bỏ phiếu | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải |  đã phiếu | Bơ (Bạn) |  đã phiếu | Gấu |  đã phiếu | Mít | BOT |  đã phiếu | Sóc | đang chọn… | Thỏ |  đã phiếu | Cú | đang chọn… | Đã bỏ phiếu 5/7 | Phiếu của bạn đã gửi kín. Chờ Sóc và Cú. | BẦU CỬ THẤT BẠI | Ja! 2 – Nein 5 | Hải | Nein | Bơ | Nein | Gấu | Ja! | Mít | Nein | Sóc | Ja! | Thỏ | Nein | Cú | Nein | Lượt bầu thất bại: 2/3 — Tổng thống chuyển sang người kế | Tiếp tục
+
+## SH-Vote-Passed.dc.html
+Vòng 5 · Bỏ phiếu | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải |  đã phiếu | Bơ (Bạn) |  đã phiếu | Gấu |  đã phiếu | Mít | BOT |  đã phiếu | Sóc | đang chọn… | Thỏ |  đã phiếu | Cú | đang chọn… | Đã bỏ phiếu 5/7 | Phiếu của bạn đã gửi kín. Chờ Sóc và Cú. | CHÍNH PHỦ ĐƯỢC BẦU | Ja! 5 – Nein 2 | Hải | Ja! | Bơ | Ja! | Gấu | Ja! | Mít | Ja! | Sóc | Nein | Thỏ | Ja! | Cú | Nein | Tổng thống Gấu · Thủ tướng Sóc | Tiếp tục
+
+## SH-Vote-Wait.dc.html
+Vòng 5 · Bỏ phiếu | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải |  đã phiếu | Bơ (Bạn) |  đã phiếu | Gấu |  đã phiếu | Mít | BOT |  đã phiếu | Sóc | đang chọn… | Thỏ |  đã phiếu | Cú | đang chọn… | Đã bỏ phiếu 5/7 | Phiếu của bạn đã gửi kín. Chờ Sóc và Cú.
+
+## SH-Vote.dc.html
+Vòng 5 · Bỏ phiếu | Thắng: 5 Tự do hoặc 6 Phát xít | Thắng | Điều tra | Bầu ĐB | Xử tử | Xử tử | Thắng | Bầu thất bại | Bài rút 11 | Bài bỏ 3 | Hải | Bơ (Bạn) | Gấu | Tổng thống | Mít | BOT | Sóc | Ứng viên | Thỏ | Cú | Bỏ phiếu bầu chính phủ | Tổng thống: Gấu · Ứng viên: Sóc | Ja! là đồng ý, Nein là phản đối — phiếu lật cùng lúc | Ja! | Nein

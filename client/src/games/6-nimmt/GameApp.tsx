@@ -13,15 +13,15 @@ import { MIN_PLAYERS, MAX_PLAYERS, bullheads, rowBullheads } from '../../../../g
 const SESSION_KEY = 'ct_guest_session:6-nimmt';
 const NM_REACTIONS = ['🐂', '😅', '🤔', '🎉', '🔥', '❓'];
 
-/* ---------- 6 Nimmt! theme: green felt table, cream number cards,
+/* ---------- 6 Nimmt! theme: warm dark brown, green row slabs, cream number cards,
  *  bullheads in red (one colour = one thing: red = penalty points),
  *  gold = winner / highlight. */
-const PAGE_BG = 'bg-[#0E2E1B]';
-const PANEL = 'bg-[#123B22] border-[3px] border-[#2A5C38] rounded-[24px] shadow-[0_5px_0_#07180E]';
-const TXT = 'text-[#EDF7E9]';
-const TXT_MUTED = 'text-[#A9CBA9]';
-const TXT_FAINT = 'text-[#6E9A72]';
-const INP_DARK = 'bg-[#0E2E1B] border-[3px] border-[#2A5C38] rounded-2xl text-[#EDF7E9] placeholder:text-[#6E9A72] focus:outline-none focus:ring-2 focus:ring-[#F5B02E]';
+const PAGE_BG = 'bg-[#17100A]';
+const PANEL = 'bg-[#241708] border-[3px] border-[#54401F] rounded-[24px] shadow-[0_5px_0_#0B0603]';
+const TXT = 'text-[#FFF6E3]';
+const TXT_MUTED = 'text-[#D8C7A8]';
+const TXT_FAINT = 'text-[#A89272]';
+const INP_DARK = 'bg-[#17100A] border-[3px] border-[#54401F] rounded-2xl text-[#FFF6E3] placeholder:text-[#A89272] focus:outline-none focus:ring-2 focus:ring-[#F5B02E]';
 const BTN = 'disp px-5 py-3 rounded-2xl font-extrabold hard push disabled:opacity-40';
 const GOLD = '#F5B02E';
 const GREEN = '#34C77B';
@@ -119,7 +119,7 @@ function TimerPill({ endsAt }: { endsAt: number | null | undefined }) {
   }, [endsAt]);
   if (secs === null || secs === undefined) return null;
   const urgent = secs > 0 && secs <= 5;
-  return <span className={`disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base bg-[#123B22] border-2 text-[#F5B02E] ${urgent ? 'border-[#E4572E] !text-[#FF8A7A]' : 'border-[#2A5C38]'}`}><IcoClock size={15} /> {secs}s</span>;
+  return <span className={`disp inline-flex items-center gap-1 rounded-full px-3 py-1 font-extrabold text-base bg-[#241708] border-2 text-[#F5B02E] ${urgent ? 'border-[#E4572E] !text-[#FF8A7A]' : 'border-[#54401F]'}`}><IcoClock size={15} /> {secs}s</span>;
 }
 
 /** True when the viewport is short (800×600 laptop window): shrink the
@@ -153,24 +153,18 @@ function NimmtCard({ n, size = 64, faceDown = false, glow = false, dim = false, 
     </span>
   ) : (
     <span className={`flex flex-col w-full h-full px-0.5 ${fan ? 'items-start justify-center pl-1' : 'items-center justify-center'}`}>
-      <span className="disp font-extrabold leading-none text-[#123B22]" style={{ fontSize: mini ? size * 0.42 : size * 0.44 }}>{n}</span>
-      {mini || fan ? (
-        <span className={`flex items-center gap-0.5 mt-0.5 ${fan ? 'pl-0.5' : ''}`}>
+      <span className="disp font-extrabold leading-none text-[#241708]" style={{ fontSize: mini ? size * 0.42 : size * 0.44 }}>{n}</span>
+      <span className={`flex items-center gap-0.5 mt-0.5 ${fan ? 'pl-0.5' : ''}`}>
           <IcoBull size={Math.max(9, size * 0.16)} />
-          <span className="disp font-extrabold leading-none" style={{ color: BULL, fontSize: Math.max(10, size * 0.22) }}>{bh}</span>
+          <span className="disp font-extrabold leading-none" style={{ color: BULL, fontSize: Math.max(10, size * 0.22) }}>×{bh}</span>
         </span>
-      ) : (
-        <span className="flex flex-wrap justify-center gap-x-[2px] gap-y-0 mt-1 px-1" style={{ maxWidth: w - 8 }}>
-          {Array.from({ length: bh }).map((_, i) => <IcoBull key={i} size={Math.min(15, (w - 12) / Math.min(bh, 4) - 2)} />)}
-        </span>
-      )}
     </span>
   );
   const cls = `relative rounded-[10px] flex items-center justify-center flex-none transition-transform duration-300 ${
-    faceDown ? 'bg-[#0E5C2E] border-[3px] border-[#F5B02E]/70' : 'bg-[#FFF8E7] border-[3px] border-[#123B22]'
+    faceDown ? 'bg-[#0E5C2E] border-[3px] border-[#F5B02E]/70' : 'bg-[#FFF8E7] border-[3px] border-[#241708]'
   } ${glow ? 'anim-turn-glow ring-2 ring-amber-400' : ''} ${dim ? 'opacity-40' : ''} ${onClick && !disabled ? 'cursor-pointer push' : ''}`;
   return (
-    <span className={cls} style={{ width: w, height: h, boxShadow: '0 3px 0 #07180E' }}
+    <span className={cls} style={{ width: w, height: h, boxShadow: '0 3px 0 #0B0603' }}
       data-testid={testId} data-card-id={n !== undefined ? n : undefined} data-bullheads={n !== undefined ? bh : undefined}
       onClick={onClick && !disabled ? onClick : undefined}>
       {inner}
@@ -178,24 +172,15 @@ function NimmtCard({ n, size = 64, faceDown = false, glow = false, dim = false, 
   );
 }
 
-/** Landing hero: the rulebook's example rows (12, 37, 43, 58) and a 30
- *  about to become the 6th card of the first row. */
+/** Landing hero: 23 / 55 / 6 — the expensive 55 in the middle. */
 function HeroCard({ compact = false }: { compact?: boolean }) {
-  const s = compact ? 40 : 52;
-  const big = compact ? 46 : 60;
+  const s = compact ? 52 : 68;
   return (
     <div className="w-full max-w-[340px] lg:max-w-[420px] mx-auto" aria-hidden>
-      <div className={`flex items-end justify-center gap-2 ${compact ? 'py-1' : 'py-2'}`}>
-        <span className="anim-bob"><NimmtCard n={12} size={s} mini /></span>
-        <span className="anim-bob" style={{ animationDelay: '0.15s' }}><NimmtCard n={37} size={s} mini /></span>
-        <span className="anim-bob" style={{ animationDelay: '0.3s' }}><NimmtCard n={43} size={s} mini /></span>
-        <span className="anim-bob" style={{ animationDelay: '0.45s' }}><NimmtCard n={58} size={s} mini /></span>
-        <span className="anim-bob" style={{ animationDelay: '0.6s' }}><NimmtCard n={55} size={big} glow /></span>
-      </div>
-      <div className="flex justify-center mt-2">
-        <span className={`inline-flex items-center gap-2 rounded-2xl border-[3px] border-[#123B22] bg-[#F5B02E] text-[#123B22] disp font-extrabold shadow-[0_3px_0_#123B22] ${compact ? 'px-3 py-1 text-base' : 'px-4 py-2 text-xl'}`}>
-          <IcoBull size={compact ? 15 : 20} /> 55 = 7 ĐẦU BÒ
-        </span>
+      <div className={`flex items-end justify-center gap-3 ${compact ? 'py-1' : 'py-2'}`}>
+        <span className="anim-bob -rotate-3"><NimmtCard n={23} size={s} mini /></span>
+        <span className="anim-bob" style={{ animationDelay: '0.15s' }}><NimmtCard n={55} size={s + 10} glow /></span>
+        <span className="anim-bob rotate-3" style={{ animationDelay: '0.3s' }}><NimmtCard n={6} size={s} mini /></span>
       </div>
     </div>
   );
@@ -223,15 +208,25 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
             <h2 className="disp text-2xl font-extrabold leading-none">{d.how}</h2>
             <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.guideSub}</p>
           </div>
-          <button className="flex-none w-10 h-10 rounded-full bg-[#0E2E1B] border-2 border-[#2A5C38] push flex items-center justify-center" onClick={onClose} aria-label={d.guideClose} title={d.guideClose}><IcoCross size={15} /></button>
+          <button className="flex-none w-10 h-10 rounded-full bg-[#17100A] border-2 border-[#54401F] push flex items-center justify-center" onClick={onClose} aria-label={d.guideClose} title={d.guideClose}><IcoCross size={15} /></button>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-3">
+          {section(d.guideBullTitle, (
+            <div className="flex flex-wrap gap-2 mt-2">
+              {[[42, d.bullDefault], [25, d.bullEnds5], [40, d.bullMult10], [33, d.bullMult11], [55, d.bullSpecial]].map(([n, label]) => (
+                <span key={n as number} className="flex flex-col items-center gap-1">
+                  <NimmtCard n={n as number} size={44} mini />
+                  <span className={`font-bold text-[11px] ${TXT_MUTED}`}>{label as string}</span>
+                </span>
+              ))}
+            </div>
+          ))}
           {section(d.howStepsT, (
             <div className="flex flex-col gap-2 mt-2">
               {steps.map(s => (
                 <div key={s.n} className="flex items-start gap-2.5">
-                  <span className="flex-none w-7 h-7 rounded-full bg-[#F5B02E] text-[#123B22] disp font-extrabold text-sm flex items-center justify-center mt-0.5">{s.n}</span>
-                  <p className="font-bold text-[13px] leading-snug"><span className="font-extrabold text-[#EDF7E9]">{s.t}. </span><span className={TXT_MUTED}>{s.s}</span></p>
+                  <span className="flex-none w-7 h-7 rounded-full bg-[#F5B02E] text-[#241708] disp font-extrabold text-sm flex items-center justify-center mt-0.5">{s.n}</span>
+                  <p className="font-bold text-[13px] leading-snug"><span className="font-extrabold text-[#FFF6E3]">{s.t}. </span><span className={TXT_MUTED}>{s.s}</span></p>
                 </div>
               ))}
             </div>
@@ -447,7 +442,9 @@ export default function NimmtApp() {
   };
 
   // The latest row-take of this turn, shown briefly as a banner.
-  const [takeBanner, setTakeBanner] = useState<{ key: string; text: string; mine: boolean } | null>(null);
+  const [takeBanner, setTakeBanner] = useState<{ key: string; text: string; mine: boolean; took: number[]; card: number; points: number; sixth: boolean; name: string } | null>(null);
+  const [roundBanner, setRoundBanner] = useState<{ round: number; gained: { playerId: string; playerName: string; points: number }[] } | null>(null);
+  const prevRoundsLen = useRef<number | null>(null);
   const placementsLen = pub?.lastPlacements.length ?? 0;
   useEffect(() => {
     if (!pub || placementsLen === 0) return;
@@ -457,33 +454,48 @@ export default function NimmtApp() {
     setTakeBanner({
       key: `${pub.roundNo}:${pub.turnNo}:${last.playerId}:${last.card}`,
       text: mine ? d.tookRowYou(last.tookPoints) : d.tookRow(last.playerName, last.tookPoints),
-      mine,
+      mine, took: last.took, card: last.card, points: last.tookPoints,
+      sixth: last.took.length >= 5, name: last.playerName,
     });
-    const t = setTimeout(() => setTakeBanner(null), 2600);
+    const t = setTimeout(() => setTakeBanner(null), 1900);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placementsLen]);
+
+  const roundsLen = pub?.rounds.length ?? 0;
+  useEffect(() => {
+    if (!pub) return;
+    if (prevRoundsLen.current !== null && roundsLen > prevRoundsLen.current && pub.phase === 'playing') {
+      const r = pub.rounds[roundsLen - 1];
+      setRoundBanner({ round: r.round, gained: r.gained });
+      const t = setTimeout(() => setRoundBanner(null), 2400);
+      prevRoundsLen.current = roundsLen;
+      return () => clearTimeout(t);
+    }
+    prevRoundsLen.current = roundsLen;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roundsLen]);
 
   const doPick = (card: number) => getNet().nightAction('pickCard', undefined, { card });
   const doChooseRow = (row: number) => getNet().nightAction('chooseRow', undefined, { row });
 
   /* ---------- landing ---------- */
   if (!joined) {
-    const landChip = 'rounded-xl min-h-[44px] min-w-[44px] px-3 py-2.5 text-base leading-none flex items-center justify-center push bg-[#123B22] border-2 border-[#2A5C38] text-[#EDF7E9] lg:bg-[#FFFBef] lg:border-[#123B22] lg:text-[#123B22] lg:shadow-[0_2px_0_#123B22]';
+    const landChip = 'rounded-xl min-h-[44px] min-w-[44px] px-3 py-2.5 text-base leading-none flex items-center justify-center push bg-[#241708] border-2 border-[#54401F] text-[#FFF6E3] lg:bg-[#FFFBef] lg:border-[#241708] lg:text-[#241708] lg:shadow-[0_2px_0_#241708]';
     const topRow = (invite: boolean) => (
       <div className={`${invite ? 'absolute inset-x-0 top-0 z-20 px-5 pt-4' : 'px-3 pt-3'} flex items-center gap-2`}>
-        <button className={`${invite ? landChip : 'disp font-extrabold text-[#EDF7E9] text-sm bg-[#123B22] border-2 border-[#2A5C38] rounded-full px-3 py-2.5 push'} disp font-extrabold text-sm whitespace-nowrap`} onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
+        <button className={`${invite ? landChip : 'disp font-extrabold text-[#FFF6E3] text-sm bg-[#241708] border-2 border-[#54401F] rounded-full px-3 py-2.5 push'} disp font-extrabold text-sm whitespace-nowrap`} onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
         <span className="flex-1" />
-        <button title={muted ? d.soundOff : d.soundOn} aria-label={muted ? d.soundOff : d.soundOn} className={invite ? landChip : 'w-11 h-11 push rounded-full bg-[#123B22] border-2 border-[#2A5C38] text-[#EDF7E9] flex items-center justify-center'} onClick={toggleMuted}><IcoSpeaker muted={muted} size={20} /></button>
-        <button className={`${invite ? landChip : 'hidden sm:flex disp font-extrabold text-[#EDF7E9] text-sm bg-[#123B22] border-2 border-[#2A5C38] rounded-full px-3 py-2.5 push'} disp font-extrabold text-sm whitespace-nowrap ${invite ? 'hidden lg:flex' : ''}`} onClick={() => setShowHelp(true)}>{d.how}</button>
-        <span className={`inline-flex rounded-full overflow-hidden border-2 text-sm font-black ${invite ? 'border-[#2A5C38] lg:border-[#123B22]' : 'border-[#2A5C38]'}`}>
-          <button className={`px-2.5 py-1 min-h-[44px] ${lang === 'vi' ? 'bg-[#F5B02E] text-[#123B22]' : invite ? 'bg-[#123B22] text-[#A9CBA9] lg:bg-[#FFFBef] lg:text-[#8A7B63]' : 'bg-[#123B22] text-[#A9CBA9]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
-          <button className={`px-2.5 py-1 min-h-[44px] ${lang === 'en' ? 'bg-[#F5B02E] text-[#123B22]' : invite ? 'bg-[#123B22] text-[#A9CBA9] lg:bg-[#FFFBef] lg:text-[#8A7B63]' : 'bg-[#123B22] text-[#A9CBA9]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
+        <button title={muted ? d.soundOff : d.soundOn} aria-label={muted ? d.soundOff : d.soundOn} className={invite ? landChip : 'w-11 h-11 push rounded-full bg-[#241708] border-2 border-[#54401F] text-[#FFF6E3] flex items-center justify-center'} onClick={toggleMuted}><IcoSpeaker muted={muted} size={20} /></button>
+        <button className={`${invite ? landChip : 'hidden sm:flex disp font-extrabold text-[#FFF6E3] text-sm bg-[#241708] border-2 border-[#54401F] rounded-full px-3 py-2.5 push'} disp font-extrabold text-sm whitespace-nowrap ${invite ? 'hidden lg:flex' : ''}`} onClick={() => setShowHelp(true)}>{d.how}</button>
+        <span className={`inline-flex rounded-full overflow-hidden border-2 text-sm font-black ${invite ? 'border-[#54401F] lg:border-[#241708]' : 'border-[#54401F]'}`}>
+          <button className={`px-2.5 py-1 min-h-[44px] ${lang === 'vi' ? 'bg-[#F5B02E] text-[#241708]' : invite ? 'bg-[#241708] text-[#D8C7A8] lg:bg-[#FFFBef] lg:text-[#8A7B63]' : 'bg-[#241708] text-[#D8C7A8]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
+          <button className={`px-2.5 py-1 min-h-[44px] ${lang === 'en' ? 'bg-[#F5B02E] text-[#241708]' : invite ? 'bg-[#241708] text-[#D8C7A8] lg:bg-[#FFFBef] lg:text-[#8A7B63]' : 'bg-[#241708] text-[#D8C7A8]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
         </span>
       </div>
     );
     const statusBlock = (dark: boolean) => (<>
-      {status && <p className={`text-center font-bold mt-3 ${dark ? 'text-[#123B22]' : TXT}`}>{status} <button className="text-red-500 font-extrabold ml-1 inline-flex items-center gap-0.5" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><IcoCross size={12} /> {d.cancelConnect}</button></p>}
+      {status && <p className={`text-center font-bold mt-3 ${dark ? 'text-[#241708]' : TXT}`}>{status} <button className="text-red-500 font-extrabold ml-1 inline-flex items-center gap-0.5" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><IcoCross size={12} /> {d.cancelConnect}</button></p>}
       {error && <><p className="text-center font-bold text-red-500 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
     </>);
     if (inviteMode) {
@@ -497,7 +509,7 @@ export default function NimmtApp() {
             name={name} onName={n => { setName(n); sessionStorage.setItem('ct_name', n); }}
             onJoin={n => { setError(''); getNet().joinRoom(inviteCode, n); }}
             onCreate={() => setForceCreate(true)}
-            heroBg="#0E2E1B"
+            heroBg="#17100A"
             footer={<>
               {statusBlock(true)}
               <p className="text-center mt-3">
@@ -510,32 +522,32 @@ export default function NimmtApp() {
       );
     }
     return (
-      <div className={`min-h-dvh ${PAGE_BG}`} style={{ background: 'radial-gradient(120% 55% at 50% 0%, #1D5C33 0%, #0E2E1B 62%)' }}>
+      <div className={`min-h-dvh ${PAGE_BG}`} style={{ background: 'radial-gradient(120% 55% at 50% 0%, #4A2E12 0%, #17100A 62%)' }}>
         <div className="max-w-md lg:max-w-5xl mx-auto">
           {topRow(false)}
           <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-center lg:min-h-[calc(100dvh-64px)] lg:px-6">
             <div className="lg:flex lg:flex-col lg:justify-center lg:gap-6 lg:py-8">
               <div className="text-center px-4 pt-3 lg:pt-0">
                 <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
-                <h1 className="disp text-[#EDF7E9] font-extrabold text-4xl sm:text-5xl leading-none mt-1.5 whitespace-nowrap">{d.title}</h1>
-                {!short && <p className="text-[#A9CBA9] font-bold mt-2 leading-snug">{d.subtitle}</p>}
+                <h1 className="disp text-[#FFF6E3] font-extrabold text-4xl sm:text-5xl leading-none mt-1.5 whitespace-nowrap">{d.title}</h1>
+                {!short && <p className="text-[#D8C7A8] font-bold mt-2 leading-snug">{d.subtitle}</p>}
               </div>
               <HeroCard compact={short} />
             </div>
             <div className="px-4 pt-3 pb-5 lg:mt-0">
               <div className="hidden lg:block mb-3">
-                <h2 className="disp text-[#EDF7E9] font-extrabold text-3xl leading-none">{d.joinHeading}</h2>
-                <p className="text-[#A9CBA9] font-bold text-sm mt-1.5 leading-snug">{d.joinSub}</p>
+                <h2 className="disp text-[#FFF6E3] font-extrabold text-3xl leading-none">{d.joinHeading}</h2>
+                <p className="text-[#D8C7A8] font-bold text-sm mt-1.5 leading-snug">{d.joinSub}</p>
               </div>
-              <label className="disp block font-extrabold tracking-[0.14em] text-[11px] text-[#A9CBA9]">{d.nameLabel}</label>
+              <label className="disp block font-extrabold tracking-[0.14em] text-[11px] text-[#D8C7A8]">{d.nameLabel}</label>
               <input className={`${INP_DARK} w-full px-4 py-3 font-bold mt-1.5`} placeholder="VD: An"
                 value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
               {!joinMode && (<button className={`${BTN} btn-amber w-full mt-3`} disabled={!name.trim() || !!status}
                 onClick={() => { setError(''); getNet().createRoom(name.trim()); }}>{d.create}</button>)}
               {!joinMode && (<div className="flex items-center gap-3 mt-4 mb-3">
-                <span className="flex-1 border-t-2 border-[#2A5C38]" />
+                <span className="flex-1 border-t-2 border-[#54401F]" />
                 <span className={`disp font-extrabold text-xs ${TXT_FAINT} tracking-wide`}>{d.orJoinFriend}</span>
-                <span className="flex-1 border-t-2 border-[#2A5C38]" />
+                <span className="flex-1 border-t-2 border-[#54401F]" />
               </div>)}
               <div className="flex gap-2">
                 <input className={`${INP_DARK} flex-1 min-w-0 px-4 py-3 font-bold uppercase`} placeholder={d.codePh}
@@ -565,9 +577,9 @@ export default function NimmtApp() {
     const mine = p.id === joined.playerId;
     return (
       <div key={p.id} data-testid="player-chip" data-player-id={p.id} data-turn={ts}
-        className="flex flex-col items-center gap-0.5 min-w-0" style={{ width: stripSize + 16 }}>
+        className="flex flex-col items-center gap-0.5 min-w-0" style={{ width: '100%' }}>
         <span className="relative flex-none">
-          <span className={`block rounded-full overflow-hidden bg-[#123B22] flex items-center justify-center border-[3px] border-[#F5B02E] ${mine ? 'ring-2 ring-amber-400 ring-offset-1 ring-offset-[#0E2E1B]' : ''} ${ts === 'turn' ? 'anim-turn-glow' : ''}`}
+          <span className={`block rounded-full overflow-hidden bg-[#241708] flex items-center justify-center border-[3px] border-[#F5B02E] ${mine ? 'ring-2 ring-amber-400 ring-offset-1 ring-offset-[#17100A]' : ''} ${ts === 'turn' ? 'anim-turn-glow' : ''}`}
             style={{ width: stripSize, height: stripSize }}>
             <span className={p.connected ? '' : 'opacity-40 grayscale'}>{avatarNode(p.id, stripSize - 8)}</span>
           </span>
@@ -576,12 +588,15 @@ export default function NimmtApp() {
           {ts !== 'idle' && <span className="absolute -bottom-1 -right-1.5"><TurnDot state={ts} size={18} /></span>}
         </span>
         <span className={`font-extrabold text-[11px] text-center leading-tight truncate w-full ${TXT}`}>
-          {p.name}{mine ? ` (${d.you})` : ''}
+          {p.name}{mine && (pub?.players.length ?? 0) <= 5 ? ` (${d.you})` : ''}
         </span>
-        <span className="font-extrabold text-[11px] leading-none flex items-center gap-0.5" style={{ color: p.points > 0 ? '#FF8A7A' : TXT_FAINT }}>
-          <IcoBull size={11} /> {p.points}
+        <span className="font-extrabold text-[10px] leading-none flex items-center gap-0.5 whitespace-nowrap" style={{ color: p.points > 0 ? '#FF8A7A' : TXT_FAINT }}>
+          <IcoBull size={10} /> {p.points}
+          {pub?.stage === 'choose' && (ts === 'done'
+            ? <span className="text-[#34C77B] flex items-center gap-0.5 ml-0.5"><IcoCheck size={9} />{d.statusDone}</span>
+            : <span className={`${TXT_FAINT} ml-0.5`}>{d.statusChoosing}</span>)}
         </span>
-        {!p.connected && <span className="text-[9px] font-bold text-red-400 -mt-0.5">{d.offline}</span>}
+        {!p.connected && <span className="text-[9px] font-bold text-red-400 leading-none">{d.offline}</span>}
       </div>
     );
   };
@@ -591,10 +606,10 @@ export default function NimmtApp() {
     const mine = p.id === joined.playerId;
     return (
       <div key={p.id} data-testid="player-chip" data-player-id={p.id} data-turn={ts}
-        className={`flex items-center gap-2 rounded-2xl border-2 px-2.5 py-1.5 bg-[#0E2E1B] ${TXT} ${mine ? 'ring-2 ring-amber-400' : ''} ${ts === 'turn' ? 'anim-turn-glow' : ''}`}
+        className={`flex items-center gap-2 rounded-2xl border-2 px-2.5 py-1.5 bg-[#17100A] ${TXT} ${mine ? 'ring-2 ring-amber-400' : ''} ${ts === 'turn' ? 'anim-turn-glow' : ''}`}
         style={{ borderColor: '#F5B02E' }}>
         <span className="relative flex-none">
-          <span className="block w-8 h-8 rounded-full overflow-hidden bg-[#123B22] flex items-center justify-center">{avatarNode(p.id, 30)}</span>
+          <span className="block w-8 h-8 rounded-full overflow-hidden bg-[#241708] flex items-center justify-center">{avatarNode(p.id, 30)}</span>
           {speakingIds.has(p.id) && <span className="absolute inset-0 rounded-full ring-4 ring-emerald-400/70" aria-hidden />}
         </span>
         <span className="flex-1 min-w-0 font-extrabold truncate text-sm">{p.name}{mine ? ` (${d.you})` : ''}</span>
@@ -609,14 +624,13 @@ export default function NimmtApp() {
     );
   };
 
+  const stageLabel = !pub ? '' : pub.stage === 'chooseRow' ? d.stageChooseRow : pub.stage === 'resolve' ? d.stageResolve : iPicked ? d.stageWait : d.stageChoose;
   const gameHeader = pub && phase === 'playing' && (
     <div className="flex items-center gap-2">
-      <button className="w-9 h-9 flex-none rounded-2xl bg-[#123B22] border-2 border-[#2A5C38] push flex items-center justify-center text-[#EDF7E9]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
+      <button className="w-9 h-9 flex-none rounded-2xl bg-[#241708] border-2 border-[#54401F] push flex items-center justify-center text-[#FFF6E3]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
       <div className="min-w-0">
-        <h2 className={`disp font-extrabold leading-none text-lg ${TXT}`}>
-          {pub.stage === 'chooseRow' ? d.chooseRowTitle : pub.stage === 'resolve' ? d.resolveTitle : d.chooseTitle}
-        </h2>
-        {!short && <p className={`font-bold text-[13px] ${TXT_MUTED} truncate`}>{d.roundNo(pub.roundNo)} · {d.turnNo(pub.turnNo)}{pub.stage === 'chooseRow' && pub.pendingLow ? ` · ${pub.pendingLow.playerName}` : ''}</p>}
+        <h2 className={`disp font-extrabold leading-none text-lg ${TXT}`}>{d.turnNo(pub.turnNo)} · {stageLabel}</h2>
+        {!short && <p className={`font-bold text-[13px] ${TXT_MUTED} truncate`}>{d.roundNo(pub.roundNo)} · {d.headerSub(pub.targetPoints)}{pub.stage === 'chooseRow' && pub.pendingLow ? ` · ${pub.pendingLow.playerName}` : ''}</p>}
       </div>
       <span className="flex-1" />
       <TimerPill endsAt={pub.turnEndsAt} />
@@ -626,7 +640,7 @@ export default function NimmtApp() {
   const pointsRow = pub && phase === 'playing' && (
     <div className="flex items-center gap-1.5 overflow-x-auto" data-testid="points-row">
       {[...pub.players].sort((a, b) => a.points - b.points).map(p => (
-        <span key={p.id} className="flex-none inline-flex items-center gap-1 rounded-full px-2 py-1 border-2 border-[#2A5C38] bg-[#123B22]" data-testid="points-chip" data-player-id={p.id} data-points={p.points}>
+        <span key={p.id} className="flex-none inline-flex items-center gap-1 rounded-full px-2 py-1 border-2 border-[#54401F] bg-[#241708]" data-testid="points-chip" data-player-id={p.id} data-points={p.points}>
           <span className={`font-extrabold text-xs truncate max-w-[72px] ${TXT}`}>{p.name}</span>
           <span className="inline-flex items-center gap-0.5 font-extrabold text-xs" style={{ color: p.points > 0 ? '#FF8A7A' : TXT_FAINT }}>
             <IcoBull size={12} /> <RollingNumber value={p.points} />
@@ -639,40 +653,36 @@ export default function NimmtApp() {
   );
 
   /* ---------- the table: 4 rows of number cards ---------- */
-  const miniSize = short ? 32 : 40;
+  const miniSize = short ? 30 : 38;
   const rowsGrid = pub && phase === 'playing' && (
-    <div className="flex flex-col gap-1" data-testid="rows-grid">
+    <div className="flex flex-col gap-1.5" data-testid="rows-grid">
       {pub.rows.map((row, i) => {
         const bh = rowBullheads(row);
         const choosable = iAmRowChooser;
         const el = (
           <>
-            <span className={`flex-none disp font-extrabold text-xs w-7 text-center ${TXT_MUTED}`}>{i + 1}</span>
-            <span className="flex items-center gap-1 flex-1 min-w-0">
-              {row.map(n => (
-                <span key={n} className="anim-pop">
-                  <NimmtCard n={n} size={miniSize} mini testId={`row-card-${n}`} />
-                </span>
+            <span className="flex-none w-[58px] min-w-0">
+              <span className="disp block font-extrabold text-[13px] leading-tight text-[#FFF6E3]">{d.rowLabel(i + 1)}</span>
+              <span className="flex items-center gap-0.5 font-extrabold text-xs leading-tight" style={{ color: bh >= 5 ? '#FF8A7A' : '#F5B02E' }}><IcoBull size={12} /> {bh}</span>
+              <span className={`block font-bold text-[11px] leading-tight ${row.length >= 5 ? 'text-[#FF8A7A]' : 'text-[#BFE3C8]'}`}>{row.length >= 5 ? d.rowFull : d.rowCards(row.length)}</span>
+            </span>
+            <span className="flex items-center gap-1.5 flex-1 min-w-0">
+              {Array.from({ length: 5 }).map((_, slot) => row[slot] !== undefined ? (
+                <span key={row[slot]} className="anim-pop"><NimmtCard n={row[slot]} size={miniSize} mini testId={`row-card-${row[slot]}`} /></span>
+              ) : (
+                <span key={slot} aria-hidden className="flex-none rounded-[10px] border-2 border-dashed border-[#BFE3C8]/45" style={{ width: miniSize, height: Math.round(miniSize * 1.38) }} />
               ))}
-              {row.length === 0 && <span className={`font-bold text-xs ${TXT_FAINT}`}>—</span>}
             </span>
-            <span className="flex-none inline-flex items-center gap-0.5 font-extrabold text-xs px-1.5 py-0.5 rounded-full border-2 border-[#2A5C38] bg-[#0E2E1B]" style={{ color: bh >= 5 ? '#FF8A7A' : TXT_MUTED }}>
-              <IcoBull size={12} /> {bh}
-            </span>
+            {choosable && <span className="flex-none text-[#F5B02E] anim-bob" aria-hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l7 9h-4v9h-6v-9H5z" transform="rotate(90 12 12)"/></svg></span>}
           </>
         );
-        const cls = `flex items-center gap-1.5 rounded-[16px] border-[3px] px-2 ${short ? 'py-0.5' : 'py-1'} text-left transition-all ${
-          choosable ? 'border-[#F5B02E] bg-[#1D5C33] anim-turn-glow cursor-pointer push' : 'border-[#2A5C38] bg-[#123B22]'
+        const cls = `flex items-center gap-2 rounded-[18px] border-[3px] px-2.5 ${short ? 'py-1' : 'py-1.5'} text-left transition-all ${
+          choosable ? 'border-[#F5B02E] bg-[#1B5E35] anim-turn-glow cursor-pointer push' : 'border-[#0E3D22] bg-[#14532D]'
         }`;
         return choosable ? (
-          <button key={i} data-testid={`table-row-${i}`} data-row={i} data-bullheads={bh} className={cls}
-            onClick={() => doChooseRow(i)}>
-            {el}
-          </button>
+          <button key={i} data-testid={`table-row-${i}`} data-row={i} data-bullheads={bh} className={cls} onClick={() => doChooseRow(i)}>{el}</button>
         ) : (
-          <div key={i} data-testid={`table-row-${i}`} data-row={i} data-bullheads={bh} className={cls}>
-            {el}
-          </div>
+          <div key={i} data-testid={`table-row-${i}`} data-row={i} data-bullheads={bh} className={cls}>{el}</div>
         );
       })}
     </div>
@@ -687,8 +697,8 @@ export default function NimmtApp() {
         const current = i === pub.resolveIndex && pub.stage === 'resolve';
         return (
           <span key={q.playerId} className="flex-none flex flex-col items-center gap-0.5">
-            <NimmtCard n={q.card} size={short ? 24 : 36} mini glow={current} dim={placed} testId={`reveal-card-${q.card}`} />
-            {!short && <span className={`font-bold text-[10px] leading-none truncate max-w-[44px] ${current ? 'text-[#F5B02E]' : TXT_FAINT}`}>{q.playerName}</span>}
+            <span className="relative"><NimmtCard n={q.card} size={short ? 24 : 30} mini glow={current} dim={placed} testId={`reveal-card-${q.card}`} />{placed && <span className="absolute -bottom-1 -right-1 rounded-full bg-[#34C77B] text-white p-[2px] anim-pop"><IcoCheck size={10} /></span>}</span>
+            {!short && pub.players.length <= 5 && <span className={`font-bold text-[10px] leading-none truncate max-w-[44px] ${current ? 'text-[#F5B02E]' : TXT_FAINT}`}>{q.playerName}</span>}
           </span>
         );
       })}
@@ -698,11 +708,11 @@ export default function NimmtApp() {
   /* ---------- my hand: a fan of number cards, tap to play ---------- */
   // The hand shrinks once the pick is made — during the resolve and the
   // row choice the hand is display-only, so the rows get the space.
-  const handSize = short ? (pub?.stage === 'choose' ? 48 : 36) : pub?.stage === 'choose' ? 58 : 54;
+  const handSize = short ? (pub?.stage === 'choose' ? 46 : 34) : pub?.stage === 'choose' ? 54 : 44;
   const handRow = pub && phase === 'playing' && (
     <div className={`${PANEL} px-3 py-1.5`} data-testid="hand-row">
       <div className="flex items-center gap-2">
-        <span className={`disp font-extrabold text-sm ${TXT_MUTED}`}>{d.yourCards}</span>
+        <span className={`disp font-extrabold text-sm ${TXT_MUTED}`}>{d.yourCards.toUpperCase()}</span>
         <span className={`font-bold text-xs ${TXT_FAINT}`}>· {myHand.length}</span>
         <span className="flex-1" />
         {iPicked && priv?.myPicked !== null && priv?.myPicked !== undefined && (
@@ -734,36 +744,47 @@ export default function NimmtApp() {
   );
 
   /* ---------- the action panel: one decision at a time ---------- */
+  const cheapest = pub ? pub.rows.reduce((best, row, i) => rowBullheads(row) < rowBullheads(pub.rows[best]) ? i : best, 0) : 0;
+  const waitingNames = pub ? pub.players.filter(p => p.connected && !pub.pickedIds.includes(p.id)).map(p => p.id === joined.playerId ? d.you : p.name) : [];
   const stagePanel = pub && phase === 'playing' && (
-    <div className={`${PANEL} px-3 ${short ? 'py-0.5' : 'py-1'}`} data-testid="stage-panel" data-stage={pub.stage ?? ''}>
-      {pub.stage === 'choose' && (
-        iPicked
-          ? <p className={`font-extrabold text-base ${TXT} text-center py-1.5 flex items-center justify-center gap-2`} data-testid="pick-done"><IcoCheck size={18} className="text-[#34C77B]" /> {d.chooseDone}</p>
-          : <p className={`disp font-extrabold text-base text-center ${TXT} py-1`}>{d.chooseHint}</p>
-      )}
-      {pub.stage === 'choose' && !iPicked && (
-        <p className={`font-bold text-xs ${TXT_FAINT} text-center truncate`}>
-          {pub.players.filter(p => p.connected && !pub.pickedIds.includes(p.id) && p.id !== joined.playerId).map(p => d.chooseWaiting(p.name)).join(' ')}
-        </p>
-      )}
-      {pub.stage === 'resolve' && (
-        <p className={`font-bold text-sm ${TXT_MUTED} text-center py-2`} data-testid="waiting-resolve">{d.resolveHint}</p>
-      )}
-      {pub.stage === 'chooseRow' && (
-        iAmRowChooser ? (
-          <p className={`disp font-extrabold text-base text-center ${TXT} py-1.5`}>{d.chooseRowHint}</p>
-        ) : (
-          <p className={`font-bold text-sm ${TXT_MUTED} text-center py-2 flex items-center justify-center gap-2`} data-testid="waiting-row">
-            <span className="flex-none">{avatarNode(pub.turnId ?? '', 26)}</span>
-            {d.chooseRowWaiting(pub.pendingLow?.playerName ?? '')}
-          </p>
-        )
+    <div className={`${PANEL} px-3 ${short ? 'py-1' : 'py-2'}`} data-testid="stage-panel" data-stage={pub.stage ?? ''}>
+      {pub.stage === 'choose' && (iPicked ? (
+        <div className="flex items-center justify-center gap-3" data-testid="pick-done">
+          <NimmtCard faceDown size={short ? 30 : 38} />
+          <div className="min-w-0">
+            <p className={`font-extrabold text-base ${TXT} flex items-center gap-2`}><IcoCheck size={18} className="text-[#34C77B]" /> {d.chooseDone}</p>
+            <p className={`font-bold text-xs ${TXT_MUTED} truncate`}>{d.pickedCount(pub.pickedIds.length, pub.players.filter(p => p.connected).length)}{waitingNames.length ? ` · ${d.stillChoosing(waitingNames.join(', '))}` : ''}</p>
+          </div>
+        </div>
+      ) : (
+        <>
+          <p className={`disp font-extrabold text-base text-center text-[#F5B02E]`}>{d.chooseTitle}</p>
+          <p className={`font-bold text-xs ${TXT_MUTED} text-center`}>{d.chooseHint}</p>
+        </>
+      ))}
+      {pub.stage === 'resolve' && <p className={`font-bold text-sm ${TXT_MUTED} text-center py-1`} data-testid="waiting-resolve">{d.resolveHint}</p>}
+      {pub.stage === 'chooseRow' && pub.pendingLow && (
+        <div className="flex items-center justify-center gap-2.5">
+          <NimmtCard n={pub.pendingLow.card} size={short ? 32 : 42} mini glow />
+          {iAmRowChooser ? (
+            <>
+              <p className={`disp font-extrabold text-sm sm:text-base ${TXT} flex-1 min-w-0`}>{d.chooseRowHintShort}</p>
+              <button data-testid="take-cheapest-row" className={`${BTN} btn-amber !py-2 !px-3 text-sm`} onClick={() => doChooseRow(cheapest)}>
+                {d.takeRowBtn(cheapest + 1, rowBullheads(pub.rows[cheapest]))}
+              </button>
+            </>
+          ) : (
+            <p className={`font-bold text-sm ${TXT_MUTED} flex items-center gap-2`} data-testid="waiting-row">
+              <span className="flex-none">{avatarNode(pub.turnId ?? '', 26)}</span>{d.chooseRowWaiting(pub.pendingLow.playerName)}
+            </p>
+          )}
+        </div>
       )}
     </div>
   );
 
   return (
-    <div className={`min-h-dvh ${PAGE_BG}`} style={{ background: 'radial-gradient(120% 45% at 50% 0%, #1D5C33 0%, #0E2E1B 55%)' }}>
+    <div className={`min-h-dvh ${PAGE_BG}`} style={{ background: 'radial-gradient(120% 45% at 50% 0%, #4A2E12 0%, #17100A 55%)' }}>
       <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-1">
         <TopBar logo={<IcoBull size={24} />} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone="navy" />
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
@@ -774,13 +795,13 @@ export default function NimmtApp() {
           const crowded = pub.players.length >= 5;
           const bots = pub.players.filter(p => p.isBot);
           const codeCard = (
-            <div className="bg-[#123B22] border-[3px] border-[#F5B02E]/70 rounded-[20px] px-4 py-1.5 flex items-center gap-3 shadow-[0_4px_0_#07180E]">
+            <div className="bg-[#241708] border-[3px] border-[#F5B02E]/70 rounded-[20px] px-4 py-1.5 flex items-center gap-3 shadow-[0_4px_0_#0B0603]">
               <div>
                 <div className={`font-extrabold text-[11px] tracking-wide ${TXT_FAINT}`}>{d.roomCode}</div>
-                <div className="disp font-extrabold text-3xl tracking-[0.18em] text-[#EDF7E9] leading-none mt-0.5" data-testid="room-code">{pub.roomCode}</div>
+                <div className="disp font-extrabold text-3xl tracking-[0.18em] text-[#FFF6E3] leading-none mt-0.5" data-testid="room-code">{pub.roomCode}</div>
               </div>
               <span className="flex-1" />
-              <button className="disp font-extrabold text-sm bg-[#0E2E1B] border-2 border-[#2A5C38] text-[#F5B02E] rounded-full px-3 py-2 push"
+              <button className="disp font-extrabold text-sm bg-[#17100A] border-2 border-[#54401F] text-[#F5B02E] rounded-full px-3 py-2 push"
                 onClick={() => { const u = new URL(location.href); u.searchParams.set('room', pub.roomCode); navigator.clipboard?.writeText(u.toString()).then(() => { setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1600); }).catch(() => {}); }}>
                 {linkCopied ? d.copied : d.copyLink}
               </button>
@@ -790,20 +811,20 @@ export default function NimmtApp() {
             const mine = p.id === joined.playerId;
             return (
               <div key={p.id} data-testid="lobby-player" data-player-id={p.id}
-                className={`flex items-center gap-2 px-2.5 rounded-2xl border-2 w-full text-left ${crowded ? 'py-1' : 'py-1.5'} bg-[#0E2E1B] ${TXT} ${mine ? 'ring-2 ring-amber-400' : ''}`}
+                className={`flex items-center gap-2 px-2.5 rounded-2xl border-2 w-full text-left ${crowded ? 'py-1' : 'py-1.5'} bg-[#17100A] ${TXT} ${mine ? 'ring-2 ring-amber-400' : ''}`}
                 style={{ borderColor: '#F5B02E' }}>
                 <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={crowded ? 20 : 30} fallback={<MouseAvatar seed={p.id} size={crowded ? 20 : 30} state="awake" />} /></span>
                 <span className={`flex-1 min-w-0 font-extrabold truncate ${crowded ? 'text-[13px]' : ''} ${p.connected ? '' : 'opacity-50'}`}>{p.name}{mine ? ` (${d.you})` : ''}</span>
-                {p.isBot && <span className="flex-none disp font-extrabold text-[10px] bg-[#0E2E1B] border border-[#2A5C38] text-[#F5B02E] rounded-full px-1.5 py-0.5">{d.botTag}</span>}
+                {p.isBot && <span className="flex-none disp font-extrabold text-[10px] bg-[#17100A] border border-[#54401F] text-[#F5B02E] rounded-full px-1.5 py-0.5">{d.botTag}</span>}
                 {p.isHost && <span className="flex-none"><IcoCrown size={14} /></span>}
                 {me?.isHost && p.isBot && (
-                  <span role="button" tabIndex={0} className={`flex-none ${crowded ? 'w-5 h-5' : 'w-8 h-8'} rounded-full bg-[#0E2E1B] border-2 border-[#2A5C38] text-red-400 push flex items-center justify-center`} title={d.removeBot}
+                  <span role="button" tabIndex={0} className={`flex-none ${crowded ? 'w-5 h-5' : 'w-8 h-8'} rounded-full bg-[#17100A] border-2 border-[#54401F] text-red-400 push flex items-center justify-center`} title={d.removeBot}
                     onClick={e => { e.stopPropagation(); getNet().nightAction('removeBot', undefined, { targetId: p.id }); }}>
                     <IcoCross size={13} />
                   </span>
                 )}
                 {me?.isHost && !mine && !p.isBot && (
-                  <span role="button" tabIndex={0} className={`flex-none ${crowded ? 'w-5 h-5' : 'w-8 h-8'} rounded-full bg-[#0E2E1B] border-2 border-[#2A5C38] text-red-400 push flex items-center justify-center`} title={d.kick}
+                  <span role="button" tabIndex={0} className={`flex-none ${crowded ? 'w-5 h-5' : 'w-8 h-8'} rounded-full bg-[#17100A] border-2 border-[#54401F] text-red-400 push flex items-center justify-center`} title={d.kick}
                     onClick={e => { e.stopPropagation(); getNet().kick(p.id); }}>
                     <IcoCross size={13} />
                   </span>
@@ -813,11 +834,11 @@ export default function NimmtApp() {
           };
           return (
           <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
-            <div className="hidden lg:flex lg:flex-col lg:justify-center lg:min-h-[520px]">
-              <div className="bg-[#0F2E1B] border-[3px] border-[#2A5C38] rounded-[28px] px-6 py-8 shadow-[0_6px_0_#07180E]" style={{ background: 'radial-gradient(120% 70% at 50% 0%, #1D5C33 0%, #0F2E1B 65%)' }}>
+            <div className="hidden lg:flex lg:flex-col lg:justify-center lg:min-h-[430px]">
+              <div className="bg-[#1D130B] border-[3px] border-[#54401F] rounded-[28px] px-6 py-5 shadow-[0_6px_0_#0B0603]" style={{ background: 'radial-gradient(120% 70% at 50% 0%, #4A2E12 0%, #1D130B 65%)' }}>
                 <div className="text-center">
                   <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.lobbyEyebrow}</p>
-                  <h1 className="disp text-[#EDF7E9] font-extrabold text-4xl leading-none mt-1.5">{d.title}</h1>
+                  <h1 className="disp text-[#FFF6E3] font-extrabold text-4xl leading-none mt-1.5">{d.title}</h1>
                 </div>
                 <div className="mt-3"><HeroCard /></div>
                 <div className="mt-3">{codeCard}</div>
@@ -825,7 +846,7 @@ export default function NimmtApp() {
             </div>
             <div className="md:grid md:grid-cols-2 md:gap-3 lg:block">
               <div className="flex items-center gap-2 md:col-span-2">
-                <button className="w-10 h-10 flex-none rounded-2xl bg-[#123B22] border-2 border-[#2A5C38] push flex items-center justify-center text-[#EDF7E9]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
+                <button className="w-10 h-10 flex-none rounded-2xl bg-[#241708] border-2 border-[#54401F] push flex items-center justify-center text-[#FFF6E3]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
                 <div className="min-w-0">
                   <h2 className={`disp font-extrabold leading-none text-xl sm:text-2xl ${TXT}`}>{d.lobby}</h2>
                   <p className={`font-bold text-[13px] ${TXT_MUTED} mt-0.5`}>{d.lobbyCount(pub.players.length)}</p>
@@ -835,42 +856,40 @@ export default function NimmtApp() {
               <div className="lg:hidden mt-2 md:col-span-2">{codeCard}</div>
               <div className={`${PANEL} ${crowded ? 'p-2 mt-1.5' : 'p-2.5 mt-2'}`}>
                 <div className="flex items-center gap-2">
-                  <span className={`font-extrabold ${crowded ? 'text-sm' : 'text-base'} ${TXT}`}>{d.playersCount(pub.players.length)}</span>
-                  <span className={`font-bold text-sm ${TXT_MUTED}`}>{pub.players.length}/{MAX_PLAYERS}</span>
+                  <span className={`font-extrabold ${crowded ? 'text-sm' : 'text-base'} ${TXT}`}>{d.playersTitle} · {pub.players.length}/{MAX_PLAYERS}</span>
                   <span className="flex-1" />
                   {me?.isHost && bots.length < 9 && pub.players.length < MAX_PLAYERS && (
-                    <button data-testid="add-bot" className="disp font-extrabold text-xs bg-[#0E2E1B] border-2 border-[#2A5C38] text-[#F5B02E] rounded-full px-2.5 py-1 push inline-flex items-center gap-1" onClick={() => { getNet().nightAction('addBot'); }}><IcoPlus size={11} /> {d.addBot}</button>
+                    <button data-testid="add-bot" className="disp font-extrabold text-xs bg-[#17100A] border-2 border-[#54401F] text-[#F5B02E] rounded-full px-2.5 py-1 push inline-flex items-center gap-1" onClick={() => { getNet().nightAction('addBot'); }}><IcoPlus size={11} /> {d.addBot}</button>
                   )}
                 </div>
-                <div className={`${crowded ? 'grid grid-cols-2 gap-1 mt-1 lg:flex lg:flex-col lg:gap-1' : 'flex flex-col gap-1.5 mt-1.5'}`}>
+                <div className={`${crowded ? 'grid grid-cols-2 gap-1 mt-1' : 'flex flex-col gap-1.5 mt-1.5'}`}>
                   {pub.players.map(p => lobbyRow(p))}
                 </div>
-                <p className={`font-bold text-xs ${TXT_FAINT} ${crowded ? 'mt-1.5' : 'mt-2'}`}>{d.soloHint}</p>
-              </div>
+                              </div>
               <div className={`${PANEL} ${crowded ? 'p-2 mt-1.5' : 'p-2.5 mt-2'}`}>
                 <h3 className={`disp font-extrabold ${crowded ? 'text-base' : 'text-xl'} ${TXT}`}>{d.settingsTitle}</h3>
-                <div className="flex items-center gap-2 mt-2">
-                  <span className={`font-bold text-xs ${TXT_FAINT} flex-none w-[86px]`}>{d.turnTime}</span>
-                  <span className="flex flex-1 gap-1.5">
-                    {[30, 60, 90, 0].map(v => (
-                      <button key={v} data-testid={`turn-seconds-${v}`} aria-pressed={pub.config.turnSeconds === v}
-                        disabled={!me?.isHost}
-                        className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${pub.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#123B22] text-[#123B22]' : 'bg-[#0E2E1B] border-[#2A5C38] text-[#A9CBA9]'} disabled:opacity-60`}
-                        onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { turnSeconds: v } }); }}>
-                        {v === 0 ? d.freeTime : d.secondsUnit(v)}
-                      </button>
-                    ))}
-                  </span>
-                </div>
                 <div className="flex items-center gap-2 mt-2">
                   <span className={`font-bold text-xs ${TXT_FAINT} flex-none w-[86px]`}>{d.targetPoints}</span>
                   <span className="flex flex-1 gap-1.5">
                     {[33, 66, 100].map(v => (
                       <button key={v} data-testid={`target-points-${v}`} aria-pressed={pub.config.targetPoints === v}
                         disabled={!me?.isHost}
-                        className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${pub.config.targetPoints === v ? 'bg-[#F5B02E] border-[#123B22] text-[#123B22]' : 'bg-[#0E2E1B] border-[#2A5C38] text-[#A9CBA9]'} disabled:opacity-60`}
+                        className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${pub.config.targetPoints === v ? 'bg-[#F5B02E] border-[#241708] text-[#241708]' : 'bg-[#17100A] border-[#54401F] text-[#D8C7A8]'} disabled:opacity-60`}
                         onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { targetPoints: v } }); }}>
                         {d.targetUnit(v)}
+                      </button>
+                    ))}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 mt-2">
+                  <span className={`font-bold text-xs ${TXT_FAINT} flex-none w-[86px]`}>{d.turnTime}</span>
+                  <span className="flex flex-1 gap-1.5">
+                    {[30, 60, 90, 0].map(v => (
+                      <button key={v} data-testid={`turn-seconds-${v}`} aria-pressed={pub.config.turnSeconds === v}
+                        disabled={!me?.isHost}
+                        className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${pub.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#241708] text-[#241708]' : 'bg-[#17100A] border-[#54401F] text-[#D8C7A8]'} disabled:opacity-60`}
+                        onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { turnSeconds: v } }); }}>
+                        {v === 0 ? d.freeTime : d.secondsUnit(v)}
                       </button>
                     ))}
                   </span>
@@ -895,25 +914,17 @@ export default function NimmtApp() {
           <div className="flex flex-col gap-1 lg:grid lg:grid-cols-[1fr_340px] lg:gap-x-6 lg:items-start">
             <div className="flex flex-col gap-1 min-w-0" data-testid="focus-area" data-stage={pub.stage ?? ''}>
               {gameHeader}
-              {pointsRow}
-              {takeBanner && (
-                <div key={takeBanner.key} className="anim-pop rounded-2xl border-2 px-3 py-1 text-center font-extrabold text-sm"
-                  style={{ borderColor: takeBanner.mine ? RED : GOLD, color: takeBanner.mine ? '#FF8A7A' : GOLD, background: '#0E2E1B' }}
-                  data-testid="take-banner">
-                  {takeBanner.text}
-                </div>
-              )}
               {rowsGrid}
               {revealStrip}
               {handRow}
               {stagePanel}
               <div className="lg:hidden">
-                {!short && pub.stage === 'choose' && (
-                  <div className="flex flex-wrap justify-center gap-x-1.5 gap-y-1" data-testid="players-strip">
+                {!short && (
+                  <div className="grid grid-cols-5 gap-x-1 gap-y-1" data-testid="players-strip">
                     {pub.players.map(p => playerStripItem(p))}
                   </div>
                 )}
-                <button data-testid="chat-open" className="w-full h-8 text-left bg-[#123B22] border-2 border-[#2A5C38] rounded-2xl px-3 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
+                <button data-testid="chat-open" className="w-full h-8 text-left bg-[#241708] border-2 border-[#54401F] rounded-2xl px-3 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
                   {lastChat ? (
                     <>
                       <span className={`font-bold text-sm ${TXT_MUTED} shrink-0 inline-flex items-center gap-1`}><IcoChat size={14} /> {lastChat.fromName}: </span>
@@ -949,29 +960,29 @@ export default function NimmtApp() {
           return (
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <button className="w-9 h-9 flex-none rounded-2xl bg-[#123B22] border-2 border-[#2A5C38] push flex items-center justify-center text-[#EDF7E9]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
+              <button className="w-9 h-9 flex-none rounded-2xl bg-[#241708] border-2 border-[#54401F] push flex items-center justify-center text-[#FFF6E3]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
               <h2 className={`disp font-extrabold leading-none text-xl ${TXT}`}>{d.results}</h2>
             </div>
             <div className="md:grid md:grid-cols-2 md:gap-8 lg:items-start">
               <div>
-                <div className="rounded-[24px] border-[3px] px-4 py-2 text-center shadow-[0_5px_0_#07180E]"
-                  style={{ borderColor: GOLD, background: 'linear-gradient(160deg,#F5B02E33,#123B22 72%)' }}>
-                  <p className="disp font-extrabold tracking-[0.22em] text-xs text-[#F5B02E]">{d.results.toUpperCase()}</p>
-                  <h2 className="disp font-extrabold text-2xl sm:text-3xl leading-none mt-2 text-[#EDF7E9]" data-testid="results-title">
+                <div className="rounded-[24px] border-[3px] px-4 py-2 text-center shadow-[0_5px_0_#0B0603]"
+                  style={{ borderColor: GOLD, background: 'linear-gradient(160deg,#F5B02E33,#241708 72%)' }}>
+                  <p className="disp font-extrabold tracking-[0.22em] text-xs text-[#F5B02E]">{d.resultsTarget(pub.targetPoints)}</p>
+                  <h2 className="disp font-extrabold text-2xl sm:text-3xl leading-none mt-2 text-[#FFF6E3]" data-testid="results-title">
                     <IcoTrophy size={30} className="inline-block mr-2" />{winners.length > 1 ? d.winnersAre(winnerNames) : d.winnerIs(winnerNames || '?')}
                   </h2>
-                  <p className={`font-bold text-sm ${TXT_MUTED} mt-2 hidden lg:block`}>{d.resultsSub}</p>
+                  <p className={`font-bold text-sm ${TXT_MUTED} mt-2`}>{d.resultsReason(pub.players.filter(p => p.points >= pub.targetPoints).map(p => p.name).join(' · ') || '—', pub.targetPoints, winnerNames)}</p>
                   <p className="disp font-extrabold text-xl leading-tight mt-2" style={{ color: GOLD }} data-testid="results-score" data-score={winners[0]?.points ?? 0}>
                     <RollingNumber value={winners[0]?.points ?? 0} /> {d.bullheads}
                   </p>
                 </div>
                 <div className={`${PANEL} px-3 py-2 mt-2`}>
                   <h3 className={`disp font-extrabold text-[13px] tracking-[0.14em] ${TXT_MUTED}`}>{d.playersTitle.toUpperCase()}</h3>
-                  <div className={`mt-1.5 ${pub.players.length >= 7 ? 'grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-col gap-1' : 'flex flex-col gap-1'}`}>
-                    {sorted.map(p => (
-                      <div key={p.id} data-testid="results-player" data-player-id={p.id} data-points={p.points} className="flex items-center gap-2 rounded-xl bg-[#0E2E1B] border border-[#2A5C38] px-2.5 py-0.5">
-                        <span className="flex-none">{avatarNode(p.id, 22)}</span>
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>{p.name}{winners.some(w => w.id === p.id) ? ' · 👑' : ''}</span>
+                  <div className={`mt-1.5 ${pub.players.length >= 7 ? 'grid grid-cols-2 lg:flex lg:flex-col gap-1' : 'flex flex-col gap-1'}`}>
+                    {sorted.map((p, rank) => (
+                      <div key={p.id} data-testid="results-player" data-player-id={p.id} data-points={p.points} className="flex items-center gap-2 rounded-xl bg-[#17100A] border border-[#54401F] px-2.5 py-0.5">
+                        <span className={`flex-none disp font-extrabold text-xs w-4 text-center ${TXT_MUTED}`}>{rank + 1}</span><span className="flex-none">{avatarNode(p.id, 16)}</span>
+                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>{p.name}{winners.some(w => w.id === p.id) ? <span className="text-[#F5B02E] ml-1" aria-hidden>★</span> : ''}</span>
                         <span className="inline-flex items-center gap-1 font-extrabold text-sm" style={{ color: p.points > 0 ? '#FF8A7A' : TXT_FAINT }}>
                           <IcoBull size={14} /> {p.points}
                         </span>
@@ -983,9 +994,13 @@ export default function NimmtApp() {
               <div>
                 <div className={`${PANEL} px-3 py-2 mt-2 lg:mt-0`}>
                   <h3 className={`disp font-extrabold text-[13px] tracking-[0.14em] ${TXT_MUTED}`}>{d.recapTitle.toUpperCase()}</h3>
-                  <div className="flex flex-col gap-1 mt-1.5 max-h-[120px] sm:max-h-[190px] lg:max-h-[400px] overflow-y-auto">
+                  <div className="flex flex-wrap gap-1 mt-1.5" data-testid="my-round-chips">
+                    <span className={`font-extrabold text-xs ${TXT_MUTED}`}>{d.yourRounds(me?.name ?? d.you)}:</span>
+                    {pub.rounds.map(r => { const g = r.gained.find(x => x.playerId === joined.playerId); return <span key={r.round} className="rounded-full border border-[#54401F] bg-[#17100A] px-2 py-0.5 font-extrabold text-xs text-[#F5B02E]">V{r.round} +{g?.points ?? 0}</span>; })}
+                  </div>
+                  <div className="flex flex-col gap-1 mt-1.5 max-h-[64px] sm:max-h-[190px] lg:max-h-[400px] overflow-y-auto">
                     {pub.rounds.map((r, i) => (
-                      <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#0E2E1B] border border-[#2A5C38] px-2.5 py-1">
+                      <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#17100A] border border-[#54401F] px-2.5 py-1">
                         <span className={`font-bold text-sm ${TXT} break-words leading-snug flex-1 min-w-0`}>
                           {d.roundNo(r.round)}: {r.gained.map(g => `${g.playerName} ${d.recapGain(g.points)}`).join(' · ')}
                         </span>
@@ -996,7 +1011,7 @@ export default function NimmtApp() {
                 {me?.isHost ? (
                   <div className="flex flex-row gap-2 mt-2">
                     <button className={`${BTN} btn-amber flex-1 !py-2`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
-                    <button className={`${BTN} bg-[#123B22] border-2 border-[#2A5C38] text-[#EDF7E9] flex-1 !py-2`} onClick={() => getNet().nightAction('playAgain')}>{d.backLobby}</button>
+                    <button className={`${BTN} bg-[#241708] border-2 border-[#54401F] text-[#FFF6E3] flex-1 !py-2`} onClick={() => getNet().nightAction('playAgain')}>{d.backLobby}</button>
                   </div>
                 ) : (
                   <p className={`font-bold text-sm text-center mt-2 ${TXT_MUTED}`}>{d.waiting}</p>
@@ -1008,6 +1023,39 @@ export default function NimmtApp() {
         })()}
       </div>
 
+      {takeBanner && (
+        <div className="fixed inset-0 z-40 bg-black/55 flex items-center justify-center p-4" onClick={() => setTakeBanner(null)} data-testid="take-overlay">
+          <div className={`${PANEL} max-w-sm w-full px-4 py-4 text-center anim-pop`} onClick={e => e.stopPropagation()}>
+            <p className="disp font-extrabold text-xl text-[#F5B02E]">{takeBanner.sixth ? d.sixthTitle(takeBanner.name) : d.tookLowTitle(takeBanner.name)}</p>
+            <div className="flex justify-center gap-1.5 mt-3 flex-wrap">
+              {takeBanner.took.map(n => <NimmtCard key={n} n={n} size={42} mini />)}
+            </div>
+            <p className={`font-bold text-sm ${TXT_MUTED} mt-3`}>{takeBanner.text}</p>
+            <p className="disp font-extrabold text-2xl mt-1" style={{ color: '#FF8A7A' }}>+{takeBanner.points} {d.bullheads}</p>
+          </div>
+        </div>
+      )}
+      {roundBanner && pub && (
+        <div className="fixed inset-0 z-40 bg-black/55 flex items-center justify-center p-4" onClick={() => setRoundBanner(null)} data-testid="round-overlay">
+          <div className={`${PANEL} max-w-md w-full px-4 py-4 anim-pop`} onClick={e => e.stopPropagation()}>
+            <p className="disp font-extrabold text-xl text-center text-[#F5B02E]">{d.roundEndTitle(roundBanner.round)}</p>
+            <p className={`font-bold text-sm text-center ${TXT_MUTED} mt-1`}>{d.roundEndSub(pub.targetPoints)}</p>
+            <div className="flex flex-col gap-1.5 mt-3">
+              {[...roundBanner.gained].sort((a, b) => (pub.players.find(p => p.id === a.playerId)?.points ?? 0) - (pub.players.find(p => p.id === b.playerId)?.points ?? 0)).map(g => {
+                const total = pub.players.find(p => p.id === g.playerId)?.points ?? 0;
+                return (
+                  <div key={g.playerId} className="flex items-center gap-2">
+                    <span className={`font-extrabold text-sm w-24 truncate ${TXT}`}>{g.playerName}</span>
+                    <span className="font-extrabold text-sm text-[#FF8A7A] w-14">+{g.points}</span>
+                    <span className="flex-1 h-2.5 rounded-full bg-[#17100A] overflow-hidden"><span className="block h-full rounded-full bg-[#E4572E]" style={{ width: `${Math.min(100, total / pub.targetPoints * 100)}%` }} /></span>
+                    <span className={`font-extrabold text-sm w-10 text-right ${TXT}`}>{total}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
       {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
       {pub && (
         <ChatSheet open={chatSheet} chat={pub.chat} myId={joined.playerId} d={d} onChat={onChat} reactions={NM_REACTIONS} onClose={() => setChatSheet(false)} />

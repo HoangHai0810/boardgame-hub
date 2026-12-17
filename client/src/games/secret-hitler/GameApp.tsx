@@ -29,6 +29,7 @@ const LIB = '#3B82C4';
 const LIB_DARK = '#1E4E79';
 const FAS = '#C0392B';
 const FAS_DARK = '#7B241C';
+const TXT_MUTED_HEX = '#A8B8D0';
 
 function IcoCrown({ size = 16, className = 'flex-none' }: { size?: number; className?: string }) {
   return (
@@ -191,28 +192,30 @@ function useShort() {
 }
 
 /* ---------- a policy tile: a real-looking card with 3D depth ---------- */
-function PolicyTile({ policy, size = 56, label, tilt = 0, glow = false, dim = false, faceDown = false, testId, onClick, disabled }: {
+function PolicyTile({ policy, size = 56, label, tilt = 0, glow = false, dim = false, faceDown = false, hitler = false, testId, onClick, disabled }: {
   policy?: Policy; size?: number; label?: string; tilt?: number; glow?: boolean; dim?: boolean;
-  faceDown?: boolean; testId?: string; onClick?: () => void; disabled?: boolean;
+  faceDown?: boolean; hitler?: boolean; testId?: string; onClick?: () => void; disabled?: boolean;
 }) {
   const w = size;
   const h = Math.round(size * 1.42);
-  const bg = faceDown
-    ? 'linear-gradient(160deg,#3A4358,#12141F)'
+  const bg = hitler
+    ? 'linear-gradient(160deg,#5B1A1A,#2A0D0D)'
+    : faceDown
+    ? 'repeating-linear-gradient(45deg,#232C42 0 8px,#171E30 8px 16px)'
     : policy === 'liberal'
       ? `linear-gradient(160deg,${LIB},${LIB_DARK})`
       : `linear-gradient(160deg,${FAS},${FAS_DARK})`;
   return (
     <span
       className={`relative rounded-[10px] flex flex-col items-center justify-center flex-none border-[3px] transition-transform duration-300 ${glow ? 'anim-turn-glow ring-2 ring-amber-400' : ''} ${dim ? 'opacity-40' : ''} ${onClick && !disabled ? 'cursor-pointer push' : ''}`}
-      style={{ width: w, height: h, background: bg, borderColor: faceDown ? GOLD : '#FFFDF6', boxShadow: '0 3px 0 #080A12', transform: tilt ? `rotate(${tilt}deg)` : undefined }}
+      style={{ width: w, height: h, background: bg, borderColor: faceDown ? '#33415E' : '#FFFDF6', boxShadow: '0 3px 0 #080A12', transform: tilt ? `rotate(${tilt}deg)` : undefined }}
       data-testid={testId} data-policy={faceDown ? undefined : policy}
       onClick={onClick && !disabled ? onClick : undefined}>
       {faceDown ? (
-        <span className="disp font-extrabold text-[#F5B02E]" style={{ fontSize: size * 0.3, lineHeight: 1 }}>?</span>
+        <span className="rounded-full border-[3px] border-[#F5B02E]/80" style={{ width: size * 0.42, height: size * 0.42 }} aria-hidden />
       ) : (
         <>
-          <span className="text-white">{policy === 'liberal' ? <IcoStar size={size * 0.42} /> : <IcoWings size={size * 0.42} />}</span>
+          <span className="text-white">{hitler ? <IcoSkull size={size * 0.46} /> : policy === 'liberal' ? <IcoStar size={size * 0.42} /> : <IcoSkull size={size * 0.42} />}</span>
           {label && <span className="disp font-extrabold text-white text-center leading-none px-0.5" style={{ fontSize: Math.max(8, size * 0.16) }}>{label}</span>}
         </>
       )}
@@ -237,37 +240,42 @@ function TrackRow({ d, kind, total, filled, playerCount, compact }: {
   d: any; kind: Policy; total: number; filled: number; playerCount: number; compact?: boolean;
 }) {
   const color = kind === 'liberal' ? LIB : FAS;
-  const slot = compact ? 30 : 38;
+  const powerShort = (power: Power) => power === 'investigate' ? d.powerShortInvestigate
+    : power === 'special' ? d.powerShortSpecial : power === 'peek' ? d.powerShortPeek : d.powerShortExecute;
   return (
-    <div className="flex items-center gap-1.5">
-      <span className="flex-none w-6 h-6 rounded-full flex items-center justify-center text-white" style={{ background: color }}>
-        {kind === 'liberal' ? <IcoStar size={13} /> : <IcoWings size={13} />}
+    <div className="flex items-start gap-1.5">
+      <span className="flex-none w-6 flex items-center justify-center pt-2" style={{ color }}>
+        {kind === 'liberal' ? <IcoStar size={15} /> : <IcoSkull size={15} />}
       </span>
-      <span className="flex items-center gap-1 flex-1 min-w-0">
+      <span className="flex items-start gap-1 flex-1 min-w-0">
         {Array.from({ length: total }).map((_, i) => {
           const isFilled = i < filled;
           const power = kind === 'fascist' ? powerFor(playerCount, i + 1) : null;
+          const isWin = i === total - 1;
           return (
-            <span key={i} data-testid={`${kind}-slot-${i + 1}`} data-filled={isFilled ? '1' : '0'} data-power={power ?? ''}
-              className={`relative rounded-[8px] border-[2.5px] flex items-center justify-center flex-none ${compact ? 'h-[34px]' : 'h-[44px]'}`}
-              style={{
-                width: slot, background: isFilled ? color : 'transparent',
-                borderColor: isFilled ? '#FFFDF6' : color, boxShadow: isFilled ? '0 2px 0 #080A12' : undefined,
-                opacity: isFilled ? 1 : 0.75,
-              }}>
-              {isFilled
-                ? <span className="text-white">{kind === 'liberal' ? <IcoStar size={compact ? 15 : 19} /> : <IcoWings size={compact ? 15 : 19} />}</span>
-                : power
-                  ? <span className="opacity-90"><PowerIcon power={power} size={compact ? 12 : 14} /></span>
-                  : <span className="disp font-extrabold text-white/30" style={{ fontSize: compact ? 12 : 14 }}>{i + 1}</span>}
+            <span key={i} className="flex-1 min-w-0 flex flex-col items-center gap-0.5">
+              <span data-testid={`${kind}-slot-${i + 1}`} data-filled={isFilled ? '1' : '0'} data-power={power ?? ''}
+                className={`relative w-full rounded-[8px] border-[2.5px] flex items-center justify-center ${isFilled ? 'border-solid' : 'border-dashed'} ${compact ? 'h-[26px]' : 'h-[42px]'}`}
+                style={{
+                  background: isFilled ? color : 'rgba(0,0,0,0.35)',
+                  borderColor: isFilled ? '#FFFDF6' : color, boxShadow: isFilled ? '0 2px 0 #080A12' : undefined,
+                }}>
+                {isFilled
+                  ? <span className="text-white">{kind === 'liberal' ? <IcoStar size={compact ? 15 : 20} /> : <IcoSkull size={compact ? 15 : 20} />}</span>
+                  : isWin
+                    ? (kind === 'liberal' ? <span style={{ color: LIB }}><IcoStar size={compact ? 13 : 16} /></span> : <IcoCrown size={compact ? 13 : 16} />)
+                    : power
+                      ? <span className="text-white/85 font-extrabold" style={{ fontSize: compact ? 12 : 15 }}>×</span>
+                      : null}
+              </span>
+              <span className={`font-extrabold leading-none text-center truncate w-full ${compact ? 'text-[8px]' : 'text-[10px]'}`} style={{ color: isWin ? GOLD : TXT_MUTED_HEX }}>
+                {isWin ? d.winSlot : power ? powerShort(power) : ' '}
+              </span>
             </span>
           );
         })}
       </span>
-      <span className="flex-none disp font-extrabold text-base leading-none" style={{ color }}>
-        <RollingNumber value={filled} />/{total}
-      </span>
-      <span className="hidden sm:block flex-none font-bold text-[11px] leading-none text-right max-w-[86px]" style={{ color }}>{kind === 'liberal' ? d.liberalPolicy : d.fascistPolicy}</span>
+      <span className="hidden">{filled}/{total}</span>
     </div>
   );
 }
@@ -297,6 +305,21 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
           <button className="flex-none w-10 h-10 rounded-full bg-[#12141F] border-2 border-[#33415E] push flex items-center justify-center" onClick={onClose} aria-label={d.guideClose} title={d.guideClose}><IcoCross size={15} /></button>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-3">
+          {section(d.guideRolesTitle, (
+            <>
+              <div className="flex gap-3 mt-2">
+                <span className="flex items-center gap-2"><PolicyTile policy="liberal" size={44} label={d.liberal.toUpperCase()} /><span className={`font-bold text-[13px] ${TXT_MUTED}`}>{d.guideLiberal}</span></span>
+                <span className="flex items-center gap-2"><PolicyTile policy="fascist" size={44} label={d.fascist.toUpperCase()} /><span className={`font-bold text-[13px] ${TXT_MUTED}`}>{d.guideFascist}</span></span>
+              </div>
+              <div className="grid grid-cols-3 gap-1 mt-3">
+                {[5, 6, 7, 8, 9, 10].map(n => { const r = ROLE_TABLE[n]; return (
+                  <span key={n} className="rounded-xl bg-[#12141F] border border-[#33415E] px-2 py-1 text-center font-extrabold text-xs">
+                    {n} {d.playersShort}: <span style={{ color: LIB }}>{r[0]}</span> · <span style={{ color: '#F87171' }}>{r[1]}</span> · <span className="text-[#F5B02E]">1</span>
+                  </span>); })}
+              </div>
+              {note(d.guideNight)}
+            </>
+          ))}
           {section(d.howStepsT, (
             <div className="flex flex-col gap-2 mt-2">
               {steps.map(s => (
@@ -339,15 +362,15 @@ function RoleRevealOverlay({ d, priv, meName, avatar, fellowNames, hitlerName, o
           <h2 className="disp text-[#FFFDF6] font-extrabold text-2xl leading-tight text-center">{d.roleSecret}</h2>
           <p className="font-bold text-[#A8B8D0] text-sm mt-0.5 text-center">{d.roleSecretSub}</p>
           <div className="flex flex-col items-center justify-center py-4">
-            <div className="anim-card-flip relative w-full max-w-[360px] rounded-[28px] border-4 border-white px-4 pt-5 pb-6 flex flex-col items-center overflow-hidden"
+            <div className="anim-card-flip relative w-full max-w-[280px] rounded-[28px] border-4 border-white px-4 pt-5 pb-6 flex flex-col items-center overflow-hidden"
               style={{ background: bg }}>
               <span className="absolute -right-4 top-1/2 -translate-y-1/2 opacity-[0.16] pointer-events-none text-white" aria-hidden>
-                {fascistSide ? <IcoWings size={150} /> : <IcoStar size={150} />}
+                {fascistSide ? <IcoSkull size={150} /> : <IcoStar size={150} />}
               </span>
               <p className="disp relative font-extrabold text-white/90 tracking-[0.2em] text-xs">{fascistSide ? d.fascist.toUpperCase() : d.liberal.toUpperCase()}</p>
               <div className="relative mt-3 w-[104px] h-[104px] rounded-full bg-white flex items-center justify-center overflow-hidden">{avatar}</div>
               <p className="disp relative text-white font-extrabold text-4xl mt-3 text-center leading-none flex items-center gap-2">
-                {fascistSide ? <IcoWings size={32} /> : <IcoStar size={32} />}
+                {role === 'hitler' ? <IcoCrown size={32} /> : fascistSide ? <IcoSkull size={32} /> : <IcoStar size={32} />}
                 {role === 'hitler' ? d.hitler : fascistSide ? d.fascist : d.liberal}
               </p>
               <p className="relative font-bold text-white/85 text-sm mt-1.5">{meName}</p>
@@ -362,6 +385,7 @@ function RoleRevealOverlay({ d, priv, meName, avatar, fellowNames, hitlerName, o
                         <span key={f.id} className="flex flex-col items-center gap-1" data-testid="night-face" data-player-id={f.id}>
                           <span className="relative w-14 h-14 rounded-full overflow-hidden ring-[3px] ring-[#C0392B] bg-[#1B2233] flex items-center justify-center">{f.avatar}</span>
                           <span className="font-extrabold text-[#FFFDF6] text-sm">{f.name}</span>
+                          <span className="disp font-extrabold text-[10px] rounded-full px-2 py-0.5 text-white" style={{ background: hitlerName && f.name === hitlerName ? '#5B1A1A' : FAS }}>{hitlerName && f.name === hitlerName ? d.hitler : d.fascist}</span>
                         </span>
                       ))}
                     </div>
@@ -414,8 +438,8 @@ function PowerResultModal({ d, priv, playerName, onClose }: {
             <div className="flex items-start justify-center gap-2 mt-3">
               {lp.policies.map((pol, i) => (
                 <span key={i} className="flex flex-col items-center gap-1">
-                  <PolicyTile policy={pol} size={64} label={pol === 'fascist' ? d.fascist.toUpperCase() : d.liberal.toUpperCase()} tilt={i === 1 ? 0 : i === 0 ? -4 : 4} />
-                  <span className={`font-extrabold text-[11px] ${TXT_FAINT}`}>{i + 1}</span>
+                  <PolicyTile policy={pol} size={64} label={pol === 'fascist' ? d.fascist.toUpperCase() : d.liberal.toUpperCase()}  />
+                  <span className={`font-extrabold text-[11px] ${TXT_FAINT}`}>{i === 0 ? d.peekTop : `${i + 1}`}</span>
                 </span>
               ))}
             </div>
@@ -475,12 +499,35 @@ export default function SecretHitlerApp() {
   const [powerDismissedRound, setPowerDismissedRound] = useState(-1);
   // Execution confirm (inline, two taps: seat → confirm).
   const [executeTarget, setExecuteTarget] = useState<string | null>(null);
+  const [enactMode, setEnactMode] = useState(false);
+  const [eventOverlay, setEventOverlay] = useState<any | null>(null);
+  const prevFeedKey = useRef<string | null>(null);
   const prevPhaseRef = useRef<string | null>(null);
   useEffect(() => {
     const ph = pub?.phase ?? 'lobby';
     if (ph === 'playing' && prevPhaseRef.current !== 'playing') setRoleEntry(e => e + 1);
     prevPhaseRef.current = ph;
   }, [pub?.phase]);
+
+  useEffect(() => { setEnactMode(false); }, [pub?.stage, pub?.roundNo]);
+  useEffect(() => {
+    if (!pub) return;
+    const head = pub.feed[0] as any;
+    const key = head ? JSON.stringify(head) + ':' + pub.roundNo + ':' + pub.liberalEnacted + ':' + pub.fascistEnacted + ':' + pub.tracker : '';
+    if (prevFeedKey.current === null || pub.phase === 'lobby') { prevFeedKey.current = key; return; }
+    if (key !== prevFeedKey.current && pub.phase === 'playing' && head) {
+      prevFeedKey.current = key;
+      if (['vote-passed', 'vote-failed', 'policy', 'chaos', 'veto', 'executed'].includes(head.kind)) {
+        setEventOverlay({ ...head, key, record: pub.records[pub.records.length - 1] ?? null,
+          liberalEnacted: pub.liberalEnacted, fascistEnacted: pub.fascistEnacted, pendingPower: pub.pendingPower });
+        const t = setTimeout(() => setEventOverlay(null), 2200);
+        return () => clearTimeout(t);
+      }
+      return;
+    }
+    prevFeedKey.current = key;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pub]);
 
   const getNet = () => {
     if (!netRef.current) {
@@ -735,16 +782,10 @@ export default function SecretHitlerApp() {
     // Landing hero: the two policy tracks, compact — the table itself.
     const heroTracks = (
       <div className="w-full max-w-[340px] lg:max-w-[420px] mx-auto" aria-hidden>
-        <div className={`flex items-end justify-center gap-2 ${short ? 'py-1' : 'py-2'}`}>
-          <span className="anim-bob"><PolicyTile policy="liberal" size={short ? 44 : 52} label={d.liberal.toUpperCase()} tilt={-6} /></span>
-          <span className="anim-bob" style={{ animationDelay: '0.2s' }}><PolicyTile policy="liberal" size={short ? 50 : 60} label={d.liberal.toUpperCase()} glow /></span>
-          <span className="anim-bob" style={{ animationDelay: '0.4s' }}><PolicyTile policy="fascist" size={short ? 50 : 60} label={d.fascist.toUpperCase()} tilt={4} /></span>
-          <span className="anim-bob" style={{ animationDelay: '0.6s' }}><PolicyTile policy="fascist" size={short ? 44 : 52} label={d.fascist.toUpperCase()} tilt={8} /></span>
-        </div>
-        <div className={`flex justify-center gap-2 ${short ? 'mt-1' : 'mt-2'} flex-wrap`}>
-          <span className="inline-flex items-center gap-1.5 rounded-2xl border-[3px] border-[#FFFDF6] px-3 py-1 disp font-extrabold text-sm text-white" style={{ background: LIB }}>{d.winAt5}</span>
-          <span className="inline-flex items-center gap-1.5 rounded-2xl border-[3px] border-[#FFFDF6] px-3 py-1 disp font-extrabold text-sm text-white" style={{ background: FAS }}>{d.winAt6}</span>
-          <span className="inline-flex items-center gap-1.5 rounded-2xl border-[3px] border-[#12141F] bg-[#F5B02E] px-3 py-1 disp font-extrabold text-sm text-[#12141F] shadow-[0_3px_0_#12141F]"><IcoCrown size={14} /> {d.winHitlerPm}</span>
+        <div className={`flex items-end justify-center gap-3 ${short ? 'py-1' : 'py-2'}`}>
+          <span className="anim-bob -rotate-3"><PolicyTile policy="liberal" size={short ? 56 : 68} label={d.liberal.toUpperCase()} /></span>
+          <span className="anim-bob" style={{ animationDelay: '0.2s' }}><PolicyTile policy="fascist" size={short ? 56 : 68} label={d.fascist.toUpperCase()} /></span>
+          <span className="anim-bob rotate-3" style={{ animationDelay: '0.4s' }}><PolicyTile hitler size={short ? 56 : 68} /></span>
         </div>
       </div>
     );
@@ -829,18 +870,16 @@ export default function SecretHitlerApp() {
       <TrackRow d={d} kind="liberal" total={5} filled={pub.liberalEnacted} playerCount={pub.players.length} compact={short} />
       <TrackRow d={d} kind="fascist" total={6} filled={pub.fascistEnacted} playerCount={pub.players.length} compact={short} />
       <div className="flex items-center gap-2 flex-wrap">
-        <span className={`font-bold text-[11px] ${TXT_MUTED}`}>{d.tracker}</span>
+        <span className={`font-bold text-[11px] ${TXT_MUTED}`}>{d.trackerShort}</span>
         <span className="flex gap-1">
           {[0, 1, 2].map(i => (
             <span key={i} data-testid="tracker-dot" data-filled={i < pub.tracker ? '1' : '0'}
-              className={`w-3 h-3 rounded-full border-2 ${i < pub.tracker ? 'bg-[#C0392B] border-[#C0392B]' : 'bg-transparent border-[#33415E]'}`} />
+              className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${i < pub.tracker ? 'bg-[#F5B02E] border-[#F5B02E] text-[#12141F]' : 'bg-transparent border-[#33415E] text-transparent'}`}>{i < pub.tracker ? <IcoCross size={9} /> : null}</span>
           ))}
         </span>
-        <span className={`font-extrabold text-[11px] ${TXT}`}>{pub.tracker}/3</span>
-        <span className="flex-1" />
+                <span className="flex-1" />
         <span className={`font-bold text-[11px] ${TXT_MUTED}`}>{d.deck} <b className={TXT}>{pub.deckCount}</b> · {d.discard} <b className={TXT}>{pub.discardCount}</b></span>
-        <span className={`disp font-extrabold text-xs ${TXT_MUTED}`}>{d.roundNo(pub.roundNo)}</span>
-      </div>
+              </div>
     </div>
   );
 
@@ -857,41 +896,50 @@ export default function SecretHitlerApp() {
         && !(pub.pendingPower === 'investigate' && pub.investigated.includes(p.id))));
     const vote = showVoteBadges ? lastVoteRecord?.votes[p.id] : undefined;
     const investigatedByMe = notebookEntries.some(([id]) => id === p.id);
+    const status = !p.alive ? d.dead
+      : isPres ? d.president
+      : isChanc ? d.chancellor
+      : isCand ? d.candidate
+      : tappable ? d.tapToChoose
+      : termLimited ? d.noNominate
+      : pub?.stage === 'vote' ? (pub.votedIds.includes(p.id) ? d.votedStatus : d.choosingStatus)
+      : pub?.investigated.includes(p.id) ? (investigatedByMe ? (myInvestigations[p.id] === 'fascist' ? d.fascist : d.liberal) : d.investigatedStatus)
+      : '';
     const el = (
       <>
         <span className="relative flex-none">
-          <span className={`block rounded-full overflow-hidden bg-[#12141F] flex items-center justify-center border-[3px] ${isPres ? 'border-[#F5B02E]' : isChanc || isCand ? 'border-[#3B82C4]' : 'border-[#33415E]'} ${mine ? 'ring-2 ring-amber-400 ring-offset-1 ring-offset-[#12141F]' : ''} ${ts === 'turn' ? 'anim-turn-glow' : ''} ${tappable ? 'anim-turn-glow cursor-pointer' : ''}`}
-            style={{ width: short ? 40 : 46, height: short ? 40 : 46 }}>
-            <span className={p.alive ? '' : 'opacity-30 grayscale'}>{avatarNode(p.id, (short ? 40 : 46) - 8)}</span>
-            {!p.alive && <span className="absolute inset-0 flex items-center justify-center text-white"><IcoSkull size={18} /></span>}
+          <span className={`block rounded-full overflow-hidden bg-[#12141F] flex items-center justify-center border-[3px] ${isPres ? 'border-[#F5B02E]' : isChanc || isCand ? 'border-[#3B82C4]' : 'border-[#33415E]'} ${mine ? 'ring-2 ring-amber-400' : ''}`}
+            style={{ width: short ? 30 : 40, height: short ? 30 : 40 }}>
+            <span className={p.alive ? '' : 'opacity-30 grayscale'}>{avatarNode(p.id, (short ? 30 : 40) - 8)}</span>
+            {!p.alive && <span className="absolute inset-0 flex items-center justify-center text-white"><IcoSkull size={16} /></span>}
           </span>
           {speakingIds.has(p.id) && <span className="absolute inset-0 rounded-full ring-4 ring-emerald-400/70" aria-hidden />}
-          {p.isHost && <span className="absolute -bottom-0.5 -left-1"><IcoCrown size={12} /></span>}
-          {ts !== 'idle' && <span className="absolute -bottom-1 -right-1"><TurnDot state={ts} size={17} /></span>}
+          {ts === 'done' && <span className="absolute -bottom-1 -right-1 rounded-full bg-[#34C77B] text-white p-[2px] anim-pop"><IcoCheck size={10} /></span>}
           {termLimited && <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#12141F] border-2 border-[#33415E] flex items-center justify-center text-[#A8B8D0]"><IcoLock size={11} /></span>}
         </span>
-        <span className={`font-extrabold text-[11px] text-center leading-tight truncate w-full ${p.alive ? TXT : 'text-[#6B7C99] line-through'}`}>
-          {p.name}{mine ? ` (${d.you})` : ''}
-        </span>
-        {(isPres || isChanc || isCand) && (
-          <span className={`disp font-extrabold text-[8px] leading-none rounded-full px-1.5 py-0.5 ${isPres ? 'bg-[#F5B02E] text-[#12141F]' : 'bg-[#3B82C4] text-white'}`}>
-            {isPres ? d.president.toUpperCase() : isChanc ? d.chancellor.toUpperCase() : d.candidate.toUpperCase()}
+        <span className="flex-1 min-w-0 text-left">
+          <span className={`flex items-center gap-1 font-extrabold text-[13px] leading-tight truncate ${mine ? 'text-[#F5B02E]' : p.alive ? TXT : 'text-[#6B7C99] line-through'}`}>
+            <span className="truncate">{p.name}{mine ? ` (${d.you})` : ''}</span>
+            {p.isBot && <span className="flex-none disp font-extrabold text-[9px] bg-[#12141F] border border-[#33415E] text-[#A8B8D0] rounded-full px-1.5 py-0.5">{d.botTag}</span>}
+            {p.isHost && <IcoCrown size={12} />}
           </span>
-        )}
-        {!p.alive && <span className="font-bold text-[9px] text-[#F87171] leading-none">{d.dead}</span>}
-        {pub?.investigated.includes(p.id) && (
-          <span className="font-bold text-[9px] leading-none text-[#A8B8D0] inline-flex items-center gap-0.5"><IcoEye size={10} />{investigatedByMe ? (myInvestigations[p.id] === 'fascist' ? d.fascist : d.liberal) : '?'}</span>
-        )}
+          {status && <span className={`flex items-center gap-1 font-bold text-[11px] leading-tight truncate ${isPres || tappable ? 'text-[#F5B02E]' : isChanc || isCand ? 'text-[#7FB3E8]' : TXT_MUTED}`}>
+            {isPres && <IcoCrown size={11} />}{isCand && <IcoEye size={11} />}
+            {pub?.stage === 'vote' && pub.votedIds.includes(p.id) && p.alive && <IcoCheck size={11} className="text-[#34C77B]" />}
+            {status}
+          </span>}
+          {!p.connected && <span className="block text-[10px] font-bold text-red-400 leading-tight">{d.offline}</span>}
+        </span>
+        {tappable && <span className="flex-none text-[#F5B02E] anim-bob" aria-hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l7 9h-4v9h-6v-9H5z" transform="rotate(90 12 12)"/></svg></span>}
         {vote && (
           <span data-testid={`vote-badge-${p.id}`} data-vote={vote}
-            className={`disp font-extrabold text-[10px] leading-none rounded-full px-2 py-0.5 ${vote === 'ja' ? 'bg-[#2E7D5B] text-white' : 'bg-[#C0392B] text-white'}`}>
+            className={`flex-none disp font-extrabold text-[10px] leading-none rounded-full px-2 py-1 ${vote === 'ja' ? 'bg-[#2E7D5B] text-white' : 'bg-[#C0392B] text-white'}`}>
             {vote === 'ja' ? d.ja : d.nein}
           </span>
         )}
-        {!p.connected && <span className="text-[9px] font-bold text-red-400 leading-none">{d.offline}</span>}
       </>
     );
-    const cls = `flex flex-col items-center gap-0.5 min-w-0 rounded-2xl px-0.5 ${short ? 'py-0.5' : 'py-1'} ${tappable ? 'cursor-pointer push bg-[#F5B02E]/10 border-2 border-[#F5B02E]/60' : 'border-2 border-transparent'}`;
+    const cls = `flex items-center gap-2 min-w-0 rounded-2xl px-2 ${short ? 'py-1' : 'py-1.5'} border-2 ${tappable ? 'cursor-pointer push bg-[#F5B02E]/10 border-[#F5B02E] anim-turn-glow' : ts === 'turn' ? 'border-[#F5B02E] anim-turn-glow bg-[#1B2233]' : 'border-[#33415E] bg-[#1B2233]'} ${!p.alive ? 'opacity-60' : ''}`;
     return tappable ? (
       <button key={p.id} data-testid="player-seat" data-player-id={p.id} data-turn={ts} className={cls} onClick={() => onSeatTap(p)}>{el}</button>
     ) : (
@@ -901,7 +949,7 @@ export default function SecretHitlerApp() {
   };
 
   const seatsGrid = pub && phase === 'playing' && (
-    <div className={`grid grid-cols-5 gap-x-1 ${short ? 'gap-y-0.5' : 'gap-y-1'}`} data-testid="seats-grid">
+    <div className={`grid grid-cols-2 sm:grid-cols-3 gap-1.5`} data-testid="seats-grid">
       {pub.players.map(p => seatItem(p))}
     </div>
   );
@@ -922,25 +970,26 @@ export default function SecretHitlerApp() {
       {pub.stage === 'vote' && (
         !iVoted ? (
           <>
-            <p className={`disp font-extrabold text-base text-center ${TXT} py-0.5`}>{d.voteHint}</p>
+            <p className={`disp font-extrabold text-base text-center text-[#F5B02E] py-0.5`}>{d.voteTitle}</p><p className={`font-bold text-sm ${TXT} text-center`}>{d.govLine(playerName(pub.presidentId), playerName(pub.candidateId))}</p>{!short && <p className={`font-bold text-xs ${TXT_MUTED} text-center`}>{d.voteHint}</p>}
             <div className="flex gap-3 mt-1.5">
-              <button data-testid="vote-ja" className="flex-1 h-[64px] rounded-[20px] border-[3px] border-[#12141F] bg-[#2E7D5B] text-white flex flex-col items-center justify-center gap-0.5 push"
+              <button data-testid="vote-ja" className={`flex-1 ${short ? 'h-[46px]' : 'h-[64px]'} rounded-[20px] border-[3px] border-[#12141F] bg-[#F5B02E] text-[#12141F] flex flex-col items-center justify-center gap-0.5 push`}
                 onClick={() => doVote('ja')}>
-                <span className="w-8 h-8 rounded-full border-[2.5px] border-white flex items-center justify-center"><IcoCheck size={18} className="text-white" /></span>
+                <span className="w-8 h-8 rounded-full border-[2.5px] border-[#12141F] flex items-center justify-center"><IcoCheck size={18} className="text-[#12141F]" /></span>
                 <span className="disp font-extrabold text-xl leading-none">{d.ja}</span>
               </button>
-              <button data-testid="vote-nein" className="flex-1 h-[64px] rounded-[20px] border-[3px] border-[#12141F] bg-[#C0392B] text-white flex flex-col items-center justify-center gap-0.5 push"
+              <button data-testid="vote-nein" className={`flex-1 ${short ? 'h-[46px]' : 'h-[64px]'} rounded-[20px] border-[3px] border-[#12141F] bg-[#1B2233] text-[#FFFDF6] flex flex-col items-center justify-center gap-0.5 push`}
                 onClick={() => doVote('nein')}>
                 <span className="w-8 h-8 rounded-full border-[2.5px] border-white flex items-center justify-center"><IcoCross size={18} className="text-white" /></span>
                 <span className="disp font-extrabold text-xl leading-none">{d.nein}</span>
               </button>
             </div>
-            <p className={`font-bold text-xs ${TXT_FAINT} text-center mt-1`}>{d.candidateIs(playerName(pub.candidateId))}</p>
+            <p className={`font-bold text-xs ${TXT_FAINT} text-center mt-1`}>{d.voteWaiting(pub.votesCast, pub.players.filter(p => p.alive).length)}</p>
           </>
         ) : (
-          <p className={`font-extrabold text-base text-center py-1.5 flex items-center justify-center gap-2 ${TXT}`} data-testid="vote-cast">
-            <IcoCheck size={18} className="text-[#34C77B]" /> {d.voteWaiting(pub.votesCast, pub.players.filter(p => p.alive).length)}
-          </p>
+          <div data-testid="vote-cast" className="py-1 text-center">
+            <p className={`font-extrabold text-base flex items-center justify-center gap-2 ${TXT}`}><IcoCheck size={18} className="text-[#34C77B]" /> {d.voteWaiting(pub.votesCast, pub.players.filter(p => p.alive).length)}</p>
+            <p className={`font-bold text-xs ${TXT_MUTED} truncate`}>{d.stillVoting(pub.players.filter(p => p.alive && !pub.votedIds.includes(p.id)).map(p => p.name).join(', '))}</p>
+          </div>
         )
       )}
       {pub.stage === 'presidentDiscard' && (
@@ -949,16 +998,18 @@ export default function SecretHitlerApp() {
             <p className={`disp font-extrabold text-base text-center ${TXT} py-0.5`}>{d.presidentDiscardHint}</p>
             <div className="flex items-start justify-center gap-2 mt-1.5">
               {priv.presidentHand.map((pol, i) => (
-                <PolicyTile key={i} policy={pol} size={short ? 52 : 60} label={pol === 'fascist' ? d.fascist.toUpperCase() : d.liberal.toUpperCase()} tilt={i === 1 ? 0 : i === 0 ? -5 : 5}
-                  testId={`president-tile-${i}`} onClick={() => doPresDiscard(i)} />
+                <span key={i} className="flex flex-col items-center gap-1">
+                  <PolicyTile policy={pol} size={short ? 52 : 60} label={pol === 'fascist' ? d.fascist.toUpperCase() : d.liberal.toUpperCase()} glow testId={`president-tile-${i}`} onClick={() => doPresDiscard(i)} />
+                  <span className={`font-bold text-[11px] ${TXT_MUTED}`}>{d.tapToDiscard}</span>
+                </span>
               ))}
             </div>
           </>
         ) : (
-          <p className={`font-bold text-sm ${TXT_MUTED} text-center py-1.5 flex items-center justify-center gap-2`} data-testid="waiting-president-discard">
-            <span className="flex-none">{avatarNode(pub.presidentId ?? '', 26)}</span>
-            {d.presidentWaiting(playerName(pub.presidentId))}
-          </p>
+          <div className="py-1 text-center" data-testid="waiting-president-discard">
+            <p className={`font-bold text-sm ${TXT_MUTED} flex items-center justify-center gap-2`}><span className="flex-none">{avatarNode(pub.presidentId ?? '', 26)}</span>{d.presidentWaiting(playerName(pub.presidentId))}</p>
+            <div className="flex justify-center gap-2 mt-1.5">{[0,1,2].map(i => <PolicyTile key={i} faceDown size={short ? 36 : 44} />)}</div>
+          </div>
         )
       )}
       {pub.stage === 'chancellorDiscard' && (
@@ -967,20 +1018,27 @@ export default function SecretHitlerApp() {
             <p className={`disp font-extrabold text-base text-center ${TXT} py-0.5`}>{d.chancellorDiscardHint}</p>
             <div className="flex items-start justify-center gap-2 mt-1.5">
               {priv.chancellorHand.map((pol, i) => (
-                <PolicyTile key={i} policy={pol} size={short ? 52 : 60} label={pol === 'fascist' ? d.fascist.toUpperCase() : d.liberal.toUpperCase()} tilt={i === 0 ? -5 : 5}
-                  testId={`chancellor-tile-${i}`} onClick={() => doChancDiscard(i)} />
+                <span key={i} className="flex flex-col items-center gap-1">
+                  <PolicyTile policy={pol} size={short ? 52 : 60} label={pol === 'fascist' ? d.fascist.toUpperCase() : d.liberal.toUpperCase()} glow={enactMode} testId={`chancellor-tile-${i}`} onClick={() => doChancDiscard(i)} />
+                  <span className={`font-bold text-[11px] ${TXT_MUTED}`}>{d.tapToDiscard}</span>
+                </span>
               ))}
             </div>
             {pub.vetoAvailable && !pub.vetoRefused && (
-              <button data-testid="request-veto" className={`${BTN} w-full mt-2 !py-2 bg-[#1B2233] border-2 border-[#C0392B] text-[#F87171]`}
-                onClick={doRequestVeto}>{d.vetoAsk}</button>
+              <div className="flex gap-3 mt-2">
+                <button data-testid="request-veto" className="flex-1 !py-2.5 rounded-2xl font-extrabold disp bg-[#F5B02E] text-[#12141F] push"
+                  onClick={doRequestVeto}>{d.vetoAsk}</button>
+                <button data-testid="enact-one" className="flex-1 !py-2.5 rounded-2xl font-extrabold disp bg-[#1B2233] border-2 border-[#33415E] text-[#FFFDF6] push"
+                  onClick={() => setEnactMode(true)}>{d.enactOne}</button>
+              </div>
             )}
           </>
         ) : (
-          <p className={`font-bold text-sm ${TXT_MUTED} text-center py-1.5 flex items-center justify-center gap-2`} data-testid="waiting-chancellor-discard">
-            <span className="flex-none">{avatarNode(pub.chancellorId ?? '', 26)}</span>
-            {d.chancellorWaiting(playerName(pub.chancellorId))}
-          </p>
+          <div className="py-1 text-center" data-testid="waiting-chancellor-discard">
+            <p className={`font-bold text-sm ${TXT_MUTED} flex items-center justify-center gap-2`}><span className="flex-none">{avatarNode(pub.chancellorId ?? '', 26)}</span>{d.chancellorWaiting(playerName(pub.chancellorId))}</p>
+            <div className="flex justify-center gap-2 mt-1.5">{[0,1].map(i => <PolicyTile key={i} faceDown size={short ? 36 : 44} />)}</div>
+            <p className={`font-bold text-xs ${TXT_FAINT} mt-1`}>{d.passedTilesNote}</p>
+          </div>
         )
       )}
       {pub.stage === 'veto' && (
@@ -996,8 +1054,8 @@ export default function SecretHitlerApp() {
               </div>
             )}
             <div className="flex gap-3 mt-2">
-              <button data-testid="veto-agree" className="flex-1 !py-2.5 rounded-2xl font-extrabold disp bg-[#C0392B] text-white push" onClick={() => doAnswerVeto(true)}>{d.vetoAgree}</button>
-              <button data-testid="veto-refuse" className="flex-1 !py-2.5 rounded-2xl font-extrabold disp bg-[#2E7D5B] text-white push" onClick={() => doAnswerVeto(false)}>{d.vetoRefuse}</button>
+              <button data-testid="veto-agree" className="flex-1 !py-2.5 rounded-2xl font-extrabold disp bg-[#F5B02E] text-[#12141F] push" onClick={() => doAnswerVeto(true)}>{d.vetoAgree}</button>
+              <button data-testid="veto-refuse" className="flex-1 !py-2.5 rounded-2xl font-extrabold disp bg-[#1B2233] border-2 border-[#33415E] text-[#FFFDF6] push" onClick={() => doAnswerVeto(false)}>{d.vetoRefuse}</button>
             </div>
           </>
         ) : iAmChancellor ? (
@@ -1016,23 +1074,13 @@ export default function SecretHitlerApp() {
               <p className={`disp font-extrabold text-base text-center ${TXT} py-0.5`}>{powerName(pub.pendingPower)}</p>
               <button data-testid="power-peek" className={`${BTN} btn-amber w-full mt-1.5 !py-2.5`} onClick={doPeek}>{d.powerPeekHint}</button>
             </>
-          ) : executeTarget ? (
-            <>
-              <p className={`disp font-extrabold text-base text-center ${TXT} py-0.5`}>{d.executeConfirm(playerName(executeTarget))}</p>
-              <div className="flex gap-3 mt-1.5">
-                <button data-testid="execute-confirm" className="flex-1 !py-2.5 rounded-2xl font-extrabold disp bg-[#C0392B] text-white push"
-                  onClick={() => { doPower('execute', executeTarget); setExecuteTarget(null); }}>{d.executeYes}</button>
-                <button data-testid="execute-cancel" className="flex-1 !py-2.5 rounded-2xl font-extrabold disp bg-[#1B2233] border-2 border-[#33415E] text-[#FFFDF6] push"
-                  onClick={() => setExecuteTarget(null)}>{d.executeNo}</button>
-              </div>
-            </>
           ) : (
             <p className={`disp font-extrabold text-base text-center ${TXT} py-0.5`}>{powerHint(pub.pendingPower)}</p>
           )
         ) : (
           <p className={`font-bold text-sm ${TXT_MUTED} text-center py-1.5 flex items-center justify-center gap-2`} data-testid="waiting-power">
             <span className="flex-none">{avatarNode(pub.presidentId ?? '', 26)}</span>
-            {d.powerWaiting(playerName(pub.presidentId))}
+            {d.powerWaitingNamed(playerName(pub.presidentId), powerName(pub.pendingPower))}
           </p>
         )
       )}
@@ -1053,23 +1101,17 @@ export default function SecretHitlerApp() {
     </div>
   );
 
+  const stageLabel = !pub ? '' : pub.stage === 'nominate' ? d.stageNominate
+    : pub.stage === 'vote' ? d.stageVote
+    : pub.stage === 'presidentDiscard' || pub.stage === 'chancellorDiscard' ? d.stagePolicy
+    : pub.stage === 'veto' ? d.stageVeto
+    : pub.stage === 'power' ? d.stagePower : d.title;
   const gameHeader = pub && phase === 'playing' && (
     <div className="flex items-center gap-2">
       <button className="w-9 h-9 flex-none rounded-2xl bg-[#1B2233] border-2 border-[#33415E] push flex items-center justify-center text-[#FFFDF6]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
       <div className="min-w-0">
-        <h2 className={`disp font-extrabold leading-none text-lg ${TXT}`}>
-          {pub.stage === 'nominate' ? d.nominateTitle
-            : pub.stage === 'vote' ? d.voteTitle
-            : pub.stage === 'presidentDiscard' ? d.presidentDiscardTitle
-            : pub.stage === 'chancellorDiscard' ? d.chancellorDiscardTitle
-            : pub.stage === 'veto' ? d.vetoTitle
-            : pub.stage === 'power' ? powerName(pub.pendingPower)
-            : d.title}
-        </h2>
-        {!short && <p className={`font-bold text-[13px] ${TXT_MUTED} truncate`}>
-          {iAmPresident ? d.youArePresident : iAmChancellor ? d.youAreChancellor : d.presidentIs(playerName(pub.presidentId))}
-          {pub.chancellorId ? ` · ${d.chancellorIs(playerName(pub.chancellorId))}` : pub.candidateId ? ` · ${d.candidateIs(playerName(pub.candidateId))}` : ''}
-        </p>}
+        <h2 className={`disp font-extrabold leading-none text-lg ${TXT}`}>{d.roundNo(pub.roundNo)} · {stageLabel}</h2>
+        {!short && <p className={`font-bold text-[13px] ${TXT_MUTED} truncate`}>{d.headerWin}</p>}
       </div>
       <span className="flex-1" />
       <button data-testid="my-role" className="flex-none disp font-extrabold text-xs bg-[#1B2233] border-2 border-[#F5B02E] text-[#F5B02E] rounded-full px-2.5 py-1.5 push"
@@ -1081,7 +1123,7 @@ export default function SecretHitlerApp() {
   return (
     <div className={`min-h-dvh ${PAGE_BG}`} style={{ background: 'radial-gradient(120% 45% at 50% 0%, #1E2A44 0%, #12141F 55%)' }}>
       <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-1">
-        <TopBar logo={<span className="text-[#F5B02E]"><IcoWings size={24} /></span>} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone="navy" />
+        <TopBar logo={<span className="text-[#F5B02E]"><IcoSkull size={24} /></span>} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone="navy" />
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
         {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border-2 border-red-400 rounded-2xl px-3 py-2 mb-2 font-bold text-red-700 text-center">{error}</div><RetryDefaultButton d={d} /></>}
@@ -1129,21 +1171,16 @@ export default function SecretHitlerApp() {
           };
           return (
           <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start">
-            <div className="hidden lg:flex lg:flex-col lg:justify-center lg:min-h-[520px]">
-              <div className="bg-[#0F1420] border-[3px] border-[#33415E] rounded-[28px] px-6 py-8 shadow-[0_6px_0_#080A12]" style={{ background: 'radial-gradient(120% 70% at 50% 0%, #1E2A44 0%, #0F1420 65%)' }}>
+            <div className="hidden lg:flex lg:flex-col lg:justify-center lg:min-h-[430px]">
+              <div className="bg-[#0F1420] border-[3px] border-[#33415E] rounded-[28px] px-6 py-5 shadow-[0_6px_0_#080A12]" style={{ background: 'radial-gradient(120% 70% at 50% 0%, #1E2A44 0%, #0F1420 65%)' }}>
                 <div className="text-center">
                   <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.lobbyEyebrow}</p>
                   <h1 className="disp text-[#FFFDF6] font-extrabold text-4xl leading-none mt-1.5">{d.title}</h1>
                 </div>
-                <div className="flex items-end justify-center gap-2 mt-4 py-2">
-                  <span className="anim-bob"><PolicyTile policy="liberal" size={56} label={d.liberal.toUpperCase()} tilt={-6} /></span>
-                  <span className="anim-bob" style={{ animationDelay: '0.2s' }}><PolicyTile policy="liberal" size={64} label={d.liberal.toUpperCase()} glow /></span>
-                  <span className="anim-bob" style={{ animationDelay: '0.4s' }}><PolicyTile policy="fascist" size={64} label={d.fascist.toUpperCase()} tilt={4} /></span>
-                  <span className="anim-bob" style={{ animationDelay: '0.6s' }}><PolicyTile policy="fascist" size={56} label={d.fascist.toUpperCase()} tilt={8} /></span>
-                </div>
-                <div className="flex justify-center gap-2 mt-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1.5 rounded-2xl border-[3px] border-[#FFFDF6] px-3 py-1 disp font-extrabold text-sm text-white" style={{ background: LIB }}>{d.winAt5}</span>
-                  <span className="inline-flex items-center gap-1.5 rounded-2xl border-[3px] border-[#FFFDF6] px-3 py-1 disp font-extrabold text-sm text-white" style={{ background: FAS }}>{d.winAt6}</span>
+                <div className="flex items-end justify-center gap-3 mt-4 py-2">
+                  <span className="anim-bob -rotate-3"><PolicyTile policy="liberal" size={64} label={d.liberal.toUpperCase()} /></span>
+                  <span className="anim-bob" style={{ animationDelay: '0.2s' }}><PolicyTile policy="fascist" size={64} label={d.fascist.toUpperCase()} /></span>
+                  <span className="anim-bob rotate-3" style={{ animationDelay: '0.4s' }}><PolicyTile hitler size={64} /></span>
                 </div>
                 <div className="mt-3">{codeCard}</div>
               </div>
@@ -1160,14 +1197,13 @@ export default function SecretHitlerApp() {
               <div className="lg:hidden mt-2 md:col-span-2">{codeCard}</div>
               <div className={`${PANEL} ${crowded ? 'p-2 mt-1.5' : 'p-2.5 mt-2'}`}>
                 <div className="flex items-center gap-2">
-                  <span className={`font-extrabold ${crowded ? 'text-sm' : 'text-base'} ${TXT}`}>{d.playersCount(pub.players.length)}</span>
-                  <span className={`font-bold text-sm ${TXT_MUTED}`}>{pub.players.length}/{MAX_PLAYERS}</span>
+                  <span className={`font-extrabold ${crowded ? 'text-sm' : 'text-base'} ${TXT}`}>{d.playersTitle} · {pub.players.length}/{MAX_PLAYERS}</span>
                   <span className="flex-1" />
                   {me?.isHost && bots.length < 9 && pub.players.length < MAX_PLAYERS && (
                     <button data-testid="add-bot" className="disp font-extrabold text-xs bg-[#12141F] border-2 border-[#33415E] text-[#F5B02E] rounded-full px-2.5 py-1 push inline-flex items-center gap-1" onClick={() => { getNet().nightAction('addBot'); }}><IcoPlus size={11} /> {d.addBot}</button>
                   )}
                 </div>
-                <div className={`${crowded ? 'grid grid-cols-2 gap-1 mt-1 lg:flex lg:flex-col lg:gap-1' : 'flex flex-col gap-1.5 mt-1.5'}`}>
+                <div className={`${crowded ? 'grid grid-cols-2 gap-1 mt-1' : 'flex flex-col gap-1.5 mt-1.5'}`}>
                   {pub.players.map(p => lobbyRow(p))}
                 </div>
                 {roleSplit && (
@@ -1175,8 +1211,7 @@ export default function SecretHitlerApp() {
                     <span className="inline-flex items-center gap-1"><IcoPerson size={11} /> {d.roleTable(roleSplit[0], roleSplit[1])}</span>
                   </p>
                 )}
-                <p className={`font-bold text-xs ${TXT_FAINT} ${crowded ? 'mt-1' : 'mt-1.5'}`}>{d.soloHint}</p>
-              </div>
+                              </div>
               <div className={`${PANEL} ${crowded ? 'p-2 mt-1.5' : 'p-2.5 mt-2'}`}>
                 <h3 className={`disp font-extrabold ${crowded ? 'text-base' : 'text-xl'} ${TXT}`}>{d.settingsTitle}</h3>
                 <div className="flex items-center gap-2 mt-2">
@@ -1304,9 +1339,9 @@ export default function SecretHitlerApp() {
                   <h3 className={`disp font-extrabold text-[13px] tracking-[0.14em] ${TXT_MUTED}`}>{d.rolesTitle}</h3>
                   <div className={`mt-1.5 ${pub.players.length >= 7 ? 'grid grid-cols-2 lg:grid-cols-1 gap-1' : 'flex flex-col gap-1'}`}>
                     {pub.players.map(p => (
-                      <div key={p.id} data-testid="results-player" data-player-id={p.id} data-role={p.role ?? ''} className="flex items-center gap-2 rounded-xl bg-[#12141F] border border-[#33415E] px-2.5 py-0.5">
-                        <span className="flex-none">{avatarNode(p.id, 22)}</span>
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
+                      <div key={p.id} data-testid="results-player" data-player-id={p.id} data-role={p.role ?? ''} className="flex items-center gap-1 rounded-xl bg-[#12141F] border border-[#33415E] px-1.5 py-0.5">
+                        <span className="flex-none">{avatarNode(p.id, 18)}</span>
+                        <span className={`font-bold text-[13px] ${TXT} truncate flex-1 min-w-0`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
                         {!p.alive && <span className="flex-none text-[#F87171]"><IcoSkull size={13} /></span>}
                         <span className="disp font-extrabold text-xs rounded-full px-2 py-0.5 text-white"
                           style={{ background: p.role === 'liberal' ? LIB : FAS }}>
@@ -1328,14 +1363,14 @@ export default function SecretHitlerApp() {
                           {r.result === 'chaos'
                             ? <>{d.historyChaos} · {r.enacted === 'fascist' ? d.fascist : d.liberal}</>
                             : r.result === 'veto'
-                              ? <>{d.historyPassed(playerName(r.presidentId), playerName(r.chancellorId))} · {d.historyVeto}</>
+                              ? <>{d.historyPassed(playerName(r.presidentId), playerName(r.chancellorId))} — {d.historyVeto}</>
                               : r.result === 'failed'
-                                ? <>{d.historyFailed(playerName(r.presidentId), playerName(r.chancellorId))}</>
-                                : <>{d.historyPassed(playerName(r.presidentId), playerName(r.chancellorId))}{r.enacted ? ` · ${r.enacted === 'fascist' ? d.fascist : d.liberal}` : ''}</>}
+                                ? <>{d.historyFailed(playerName(r.presidentId), playerName(r.chancellorId))} — {d.resultFailed}</>
+                                : <>{d.historyPassed(playerName(r.presidentId), playerName(r.chancellorId))} — {d.resultPassed}{r.enacted ? ` · ${r.enacted === 'fascist' ? d.fascist : d.liberal}` : ''}</>}
                         </span>
                         {r.enacted && (
                           <span className="flex-none w-5 h-5 rounded-full flex items-center justify-center text-white" style={{ background: r.enacted === 'fascist' ? FAS : LIB }}>
-                            {r.enacted === 'fascist' ? <IcoWings size={11} /> : <IcoStar size={11} />}
+                            {r.enacted === 'fascist' ? <IcoSkull size={11} /> : <IcoStar size={11} />}
                           </span>
                         )}
                       </div>
@@ -1357,6 +1392,67 @@ export default function SecretHitlerApp() {
         })()}
       </div>
 
+      {eventOverlay && pub && (
+        <div className="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-4" onClick={() => setEventOverlay(null)} data-testid="event-overlay" data-kind={eventOverlay.kind}>
+          <div className={`${PANEL} max-w-sm w-full px-4 py-4 text-center anim-pop`} onClick={e => e.stopPropagation()}>
+            {(eventOverlay.kind === 'vote-passed' || eventOverlay.kind === 'vote-failed') && (
+              <>
+                <p className="disp font-extrabold text-xl" style={{ color: eventOverlay.kind === 'vote-passed' ? '#34C77B' : '#F87171' }}>
+                  {eventOverlay.kind === 'vote-passed' ? d.votePassedTitle : d.voteFailedTitle}
+                </p>
+                <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.govLine(playerName(eventOverlay.by), playerName(eventOverlay.target))}</p>
+                <p className="disp font-extrabold text-2xl mt-2">{d.ja} {eventOverlay.ja ?? 0} · {d.nein} {eventOverlay.nein ?? 0}</p>
+                {eventOverlay.record?.votes && (
+                  <div className="flex flex-wrap justify-center gap-1 mt-3">
+                    {Object.entries(eventOverlay.record.votes).map(([id, v]) => (
+                      <span key={id} className={`rounded-full px-2 py-0.5 font-extrabold text-xs text-white ${v === 'ja' ? 'bg-[#2E7D5B]' : 'bg-[#C0392B]'}`}>{playerName(id)} {v === 'ja' ? d.ja : d.nein}</span>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+            {(eventOverlay.kind === 'policy' || eventOverlay.kind === 'chaos') && eventOverlay.policy && (
+              <>
+                <p className="disp font-extrabold text-xl text-[#F5B02E]">{eventOverlay.kind === 'chaos' ? d.chaosTitle : d.enactedTitle}</p>
+                <div className="flex justify-center mt-3"><PolicyTile policy={eventOverlay.policy} size={76} label={eventOverlay.policy === 'fascist' ? d.fascist.toUpperCase() : d.liberal.toUpperCase()} /></div>
+                <p className={`font-bold text-sm ${TXT_MUTED} mt-3`}>
+                  {eventOverlay.policy === 'fascist' ? d.fascistCount(eventOverlay.fascistEnacted) : d.liberalCount(eventOverlay.liberalEnacted)}
+                  {eventOverlay.pendingPower ? ` · ${d.powerGranted(powerName(eventOverlay.pendingPower))}` : ''}
+                  {eventOverlay.kind === 'chaos' ? ` · ${d.chaosNote}` : ''}
+                </p>
+              </>
+            )}
+            {eventOverlay.kind === 'veto' && (
+              <>
+                <p className="disp font-extrabold text-xl text-[#F5B02E]">{d.vetoPassedTitle}</p>
+                <div className="flex justify-center gap-2 mt-3"><PolicyTile faceDown size={56} /><PolicyTile faceDown size={56} /></div>
+                <p className={`font-bold text-sm ${TXT_MUTED} mt-3`}>{d.vetoPassed}</p>
+              </>
+            )}
+            {eventOverlay.kind === 'executed' && (
+              <>
+                <p className="disp font-extrabold text-xl text-[#F87171]">{d.executedTitle}</p>
+                <div className="flex justify-center mt-3"><span className="w-16 h-16 rounded-full overflow-hidden bg-[#12141F] flex items-center justify-center grayscale opacity-70">{avatarNode(eventOverlay.target ?? '', 56)}</span></div>
+                <p className={`font-extrabold text-base ${TXT} mt-2`}>{d.executed(playerName(eventOverlay.target))}</p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+      {executeTarget && pub && (
+        <div className="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-4" onClick={() => setExecuteTarget(null)} data-testid="execute-overlay">
+          <div className={`${PANEL} max-w-xs w-full px-4 py-4 text-center anim-pop`} onClick={e => e.stopPropagation()}>
+            <div className="flex justify-center"><span className="w-16 h-16 rounded-full overflow-hidden bg-[#12141F] flex items-center justify-center">{avatarNode(executeTarget, 56)}</span></div>
+            <p className={`disp font-extrabold text-xl ${TXT} mt-2`}>{d.executeConfirm(playerName(executeTarget))}</p>
+            <div className="flex gap-3 mt-3">
+              <button data-testid="execute-confirm" className="flex-1 !py-2.5 rounded-2xl font-extrabold disp bg-[#C0392B] text-white push"
+                onClick={() => { doPower('execute', executeTarget); setExecuteTarget(null); }}>{d.executeYes}</button>
+              <button data-testid="execute-cancel" className="flex-1 !py-2.5 rounded-2xl font-extrabold disp bg-[#1B2233] border-2 border-[#33415E] text-[#FFFDF6] push"
+                onClick={() => setExecuteTarget(null)}>{d.executeNo}</button>
+            </div>
+          </div>
+        </div>
+      )}
       {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
       {pub && (
         <ChatSheet open={chatSheet} chat={pub.chat} myId={joined.playerId} d={d} onChat={onChat} reactions={SH_REACTIONS} onClose={() => setChatSheet(false)} />
