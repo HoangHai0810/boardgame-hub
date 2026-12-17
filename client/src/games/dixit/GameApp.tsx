@@ -94,6 +94,50 @@ function IcoMoon({ size = 16, className = '' }: { size?: number; className?: str
   );
 }
 
+function IcoBook({ size = 18, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <path d="M12 6c-1.8-1.6-4.2-2.3-8-2.3v14c3.8 0 6.2.7 8 2.3 1.8-1.6 4.2-2.3 8-2.3v-14c-3.8 0-6.2.7-8 2.3Z" /><path d="M12 6v14" />
+    </svg>
+  );
+}
+function IcoLock({ size = 13, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden className={className}>
+      <rect x="5" y="10.5" width="14" height="9.5" rx="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
+    </svg>
+  );
+}
+function IcoCheck({ size = 14, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <path d="M4.5 12.5 9.5 17.5 19.5 6.5" />
+    </svg>
+  );
+}
+function IcoPeople({ size = 16, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden className={className}>
+      <circle cx="9" cy="8.5" r="3.2" /><path d="M3.5 19.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5" /><path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.8 15.3c1.6.7 2.5 2.1 2.8 4.2" />
+    </svg>
+  );
+}
+function IcoCopy({ size = 14, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" transform="translate(2 2)" />
+    </svg>
+  );
+}
+/** Gold tick badge on a picked card (design: selected = gold ring + tick). */
+function PickTick() {
+  return (
+    <span className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-[#F5B02E] text-[#12162E] border-2 border-[#12162E] flex items-center justify-center anim-tick-pop" aria-hidden>
+      <IcoCheck size={15} />
+    </span>
+  );
+}
+
 /** True on short viewports (125% zoom ≈ 675px tall): cards shrink so
  *  every stage still fits one screen without scrolling. */
 function useShortViewport() {
@@ -172,19 +216,16 @@ function CardBack({ width = 64 }: { width?: number }) {
   );
 }
 
-/** Landing hero: a fan of three real Dixit cards + the clue bubble. */
-function HeroCard({ small = false }: { small?: boolean }) {
-  const w = small ? 46 : 62;
-  const wBig = small ? 56 : 76;
+/** Landing/lobby hero: a fan of three real Dixit cards (design DX-Home). */
+function HeroCard({ small = false, large = false }: { small?: boolean; large?: boolean }) {
+  const w = large ? 104 : small ? 56 : 78;
+  const wBig = large ? 128 : small ? 66 : 94;
   return (
-    <div className="w-full max-w-[340px] lg:max-w-[420px] mx-auto" aria-hidden>
+    <div className="w-full max-w-[360px] lg:max-w-[440px] mx-auto" aria-hidden>
       <div className={`flex items-end justify-center gap-2 ${small ? 'py-1' : 'py-2'}`}>
         <span className="anim-bob" style={{ transform: 'rotate(-9deg)' }}><DixitCard cardId="dixit-02" width={w} /></span>
         <span className="anim-bob" style={{ animationDelay: '0.25s' }}><DixitCard cardId="dixit-01" width={wBig} glow /></span>
         <span className="anim-bob" style={{ animationDelay: '0.5s', transform: 'rotate(9deg)' }}><DixitCard cardId="dixit-24" width={w} /></span>
-      </div>
-      <div className={`flex justify-center ${small ? 'mt-1' : 'mt-2'}`}>
-        <span className={`inline-flex items-center gap-2 rounded-2xl border-[3px] border-[#080A18] bg-[#F5B02E] text-[#12162E] px-4 py-2 disp font-extrabold ${small ? 'text-base' : 'text-xl'} shadow-[0_3px_0_#080A18]`}>“BAY LÊN…”</span>
       </div>
     </div>
   );
@@ -197,39 +238,54 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
     { n: 3, t: d.step3T, s: d.step3D },
     { n: 4, t: d.step4T, s: d.step4D },
   ];
-  const section = (title: string, body: React.ReactNode) => (
-    <div className="mt-4 first:mt-0">
+  const box = (title: string, body: React.ReactNode) => (
+    <div className="mt-3 rounded-2xl border-2 border-[#39447A] bg-[#12162E] px-3.5 py-3">
       <div className="disp font-extrabold text-lg leading-none text-[#F5B02E]">{title}</div>
       {body}
     </div>
   );
   const note = (s: string) => <p className={`font-bold text-[13px] leading-snug ${TXT_MUTED} mt-1.5`}>{s}</p>;
+  const scoreRow = (icon: React.ReactNode, text: string) => (
+    <p className={`flex items-start gap-2 font-bold text-[13px] leading-snug ${TXT_MUTED} mt-2`}>
+      <span className="flex-none text-[#F5B02E] mt-0.5">{icon}</span><span>{text}</span>
+    </p>
+  );
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className={`${PANEL} max-w-lg lg:max-w-2xl w-full max-h-[88dvh] flex flex-col overflow-hidden p-0 ${TXT}`} onClick={e => e.stopPropagation()} data-testid="howto-modal">
-        <div className="flex-none px-4 sm:px-5 pt-3 sm:pt-4 flex items-start gap-2">
-          <div className="flex-1 min-w-0">
-            <h2 className="disp text-2xl font-extrabold leading-none">{d.how}</h2>
-            <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.guideSub}</p>
-          </div>
-          <button className="flex-none w-10 h-10 rounded-full bg-[#12162E] border-2 border-[#39447A] push flex items-center justify-center" onClick={onClose} aria-label={d.guideClose} title={d.guideClose}><IcoCross size={15} /></button>
+      <div className={`${PANEL} max-w-lg md:max-w-3xl w-full max-h-[92dvh] flex overflow-hidden p-0 ${TXT}`} onClick={e => e.stopPropagation()} data-testid="howto-modal">
+        <div className="hidden md:flex flex-col items-center justify-center flex-none w-[300px] px-6 py-8" style={{ background: 'radial-gradient(120% 60% at 50% 0%, #2A3568 0%, #12162E 68%)' }} aria-hidden>
+          <h2 className="disp text-4xl font-extrabold leading-none">{d.title}</h2>
+          <div className="mt-4"><HeroCard /></div>
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-3">
-          {section(d.howStepsT, (
-            <div className="flex flex-col gap-2 mt-2">
+        <div className="flex-1 min-w-0 flex flex-col">
+          <div className="flex-none px-4 sm:px-5 pt-3 sm:pt-4 flex items-start gap-2">
+            <div className="flex-1 min-w-0">
+              <h2 className="disp text-2xl font-extrabold leading-none">{d.how}</h2>
+              <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.guideSub}</p>
+            </div>
+            <button className="flex-none w-10 h-10 rounded-full bg-[#12162E] border-2 border-[#39447A] push flex items-center justify-center" onClick={onClose} aria-label={d.guideClose} title={d.guideClose}><IcoCross size={15} /></button>
+          </div>
+          <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-3">
+            <div className="disp font-extrabold text-lg leading-none text-[#F5B02E]">{d.howStepsT}</div>
+            <div className="flex flex-col gap-2.5 mt-2.5">
               {steps.map(s => (
                 <div key={s.n} className="flex items-start gap-2.5">
-                  <span className="flex-none w-7 h-7 rounded-full bg-[#F5B02E] text-[#12162E] disp font-extrabold text-sm flex items-center justify-center mt-0.5">{s.n}</span>
+                  <span className="flex-none w-8 h-8 rounded-full bg-[#F5B02E] text-[#12162E] disp font-extrabold flex items-center justify-center mt-0.5">{s.n}</span>
                   <p className="font-bold text-[13px] leading-snug"><span className="font-extrabold text-[#EDEAFF]">{s.t}. </span><span className={TXT_MUTED}>{s.s}</span></p>
                 </div>
               ))}
             </div>
-          ))}
-          {section(d.scoringTitle, note(d.scoringNote))}
-          {section(d.bluffTitle, note(d.bluffNote))}
-        </div>
-        <div className="flex-none px-4 sm:px-5 pb-4 pt-2">
-          <button className={`${BTN} btn-amber w-full !py-2.5`} onClick={onClose}>{d.guideClose}</button>
+            {box(d.scoringBoxTitle, <>
+              {scoreRow(<IcoBook size={16} />, d.scoreSome)}
+              {scoreRow(<IcoCross size={14} />, d.scoreAllNone)}
+              {scoreRow(<IcoPeople size={16} />, d.scoreDecoy)}
+            </>)}
+            {box(d.scoringTitle, note(d.scoringNote))}
+            {box(d.bluffTitle, note(d.bluffNote))}
+          </div>
+          <div className="flex-none px-4 sm:px-5 pb-4 pt-2">
+            <button className={`${BTN} btn-amber w-full !py-2.5`} onClick={onClose}>{d.guideClose}</button>
+          </div>
         </div>
       </div>
     </div>
@@ -483,7 +539,7 @@ export default function DixitApp() {
         <button className={`${invite ? landChip : 'disp font-extrabold text-[#EDEAFF] text-sm bg-[#1C2342] border-2 border-[#39447A] rounded-full px-3 py-2.5 push'} disp font-extrabold text-sm whitespace-nowrap`} onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
         <span className="flex-1" />
         <button title={muted ? d.soundOff : d.soundOn} aria-label={muted ? d.soundOff : d.soundOn} className={invite ? landChip : 'w-11 h-11 push rounded-full bg-[#1C2342] border-2 border-[#39447A] text-[#EDEAFF] flex items-center justify-center'} onClick={toggleMuted}><IcoSpeaker muted={muted} size={20} /></button>
-        <button className={`${invite ? landChip : 'hidden sm:flex disp font-extrabold text-[#EDEAFF] text-sm bg-[#1C2342] border-2 border-[#39447A] rounded-full px-3 py-2.5 push'} disp font-extrabold text-sm whitespace-nowrap ${invite ? 'hidden lg:flex' : ''}`} onClick={() => setShowHelp(true)}>{d.how}</button>
+        <button className={`${invite ? landChip : 'flex disp font-extrabold text-[#EDEAFF] text-sm bg-[#1C2342] border-2 border-[#39447A] rounded-full px-3 py-2.5 push'} disp font-extrabold text-sm whitespace-nowrap ${invite ? 'hidden lg:flex' : ''}`} onClick={() => setShowHelp(true)} aria-label={d.how} title={d.how}><span className="sm:hidden">?</span><span className="hidden sm:inline">? {d.how}</span></button>
         <span className={`inline-flex rounded-full overflow-hidden border-2 text-sm font-black ${invite ? 'border-[#39447A] lg:border-[#12162E]' : 'border-[#39447A]'}`}>
           <button className={`px-2.5 py-1 min-h-[44px] ${lang === 'vi' ? 'bg-[#F5B02E] text-[#12162E]' : invite ? 'bg-[#1C2342] text-[#A9B1D6] lg:bg-[#FFFBef] lg:text-[#8A7B63]' : 'bg-[#1C2342] text-[#A9B1D6]'}`} onClick={() => { localStorage.setItem('ct_lang', 'vi'); setLang('vi'); }}>VI</button>
           <button className={`px-2.5 py-1 min-h-[44px] ${lang === 'en' ? 'bg-[#F5B02E] text-[#12162E]' : invite ? 'bg-[#1C2342] text-[#A9B1D6] lg:bg-[#FFFBef] lg:text-[#8A7B63]' : 'bg-[#1C2342] text-[#A9B1D6]'}`} onClick={() => { localStorage.setItem('ct_lang', 'en'); setLang('en'); }}>EN</button>
@@ -525,10 +581,10 @@ export default function DixitApp() {
             <div className="lg:flex lg:flex-col lg:justify-center lg:gap-6 lg:py-8">
               <div className="text-center px-4 pt-3 lg:pt-0">
                 <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
-                <h1 className={`disp text-[#EDEAFF] font-extrabold ${shortVp ? 'text-3xl' : 'text-4xl sm:text-5xl'} leading-none mt-1.5 whitespace-nowrap`}>{d.title}</h1>
+                <h1 className={`disp text-[#EDEAFF] font-extrabold ${shortVp ? 'text-3xl' : 'text-5xl sm:text-6xl'} leading-none mt-1.5 whitespace-nowrap`}>{d.title}</h1>
                 {!shortVp && <p className="text-[#A9B1D6] font-bold mt-2 leading-snug">{d.subtitle}</p>}
               </div>
-              <HeroCard small={shortVp} />
+              <HeroCard small={shortVp} large={wideVp} />
             </div>
             <div className="px-4 pt-3 pb-5 lg:mt-0">
               <div className="hidden lg:block mb-3">
@@ -555,9 +611,6 @@ export default function DixitApp() {
               {joinMode && (<p className="text-center mt-3"><button className={`font-bold text-sm ${TXT_MUTED} underline inline-flex items-center gap-1`} onClick={() => setForceCreate(true)}><IcoPlus size={13} /> {d.create}</button></p>)}
               {statusBlock(false)}
               {!status && !error && !shortVp && <p className={`text-center ${TXT_MUTED} font-bold text-sm mt-3`}>{d.landingFoot}</p>}
-              <p className="text-center mt-2">
-                <button className={`font-bold text-sm ${TXT_MUTED} underline`} onClick={() => setShowHelp(true)}>{d.howScoring}</button>
-              </p>
             </div>
           </div>
           {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
@@ -567,237 +620,327 @@ export default function DixitApp() {
   }
 
   const startBlocked = connected < MIN_PLAYERS ? d.needPlayers : '';
-  const stripSize = (pub?.players.length ?? 0) > 5 ? 30 : (pub?.players.length ?? 0) > 4 ? 36 : 44;
+  /* ---------- player strip (phone, design DX-Clue): seat cards on top,
+   *  storyteller gold + "Kể", turn = breathing gold + arrow, done = tick ---------- */
   const playerStripItem = (p: Pub['players'][number]) => {
     const ts = turnStateOf(p.id);
     const mine = p.id === joined.playerId;
+    const isStory = p.id === pub?.storytellerId && pub?.phase === 'playing';
     return (
       <div key={p.id} data-testid="player-chip" data-player-id={p.id} data-turn={ts} data-score={p.score}
-        className="flex flex-col items-center gap-0.5 min-w-0" style={{ width: stripSize + 16 }}>
+        className={`relative flex-1 min-w-0 max-w-[84px] flex flex-col items-center gap-0.5 rounded-2xl border-2 px-0.5 py-1.5 bg-[#1C2342] ${isStory ? 'border-[#F5B02E]' : 'border-[#39447A]'} ${isStory && ts === 'turn' ? 'anim-turn-glow' : ''} ${mine ? 'ring-1 ring-amber-400/70' : ''}`}>
         <span className="relative flex-none">
-          <span className={`block rounded-full overflow-hidden bg-[#1C2342] flex items-center justify-center border-[3px] border-[#F5B02E] ${mine ? 'ring-2 ring-amber-400 ring-offset-1 ring-offset-[#12162E]' : ''} ${ts === 'turn' ? 'anim-turn-glow' : ''}`}
-            style={{ width: stripSize, height: stripSize }}>
-            <span className={p.connected ? '' : 'opacity-40 grayscale'}>{avatarNode(p.id, stripSize - 8)}</span>
+          <span className={`block w-8 h-8 rounded-full overflow-hidden bg-[#12162E] flex items-center justify-center ${p.connected ? '' : 'opacity-40 grayscale'}`}>
+            {avatarNode(p.id, 30)}
           </span>
           {speakingIds.has(p.id) && <span className="absolute inset-0 rounded-full ring-4 ring-emerald-400/70" aria-hidden />}
-          {p.isHost && <span className="absolute -bottom-0.5 -left-1.5"><IcoCrown size={13} /></span>}
-          {p.id === pub?.storytellerId && pub?.phase === 'playing' && <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#F5B02E] border-2 border-[#12162E] flex items-center justify-center"><IcoMoon size={10} /></span>}
-          {ts !== 'idle' && <span className="absolute -bottom-1 -right-1.5"><TurnDot state={ts} size={18} /></span>}
+          {p.isHost && <span className="absolute -bottom-0.5 -left-2"><IcoCrown size={12} /></span>}
+          {ts !== 'idle' && <span className="absolute -bottom-1 -right-2"><TurnDot state={ts} size={17} /></span>}
         </span>
-        <span className={`font-extrabold text-[11px] text-center leading-tight truncate w-full ${TXT}`}>
-          {p.name}{mine ? ` (${d.you})` : ''}
+        <span className={`font-extrabold ${(pub?.players.length ?? 0) > 6 ? 'text-[9px]' : 'text-[11px]'} text-center leading-tight truncate w-full ${mine ? 'text-[#F5B02E]' : TXT}`}>
+          {p.name}
         </span>
         <span className="disp font-extrabold text-sm leading-none" style={{ color: GOLD }}>{p.score}</span>
-        {!p.connected && <span className="text-[9px] font-bold text-red-400 -mt-0.5">{d.offline}</span>}
+        {isStory && (
+          <span className="inline-flex items-center gap-0.5 font-extrabold text-[10px] leading-none text-[#F5B02E]">
+            <IcoBook size={11} /> {d.storyTag}
+          </span>
+        )}
+        {!p.connected && <span className="text-[9px] font-bold text-red-400 leading-none">{d.offline}</span>}
       </div>
     );
   };
 
+  /* ---------- desktop score rail (design Desktop-DX-Clue): ranked,
+   *  score bars, storyteller tag, my row gold ---------- */
   const railRow = (p: Pub['players'][number]) => {
     const ts = turnStateOf(p.id);
     const mine = p.id === joined.playerId;
+    const isStory = p.id === pub?.storytellerId && pub?.phase === 'playing';
     return (
       <div key={p.id} data-testid="player-chip" data-player-id={p.id} data-turn={ts} data-score={p.score}
-        className={`flex items-center gap-2 rounded-2xl border-2 px-2.5 py-1.5 bg-[#12162E] ${TXT} ${mine ? 'ring-2 ring-amber-400' : ''} ${ts === 'turn' ? 'anim-turn-glow' : ''}`}
-        style={{ borderColor: '#F5B02E' }}>
+        className={`flex items-center gap-2 rounded-2xl border-2 px-2.5 py-1.5 bg-[#12162E] ${TXT} ${mine || isStory ? 'border-[#F5B02E]' : 'border-[#39447A]'} ${isStory && ts === 'turn' ? 'anim-turn-glow' : ''}`}>
         <span className="relative flex-none">
-          <span className="block w-8 h-8 rounded-full overflow-hidden bg-[#1C2342] flex items-center justify-center">{avatarNode(p.id, 30)}</span>
+          <span className={`block w-8 h-8 rounded-full overflow-hidden bg-[#1C2342] flex items-center justify-center ${p.connected ? '' : 'opacity-40 grayscale'}`}>{avatarNode(p.id, 30)}</span>
           {speakingIds.has(p.id) && <span className="absolute inset-0 rounded-full ring-4 ring-emerald-400/70" aria-hidden />}
         </span>
-        <span className="flex-1 min-w-0 font-extrabold truncate text-sm">{p.name}{mine ? ` (${d.you})` : ''}</span>
-        <span className="flex-none w-16 h-2 rounded-full bg-[#1C2342] overflow-hidden" title={d.pointsUnit(p.score)}>
-          <span className="block h-full rounded-full" style={{ width: `${Math.min(100, (p.score / target) * 100)}%`, background: GOLD }} />
+        <span className={`flex-1 min-w-0 font-extrabold truncate text-sm ${mine ? 'text-[#F5B02E]' : ''}`}>{p.name}{mine ? ` (${d.you})` : ''}</span>
+        {isStory && <span className="flex-none inline-flex items-center gap-1 font-extrabold text-[11px] text-[#F5B02E]"><IcoBook size={13} /> {d.storytellerTag}</span>}
+        <span className="flex-none w-8 h-2 rounded-full bg-[#1C2342] overflow-hidden" title={d.pointsUnit(p.score)}>
+          <span className="block h-full rounded-full bg-[#2EC4B6] transition-all duration-500" style={{ width: `${Math.min(100, (p.score / target) * 100)}%` }} />
         </span>
-        <span className="flex-none disp font-extrabold text-sm" style={{ color: GOLD }} data-testid="rail-score">{p.score}</span>
-        {p.id === pub?.storytellerId && pub?.phase === 'playing' && <span title={d.clueTitle}><IcoMoon size={14} /></span>}
-        {p.isHost && <IcoCrown size={13} />}
+        <span className="flex-none disp font-extrabold text-sm w-6 text-right" data-testid="rail-score">{p.score}</span>
         {!p.connected && <span className="text-[10px] font-bold text-red-400">{d.offline}</span>}
         {ts !== 'idle' && <TurnDot state={ts} size={18} />}
       </div>
     );
   };
 
+  const stageName = !pub ? '' : pub.stage === 'clue'
+    ? (iAmStoryteller ? d.stageClue : d.stageClueWait)
+    : pub.stage === 'submit' ? (submitWant > 1 ? d.stageSubmit2 : d.stageSubmit)
+    : pub.stage === 'vote' ? d.stageVote : d.revealTitle;
   const gameHeader = pub && phase === 'playing' && (
     <div className="flex items-center gap-2">
       <button className="w-9 h-9 flex-none rounded-2xl bg-[#1C2342] border-2 border-[#39447A] push flex items-center justify-center text-[#EDEAFF]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
       <div className="min-w-0">
-        <h2 className={`disp font-extrabold leading-none text-lg ${TXT}`}>
-          {pub.stage === 'clue' ? (iAmStoryteller ? d.clueTitle : d.clueWaiting(playerName(pub.storytellerId))) : pub.stage === 'submit' ? d.submitTitle : pub.stage === 'vote' ? d.voteTitle : d.revealTitle}
+        <h2 className={`disp font-extrabold leading-none text-lg ${TXT} truncate`}>
+          {d.roundNo(pub.roundNo)} · {stageName}
         </h2>
-        <p className={`font-bold text-[13px] ${TXT_MUTED} truncate`}>{d.roundNo(pub.roundNo)} · {d.pointsUnit(myScore)} / {target}</p>
+        <p className={`font-bold text-[13px] ${TXT_MUTED} truncate`}>{d.toTarget(target)}</p>
       </div>
       <span className="flex-1" />
       <TimerPill endsAt={pub.turnEndsAt} />
     </div>
   );
 
-  /* ---------- the clue bubble + the table of numbered cards ---------- */
-  const centerArea = pub && phase === 'playing' && (
-    <div className="rounded-[20px] border-[3px] border-[#39447A] bg-[#1C2342] px-3 py-1.5" data-testid="center-area" data-stage={pub.stage ?? ''}>
-      {pub.clue && (
-        <p className="disp font-extrabold text-base leading-tight text-center mb-1.5" style={{ color: GOLD }} data-testid="clue-bubble" data-clue={pub.clue}>
-          “{pub.clue}” <span className={`font-bold text-xs ${TXT_MUTED}`}>— {playerName(pub.storytellerId)}</span>
-        </p>
-      )}
-      {pub.table.length > 0 ? (
-        <div className="flex gap-1.5 flex-wrap justify-center" data-testid="table-row">
-          {pub.table.map(slot => {
-            const isMine = mySubmitted.includes(slot.cardId);
-            const isStoryCard = pub.stage === 'reveal' && slot.ownerId === pub.storytellerId;
-            const votes = pub.stage === 'reveal' ? slot.votes : 0;
-            const canVote = pub.stage === 'vote' && !iVoted && !isMine;
-            const selected = voteSel === slot.slot;
-            return (
-              <span key={slot.slot} className="flex flex-col items-center gap-0.5">
-                <DixitCard cardId={slot.cardId} width={pub.table.length > 5 ? (narrowVp ? 44 : shortVp ? 46 : 58) : (narrowVp ? 48 : shortVp ? 52 : 66)}
-                  glow={isStoryCard} dim={pub.stage === 'vote' && isMine} selected={selected}
-                  testId={`table-slot-${slot.slot}`}
-                  onClick={canVote ? () => setVoteSel(selected ? null : slot.slot) : undefined}
-                  disabled={!canVote}
-                  badge={<>
-                    <span className="absolute top-1 left-1 min-w-6 h-6 px-1 rounded-full bg-[#12162E]/85 text-[#EDEAFF] disp font-extrabold text-sm flex items-center justify-center border-2 border-[#EDEAFF]/70" data-testid={`table-slot-num-${slot.slot}`}>{slot.slot}</span>
-                    {pub.stage === 'reveal' && votes > 0 && (
-                      <span className="absolute bottom-1 right-1 min-w-6 h-6 px-1 rounded-full bg-[#F5B02E] text-[#12162E] disp font-extrabold text-xs flex items-center justify-center border-2 border-[#12162E]" data-testid={`table-slot-votes-${slot.slot}`}>{lang === 'vi' ? `${votes} phiếu` : `${votes} vote${votes > 1 ? 's' : ''}`}</span>
-                    )}
-                    {pub.stage === 'reveal' && isStoryCard && (
-                      <span className="absolute bottom-1 left-1 rounded-full bg-[#12162E]/85 text-[#F5B02E] disp font-extrabold text-[10px] px-1.5 py-0.5 border border-[#F5B02E]/70">{d.storyCardIs}</span>
-                    )}
-                  </>} />
-                {(pub.stage === 'reveal' || isMine) && (
-                  <span className={`font-extrabold text-[10px] leading-none ${isMine ? TXT_FAINT : TXT_MUTED}`}>
-                    {pub.stage === 'reveal' ? playerName(slot.ownerId) : d.voteOwn}
-                  </span>
-                )}
-              </span>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="flex items-center justify-center gap-2 py-1">
-          <CardBack width={40} />
-          <p className={`font-bold text-sm ${TXT_MUTED} text-center`}>
-            {pub.stage === 'clue' ? d.clueWaiting(playerName(pub.storytellerId)) : d.submitTitle}
-          </p>
-        </div>
-      )}
-      {pub.stage === 'reveal' && pub.lastRound && (
-        <div className="grid gap-1 mt-2 grid-cols-2" data-testid="reveal-gains">
-          {pub.lastRound.gains.map(g => {
-            const parts: string[] = [];
-            if (g.correct) parts.push(g.playerId === pub.storytellerId ? d.gainStory : d.gainCorrect);
-            else if (g.points > g.decoyVotes) parts.push(d.gainConsolation);
-            if (g.decoyVotes > 0) parts.push(d.gainDecoy(g.decoyVotes));
-            return (
-              <div key={g.playerId} className="flex items-center gap-2 rounded-xl bg-[#12162E] border border-[#39447A] px-2.5 py-1" data-testid="reveal-gain" data-player-id={g.playerId} data-points={g.points}>
-                <span className="flex-none">{avatarNode(g.playerId, 22)}</span>
-                <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>{g.name}</span>
-                <span className={`disp font-extrabold text-sm whitespace-nowrap flex-none`} style={{ color: g.points > 0 ? GREEN : TXT_FAINT }}>
-                  +{g.points} · {parts.join(' · ') || d.noGain}
+  /* ---------- clue box (design: gold frame + book icon) ---------- */
+  const clueBox = pub && pub.clue && (
+    <div className="rounded-2xl border-2 border-[#F5B02E] bg-[#12162E] px-3.5 py-2 flex items-center gap-2.5" data-testid="clue-bubble" data-clue={pub.clue}>
+      <span className="flex-none text-[#F5B02E]"><IcoBook size={22} /></span>
+      <span className="min-w-0">
+        <span className={`block font-bold text-xs ${TXT_MUTED} leading-tight`}>
+          {iAmStoryteller ? d.yourClue : d.clueBy(playerName(pub.storytellerId))}
+        </span>
+        <span className="disp block font-extrabold text-lg leading-tight text-[#EDEAFF] break-words">“{pub.clue}”</span>
+      </span>
+    </div>
+  );
+
+  /* Card sizes: big and clear, but every stage fits one screen —
+   * phone 390×844, laptop 1440×900, 800×600 / 125% zoom (short). */
+  const handCardW = myHand.length > 6 ? (wideVp ? 92 : shortVp ? 48 : 72) : (wideVp ? 104 : shortVp ? 56 : 86);
+  const tableCount = pub?.stage === 'reveal' ? (pub.lastRound?.table.length ?? 0) : (pub?.table.length ?? 0);
+  const tableCardW = tableCount > 6 ? (wideVp ? 92 : shortVp ? 48 : 72) : (wideVp ? 104 : shortVp ? 56 : 86);
+
+  const handGrid = pub && (
+    <div className="flex flex-wrap gap-2 justify-center mx-auto" style={{ maxWidth: (myHand.length > 6 ? 4 : 3) * (handCardW + 8) }} data-testid="hand-row">
+      {myHand.map(c => {
+        const canClue = pub.stage === 'clue' && iAmStoryteller;
+        const canSubmit = pub.stage === 'submit' && !iSubmitted;
+        const selected = (canClue && clueCard === c.id) || (canSubmit && submitSel.includes(c.id));
+        return (
+          <DixitCard key={c.id} cardId={c.id} width={handCardW} selected={selected}
+            testId={`hand-card-${c.id}`}
+            onClick={canClue ? () => setClueCard(selected ? null : c.id) : canSubmit ? () => toggleSubmitCard(c.id) : undefined}
+            disabled={!canClue && !canSubmit}
+            badge={selected ? <>
+              <PickTick />
+              {canSubmit && (
+                <span className="absolute top-1.5 left-1.5 min-w-6 h-6 px-1 rounded-full bg-[#34C77B] text-[#12162E] disp font-extrabold text-sm flex items-center justify-center border-2 border-[#12162E]">{submitSel.indexOf(c.id) + 1}</span>
+              )}
+            </> : undefined} />
+        );
+      })}
+      {myHand.length === 0 && <span className={`font-bold text-sm ${TXT_FAINT} py-4 col-span-3 text-center`}>—</span>}
+    </div>
+  );
+
+  /* The numbered table. During the vote owners stay secret (the engine
+   * sends ownerId null); at the reveal the last round's table is public. */
+  const tableGrid = pub && (() => {
+    const slots = pub.stage === 'reveal'
+      ? (pub.lastRound?.table ?? []).map(t => ({ slot: t.slot, cardId: t.cardId, ownerId: t.ownerId as string | null, votes: t.votes }))
+      : pub.table.map(t => ({ slot: t.slot, cardId: t.cardId, ownerId: t.ownerId, votes: t.votes }));
+    if (!slots.length) return null;
+    return (
+      <div className="flex flex-wrap gap-2 justify-center mx-auto" style={{ maxWidth: (slots.length > 6 ? 4 : 3) * (tableCardW + 8) }} data-testid="table-row">
+        {slots.map(slot => {
+          const isMine = mySubmitted.includes(slot.cardId);
+          const isStoryCard = pub.stage === 'reveal' && slot.ownerId === pub.storytellerId;
+          const canVote = pub.stage === 'vote' && !iVoted && !isMine;
+          const selected = voteSel === slot.slot || (pub.stage === 'vote' && iVoted && myVote === slot.slot);
+          return (
+            <span key={slot.slot} className="flex flex-col items-center gap-0.5">
+              <DixitCard cardId={slot.cardId} width={tableCardW}
+                glow={isStoryCard} dim={pub.stage === 'vote' && isMine} selected={selected}
+                testId={`table-slot-${slot.slot}`}
+                onClick={canVote ? () => setVoteSel(voteSel === slot.slot ? null : slot.slot) : undefined}
+                disabled={!canVote}
+                badge={<>
+                  <span className="absolute top-1 left-1 min-w-6 h-6 px-1 rounded-full bg-[#12162E]/85 text-[#EDEAFF] disp font-extrabold text-sm flex items-center justify-center border-2 border-[#EDEAFF]/70" data-testid={`table-slot-num-${slot.slot}`}>{slot.slot}</span>
+                  {selected && <PickTick />}
+                  {pub.stage === 'vote' && isMine && (
+                    <span className="absolute inset-x-0 bottom-0 bg-[#12162E]/85 text-[#EDEAFF] font-extrabold text-[10px] leading-tight px-0.5 py-1 flex items-center justify-center gap-0.5 whitespace-nowrap">
+                      <IcoLock size={12} /> {d.voteOwn}
+                    </span>
+                  )}
+                  {pub.stage === 'reveal' && slot.votes > 0 && (
+                    <span className="absolute bottom-1 right-1 min-w-6 h-6 px-1 rounded-full bg-[#F5B02E] text-[#12162E] disp font-extrabold text-xs flex items-center justify-center border-2 border-[#12162E]" data-testid={`table-slot-votes-${slot.slot}`}>{lang === 'vi' ? `${slot.votes} phiếu` : `${slot.votes} vote${slot.votes > 1 ? 's' : ''}`}</span>
+                  )}
+                  {pub.stage === 'reveal' && isStoryCard && (
+                    <span className="absolute bottom-1 left-1 rounded-full bg-[#12162E]/85 text-[#F5B02E] disp font-extrabold text-[10px] px-1.5 py-0.5 border border-[#F5B02E]/70">{d.storyCardIs}</span>
+                  )}
+                </>} />
+              {pub.stage === 'reveal' && slot.ownerId && (
+                <span className={`font-extrabold text-[10px] leading-none ${TXT_MUTED} truncate max-w-full`}>
+                  {playerName(slot.ownerId)}
                 </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-
-  /* ---------- my hand: an overlapping fan of real picture cards ---------- */
-  const handRow = pub && phase === 'playing' && (
-    <div className={`${PANEL} px-3 py-2`} data-testid="hand-row">
-      <div className="flex items-center gap-2">
-        <span className={`disp font-extrabold text-sm ${TXT_MUTED}`}>{d.yourHand}</span>
-        <span className="flex-1" />
-        {pub.stage === 'submit' && iSubmitted && <span className={`font-extrabold text-xs`} style={{ color: GREEN }}>{d.submitDone}</span>}
-        {pub.stage === 'vote' && iVoted && <span className={`font-extrabold text-xs`} style={{ color: GREEN }}>{d.voteDone}</span>}
+              )}
+            </span>
+          );
+        })}
       </div>
-      <div className="flex justify-center mt-1.5" style={{ minHeight: shortVp ? 96 : 132 }}>
-        <div className="flex" style={{ paddingLeft: 8 }}>
-          {myHand.map((c, i) => {
-            const canClue = pub.stage === 'clue' && iAmStoryteller;
-            const canSubmit = pub.stage === 'submit' && !iSubmitted;
-            const selected = (canClue && clueCard === c.id) || (canSubmit && submitSel.includes(c.id));
-            const inHand = mySubmitted.includes(c.id);
-            return (
-              <span key={c.id} style={{ marginLeft: i === 0 ? 0 : -26, zIndex: selected ? 10 : i }} className="relative">
-                <DixitCard cardId={c.id} width={shortVp ? 48 : 62} selected={selected} dim={inHand || (!canClue && !canSubmit)}
-                  testId={`hand-card-${c.id}`}
-                  onClick={canClue ? () => setClueCard(selected ? null : c.id) : canSubmit ? () => toggleSubmitCard(c.id) : undefined}
-                  disabled={!canClue && !canSubmit}
-                  badge={canSubmit && submitSel.includes(c.id) ? (
-                    <span className="absolute top-1 right-1 min-w-6 h-6 px-1 rounded-full bg-[#34C77B] text-[#12162E] disp font-extrabold text-sm flex items-center justify-center border-2 border-[#12162E]">{submitSel.indexOf(c.id) + 1}</span>
-                  ) : undefined} />
+    );
+  })();
+
+  /* Who is done / still choosing (design Submit-Done progress row). */
+  const progressRow = (doneIds: string[]) => pub && (
+    <div className="flex justify-center gap-3 flex-wrap" data-testid="progress-row">
+      {pub.players.filter(p => p.id !== pub.storytellerId).map(p => {
+        const done = doneIds.includes(p.id);
+        return (
+          <span key={p.id} className="flex flex-col items-center gap-0.5 min-w-0" data-testid="progress-player" data-player-id={p.id} data-done={done ? '1' : '0'}>
+            <span className="relative flex-none">
+              <span className={`block w-10 h-10 rounded-full overflow-hidden bg-[#12162E] flex items-center justify-center border-[3px] ${done ? 'border-[#34C77B]' : 'border-[#39447A]'}`}>
+                {avatarNode(p.id, 34)}
               </span>
-            );
-          })}
-          {myHand.length === 0 && <span className={`font-bold text-sm ${TXT_FAINT} py-4`}>—</span>}
-        </div>
-      </div>
+              {done && <span className="absolute -bottom-1 -right-1"><TurnDot state="done" size={17} /></span>}
+            </span>
+            <span className={`font-extrabold text-[11px] leading-tight truncate max-w-[64px] ${TXT}`}>{p.name}</span>
+            <span className={`font-extrabold text-[11px] leading-none inline-flex items-center gap-0.5 ${done ? 'text-[#34C77B]' : TXT_FAINT}`}>
+              {done ? <><IcoCheck size={11} /> {d.doneTag}</> : d.choosingTag}
+            </span>
+          </span>
+        );
+      })}
     </div>
   );
 
-  /* ---------- the action panel: one decision at a time ---------- */
-  const stagePanel = pub && phase === 'playing' && (
-    <div className={`${PANEL} px-3 py-1.5`} data-testid="stage-panel" data-stage={pub.stage ?? ''}>
-      {pub.stage === 'clue' && (
-        iAmStoryteller ? (
-          <div>
-            <p className={`disp font-extrabold text-base text-center ${TXT}`}>{clueCard ? d.cluePickCard : d.clueTitle}</p>
-            <div className="flex gap-2 mt-1.5">
-              <input className={`${INP_DARK} flex-1 min-w-0 px-3 py-2 font-bold`} placeholder={d.cluePh}
-                value={clueText} maxLength={80} data-testid="clue-input"
-                onChange={e => setClueText(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter') doClue(); }} />
-              <button data-testid="clue-submit" className={`${BTN} btn-amber !py-2`} disabled={!clueCard || !clueText.trim()} onClick={doClue}>{d.clueButton}</button>
+  const focusTitle = (text: string, gold = true, green = false) => (
+    <h3 className={`disp font-extrabold text-xl text-center leading-tight ${green ? 'text-[#34C77B]' : gold ? 'text-[#F5B02E]' : TXT}`}>{text}</h3>
+  );
+  const focusSub = (text: string) => (
+    <p className={`font-bold text-sm ${TXT_MUTED} text-center leading-snug`}>{text}</p>
+  );
+
+  /* ---------- the focus panel: one stage, one decision (design) ---------- */
+  const focusPanel = pub && phase === 'playing' && (
+    <div className={`${PANEL} px-3 py-3 flex flex-col gap-2.5`} data-testid="stage-panel" data-stage={pub.stage ?? ''}>
+      {pub.stage === 'clue' && (iAmStoryteller ? <>
+        <div>{focusTitle(d.clueTitle)}{focusSub(d.cluePickCard)}</div>
+        {handGrid}
+      </> : <>
+        {focusTitle(d.clueWaiting(playerName(pub.storytellerId)), false)}
+        {handGrid}
+      </>)}
+      {pub.stage === 'submit' && (iAmStoryteller || iSubmitted ? <>
+        {iAmStoryteller ? focusTitle(d.waitingSubmitTitle, false) : focusTitle(d.submitDone, false, true)}
+        {clueBox}
+        {focusSub(d.progressSubmitted(pub.submittedIds.length, pub.players.length - 1))}
+        <div className="flex justify-center gap-2" data-testid="my-submitted">
+          {(iAmStoryteller ? (priv?.myStorytellerCard ? [priv.myStorytellerCard] : []) : mySubmitted).map(id => (
+            <DixitCard key={id} cardId={id} width={shortVp ? 56 : wideVp ? 92 : 84} testId={`hand-card-${id}`} />
+          ))}
+        </div>
+        {progressRow(pub.submittedIds)}
+      </> : <>
+        {focusTitle(d.submitTitle)}
+        {clueBox}
+        {focusSub(submitWant > 1 ? `${d.submitPick(submitWant)} (${submitSel.length}/${submitWant})` : d.submitPick(submitWant))}
+        {handGrid}
+      </>)}
+      {pub.stage === 'vote' && <>
+        {iAmStoryteller ? focusTitle(d.votingNow, false) : iVoted ? focusTitle(d.voteDone, false, true) : focusTitle(d.voteTitle)}
+        {clueBox}
+        {focusSub(iAmStoryteller
+          ? d.yourCardOnTable(pub.votedIds.length, pub.players.length - 1)
+          : iVoted ? d.progressVoted(pub.votedIds.length, pub.players.length - 1)
+          : d.votePick)}
+        {tableGrid}
+      </>}
+      {pub.stage === 'reveal' && <>
+        {clueBox}
+        {tableGrid}
+      </>}
+    </div>
+  );
+
+  /* ---------- the action panel: clue input / submit / vote buttons.
+   *  Phone: directly under the focus panel. Desktop: top of the rail. ---------- */
+  const actionPanel = pub && phase === 'playing' && (
+    (pub.stage === 'clue' && iAmStoryteller) ? (
+      <div className={`${PANEL} px-3 py-3`} data-testid="action-panel">
+        <input className={`${INP_DARK} w-full px-3.5 py-2.5 font-bold !border-[#F5B02E]`} placeholder={d.cluePh}
+          value={clueText} maxLength={80} data-testid="clue-input"
+          onChange={e => setClueText(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter') doClue(); }} />
+        <p className={`font-bold text-[13px] ${TXT_MUTED} text-center mt-1.5`}>{d.clueHint}</p>
+        <button data-testid="clue-submit" className={`${BTN} btn-amber w-full mt-2`} disabled={!clueCard || !clueText.trim()} onClick={doClue}>{d.clueButton}</button>
+      </div>
+    ) : (pub.stage === 'submit' && !iAmStoryteller && !iSubmitted) ? (
+      <div className={`${PANEL} px-3 py-3`} data-testid="action-panel">
+        <button data-testid="submit-button" className={`${BTN} btn-amber w-full`} disabled={submitSel.length !== submitWant} onClick={doSubmit}>
+          {submitWant > 1 ? d.submitButton2 : d.submitButton}
+        </button>
+      </div>
+    ) : (pub.stage === 'vote' && !iAmStoryteller && !iVoted) ? (
+      <div className={`${PANEL} px-3 py-3`} data-testid="action-panel">
+        <button data-testid="vote-button" className={`${BTN} btn-amber w-full`} disabled={voteSel === null} onClick={doVote}>{d.voteButton}</button>
+      </div>
+    ) : null
+  );
+
+  /* ---------- reveal modal (design DX-Reveal): outcome, chips, totals ---------- */
+  const outcomeOf = (rec: NonNullable<Pub['lastRound']>) => {
+    const storyGain = rec.gains.find(g => g.playerId === rec.storytellerId);
+    if (storyGain?.correct) return 'some' as const;
+    const storyVotes = rec.table.find(t => t.ownerId === rec.storytellerId)?.votes ?? 0;
+    return storyVotes > 0 ? 'all' as const : 'none' as const;
+  };
+  const revealModal = pub && phase === 'playing' && pub.stage === 'reveal' && pub.lastRound && (() => {
+    const rec = pub.lastRound;
+    const outcome = outcomeOf(rec);
+    const title = outcome === 'some' ? d.revealSome : outcome === 'all' ? d.revealAll : d.revealNone;
+    const sub = outcome === 'some' ? d.revealSomeSub : outcome === 'all' ? d.revealAllSub : d.revealNoneSub;
+    const crowded = pub.players.length > 6;
+    return (
+      <div className="fixed inset-0 bg-black/65 z-40 flex items-center justify-center p-3" data-testid="reveal-modal">
+        <div className="w-full max-w-md max-h-[94dvh] overflow-y-auto rounded-[24px] border-[3px] border-[#F5B02E] bg-[#1C2342] shadow-[0_6px_0_#080A18] px-4 py-3.5">
+          <div className="flex items-center gap-3">
+            <DixitCard cardId={rec.storytellerCardId} width={crowded ? 40 : 48} glow />
+            <div className="min-w-0">
+              <h3 className="disp font-extrabold text-[#F5B02E] leading-tight text-base sm:text-lg">{title}</h3>
+              <p className={`font-bold text-[13px] ${TXT_MUTED} leading-snug`}>{d.storyCardIs}</p>
+              <p className="disp font-extrabold text-lg leading-tight text-[#EDEAFF] break-words">“{rec.clue}”</p>
             </div>
           </div>
-        ) : (
-          <p className={`font-bold text-sm ${TXT_MUTED} text-center py-2 flex items-center justify-center gap-2`} data-testid="waiting-clue">
-            <span className="flex-none">{avatarNode(pub.storytellerId ?? '', 26)}</span>
-            {d.clueWaiting(playerName(pub.storytellerId))}
-          </p>
-        )
-      )}
-      {pub.stage === 'submit' && (
-        iAmStoryteller ? (
-          <p className={`font-bold text-sm ${TXT_MUTED} text-center py-2`} data-testid="waiting-submit">
-            {d.submitTitle} · {pub.submittedIds.length}/{pub.players.length - 1}
-          </p>
-        ) : iSubmitted ? (
-          <p className={`font-extrabold text-sm text-center py-2`} style={{ color: GREEN }} data-testid="submit-done">{d.submitDone} ✓</p>
-        ) : (
-          <div>
-            <p className={`disp font-extrabold text-base text-center ${TXT}`}>{d.submitPick(submitWant)}</p>
-            <button data-testid="submit-button" className={`${BTN} btn-amber w-full mt-1.5 !py-2`} disabled={submitSel.length !== submitWant} onClick={doSubmit}>
-              {submitWant > 1 ? d.submitButton2 : d.submitButton} ({submitSel.length}/{submitWant})
-            </button>
+          <p className={`font-bold text-sm ${TXT} mt-2`}>{sub}</p>
+          <div className="flex flex-col gap-1.5 mt-2.5" data-testid="reveal-gains">
+            {pub.players.map(p => {
+              const g = rec.gains.find(x => x.playerId === p.id);
+              const points = g?.points ?? 0;
+              const chips: { label: string; cls: string; icon: React.ReactNode }[] = [];
+              if (g?.correct && p.id === rec.storytellerId) chips.push({ label: d.gainStory, cls: 'border-[#F5B02E] text-[#F5B02E]', icon: <IcoBook size={12} /> });
+              else if (g?.correct) chips.push({ label: d.gainCorrect, cls: 'border-[#34C77B] text-[#34C77B]', icon: <IcoCheck size={11} /> });
+              else if (outcome !== 'some' && p.id !== rec.storytellerId) chips.push({ label: d.gainConsolation, cls: 'border-[#F472B6] text-[#F9A8D4]', icon: <IcoPeople size={12} /> });
+              if ((g?.decoyVotes ?? 0) > 0) chips.push({ label: d.gainDecoy(g!.decoyVotes), cls: 'border-[#2EC4B6] text-[#2EC4B6]', icon: <IcoPeople size={12} /> });
+              if (!chips.length) chips.push({ label: d.noGain, cls: 'border-[#39447A] text-[#A9B1D6]', icon: <IcoCross size={10} /> });
+              return (
+                <div key={p.id} className={`flex items-center gap-2 rounded-2xl bg-[#12162E] border border-[#39447A] px-2.5 ${crowded ? 'py-1' : 'py-1.5'}`}
+                  data-testid="reveal-gain" data-player-id={p.id} data-points={points}>
+                  <span className="flex-none">{avatarNode(p.id, crowded ? 24 : 30)}</span>
+                  <span className="flex-1 min-w-0">
+                    <span className={`block font-extrabold ${crowded ? 'text-[13px]' : 'text-sm'} ${p.id === joined.playerId ? 'text-[#F5B02E]' : TXT} truncate leading-tight`}>{p.name}</span>
+                    <span className="flex flex-wrap gap-1 mt-0.5">
+                      {chips.map((c, i) => (
+                        <span key={i} className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-px font-extrabold text-[11px] leading-tight ${c.cls}`}>{c.icon}{c.label}</span>
+                      ))}
+                    </span>
+                  </span>
+                  <span className="disp font-extrabold text-xl flex-none text-[#EDEAFF]" data-testid="reveal-total">{p.score}</span>
+                </div>
+              );
+            })}
           </div>
-        )
-      )}
-      {pub.stage === 'vote' && (
-        iAmStoryteller ? (
-          <p className={`font-bold text-sm ${TXT_MUTED} text-center py-2`} data-testid="waiting-vote">
-            {d.voteTitle} · {pub.votedIds.length}/{pub.players.length - 1}
-          </p>
-        ) : iVoted ? (
-          <p className={`font-extrabold text-sm text-center py-2`} style={{ color: GREEN }} data-testid="vote-done">{d.voteDone} ✓</p>
-        ) : (
-          <div>
-            <p className={`disp font-extrabold text-base text-center ${TXT}`}>{d.votePick}</p>
-            <button data-testid="vote-button" className={`${BTN} btn-amber w-full mt-1.5 !py-2`} disabled={voteSel === null} onClick={doVote}>{d.voteButton}</button>
-          </div>
-        )
-      )}
-      {pub.stage === 'reveal' && (
-        <div className="flex items-center gap-2">
-          <p className={`font-bold text-sm ${TXT_MUTED} flex-1 text-center`}>{d.revealAuto}</p>
           {iAmStoryteller && (
-            <button data-testid="continue-round" className={`${BTN} btn-amber !py-2`} onClick={() => getNet().nightAction('continueRound')}>{d.continueButton}</button>
+            <button data-testid="continue-round" className={`${BTN} btn-amber w-full mt-3`} onClick={() => getNet().nightAction('continueRound')}>{d.continueButton}</button>
           )}
+          <p className={`font-bold text-[13px] ${TXT_MUTED} text-center mt-2`}>{d.revealAuto}</p>
         </div>
-      )}
-    </div>
-  );
+      </div>
+    );
+  })();
 
   return (
     <div className={`min-h-dvh ${PAGE_BG}`} style={{ background: 'radial-gradient(120% 45% at 50% 0%, #2A3568 0%, #12162E 55%)' }}>
@@ -817,9 +960,9 @@ export default function DixitApp() {
                 <div className="disp font-extrabold text-2xl tracking-[0.18em] text-[#EDEAFF] leading-none mt-0.5" data-testid="room-code">{pub.roomCode}</div>
               </div>
               <span className="flex-1" />
-              <button className="disp font-extrabold text-sm bg-[#12162E] border-2 border-[#39447A] text-[#F5B02E] rounded-full px-3 py-2 push"
+              <button className="disp font-extrabold text-sm bg-[#12162E] border-2 border-[#39447A] text-[#EDEAFF] rounded-2xl px-3 py-2 push inline-flex items-center gap-1.5"
                 onClick={() => { const u = new URL(location.href); u.searchParams.set('room', pub.roomCode); navigator.clipboard?.writeText(u.toString()).then(() => { setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1600); }).catch(() => {}); }}>
-                {linkCopied ? d.copied : d.copyLink}
+                <IcoCopy size={14} /> {linkCopied ? d.copied : d.copyLink}
               </button>
             </div>
           );
@@ -827,8 +970,8 @@ export default function DixitApp() {
             const mine = p.id === joined.playerId;
             return (
               <div key={p.id} data-testid="lobby-player" data-player-id={p.id}
-                className={`flex items-center gap-2 px-2.5 rounded-2xl border-2 w-full text-left ${crowded ? 'py-1' : 'py-1.5'} bg-[#12162E] ${TXT} ${mine ? 'ring-2 ring-amber-400' : ''}`}
-                style={{ borderColor: '#F5B02E' }}>
+                className={`flex items-center gap-2 px-2.5 rounded-2xl border-2 w-full text-left ${crowded ? 'py-1' : 'py-1.5'} bg-[#12162E] ${TXT}`}
+                style={{ borderColor: mine ? '#F5B02E' : '#39447A' }}>
                 <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={crowded ? 20 : 30} fallback={<MouseAvatar seed={p.id} size={crowded ? 20 : 30} state="awake" />} /></span>
                 <span className={`flex-1 min-w-0 font-extrabold truncate ${crowded ? 'text-[13px]' : ''} ${p.connected ? '' : 'opacity-50'}`}>{p.name}{mine ? ` (${d.you})` : ''}</span>
                 {p.isBot && <span className="flex-none disp font-extrabold text-[10px] bg-[#12162E] border border-[#39447A] text-[#F5B02E] rounded-full px-1.5 py-0.5">{d.botTag}</span>}
@@ -856,7 +999,7 @@ export default function DixitApp() {
                   <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.lobbyEyebrow}</p>
                   <h1 className="disp text-[#EDEAFF] font-extrabold text-4xl leading-none mt-1.5">{d.title}</h1>
                 </div>
-                <div className="mt-3"><HeroCard /></div>
+                <div className="mt-3"><HeroCard large /></div>
                 <div className="mt-3">{codeCard}</div>
               </div>
             </div>
@@ -872,56 +1015,58 @@ export default function DixitApp() {
               <div className="lg:hidden mt-2 md:col-span-2">{codeCard}</div>
               <div className={`${PANEL} ${crowded ? 'p-2 mt-1.5' : 'p-2.5 mt-2'}`}>
                 <div className="flex items-center gap-2">
-                  <span className={`font-extrabold ${crowded ? 'text-sm' : 'text-base'} ${TXT}`}>{d.playersCount(pub.players.length)}</span>
-                  <span className={`font-bold text-sm ${TXT_MUTED}`}>{pub.players.length}/{MAX_PLAYERS}</span>
+                  <span className={`disp font-extrabold tracking-[0.12em] ${crowded ? 'text-xs' : 'text-sm'} ${TXT_MUTED}`}>{d.playersTitle} · {pub.players.length}/{MAX_PLAYERS}</span>
                   <span className="flex-1" />
                   {me?.isHost && bots.length < 7 && pub.players.length < MAX_PLAYERS && (
-                    <button data-testid="add-bot" className="disp font-extrabold text-xs bg-[#12162E] border-2 border-[#39447A] text-[#F5B02E] rounded-full px-2.5 py-1 push inline-flex items-center gap-1" onClick={() => { getNet().nightAction('addBot'); }}><IcoPlus size={11} /> {d.addBot}</button>
+                    <button data-testid="add-bot" className="disp font-extrabold text-sm bg-[#12162E] border-2 border-[#F5B02E] text-[#F5B02E] rounded-full px-3 py-1.5 push inline-flex items-center gap-1" onClick={() => { getNet().nightAction('addBot'); }}><IcoPlus size={12} /> {d.addBot}</button>
                   )}
                 </div>
                 <div className={`flex flex-col ${crowded ? 'gap-1 mt-1' : 'gap-1.5 mt-1.5'}`}>
                   {pub.players.map(p => lobbyRow(p))}
                 </div>
-                <p className={`font-bold text-xs ${TXT_FAINT} ${crowded ? 'mt-1.5' : 'mt-2'}`}>{d.soloHint}</p>
               </div>
-              <div className={`${PANEL} ${crowded ? 'p-2 mt-1.5' : 'p-2.5 mt-2'}`}>
+              <div className={`${PANEL} ${crowded ? 'p-2.5 mt-1.5' : 'p-3 mt-2'}`}>
                 <h3 className={`disp font-extrabold ${crowded ? 'text-base' : 'text-xl'} ${TXT}`}>{d.settingsTitle}</h3>
-                <div className="flex items-center gap-2 mt-2">
-                  <span className={`font-bold text-xs ${TXT_FAINT} flex-none w-[86px]`}>{d.turnTime}</span>
-                  <span className="flex flex-1 gap-1.5">
-                    {[60, 90, 120, 0].map(v => (
-                      <button key={v} data-testid={`turn-seconds-${v}`} aria-pressed={pub.config.turnSeconds === v}
-                        disabled={!me?.isHost}
-                        className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${pub.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#12162E] text-[#12162E]' : 'bg-[#12162E] border-[#39447A] text-[#A9B1D6]'} disabled:opacity-60`}
-                        onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { turnSeconds: v } }); }}>
-                        {v === 0 ? d.freeTime : d.secondsUnit(v)}
-                      </button>
-                    ))}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 mt-2">
-                  <span className={`font-bold text-xs ${TXT_FAINT} flex-none w-[86px]`}>{d.targetScore}</span>
-                  <span className="flex flex-1 gap-1.5">
+                <div className="mt-2">
+                  <span className={`font-bold text-[13px] ${TXT_MUTED}`}>{d.targetScore}</span>
+                  <span className="flex gap-1.5 mt-1">
                     {[20, 30, 40].map(v => (
                       <button key={v} data-testid={`target-score-${v}`} aria-pressed={pub.config.targetScore === v}
                         disabled={!me?.isHost}
-                        className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${pub.config.targetScore === v ? 'bg-[#F5B02E] border-[#12162E] text-[#12162E]' : 'bg-[#12162E] border-[#39447A] text-[#A9B1D6]'} disabled:opacity-60`}
+                        className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-2xl border-2 font-extrabold text-sm push ${pub.config.targetScore === v ? 'bg-[#F5B02E] border-[#12162E] text-[#12162E]' : 'bg-[#12162E] border-[#39447A] text-[#A9B1D6]'} disabled:opacity-60`}
                         onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { targetScore: v } }); }}>
                         {v}
                       </button>
                     ))}
                   </span>
                 </div>
-                <p className={`font-bold text-xs ${TXT_FAINT} ${crowded ? 'mt-1.5' : 'mt-2'}`}>{d.startInfo}</p>
+                <div className="mt-2.5">
+                  <span className={`font-bold text-[13px] ${TXT_MUTED}`}>{d.turnTime}</span>
+                  <span className="flex gap-1.5 mt-1">
+                    {[60, 90, 120, 0].map(v => (
+                      <button key={v} data-testid={`turn-seconds-${v}`} aria-pressed={pub.config.turnSeconds === v}
+                        disabled={!me?.isHost}
+                        className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-2xl border-2 font-extrabold text-sm push ${pub.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#12162E] text-[#12162E]' : 'bg-[#12162E] border-[#39447A] text-[#A9B1D6]'} disabled:opacity-60`}
+                        onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { turnSeconds: v } }); }}>
+                        {v === 0 ? d.freeTime : d.secondsUnit(v)}
+                      </button>
+                    ))}
+                  </span>
+                </div>
+              </div>
+              <div className="md:col-start-2 lg:col-auto">
                 {me?.isHost ? (
                   <>
-                    <button data-testid="start-game" className={`${BTN} btn-amber w-full ${crowded ? 'mt-1.5 !py-2.5' : 'mt-2 !py-3'}`} disabled={!!startBlocked}
+                    <button data-testid="start-game" className={`${BTN} btn-amber w-full ${crowded ? 'mt-2 !py-2.5' : 'mt-2.5 !py-3'}`} disabled={!!startBlocked}
                       onClick={() => { setError(''); getNet().startGame(); }}>{d.start}</button>
                     {startBlocked && <p className={`font-bold text-sm text-center mt-1.5 ${TXT_MUTED}`}>{startBlocked}</p>}
                   </>
                 ) : (
-                  <p className={`font-bold text-sm text-center mt-2 ${TXT_MUTED}`}>{d.waiting}</p>
+                  <p className={`font-bold text-sm text-center mt-2.5 ${TXT_MUTED}`}>{d.waiting}</p>
                 )}
+                <p className={`font-bold text-[13px] text-center ${TXT_MUTED} mt-1.5`}>
+                  {pub.players.filter(p => !p.isBot).length <= 1 ? d.soloHint : d.startInfo(pub.config.targetScore, pub.players.length === 3 ? 7 : 6)}
+                </p>
               </div>
             </div>
           </div>
@@ -929,104 +1074,124 @@ export default function DixitApp() {
         })()}
 
         {phase === 'playing' && pub && (
-          <div className="flex flex-col gap-1 lg:grid lg:grid-cols-[1fr_340px] lg:gap-x-6 lg:items-start">
-            <div className="flex flex-col gap-1 min-w-0" data-testid="focus-area" data-stage={pub.stage ?? ''}>
+          <div className="flex flex-col gap-1.5 lg:grid lg:grid-cols-[1fr_340px] lg:gap-x-6 lg:items-start">
+            <div className="flex flex-col gap-1.5 min-w-0 lg:col-start-1 lg:row-start-1 lg:row-span-2" data-testid="focus-area" data-stage={pub.stage ?? ''}>
               {gameHeader}
-              {centerArea}
-              {!(pub.stage === 'reveal' && shortVp) && handRow}
-              {stagePanel}
-              {!(pub.stage === 'reveal' && shortVp) && (
-              <div className="lg:hidden">
-                <div className="flex flex-nowrap gap-x-1.5 overflow-x-auto w-fit max-w-full mx-auto" data-testid="players-strip">
-                  {pub.players.map(p => playerStripItem(p))}
-                </div>
-                <button data-testid="chat-open" className="w-full h-8 text-left bg-[#1C2342] border-2 border-[#39447A] rounded-2xl px-3 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
-                  {lastChat ? (
-                    <>
-                      <span className={`font-bold text-sm ${TXT_MUTED} shrink-0 inline-flex items-center gap-1`}><IcoChat size={14} /> {lastChat.fromName}: </span>
-                      <span className={`font-bold text-sm truncate flex-1 min-w-0 ${TXT}`}>{chatPreview(d, lastChat.text, SK_REACTIONS)}</span>
-                    </>
-                  ) : (
-                    <span className={`font-bold text-sm ${TXT_MUTED} inline-flex items-center gap-1.5`}><IcoChat size={14} /> {d.chatTitle}</span>
-                  )}
-                  <span className="flex-1" />
-                  {unreadChat > 0 && <span className="flex-none bg-[#E4572E] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
-                </button>
+              <div className="flex gap-1 justify-center lg:hidden" data-testid="players-strip">
+                {pub.players.map(p => playerStripItem(p))}
               </div>
-              )}
+              {focusPanel}
             </div>
-            <aside className="hidden lg:flex flex-col gap-2 min-h-0 lg:h-[calc(100dvh-104px)]">
-              <div className={`${PANEL} p-3 flex-1 min-h-0 overflow-y-auto`}>
-                <div className={`disp font-extrabold text-[13px] tracking-[0.14em] ${TXT_MUTED}`}>{d.playersTitle}</div>
-                <div className="flex flex-col gap-1.5 mt-2">
-                  {pub.players.map(p => railRow(p))}
+            <div className="flex flex-col gap-2 min-w-0 lg:col-start-2 lg:row-start-1 lg:h-[calc(100dvh-104px)]">
+              {actionPanel}
+              <aside className="hidden lg:flex flex-col gap-2 flex-1 min-h-0">
+                <div className={`${PANEL} p-3 flex-1 min-h-0 overflow-y-auto`}>
+                  <div className={`disp font-extrabold text-[13px] tracking-[0.14em] ${TXT_MUTED}`}>{d.scoreTo(target)}</div>
+                  <div className="flex flex-col gap-1.5 mt-2">
+                    {[...pub.players].sort((a, b) => b.score - a.score).map(p => railRow(p))}
+                  </div>
                 </div>
-              </div>
-              <div className={`${PANEL} p-3 flex flex-col flex-none h-[210px]`}>
-                <div className={`disp font-extrabold text-lg mb-2 ${TXT}`}>{d.chatTitle}</div>
-                <ChatPanel chat={pub.chat} myId={joined.playerId} d={d} height="flex" onChat={onChat} reactions={SK_REACTIONS} />
-              </div>
-            </aside>
+                <div className={`${PANEL} p-3 flex flex-col flex-none ${shortVp ? 'h-[130px]' : 'h-[180px]'}`}>
+                  <div className={`disp font-extrabold text-lg mb-2 ${TXT}`}>{d.chatTitle}</div>
+                  <ChatPanel chat={pub.chat} myId={joined.playerId} d={d} height="flex" onChat={onChat} reactions={SK_REACTIONS} />
+                </div>
+              </aside>
+            </div>
+              <button data-testid="chat-open" className="lg:hidden w-full h-8 text-left bg-[#1C2342] border-2 border-[#39447A] rounded-2xl px-3 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
+                {lastChat ? (
+                  <>
+                    <span className={`font-bold text-sm ${TXT_MUTED} shrink-0 inline-flex items-center gap-1`}><IcoChat size={14} /> {lastChat.fromName}: </span>
+                    <span className={`font-bold text-sm truncate flex-1 min-w-0 ${TXT}`}>{chatPreview(d, lastChat.text, SK_REACTIONS)}</span>
+                  </>
+                ) : (
+                  <span className={`font-bold text-sm ${TXT_MUTED} inline-flex items-center gap-1.5`}><IcoChat size={14} /> {d.chatTitle}</span>
+                )}
+                <span className="flex-1" />
+                {unreadChat > 0 && <span className="flex-none bg-[#E4572E] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
+              </button>
           </div>
         )}
+        {revealModal}
 
         {phase === 'results' && pub && (() => {
           const winners = pub.players.filter(p => pub.winnerIds.includes(p.id));
           const sorted = [...pub.players].sort((a, b) => b.score - a.score);
+          const crowded = pub.players.length > 6;
           return (
           <div>
             <div className="flex items-center gap-2 mb-2">
               <button className="w-10 h-10 flex-none rounded-2xl bg-[#1C2342] border-2 border-[#39447A] push flex items-center justify-center text-[#EDEAFF]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
-              <h2 className={`disp font-extrabold leading-none text-xl ${TXT}`}>{d.results}</h2>
-            </div>
-            <div className="md:grid md:grid-cols-2 md:gap-8 md:items-start">
-              <div>
-                <div className="rounded-[24px] border-[3px] px-4 py-3 text-center shadow-[0_5px_0_#080A18]"
-                  style={{ borderColor: GOLD, background: 'linear-gradient(160deg,#F5B02E33,#1C2342 72%)' }}>
-                  <p className="disp font-extrabold tracking-[0.22em] text-xs text-[#F5B02E]">{d.results.toUpperCase()}</p>
-                  <h2 className="disp font-extrabold text-4xl leading-none mt-2 text-[#EDEAFF]" data-testid="results-title">
-                    <IcoTrophy size={30} className="inline-block mr-2" />
-                    {winners.length > 1 ? d.winnersTie(winners.map(w => w.name).join(' · ')) : d.winnerIs(winners[0]?.name ?? '?')}
-                  </h2>
-                  <p className={`font-bold text-sm ${TXT_MUTED} mt-2`}>{d.resultsSub}</p>
-                  <div className="grid grid-cols-2 gap-1.5 mt-3">
-                    {sorted.map(p => (
-                      <div key={p.id} data-testid="results-player" data-player-id={p.id} data-winner={pub.winnerIds.includes(p.id) ? '1' : '0'} className="flex items-center gap-2 rounded-xl bg-[#12162E] border border-[#39447A] px-2.5 py-1.5">
-                        <span className="flex-none">{avatarNode(p.id, 26)}</span>
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0 text-left`}>{p.name}</span>
-                        {pub.winnerIds.includes(p.id) && <IcoTrophy size={14} />}
-                        <span className="disp font-extrabold text-lg" style={{ color: GOLD }}>{p.score}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+              <div className="min-w-0">
+                <h2 className={`disp font-extrabold leading-none text-xl ${TXT}`}>{d.results}</h2>
+                <p className={`font-bold text-[13px] ${TXT_MUTED}`}>{d.roundNo(pub.roundNo)}</p>
               </div>
-              <div>
-                <div className={`${PANEL} px-3 py-2.5 mt-2 md:mt-0`}>
-                  <h3 className={`disp font-extrabold text-[13px] tracking-[0.14em] ${TXT_MUTED}`}>{d.recapTitle.toUpperCase()}</h3>
-                  <div className={`flex flex-col gap-1 mt-1.5 ${wideVp ? 'max-h-[400px]' : 'max-h-[140px]'} overflow-y-auto`}>
-                    {pub.rounds.map((r, i) => (
-                      <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#12162E] border border-[#39447A] px-2.5 py-1.5">
-                        <span className={`font-bold text-sm ${TXT} break-words leading-snug flex-1 min-w-0`}>
-                          {d.roundNo(r.round)}: {d.recapStory(r.storytellerName, r.clue)}
+            </div>
+            <div className="flex flex-col gap-2 md:grid md:grid-cols-2 md:gap-x-8 md:items-start">
+              <div className="rounded-[24px] border-[3px] border-[#F5B02E] px-4 py-3.5 text-center shadow-[0_5px_0_#080A18] md:col-start-1 md:row-start-1"
+                style={{ background: 'radial-gradient(120% 90% at 50% 0%, #3B2F6B 0%, #1C2342 72%)' }}>
+                <p className="disp font-extrabold tracking-[0.22em] text-xs text-[#F5B02E]">{winners.length > 1 ? d.tieTitle : d.champion}</p>
+                <div className="flex justify-center gap-2 mt-2">
+                  {winners.map(w => (
+                    <span key={w.id} className={`block ${crowded ? 'w-12 h-12' : 'w-16 h-16'} rounded-full overflow-hidden bg-[#12162E] border-[3px] border-[#F5B02E] flex items-center justify-center anim-tick-pop`}>
+                      {avatarNode(w.id, crowded ? 42 : 56)}
+                    </span>
+                  ))}
+                </div>
+                <h2 className={`disp font-extrabold ${crowded ? 'text-2xl' : 'text-3xl'} sm:text-4xl leading-tight mt-2 text-[#EDEAFF]`} data-testid="results-title">
+                  {winners.length > 1 ? d.winnersTie(winners.map(w => w.name).join(', ')) : d.winnerIs(winners[0]?.name ?? '?')}
+                </h2>
+                <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.resultsSub}</p>
+              </div>
+              <div className="flex flex-col gap-1.5 md:col-start-2 md:row-start-1">
+                {sorted.map((p, i) => {
+                  const isWinner = pub.winnerIds.includes(p.id);
+                  return (
+                    <div key={p.id} data-testid="results-player" data-player-id={p.id} data-winner={isWinner ? '1' : '0'}
+                      className={`flex items-center gap-2.5 rounded-2xl bg-[#1C2342] border-2 px-3 ${crowded ? 'py-1' : 'py-1.5'} ${isWinner ? 'border-[#F5B02E]' : 'border-[#39447A]'}`}>
+                      <span className={`disp font-extrabold flex-none w-5 text-center ${isWinner ? 'text-[#F5B02E]' : TXT_MUTED}`}>{i + 1}</span>
+                      <span className="flex-none">{avatarNode(p.id, crowded ? 24 : 30)}</span>
+                      <span className={`font-extrabold text-sm truncate flex-1 min-w-0 ${p.id === joined.playerId ? 'text-[#F5B02E]' : TXT}`}>
+                        {p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}
+                      </span>
+                      <span className="flex-none w-20 sm:w-28 h-2.5 rounded-full bg-[#12162E] overflow-hidden">
+                        <span className={`block h-full rounded-full transition-all duration-500 ${isWinner ? 'bg-[#F5B02E]' : 'bg-[#2EC4B6]'}`}
+                          style={{ width: `${Math.min(100, (p.score / target) * 100)}%` }} />
+                      </span>
+                      <span className="disp font-extrabold text-lg flex-none w-8 text-right text-[#EDEAFF]">{p.score}</span>
+                      {isWinner && <span className="flex-none text-[#F5B02E]"><IcoCheck size={16} /></span>}
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="md:col-start-2 md:row-start-2">
+                <h3 className={`disp font-extrabold text-[13px] tracking-[0.14em] ${TXT_MUTED}`}>{d.recapTitle.toUpperCase()}</h3>
+                <div className={`flex flex-col gap-1.5 mt-1.5 ${wideVp ? 'max-h-[300px]' : 'max-h-[88px]'} overflow-y-auto pr-0.5`}>
+                  {pub.rounds.map((r, i) => {
+                    const outcome = outcomeOf(r);
+                    return (
+                      <div key={i} data-testid="recap-row" className="flex items-center gap-2.5 rounded-2xl bg-[#1C2342] border-2 border-[#39447A] px-3 py-1.5">
+                        <span className="flex-1 min-w-0">
+                          <span className={`block font-extrabold text-sm ${TXT} break-words leading-snug`}>{d.recapStory(r.storytellerName, r.clue)}</span>
+                          <span className={`block font-bold text-[13px] ${TXT_MUTED} leading-snug`}>
+                            {outcome === 'some' ? d.outcomeSome : outcome === 'all' ? d.outcomeAll : d.outcomeNone}
+                          </span>
                         </span>
                         <span className="flex-none" aria-hidden>
                           <DixitCard cardId={r.storytellerCardId} width={22} />
                         </span>
-                        <span className="disp font-extrabold text-sm break-words leading-snug min-w-0 max-w-[52%] text-right" style={{ color: GOLD }}>
-                          {r.gains.filter(g => g.points > 0).map(g => `${g.name} +${g.points}`).join(' · ') || '—'}
-                        </span>
                       </div>
-                    ))}
-                  </div>
+                    );
+                  })}
                 </div>
+              </div>
+              <div className="md:col-start-1 md:row-start-2">
                 {me?.isHost ? (
-                  <div className="flex flex-row gap-2 mt-2">
+                  <div className="flex flex-row gap-2">
                     <button className={`${BTN} btn-amber flex-1 !py-2.5`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
                     <button className={`${BTN} bg-[#1C2342] border-2 border-[#39447A] text-[#EDEAFF] flex-1 !py-2.5`} onClick={() => getNet().nightAction('playAgain')}>{d.backLobby}</button>
                   </div>
                 ) : (
-                  <p className={`font-bold text-sm text-center mt-2 ${TXT_MUTED}`}>{d.waiting}</p>
+                  <p className={`font-bold text-sm text-center ${TXT_MUTED}`}>{d.waiting}</p>
                 )}
               </div>
             </div>

@@ -1,0 +1,53 @@
+# Dixit — audit áp dụng thiết kế batch 2 (2026-12-17)
+
+Nguồn: `loop/design-2026-12-17/p2/` — 17 màn phone `DX-*` + 17 màn `Desktop-DX-*`,
+chụp đủ 34 ảnh vào `batch2-shots/design/` (phone 390×844, desktop 1440×900), đã mở xem từng màn.
+Live đối chiếu: `client/src/games/dixit/GameApp.tsx` + `i18n.ts` (không đụng `games/dixit/logic.ts`).
+
+## Bảng đối chiếu
+
+| Màn | Thiết kế | Live hiện tại (trước sửa) | Sửa |
+|---|---|---|---|
+| Home | Kicker + Dixit + phụ đề ngắn "Gợi ý vừa đủ mơ hồ…", quạt 3 lá lớn, tên, Tạo phòng, HOẶC VÀO PHÒNG + mã/Vào phòng, chân "3–8 người · ~30 phút · Chơi được với bot", nút ? góc phải | Phụ đề dài 2 dòng giải thích luật, quạt lá nhỏ + bong bóng "BAY LÊN…", chân không nhắc bot, link cách chơi dưới cùng | Phụ đề rút đúng thiết kế; bỏ bong bóng, lá hero to hơn; chân thêm "Chơi được với bot"; giữ thanh trên (Sảnh/âm thanh/Cách chơi/VI-EN) vì là tính năng thật |
+| Lobby / Lobby-Solo | Mã phòng viền vàng + Chép link; "NGƯỜI CHƠI · 6/8" + nút Thêm bot viền vàng bên phải; hàng người chơi avatar+tên, BOT + ×, vương miện chủ phòng; Cài đặt ván: Điểm đích 20/30/40 rồi Thời gian 60/90/120/Tự do; nút Bắt đầu ván ngoài panel; chân "Mỗi người 6 lá tranh · 48 lá · tới 30 điểm thì thắng" (solo: "Chơi một mình: bấm Thêm bot (tối đa 7 bot)") | Thêm bot trong panel; thứ tự cài đặt ngược (thời gian trước điểm đích); nút bắt đầu trong panel; dòng solo hiện cả khi đã có người; chân tĩnh "48 lá · tới 30 (mặc định)" không theo đích đã chọn | Đưa Thêm bot lên hàng tiêu đề người chơi; đảo thứ tự Điểm đích → Thời gian; nút Bắt đầu ra ngoài panel; chân theo đích đang chọn (6 lá, bàn 3 người 7 lá); dòng solo chỉ khi 1 người thật |
+| Desktop Lobby | Trái: panel hero "ĐANG CHỜ BẠN BÈ" + Dixit + quạt 3 lá + mã phòng; phải: phòng chờ + người chơi + cài đặt + bắt đầu | Đã có 2 cột tương tự nhưng hero nhỏ + bong bóng gợi ý | Hero to theo thiết kế, bỏ bong bóng |
+| Header ván (phone) | ‹ + "Lượt 4 · Kể chuyện" / "Tới 30 điểm là thắng"; dải người chơi NGAY DƯỚI header: ô avatar+tên+điểm, người kể viền vàng + nhãn "Kể" | Header là tiêu đề hành động + "Lượt N · điểm của tôi/đích"; dải người chơi ở ĐÁY, avatar tròn | Header đúng thiết kế (Lượt N · giai đoạn / Tới X điểm là thắng); dải người chơi lên trên thành ô thẻ, người kể viền vàng thở + nhãn Kể, tới lượt mũi tên, xong tick xanh nảy (TurnDot) |
+| Clue | Panel: "Tới lượt bạn kể chuyện!" vàng + "Chọn 1 lá trên tay, rồi gõ gợi ý", lưới tay 3×2 lá to, lá chọn viền vàng + tick góc, ô gợi ý, "Một từ, một câu, một âm thanh — tối đa 80 ký tự", nút "Kể gợi ý này" | Tay quạt chồng nhau lá nhỏ mờ, panel hành động tách riêng, tiêu đề đổi chữ khi đã chọn lá, không dòng 80 ký tự | Một panel tập trung: tiêu đề + dòng phụ, lưới tay 3 cột lá to rõ (7 lá bàn 3 người: 4+3), tick vàng lá đã chọn, ô gợi ý + dòng 80 ký tự + nút trong panel |
+| Clue-Wait | "Gấu đang nghĩ gợi ý…" + "Người kể chọn 1 lá và nói một gợi ý.", tay mình hiện rõ lưới 3×2 | Tay mờ quạt + dòng chờ ở panel dưới | Tiêu đề chờ + tay lưới rõ (không mờ), bỏ câu giải thích luật giữa ván (nguyên tắc hiệu ứng thay chữ) |
+| Submit / Submit2 | "Nộp lá theo gợi ý" + hộp gợi ý viền vàng có icon sách "Gấu gợi ý: “Trăng và biển”", "Chọn 1 lá hợp với gợi ý nhất" (2 lá: "3 người chơi: chọn 2 lá… (2/2)"), lưới tay, nút "Nộp lá này"/"Nộp 2 lá" | Gợi ý chữ nhỏ giữa bàn, tay quạt mờ, nút kèm "(0/1)" | Hộp gợi ý viền vàng + icon sách SVG; lưới tay to; nút đúng chữ thiết kế, đếm (x/2) chỉ ở dòng chọn khi nộp 2 lá |
+| Submit-Done / Submit-Wait | "Đã nộp xong" xanh / "Chờ mọi người nộp lá", hộp gợi ý ("Bạn gợi ý:" khi là người kể), "Chờ mọi người — 3/5 người đã nộp.", lá đã nộp to ở giữa, hàng avatar ✓xong / đang chọn… | Tay vẫn hiện + chữ xanh nhỏ "Đã nộp xong ✓", tiến độ chỉ ở dải đáy | Lá đã nộp (của mình) to ở giữa, hàng tiến độ avatar tick xanh nảy/xong + đang chọn; người kể thấy lá của mình + "Bạn gợi ý:" |
+| Vote | "Lá nào của người kể chuyện?" + hộp gợi ý + "Chạm 1 lá trên bàn, rồi bấm bầu", lưới bàn 3×2 đánh số, lá chọn viền vàng + tick, lá mình mờ + nhãn khóa "Lá của bạn", nút "Bầu lá này" | Bàn flex lá nhỏ, nhãn "Lá của bạn — không được bầu" dưới lá, không tick chọn | Lưới bàn 3 cột (8 lá: 4+4 thu nhỏ), số góc, tick vàng lá chọn, lá mình mờ + nhãn khóa SVG "Lá của bạn" phủ đáy lá |
+| Vote-Done / Vote-Story | "Đã bầu xong" xanh / "Mọi người đang bầu…", hộp gợi ý, "Chờ mọi người — 4/5 người đã bầu." / "Lá của bạn nằm trên bàn. 2/5 người đã bầu.", bàn giữ nguyên, lá đã bầu viền vàng + tick | Chữ xanh nhỏ / dòng đếm ở panel, lá đã bầu không đánh dấu | Tiêu đề + tiến độ đúng thiết kế; lá mình đã bầu giữ viền vàng + tick (từ priv.myVote) |
+| Reveal / Reveal-All | Modal viền vàng phủ bàn: lá người kể thu nhỏ + "LẬT ĐIỂM! · MỘT SỐ NGƯỜI ĐOÁN ĐÚNG" (hoặc TẤT CẢ/KHÔNG AI), "Lá của người kể chuyện “…”", câu giải thích điểm, hàng mọi người: avatar + tên + chip (Người kể +3 / Đoán đúng +3 / Mồi +1 / An ủi +2 / Không điểm lượt này) + TỔNG điểm, nút "Ván tiếp", "Tự chuyển sau giây lát…" | Inline: bàn + lưới gain 2 cột "+3 · Đoán đúng +3" (lặp số), thiếu người 0 điểm (record chỉ chứa gain>0), không tiêu đề kết cục, không tổng điểm, tay vẫn hiện | Modal lật điểm đúng thiết kế: suy kết cục từ lastRound (một số/tất cả/không ai), chip tách riêng, hiện ĐỦ mọi người kể cả 0 điểm, tổng điểm phải, nút Ván tiếp (người kể) + dòng tự chuyển; bàn 8 người hàng thu gọn để vừa một màn |
+| Results / Results-Tie | "Kết quả / Ván 1", thẻ vô địch avatar lớn (hòa: 2 avatar, "HÒA ĐIỂM", "Gấu, Sóc cùng thắng!"), phụ đề hòa, bảng hạng 1..n + thanh điểm + điểm + tick vàng người thắng, "TỪNG LƯỢT ĐÃ CHƠI" mỗi lượt: "Gấu kể: “…”" + kết cục (Một số/Tất cả/Không ai đoán đúng), nút Chơi ván tiếp + Về phòng chờ | Cúp + tiêu đề, lưới 2 cột người chơi không hạng/thanh, recap kèm lá thu nhỏ + danh sách gain | Thẻ vô địch avatar (hòa nhiều avatar), bảng hạng + thanh điểm theo đích + tick thắng, recap kết cục; giữ lá thu nhỏ trong recap (thông tin thật, nhỏ) — xem mục từ chối |
+| Guide | "Cách chơi / Dixit · mỗi lượt 4 bước", 4 bước số vàng, hộp "Cách tính điểm" 3 dòng icon, hộp "Thắng thua", hộp "Mẹo kể chuyện" | Modal: 4 bước (bước 4 gộp cả tính điểm dài), Thắng thua, Mẹo | Tách hộp Cách tính điểm 3 dòng đúng luật, bước 4 rút ngắn, giữ Thắng thua + Mẹo; modal cuộn trong (luật chỉ sau nút Cách chơi) |
+| Desktop ván | Trái: lưới lá to; phải: panel hành động trên + panel "ĐIỂM · TỚI 30" xếp hạng giảm dần, thanh điểm, nhãn "Người kể", hàng mình viền vàng | Trái: bàn+tay quạt+panel xếp dọc; phải: danh sách người chơi không xếp hạng + chat | Phải: panel hành động (gợi ý/nút/tiến độ) trên, panel điểm xếp hạng + thanh + nhãn Người kể; trái lưới lá to; chat giữ dưới panel điểm (tính năng thật, thiết kế không vẽ) |
+| Desktop Results | Trái thẻ vô địch + 2 nút; phải bảng hạng + recap | 2 cột nhưng hạng nằm trong thẻ vô địch | Trái vô địch + nút, phải hạng + recap |
+| Desktop Guide | Trái hero Dixit + quạt lá; phải cột cách chơi | Modal giữa màn | Modal rộng 2 cột: trái hero, phải nội dung cuộn |
+
+## Từ chối thiết kế + lý do
+
+1. **Submit2 vẽ 6 người chơi nhưng chữ "3 người chơi"** — mâu thuẫn nội bộ của bản vẽ; live theo luật thật: nộp 2 lá chỉ khi bàn đúng 3 người (tay 7 lá, bàn 5 lá). Không sao chép số sai.
+2. **Chữ hướng dẫn luật giữa ván** ("Người kể chọn 1 lá và nói một gợi ý." ở Clue-Wait) — nguyên tắc Hải Anh: hiệu ứng thay chữ, luật chỉ sau "Cách chơi". Giữ dòng hành động ngắn ("Chọn 1 lá…", "Chạm 1 lá…") vì đó là chỉ dẫn thao tác của chính màn, đúng thiết kế.
+3. **Không panel "Diễn biến"** — desktop thiết kế Dixit không vẽ panel này (chỉ điểm + hành động); giữ nguyên không thêm. Chat/voice/lang/âm thanh live giữ nguyên dù thiết kế không vẽ — tính năng thật, bỏ đi là mất chức năng.
+4. **Lá bài tỉ lệ**: thiết kế vẽ lá ~2:3; art thật của game là dọc 1:2 — giữ tỉ lệ art thật, phóng to tối đa vừa một màn, không cắt méo tranh.
+5. **Recap kết quả**: thiết kế bỏ lá người kể; live giữ lá thu nhỏ 22px trong mỗi dòng recap — thông tin thật người chơi muốn xem lại, không tốn diện tích. Kết cục chữ theo thiết kế.
+6. **Guide phone thiết kế tràn màn (cuộn trang)** — live là modal cuộn bên trong, trang không cuộn; đúng nguyên tắc một màn hình.
+7. **Số lá**: thiết kế lobby ghi 48 lá — khớp bộ v1 live, giữ 48 (không có 84 ở bản vẽ này; nếu có sẽ từ chối theo nhiệm vụ).
+8. **Avatar thú vẽ tay trong thiết kế** — live dùng hệ avatar người chơi thật (PlayerAvatar/MouseAvatar), không thay bằng tranh tĩnh.
+
+## Luật giữ nguyên (không đổi logic.ts)
+
+3–8 người, 48 lá, chia 6 (7 khi 3 người), nộp 2 lá khi 3 người, điểm: một số đoán đúng → kể +3, đúng +3; tất cả/không ai → kể 0, còn lại +2; mồi +1/phiếu. Đích 20/30/40 mặc định 30, timer Tự do/60/90/120, bot tối đa 7.
+Không phát hiện lỗi luật thật trong lúc đối chiếu. (Ghi chú: `lastRound.gains` chỉ chứa người có điểm > 0 — client tự bù người 0 điểm khi vẽ modal, không cần sửa logic.)
+
+## Verify
+
+- `tsc -b` (client/) sạch; `npm run build` (client/) pass. Chỉ sửa `client/src/games/dixit/GameApp.tsx` + `i18n.ts`; `hostEngine.ts` và `games/dixit/logic.ts` không đụng.
+- Tests: Dixit logic 34/34, Dixit bots 11/11. Toàn bộ `tests/*.test.mjs`: 53/53 suite xanh (52 suite trong một lượt timeout 180s/suite; `saboteur.bots` mô phỏng 240 ván bot quá 180s khi chạy song song probe nên chạy lại riêng: 16/16 PASS, exit 0). File `.mjs` sinh ra đã xóa hết (`games/*/*.mjs` trống).
+- Probe Chromium thật (broker aedes local, dist cổng 4173, bundle hash khớp): `ct-harness/check/batch2-dixit-probe.mjs` + `batch2-dixit-probe2.mjs`.
+  - Chụp đủ màn live vào `batch2-shots/live/` hậu tố `-new`: Home, Lobby (2 người thật), Lobby-Solo (1+7 bot), Clue, Clue-Wait, Submit, Submit2 (bàn 3), Submit-Done, Submit-Wait (người kể), Vote, Vote-Done, Vote-Story (người kể), Reveal (một số), Reveal-All (tất cả), Reveal-None (không ai), Results, Results-Tie, Guide + Desktop Home/Lobby-Solo/Clue/Vote/Results/Guide. Đã mở xem đối chiếu cạnh ảnh thiết kế; sửa tiếp các lỗi nhìn thấy (viền vàng thừa ở lobby/strip, tổng điểm modal tối, tên strip 8 người bị cắt, lưới lá desktop giãn, kết quả 8 người tràn nút).
+  - Fit một màn hình bàn 8 người: 28/28 PASS (landing/lobby8/clue/submit/vote/reveal/results × phone 390×844, laptop 1440×900, 800×600, zoom 125% ≈ 1152×720; đo container trong cùng `getBoundingClientRect().bottom` + `scrollWidth`). Kết quả 8 người phone: bottom 844/844, nút 840.
+  - Ván solo trọn vẹn tới kết quả: 8 người (1+7 bot) nhiều ván, 3 người (1+2 bot) nhiều ván gồm săn hòa (hòa 21–21 chụp được).
+  - Bí mật: kiểm DOM mọi vòng — không lá tay người khác, không dấu lá người kể trước khi lật: PASS.
+- Chưa kiểm chứng: multiplayer qua broker công cộng (sandbox không ra được), voice trên máy thật của Hải Anh, iPhone Safari thật.

@@ -33,6 +33,20 @@ const COLOR_HEX: Record<Color, string> = {
 };
 /** Number ink on a face-up card: dark on the light cards, white on the rest. */
 const numInk = (c: Color) => (c === 'white' || c === 'yellow' ? '#14102E' : '#FFFFFF');
+/** Each colour also carries its own shape + letter (design HN-*), so a
+ *  card is readable without relying on colour alone. */
+const COLOR_LETTER: Record<Color, string> = { red: 'Đ', yellow: 'V', green: 'L', blue: 'D', white: 'T' };
+function IcoShape({ color, size = 12, ink }: { color: Color; size?: number; ink?: string }) {
+  const fill = ink ?? numInk(color);
+  const paths: Record<Color, React.ReactNode> = {
+    red: <path d="M12 3 L21 20 H3 Z" fill={fill} />,
+    yellow: <path d="M12 2.5 L14.7 9.2 L21.8 9.6 L16.4 14.1 L18.1 21 L12 17.1 L5.9 21 L7.6 14.1 L2.2 9.6 L9.3 9.2 Z" fill={fill} />,
+    green: <path d="M12 2.5 L21.5 12 L12 21.5 L2.5 12 Z" fill={fill} />,
+    blue: <circle cx="12" cy="12" r="8.5" fill={fill} />,
+    white: <rect x="4" y="4" width="16" height="16" rx="2" fill={fill} />,
+  };
+  return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className="flex-none">{paths[color]}</svg>;
+}
 
 /** A firework burst: the game's own iconography. */
 function IcoBurst({ size = 16, color = GOLD, className = '' }: { size?: number; color?: string; className?: string }) {
@@ -152,25 +166,35 @@ function HanabiCard({ card, size = 56, faceDown = false, marks, glow = false, di
   const h = Math.round(size * 1.38);
   const bg = faceDown ? '#241D55' : card ? COLOR_HEX[card.color] : '#1E1845';
   const ink = faceDown ? GOLD : card ? numInk(card.color) : '#F2EDFF';
-  const dot = mini ? 11 : 14;
-  const badge = mini ? 9 : 10;
+  const chip = Math.max(18, size * 0.42);
   const inner = faceDown ? (
-    <span className="flex flex-col items-center justify-center gap-0.5">
-      <IcoBurst size={Math.max(14, size * 0.36)} color={GOLD} />
-      {!mini && <span className="disp font-extrabold leading-none" style={{ color: '#7E74B3', fontSize: Math.max(8, size * 0.16) }}>HANABI</span>}
+    <span className="flex flex-col items-center justify-center gap-1">
+      {marks?.color && (
+        <span className="rounded-lg border-2 border-white/80 flex items-center justify-center" style={{ width: chip, height: chip, background: COLOR_HEX[marks.color] }}>
+          <IcoShape color={marks.color} size={chip * 0.62} />
+        </span>
+      )}
+      {marks?.number !== undefined && (
+        <span className="rounded-lg bg-[#F5B02E] text-[#14102E] disp font-extrabold flex items-center justify-center"
+          style={{ width: chip, height: chip, fontSize: chip * 0.62, lineHeight: 1 }}>{marks.number}</span>
+      )}
+      {!marks?.color && marks?.number === undefined && (
+        <span className="disp font-extrabold leading-none" style={{ color: '#7E74B3', fontSize: size * 0.34 }}>?</span>
+      )}
     </span>
   ) : (
     <span className="flex flex-col w-full h-full items-center justify-center relative">
+      <span className="absolute" style={{ top: 3, left: 3 }}><IcoShape color={card!.color} size={Math.max(9, size * 0.24)} /></span>
       <span className="disp font-extrabold leading-none" style={{ color: ink, fontSize: size * 0.46 }}>{card?.number}</span>
-      <span className="absolute bottom-1 right-1 opacity-70"><IcoBurst size={Math.max(10, size * 0.2)} color={ink} /></span>
+      <span className="absolute disp font-extrabold leading-none" style={{ bottom: 3, right: 4, color: ink, fontSize: Math.max(8, size * 0.2) }}>{card ? COLOR_LETTER[card.color] : ''}</span>
     </span>
   );
   const cls = `relative rounded-[10px] flex items-center justify-center flex-none transition-transform duration-300 ${
-    faceDown ? 'border-[3px] border-[#F5B02E]/70' : 'border-[3px]'
+    faceDown ? 'border-[3px] border-[#3A2F6B]' : 'border-[3px]'
   } ${glow ? 'anim-turn-glow ring-2 ring-amber-400' : ''} ${dim ? 'opacity-40' : ''} ${onClick && !disabled ? 'cursor-pointer push' : ''}`;
   return (
     <span className={cls}
-      style={{ width: w, height: h, background: bg, borderColor: faceDown ? undefined : card ? (card.color === 'white' ? '#14102E' : COLOR_HEX[card.color]) : '#3A2F6B', boxShadow: '0 3px 0 #0A0818' }}
+      style={{ width: w, height: h, background: faceDown ? 'repeating-linear-gradient(45deg,#241D55 0 7px,#1B1545 7px 14px)' : bg, borderColor: faceDown ? undefined : card ? (card.color === 'white' ? '#14102E' : COLOR_HEX[card.color]) : '#3A2F6B', boxShadow: '0 3px 0 #0A0818' }}
       data-testid={testId}
       data-color={faceDown ? undefined : card?.color}
       data-number={faceDown ? undefined : card?.number}
@@ -178,13 +202,6 @@ function HanabiCard({ card, size = 56, faceDown = false, marks, glow = false, di
       data-mark-number={marks?.number}
       onClick={onClick && !disabled ? onClick : undefined}>
       {inner}
-      {marks?.color && (
-        <span className="absolute rounded-full border border-white/80" style={{ top: 2, left: 2, width: dot, height: dot, background: COLOR_HEX[marks.color] }} />
-      )}
-      {marks?.number !== undefined && (
-        <span className="absolute rounded-full bg-[#F5B02E] text-[#14102E] disp font-extrabold flex items-center justify-center"
-          style={{ top: 2, right: 2, minWidth: dot, height: dot, fontSize: badge, lineHeight: 1, padding: '0 2px' }}>{marks.number}</span>
-      )}
     </span>
   );
 }
@@ -192,7 +209,7 @@ function HanabiCard({ card, size = 56, faceDown = false, marks, glow = false, di
 /** Landing hero: the 5 fireworks fanned 1–5, one per colour, under a
  *  gold burst. */
 function HeroCard({ d, compact = false }: { d: any; compact?: boolean }) {
-  const s = compact ? 40 : 52;
+  const s = compact ? 44 : 58;
   const nums = [1, 2, 3, 4, 5];
   return (
     <div className="w-full max-w-[340px] lg:max-w-[420px] mx-auto" aria-hidden>
@@ -202,11 +219,6 @@ function HeroCard({ d, compact = false }: { d: any; compact?: boolean }) {
             <HanabiCard card={{ color: c, number: nums[i] }} size={s} mini />
           </span>
         ))}
-      </div>
-      <div className="flex justify-center mt-2">
-        <span className={`inline-flex items-center gap-2 rounded-2xl border-[3px] border-[#14102E] bg-[#F5B02E] text-[#14102E] disp font-extrabold shadow-[0_3px_0_#14102E] ${compact ? 'px-3 py-1 text-base' : 'px-4 py-2 text-xl'}`}>
-          <IcoBurst size={compact ? 15 : 20} color="#14102E" /> 25 · {d.band5}
-        </span>
       </div>
     </div>
   );
@@ -232,11 +244,22 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
         <div className="flex-none px-4 sm:px-5 pt-3 sm:pt-4 flex items-start gap-2">
           <div className="flex-1 min-w-0">
             <h2 className="disp text-2xl font-extrabold leading-none">{d.how}</h2>
-            <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.guideSub}</p>
+            <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.guideTurnSub}</p>
           </div>
           <button className="flex-none w-10 h-10 rounded-full bg-[#14102E] border-2 border-[#3A2F6B] push flex items-center justify-center" onClick={onClose} aria-label={d.guideClose} title={d.guideClose}><IcoCross size={15} /></button>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-3">
+          {section(d.guideColorsT, (
+            <div className="flex flex-col gap-1.5 mt-2">
+              {COLORS.map(c => (
+                <div key={c} className="flex items-center gap-2.5">
+                  <HanabiCard card={{ color: c, number: 1 }} size={30} mini />
+                  <p className="font-bold text-[13px] leading-snug"><span className="font-extrabold text-[#F2EDFF]">{d.guideColorRow(d.colorName(c), COLOR_LETTER[c])}</span><br /><span className={TXT_MUTED}>{d.guideColorCount}</span></p>
+                </div>
+              ))}
+              <p className={`font-bold text-[13px] leading-snug ${TXT_MUTED}`}>{d.guideColorTip}</p>
+            </div>
+          ))}
           {section(d.howStepsT, (
             <div className="flex flex-col gap-2 mt-2">
               {steps.map(s => (
@@ -454,20 +477,22 @@ export default function HanabiApp() {
 
   /* ---------- my turn: selection + clue mode ---------- */
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
+  const [confirmKind, setConfirmKind] = useState<'play' | 'discard' | null>(null);
   const [clueMode, setClueMode] = useState(false);
   const [clueTargetId, setClueTargetId] = useState<string | null>(null);
+  const [cluePick, setCluePick] = useState<{ kind: 'color' | 'number'; value: Color | number } | null>(null);
   useEffect(() => {
-    setSelectedSlot(null); setClueMode(false); setClueTargetId(null);
+    setSelectedSlot(null); setConfirmKind(null); setClueMode(false); setClueTargetId(null); setCluePick(null);
   }, [pub?.turnId, pub?.phase]);
   const targetHand = clueTargetId && priv ? priv.hands[clueTargetId] : undefined;
   const colorLegal = (c: Color) => (pub?.clueTokens ?? 0) > 0 && !!targetHand?.some(card => card.color === c);
   const numberLegal = (n: number) => (pub?.clueTokens ?? 0) > 0 && !!targetHand?.some(card => card.number === n);
 
-  const doPlay = (slot: number) => { getNet().nightAction('playCard', undefined, { slot }); setSelectedSlot(null); };
-  const doDiscard = (slot: number) => { getNet().nightAction('discardCard', undefined, { slot }); setSelectedSlot(null); };
+  const doPlay = (slot: number) => { getNet().nightAction('playCard', undefined, { slot }); setSelectedSlot(null); setConfirmKind(null); };
+  const doDiscard = (slot: number) => { getNet().nightAction('discardCard', undefined, { slot }); setSelectedSlot(null); setConfirmKind(null); };
   const doClue = (targetId: string, kind: 'color' | 'number', value: Color | number) => {
     getNet().nightAction('giveClue', targetId, { kind, value });
-    setClueMode(false); setClueTargetId(null);
+    setClueMode(false); setClueTargetId(null); setCluePick(null);
   };
   const doPass = () => getNet().nightAction('passTurn');
 
@@ -486,13 +511,20 @@ export default function HanabiApp() {
     }
     return d.actedPass(a.playerName);
   };
-  const [actionBanner, setActionBanner] = useState<{ key: string; text: string; bad: boolean } | null>(null);
+  const [actionBanner, setActionBanner] = useState<{ key: string; text: string; bad: boolean; title: string; sub: string; card?: Card; clueKind?: 'color' | 'number'; clueValue?: Color | number } | null>(null);
   const lastActionKey = pub?.lastAction ? `${pub.lastAction.turnNo}:${pub.lastAction.playerId}:${pub.lastAction.kind}` : '';
   useEffect(() => {
-    if (!pub?.lastAction) return;
+    if (!pub?.lastAction || pub.phase !== 'playing') return;
     const a = pub.lastAction;
-    setActionBanner({ key: lastActionKey, text: lastActionText(a), bad: a.kind === 'play' && a.success === false });
-    const t = setTimeout(() => setActionBanner(null), 2600);
+    let title = d.evClue; let sub = '';
+    if (a.kind === 'clue') { title = d.evClue; sub = d.evClueTokens(pub.clueTokens); }
+    else if (a.kind === 'discard') { title = d.evDiscard; sub = d.evPlusToken(pub.clueTokens); }
+    else if (a.kind === 'play' && a.success === false) { title = d.evMisplay; sub = d.evFuseLeft(3 - pub.fuseTokens); }
+    else if (a.kind === 'play' && a.card?.number === 5) { title = d.evComplete; sub = d.evPlusToken(pub.clueTokens); }
+    else if (a.kind === 'play' && a.card) { title = d.evPlay; sub = d.evStackUp(a.card.color, a.card.number); }
+    else return;
+    setActionBanner({ key: lastActionKey, text: lastActionText(a), bad: a.kind === 'play' && a.success === false, title, sub, card: a.card, clueKind: a.clue?.kind, clueValue: a.clue?.value });
+    const t = setTimeout(() => setActionBanner(null), 1900);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastActionKey]);
@@ -601,12 +633,10 @@ export default function HanabiApp() {
 
   const gameHeader = pub && phase === 'playing' && (
     <div className="flex items-center gap-2">
-      <button className="w-9 h-9 flex-none rounded-2xl bg-[#1E1845] border-2 border-[#3A2F6B] push flex items-center justify-center text-[#F2EDFF]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
+      <button className="w-10 h-10 flex-none rounded-2xl bg-[#1E1845] border-2 border-[#3A2F6B] push flex items-center justify-center text-[#F2EDFF]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
       <div className="min-w-0">
-        <h2 className={`disp font-extrabold leading-none text-lg ${TXT}`}>
-          {isMyTurn ? d.yourTurn : d.waitingTurn(pub.turnName ?? '')}
-        </h2>
-        {!short && <p className={`font-bold text-[13px] ${TXT_MUTED} truncate`}>{d.turnNo(pub.turnNo)}{pub.finalTurnsLeft !== null ? ` · ${d.finalRound(pub.finalTurnsLeft)}` : ''}</p>}
+        <h2 className={`disp font-extrabold leading-none text-xl ${TXT}`}>{d.turnNo(pub.turnNo)}</h2>
+        <p className={`font-bold text-[13px] ${isMyTurn ? 'text-[#F5B02E]' : TXT_MUTED} truncate`}>{isMyTurn ? d.yourTurn.replace('!','') : d.waitingTurn(pub.turnName ?? '')}</p>
       </div>
       <span className="flex-1" />
       <TimerPill endsAt={pub.turnEndsAt} />
@@ -615,63 +645,60 @@ export default function HanabiApp() {
 
   /* ---------- tokens row: clue clocks, fuses, deck, discards ---------- */
   const tokensRow = pub && phase === 'playing' && (
-    <div className={`${PANEL} px-3 ${short ? 'py-1' : 'py-1.5'} flex items-center gap-2 flex-wrap`}>
-      <span data-testid="clue-tokens" data-count={pub.clueTokens} className="flex items-center gap-[3px]" title={d.clueTokens}>
-        {Array.from({ length: 8 }).map((_, i) => (
-          <span key={i} className={`w-[15px] h-[15px] rounded-full border-2 flex items-center justify-center ${i < pub.clueTokens ? 'bg-[#F5B02E] border-[#F5B02E]' : 'bg-transparent border-[#3A2F6B]'}`}>
-            {i < pub.clueTokens && <IcoBurst size={9} color="#14102E" />}
+    <div className={`${PANEL} px-3 ${short ? 'py-1' : 'py-2'} flex items-center gap-3`}>
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          <span className={`font-bold text-xs whitespace-nowrap ${TXT_MUTED}`}>{d.clueTokens} {pub.clueTokens}/8</span>
+          <span data-testid="clue-tokens" data-count={pub.clueTokens} className="flex items-center gap-[3px]" title={d.clueTokens}>
+            {Array.from({ length: 8 }).map((_, i) => (
+              <span key={i} className={`w-[11px] h-[11px] rounded-full border-2 ${i < pub.clueTokens ? 'bg-[#F5B02E] border-[#F5B02E]' : 'bg-transparent border-[#3A2F6B]'}`} />
+            ))}
           </span>
-        ))}
-      </span>
-      <span ref={fuseRowRef} data-testid="fuse-tokens" data-count={pub.fuseTokens} className="flex items-center gap-[3px]" title={d.fuseTokens}>
-        {[0, 1, 2].map(i => <IcoFuse key={i} size={18} spent={i < pub.fuseTokens} />)}
-      </span>
+        </div>
+        <div className="flex items-center gap-2 mt-1">
+          <span className={`font-bold text-xs whitespace-nowrap ${TXT_MUTED}`}>{d.fuseTokens} {3 - pub.fuseTokens}/3</span>
+          <span ref={fuseRowRef} data-testid="fuse-tokens" data-count={pub.fuseTokens} className="flex items-center gap-[3px]" title={d.fuseTokens}>
+            {[0, 1, 2].map(i => i < pub.fuseTokens
+              ? <span key={i} className="w-[15px] h-[15px] rounded-full bg-[#3A2F6B] text-[#FF8A7A] flex items-center justify-center"><IcoCross size={8} /></span>
+              : <span key={i} className="w-[15px] h-[15px] rounded-full bg-[#E4572E]" />)}
+          </span>
+        </div>
+      </div>
       <span className="flex-1" />
-      <span data-testid="deck-count" data-count={pub.deckCount} className="flex-none inline-flex items-center gap-1 font-extrabold text-sm" title={d.deckLabel}>
-        <span className="w-[18px] h-[25px] rounded-[4px] bg-[#241D55] border-2 border-[#F5B02E]/70 flex items-center justify-center"><IcoBurst size={10} color={GOLD} /></span>
-        <span className={TXT}>{pub.deckCount}</span>
-      </span>
-      <span data-testid="discard-pile" data-count={pub.discards.length} className="flex-none inline-flex items-center gap-1" title={d.discardsLabel}>
-        {pub.discards.length > 0 && pub.discards[pub.discards.length - 1] ? (
-          <HanabiCard card={pub.discards[pub.discards.length - 1]} size={18} mini />
-        ) : (
-          <span className="w-[18px] h-[25px] rounded-[4px] border-2 border-dashed border-[#3A2F6B]" />
-        )}
-        <span className={`font-extrabold text-sm ${TXT}`}>{pub.discards.length}</span>
-      </span>
+      {([[d.deckLabel, pub.deckCount, 'deck-count'], [d.discardsLabel, pub.discards.length, 'discard-pile'], [d.scoreLabel, pub.score, 'score-now']] as const).map(([label, val, tid]) => (
+        <span key={tid} data-testid={tid} data-count={val} className="flex-none text-center">
+          <span className={`disp block font-extrabold text-lg leading-none ${TXT}`}>{val}</span>
+          <span className={`block font-bold text-[10px] leading-tight ${TXT_FAINT}`}>{label}</span>
+        </span>
+      ))}
     </div>
   );
 
   /* ---------- the 5 firework stacks ---------- */
-  const stackSize = short ? 26 : 38;
+  const stackSize = short ? 30 : 44;
   const stacksRow = pub && phase === 'playing' && (
-    <div className={`${PANEL} px-3 ${short ? 'py-1' : 'py-1.5'}`} data-testid="stacks-row">
-      <div className="flex items-center gap-2">
-        <span className={`disp font-extrabold text-sm ${TXT_MUTED}`}>{d.stacksTitle}</span>
-        <span className="flex-1" />
-        <span className={`font-bold text-xs ${TXT_FAINT}`}>{d.scoreLabel}: {pub.score}/25</span>
-      </div>
-      <div className="flex justify-between mt-1.5 px-0.5">
-        {COLORS.map(c => {
-          const top = pub.stacks[c];
-          return (
-            <span key={c} data-testid={`stack-${c}`} data-top={top} className="flex flex-col items-center gap-0.5">
-              {top > 0 ? (
-                <span className="anim-pop"><HanabiCard card={{ color: c, number: top }} size={stackSize} mini /></span>
-              ) : (
-                <span className="rounded-[10px] border-[3px] border-dashed flex items-center justify-center font-extrabold text-[#7E74B3]"
-                  style={{ width: stackSize, height: Math.round(stackSize * 1.38), borderColor: COLOR_HEX[c], opacity: 0.55, fontSize: stackSize * 0.42 }}>0</span>
-              )}
-              <span className="font-extrabold text-[10px] leading-none" style={{ color: COLOR_HEX[c] }}>{d.colorName(c)}</span>
-            </span>
-          );
-        })}
-      </div>
+    <div className="flex justify-between px-1 w-full max-w-[430px] lg:max-w-[560px] mx-auto" data-testid="stacks-row">
+      {COLORS.map(c => {
+        const top = pub.stacks[c];
+        return (
+          <span key={c} data-testid={`stack-${c}`} data-top={top} className="flex flex-col items-center gap-0.5">
+            {top > 0 ? (
+              <span className="anim-pop"><HanabiCard card={{ color: c, number: top }} size={stackSize} mini /></span>
+            ) : (
+              <span className="rounded-[10px] border-[3px] border-dashed flex items-center justify-center"
+                style={{ width: stackSize, height: Math.round(stackSize * 1.38), borderColor: COLOR_HEX[c], opacity: 0.6 }}>
+                <span className="rounded-full" style={{ width: stackSize * 0.3, height: stackSize * 0.3, background: COLOR_HEX[c] }} />
+              </span>
+            )}
+            <span className="font-extrabold text-[11px] leading-none" style={{ color: COLOR_HEX[c] }}>{COLOR_LETTER[c]}</span>
+          </span>
+        );
+      })}
     </div>
   );
 
   /* ---------- opponents' hands (face-up to me) ---------- */
-  const oppSize = short ? 26 : 36;
+  const oppSize = short ? 25 : 38;
   const opponentsList = pub && phase === 'playing' && (
     <div className="flex flex-col gap-1">
       {opponents.map(p => {
@@ -679,25 +706,28 @@ export default function HanabiApp() {
         const marks = marksOf(p.id);
         const ts = turnStateOf(p.id);
         const isTarget = clueMode && clueTargetId === p.id;
+        const matchSlot = (card: Card) => isTarget && cluePick
+          ? (cluePick.kind === 'color' ? card.color === cluePick.value : card.number === cluePick.value) : false;
         const row = (
           <>
             <span className="relative flex-none">
-              <span className={`block w-8 h-8 rounded-full overflow-hidden bg-[#1E1845] flex items-center justify-center border-2 border-[#3A2F6B] ${ts === 'turn' ? 'anim-turn-glow' : ''}`}>
-                <span className={p.connected ? '' : 'opacity-40 grayscale'}>{avatarNode(p.id, 30)}</span>
+              <span className={`block w-9 h-9 rounded-full overflow-hidden bg-[#14102E] flex items-center justify-center border-2 ${ts === 'turn' ? 'border-[#F5B02E] anim-turn-glow' : 'border-[#3A2F6B]'}`}>
+                <span className={p.connected ? '' : 'opacity-40 grayscale'}>{avatarNode(p.id, 32)}</span>
               </span>
               {speakingIds.has(p.id) && <span className="absolute inset-0 rounded-full ring-4 ring-emerald-400/70" aria-hidden />}
               {p.isHost && <span className="absolute -bottom-0.5 -left-1"><IcoCrown size={12} /></span>}
               {ts !== 'idle' && <span className="absolute -bottom-1 -right-1"><TurnDot state={ts} size={16} /></span>}
             </span>
-            <span className="flex-none w-[64px] min-w-0">
-              <span className={`font-extrabold text-[12px] leading-tight block truncate ${TXT}`}>{p.name}</span>
-              <span className={`font-bold text-[10px] leading-none block ${TXT_FAINT}`}>{d.handCount(p.handCount)}{p.isBot ? ` · ${d.botTag}` : ''}</span>
+            <span className="flex-none min-w-0">
+              <span className={`font-extrabold text-[13px] leading-tight block truncate max-w-[76px] ${TXT}`}>{p.name}</span>
+              {p.isBot && <span className="disp font-extrabold text-[9px] bg-[#2A2266] text-[#B9B0E0] rounded-full px-1.5 py-px inline-block">{d.botTag}</span>}
               {!p.connected && <span className="text-[9px] font-bold text-red-400 block">{d.offline}</span>}
+              {clueMode && canAct && !isTarget && <span className="font-bold text-[10px] text-[#F5B02E] block">{d.tapToClue}</span>}
             </span>
-            <span className="flex items-center gap-1 flex-1 min-w-0 overflow-x-auto">
+            <span className="flex items-center gap-1 flex-1 min-w-0 justify-end">
               {hand.map((card, i) => (
-                <span key={i} className="anim-pop">
-                  <HanabiCard card={card} size={oppSize} mini marks={marks[i]} glow={isTarget} testId="opp-card" />
+                <span key={i} className="anim-pop" style={matchSlot(card) ? { transform: 'translateY(-5px)' } : undefined}>
+                  <HanabiCard card={card} size={oppSize} mini marks={marks[i]} glow={matchSlot(card)} dim={!!cluePick && isTarget && !matchSlot(card)} testId="opp-card" />
                 </span>
               ))}
               {hand.length === 0 && <span className={`font-bold text-xs ${TXT_FAINT}`}>—</span>}
@@ -705,16 +735,18 @@ export default function HanabiApp() {
           </>
         );
         const cls = `flex items-center gap-2 rounded-[16px] border-[3px] px-2 ${short ? 'py-0.5' : 'py-1'} text-left transition-all ${
-          isTarget ? 'border-[#F5B02E] bg-[#2A2266] anim-turn-glow' : clueMode && canAct ? 'border-[#3A2F6B] bg-[#1E1845] cursor-pointer push' : 'border-[#3A2F6B] bg-[#1E1845]'
-        }`;
+          isTarget || ts === 'turn' ? 'border-[#F5B02E] bg-[#241D55]' : 'border-[#3A2F6B] bg-[#1E1845]'
+        } ${ts === 'turn' ? 'anim-turn-glow' : ''} ${clueMode && canAct ? 'cursor-pointer push' : ''}`;
         return clueMode && canAct ? (
-          <button key={p.id} data-testid={`clue-target-${p.id}`} data-player-id={p.id} className={cls}
-            onClick={() => setClueTargetId(p.id)}>
+          <button key={p.id} data-testid={`clue-target-${p.id}`} data-player-id={p.id} data-turn={ts} className={cls}
+            onClick={() => { setClueTargetId(p.id); setCluePick(null); }}>
             <span data-testid={`opponent-hand-${p.id}`} data-player-id={p.id} className="contents">{row}</span>
+            <span data-testid="player-chip" data-player-id={p.id} data-turn={ts} className="hidden" />
           </button>
         ) : (
-          <div key={p.id} data-testid={`opponent-hand-${p.id}`} data-player-id={p.id} className={cls}>
+          <div key={p.id} data-testid={`opponent-hand-${p.id}`} data-player-id={p.id} data-turn={ts} className={cls}>
             {row}
+            <span data-testid="player-chip" data-player-id={p.id} data-turn={ts} className="hidden" />
           </div>
         );
       })}
@@ -722,24 +754,24 @@ export default function HanabiApp() {
   );
 
   /* ---------- my hand: face-down, tap to select ---------- */
-  const mySize = short ? 38 : 56;
+  const mySize = short ? 35 : 50;
   const myHandRow = pub && phase === 'playing' && (
-    <div className={`${PANEL} px-3 ${short ? 'py-1' : 'py-1.5'}`} data-testid="hand-row">
-      <div className="flex items-center gap-2">
-        <span className={`disp font-extrabold text-sm ${TXT_MUTED}`}>{d.yourCards}</span>
-        <span className={`font-bold text-xs ${TXT_FAINT}`}>· {myHandCount}</span>
-        <span className="flex-1" />
-        {isMyTurn && !clueMode && selectedSlot === null && myHandCount > 0 && (
-          <span className={`font-bold text-xs ${TXT_FAINT}`}>{d.selectCardHint}</span>
-        )}
+    <div data-testid="hand-row">
+      <div className="flex items-center justify-center gap-2">
+        <span data-testid="player-chip" data-player-id={joined.playerId} data-turn={turnStateOf(joined.playerId)} className="hidden" />
+        <span className={`disp font-extrabold text-[11px] tracking-[0.14em] ${TXT_MUTED}`}>{d.yourCardsHidden}</span>
+        {turnStateOf(joined.playerId) !== 'idle' && <TurnDot state={turnStateOf(joined.playerId)} size={16} />}
       </div>
-      <div className="flex mt-1.5 justify-center gap-1.5">
+      <div className="flex mt-1 justify-center gap-1.5">
         {Array.from({ length: myHandCount }).map((_, slot) => (
-          <span key={slot} className="anim-pop" style={{ transform: selectedSlot === slot ? 'translateY(-6px)' : undefined }}>
-            <HanabiCard faceDown size={mySize} marks={myMarks[slot]} glow={selectedSlot === slot || (canAct && !clueMode)}
-              testId={`my-card-${slot}`}
-              onClick={canAct && !clueMode ? () => setSelectedSlot(selectedSlot === slot ? null : slot) : undefined}
-              disabled={!canAct || clueMode} />
+          <span key={slot} className="flex flex-col items-center gap-0.5">
+            <span className="anim-pop" style={{ transform: selectedSlot === slot ? 'translateY(-6px)' : undefined }}>
+              <HanabiCard faceDown size={mySize} marks={myMarks[slot]} glow={selectedSlot === slot}
+                testId={`my-card-${slot}`}
+                onClick={canAct && !clueMode ? () => { setSelectedSlot(selectedSlot === slot ? null : slot); setConfirmKind(null); } : undefined}
+                disabled={!canAct || clueMode} />
+            </span>
+            <span className={`font-bold text-[11px] leading-none ${selectedSlot === slot ? 'text-[#F5B02E]' : TXT_FAINT}`}>{d.cardSlot(slot + 1)}</span>
           </span>
         ))}
         {myHandCount === 0 && <span className={`font-bold text-sm ${TXT_FAINT} py-4`}>—</span>}
@@ -748,69 +780,127 @@ export default function HanabiApp() {
   );
 
   /* ---------- the action bar ---------- */
+  const knownText = (slot: number) => {
+    const m = myMarks[slot] ?? {};
+    if (m.color && m.number !== undefined) return d.knownBoth(m.color, m.number);
+    if (m.color) return d.knownColor(m.color);
+    if (m.number !== undefined) return d.knownNumber(m.number);
+    return d.knownNone;
+  };
+  const clueMatches = clueTargetId && cluePick && targetHand
+    ? targetHand.map((c, i) => (cluePick.kind === 'color' ? c.color === cluePick.value : c.number === cluePick.value) ? i : -1).filter(i => i >= 0)
+    : [];
   const actionBar = pub && phase === 'playing' && (
-    <div className={`${PANEL} px-3 ${short ? 'py-1' : 'py-1.5'}`} data-testid="action-bar">
+    <div className={`${PANEL} px-3 ${short ? 'py-1.5' : 'py-2.5'}`} data-testid="action-bar">
       {canAct ? (
         clueMode ? (
           <div className="flex flex-col gap-1.5">
-            <div className="flex items-center gap-2">
-              <span className={`disp font-extrabold text-sm ${TXT} flex-1`}>
-                {clueTargetId ? d.clueTarget(playerName(clueTargetId)) : d.clueTargetHint}
-              </span>
-              <button className="w-8 h-8 flex-none rounded-full bg-[#14102E] border-2 border-[#3A2F6B] push flex items-center justify-center" onClick={() => { setClueMode(false); setClueTargetId(null); }} aria-label={d.guideClose}><IcoCross size={13} /></button>
+            <div className="disp font-extrabold text-center text-[#F5B02E] text-lg leading-none">
+              {clueTargetId ? d.clueTarget(playerName(clueTargetId)) : d.cluePickTitle}
             </div>
+            {!clueTargetId && <p className={`font-bold text-sm text-center ${TXT_MUTED}`}>{d.clueTargetHint}</p>}
             {clueTargetId && (
               <div className="flex flex-col gap-1.5">
-                <div className="flex items-center gap-1.5">
-                  <span className={`font-bold text-xs ${TXT_FAINT} flex-none w-[52px]`}>{d.clueColorLabel}</span>
-                  <span className="flex flex-1 gap-1.5">
-                    {COLORS.map(c => (
-                      <button key={c} data-testid={`clue-color-${c}`} data-color={c} disabled={!colorLegal(c)}
-                        className={`flex-1 h-9 rounded-xl border-[3px] push disabled:opacity-30 ${colorLegal(c) ? 'anim-turn-glow' : ''}`}
-                        style={{ background: COLOR_HEX[c], borderColor: c === 'white' ? '#14102E' : COLOR_HEX[c] }}
-                        aria-label={d.colorName(c)} title={d.colorName(c)}
-                        onClick={() => doClue(clueTargetId, 'color', c)} />
-                    ))}
-                  </span>
+                <span className={`font-bold text-xs ${TXT_FAINT}`}>{d.clueColorLabel}</span>
+                <span className="flex gap-1.5">
+                  {COLORS.map(c => (
+                    <button key={c} data-testid={`clue-color-${c}`} data-color={c} disabled={!colorLegal(c)}
+                      className={`flex-1 rounded-xl border-[3px] push disabled:opacity-30 flex flex-col items-center gap-0.5 py-1 ${cluePick?.kind === 'color' && cluePick.value === c ? 'border-[#F5B02E] anim-turn-glow' : 'border-[#3A2F6B]'} bg-[#14102E]`}
+                      aria-label={d.colorName(c)} title={d.colorName(c)}
+                      onClick={() => setCluePick({ kind: 'color', value: c })}>
+                      <span className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: COLOR_HEX[c] }}><IcoShape color={c} size={16} /></span>
+                      <span className={`font-bold text-[10px] leading-none ${TXT}`}>{d.colorName(c)}</span>
+                    </button>
+                  ))}
+                </span>
+                <span className={`font-bold text-xs ${TXT_FAINT}`}>{d.clueNumberLabel}</span>
+                <span className="flex gap-1.5">
+                  {[1, 2, 3, 4, 5].map(n => (
+                    <button key={n} data-testid={`clue-number-${n}`} data-number={n} disabled={!numberLegal(n)}
+                      className={`flex-1 h-10 rounded-xl border-2 font-extrabold text-lg push disabled:opacity-30 ${cluePick?.kind === 'number' && cluePick.value === n ? 'bg-[#F5B02E] border-[#14102E] text-[#14102E] anim-turn-glow' : 'bg-[#14102E] border-[#3A2F6B] text-[#F2EDFF]'}`}
+                      onClick={() => setCluePick({ kind: 'number', value: n })}>{n}</button>
+                  ))}
+                </span>
+                {cluePick && <p className="font-bold text-sm text-center text-[#F5B02E]">{d.cluePreview(clueMatches.map(i => d.cardSlot(i + 1)).join(', '))}</p>}
+                <div className="flex gap-2">
+                  <button data-testid="clue-confirm" className={`${BTN} btn-amber flex-1 !py-2`} disabled={!cluePick}
+                    onClick={() => cluePick && doClue(clueTargetId, cluePick.kind, cluePick.value)}>
+                    {cluePick ? (cluePick.kind === 'color' ? d.clueConfirmColor(cluePick.value as string) : d.clueConfirmNumber(cluePick.value as number)) : d.clue}
+                  </button>
+                  <button className={`${BTN} bg-[#14102E] border-2 border-[#3A2F6B] text-[#F2EDFF] !py-2`} onClick={() => { setClueMode(false); setClueTargetId(null); setCluePick(null); }}>{d.cancel}</button>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <span className={`font-bold text-xs ${TXT_FAINT} flex-none w-[52px]`}>{d.clueNumberLabel}</span>
-                  <span className="flex flex-1 gap-1.5">
-                    {[1, 2, 3, 4, 5].map(n => (
-                      <button key={n} data-testid={`clue-number-${n}`} data-number={n} disabled={!numberLegal(n)}
-                        className={`flex-1 h-9 rounded-xl border-2 font-extrabold text-base push disabled:opacity-30 ${numberLegal(n) ? 'bg-[#F5B02E] border-[#14102E] text-[#14102E]' : 'bg-[#14102E] border-[#3A2F6B] text-[#B9B0E0]'}`}
-                        onClick={() => doClue(clueTargetId, 'number', n)}>{n}</button>
-                    ))}
-                  </span>
-                </div>
-                {(pub.clueTokens <= 0) && <p className="font-bold text-xs text-red-400 text-center">{d.noClueTokens}</p>}
               </div>
             )}
+            {!clueTargetId && (
+              <button className={`${BTN} bg-[#14102E] border-2 border-[#3A2F6B] text-[#F2EDFF] !py-2`} onClick={() => { setClueMode(false); setClueTargetId(null); setCluePick(null); }}>{d.cancel}</button>
+            )}
+          </div>
+        ) : confirmKind && selectedSlot !== null ? (
+          <div className="flex flex-col gap-1.5">
+            <div className="disp font-extrabold text-center text-[#F5B02E] text-lg leading-none">
+              {confirmKind === 'play' ? d.playConfirmT(selectedSlot + 1) : d.discardConfirmT(selectedSlot + 1)}
+            </div>
+            <p className={`font-bold text-sm text-center ${TXT_MUTED}`}>
+              {confirmKind === 'play' ? d.playConfirmD(3 - pub.fuseTokens) : d.discardConfirmD(pub.clueTokens, Math.min(8, pub.clueTokens + 1))}
+            </p>
+            <div className="flex gap-2">
+              {confirmKind === 'play'
+                ? <button data-testid="play-card" className={`${BTN} btn-amber flex-1 !py-2`} onClick={() => doPlay(selectedSlot)}>{d.playThis}</button>
+                : <button data-testid="discard-card" className={`${BTN} btn-amber flex-1 !py-2`} onClick={() => doDiscard(selectedSlot)}>{d.discardThis}</button>}
+              <button className={`${BTN} bg-[#14102E] border-2 border-[#3A2F6B] text-[#F2EDFF] !py-2`} onClick={() => setConfirmKind(null)}>{d.cancel}</button>
+            </div>
           </div>
         ) : (
-          <div className="flex items-center gap-2">
-            {myHandCount > 0 && selectedSlot !== null && (
+          <div className="flex flex-col gap-1.5">
+            {pub.clueTokens >= 8 && selectedSlot !== null ? (
               <>
-                <button data-testid="play-card" className={`${BTN} btn-amber flex-1 !py-2`} onClick={() => doPlay(selectedSlot)}>{d.play}</button>
-                <button data-testid="discard-card" className={`${BTN} bg-[#14102E] border-2 border-[#3A2F6B] text-[#F2EDFF] flex-1 !py-2`} disabled={pub.clueTokens >= 8} onClick={() => doDiscard(selectedSlot)}>{d.discard}</button>
+                <div className="disp font-extrabold text-center text-[#FF8A7A] text-lg leading-none">{d.cannotDiscardT}</div>
+                <p className={`font-bold text-sm text-center ${TXT_MUTED}`}>{d.cannotDiscardFull}. {d.cannotDiscardD}</p>
+              </>
+            ) : pub.clueTokens <= 0 && selectedSlot === null ? (
+              <>
+                <div className="disp font-extrabold text-center text-[#FF8A7A] text-lg leading-none">{d.noClueTokens}</div>
+                <p className={`font-bold text-sm text-center ${TXT_MUTED}`}>0/8 · {d.noClueD}</p>
+              </>
+            ) : selectedSlot !== null ? (
+              <>
+                <div className="disp font-extrabold text-center text-[#F5B02E] text-lg leading-none">{d.selectedCard(selectedSlot + 1)}</div>
+                <p className={`font-bold text-sm text-center ${TXT_MUTED}`}>{knownText(selectedSlot)}</p>
+              </>
+            ) : (
+              <>
+                {pub.finalTurnsLeft !== null && <div className="disp font-extrabold text-center text-[#F5B02E] text-sm leading-none" data-testid="final-round-banner">{d.finalRound(pub.finalTurnsLeft)}</div>}
+                <div className="disp font-extrabold text-center text-[#F5B02E] text-lg leading-none">{d.yourTurn}</div>
+                {!short && <p className={`font-bold text-sm text-center ${TXT_MUTED}`}>{d.turnHint}</p>}
               </>
             )}
-            {myHandCount === 0 && pub.clueTokens <= 0 && (
-              <button data-testid="pass-turn" className={`${BTN} bg-[#14102E] border-2 border-[#3A2F6B] text-[#F2EDFF] flex-1 !py-2`} onClick={doPass}>{d.pass}</button>
-            )}
-            <button data-testid="clue-mode" className={`${BTN} flex-1 !py-2 ${myHandCount > 0 && selectedSlot === null ? 'bg-[#14102E] border-2 border-[#3A2F6B] text-[#F2EDFF]' : 'btn-amber'}`}
-              disabled={pub.clueTokens <= 0}
-              onClick={() => { setSelectedSlot(null); setClueMode(true); }}>{d.clueMode}</button>
-            {myHandCount > 0 && selectedSlot !== null && pub.clueTokens >= 8 && (
-              <span className="font-bold text-[11px] text-red-400 flex-none max-w-[110px] leading-tight">{d.cannotDiscardFull}</span>
-            )}
+            <div className="flex gap-2">
+              <button data-testid="clue-mode" className={`${BTN} flex-1 !py-2 ${selectedSlot === null && pub.clueTokens > 0 ? 'btn-amber' : 'bg-[#14102E] border-2 border-[#3A2F6B] text-[#F2EDFF]'}`}
+                disabled={pub.clueTokens <= 0}
+                onClick={() => { setSelectedSlot(null); setConfirmKind(null); setClueMode(true); }}>{d.clueMode}</button>
+              {myHandCount === 0 && pub.clueTokens <= 0 ? (
+                <button data-testid="pass-turn" className={`${BTN} btn-amber flex-1 !py-2`} onClick={doPass}>{d.pass}</button>
+              ) : (
+                <>
+                  <button data-testid="play-card" className={`${BTN} flex-1 !py-2 ${selectedSlot !== null ? 'btn-amber' : 'bg-[#14102E] border-2 border-[#3A2F6B] text-[#F2EDFF]'}`}
+                    disabled={selectedSlot === null} onClick={() => setConfirmKind('play')}>{d.play}</button>
+                  <button data-testid="discard-card" className={`${BTN} bg-[#14102E] border-2 border-[#3A2F6B] text-[#F2EDFF] flex-1 !py-2`}
+                    disabled={selectedSlot === null || pub.clueTokens >= 8} onClick={() => setConfirmKind('discard')}>{d.discard}</button>
+                </>
+              )}
+            </div>
           </div>
         )
       ) : (
-        <p className={`font-bold text-sm ${TXT_MUTED} text-center py-1.5 flex items-center justify-center gap-2`}>
-          <span className="flex-none">{avatarNode(pub.turnId ?? '', 26)}</span>
-          {d.chooseWaiting(pub.turnName ?? '')}
-        </p>
+        <div className="flex flex-col gap-1">
+          {pub.finalTurnsLeft !== null
+            ? <div className="disp font-extrabold text-center text-[#F5B02E] text-lg leading-none" data-testid="final-round-banner">{d.finalRound(pub.finalTurnsLeft)}</div>
+            : <div className={`disp font-extrabold text-center text-lg leading-none ${TXT}`}>{d.chooseWaiting(pub.turnName ?? '')}</div>}
+          <p className={`font-bold text-sm text-center ${TXT_MUTED} flex items-center justify-center gap-2`}>
+            <span className="flex-none">{avatarNode(pub.turnId ?? '', 24)}</span>
+            {pub.finalTurnsLeft !== null ? d.chooseWaiting(pub.turnName ?? '') : d.waitingTurn(pub.turnName ?? '')}
+          </p>
+        </div>
       )}
     </div>
   );
@@ -830,39 +920,13 @@ export default function HanabiApp() {
     </button>
   );
 
-  /* Phone player strip (laptop uses the rail): avatar + name + turn
-   *  dot, so the turn is readable at a glance on a small screen. */
-  const playerStripItem = (p: Pub['players'][number]) => {
-    const ts = turnStateOf(p.id);
-    const mine = p.id === joined.playerId;
-    return (
-      <div key={p.id} data-testid="player-chip" data-player-id={p.id} data-turn={ts}
-        className="flex flex-col items-center gap-0.5 min-w-0" style={{ width: 60 }}>
-        <span className="relative flex-none">
-          <span className={`block rounded-full overflow-hidden bg-[#1E1845] flex items-center justify-center border-[3px] border-[#F5B02E] ${mine ? 'ring-2 ring-amber-400 ring-offset-1 ring-offset-[#14102E]' : ''} ${ts === 'turn' ? 'anim-turn-glow' : ''}`}
-            style={{ width: 44, height: 44 }}>
-            <span className={p.connected ? '' : 'opacity-40 grayscale'}>{avatarNode(p.id, 36)}</span>
-          </span>
-          {speakingIds.has(p.id) && <span className="absolute inset-0 rounded-full ring-4 ring-emerald-400/70" aria-hidden />}
-          {p.isHost && <span className="absolute -bottom-0.5 -left-1.5"><IcoCrown size={13} /></span>}
-          {ts !== 'idle' && <span className="absolute -bottom-1 -right-1.5"><TurnDot state={ts} size={18} /></span>}
-        </span>
-        <span className={`font-extrabold text-[11px] text-center leading-tight truncate w-full ${TXT}`}>
-          {p.name}{mine ? ` (${d.you})` : ''}
-        </span>
-        <span className={`font-extrabold text-[11px] leading-none ${TXT_FAINT}`}>{d.handCount(p.handCount)}</span>
-        {!p.connected && <span className="text-[9px] font-bold text-red-400 -mt-0.5">{d.offline}</span>}
-      </div>
-    );
-  };
-
   const railRow = (p: Pub['players'][number]) => {
     const ts = turnStateOf(p.id);
     const mine = p.id === joined.playerId;
     return (
       <div key={p.id} data-testid="player-chip" data-player-id={p.id} data-turn={ts}
         className={`flex items-center gap-2 rounded-2xl border-2 px-2.5 py-1.5 bg-[#14102E] ${TXT} ${mine ? 'ring-2 ring-amber-400' : ''} ${ts === 'turn' ? 'anim-turn-glow' : ''}`}
-        style={{ borderColor: '#F5B02E' }}>
+        style={{ borderColor: ts === 'turn' ? '#F5B02E' : '#3A2F6B' }}>
         <span className="relative flex-none">
           <span className="block w-8 h-8 rounded-full overflow-hidden bg-[#1E1845] flex items-center justify-center">{avatarNode(p.id, 30)}</span>
           {speakingIds.has(p.id) && <span className="absolute inset-0 rounded-full ring-4 ring-emerald-400/70" aria-hidden />}
@@ -950,8 +1014,7 @@ export default function HanabiApp() {
               <div className="lg:hidden mt-2 md:col-span-2">{codeCard}</div>
               <div className={`${PANEL} ${crowded ? 'p-2 mt-1.5' : 'p-2.5 mt-2'}`}>
                 <div className="flex items-center gap-2">
-                  <span className={`font-extrabold ${crowded ? 'text-sm' : 'text-base'} ${TXT}`}>{d.playersCount(pub.players.length)}</span>
-                  <span className={`font-bold text-sm ${TXT_MUTED}`}>{pub.players.length}/{MAX_PLAYERS}</span>
+                  <span className={`disp font-extrabold tracking-[0.12em] ${crowded ? 'text-xs' : 'text-sm'} ${TXT_MUTED}`}>{d.playersTitle} · {pub.players.length}/{MAX_PLAYERS}</span>
                   <span className="flex-1" />
                   {me?.isHost && bots.length < 4 && pub.players.length < MAX_PLAYERS && (
                     <button data-testid="add-bot" className="disp font-extrabold text-xs bg-[#14102E] border-2 border-[#3A2F6B] text-[#F5B02E] rounded-full px-2.5 py-1 push inline-flex items-center gap-1" onClick={() => { getNet().nightAction('addBot'); }}><IcoPlus size={11} /> {d.addBot}</button>
@@ -960,7 +1023,6 @@ export default function HanabiApp() {
                 <div className={`${crowded ? 'grid grid-cols-2 gap-1 mt-1 lg:flex lg:flex-col lg:gap-1' : 'flex flex-col gap-1.5 mt-1.5'}`}>
                   {pub.players.map(p => lobbyRow(p))}
                 </div>
-                <p className={`font-bold text-xs ${TXT_FAINT} ${crowded ? 'mt-1.5' : 'mt-2'}`}>{d.soloHint}</p>
               </div>
               <div className={`${PANEL} ${crowded ? 'p-2 mt-1.5' : 'p-2.5 mt-2'}`}>
                 <h3 className={`disp font-extrabold ${crowded ? 'text-base' : 'text-xl'} ${TXT}`}>{d.settingsTitle}</h3>
@@ -977,7 +1039,6 @@ export default function HanabiApp() {
                     ))}
                   </span>
                 </div>
-                <p className={`font-bold text-xs ${TXT_FAINT} ${crowded ? 'mt-1.5' : 'mt-2'}`}>{d.startInfo}</p>
                 {me?.isHost ? (
                   <>
                     <button data-testid="start-game" className={`${BTN} btn-amber w-full ${crowded ? 'mt-1.5 !py-2.5' : 'mt-2 !py-3'}`} disabled={!!startBlocked}
@@ -987,6 +1048,7 @@ export default function HanabiApp() {
                 ) : (
                   <p className={`font-bold text-sm text-center mt-2 ${TXT_MUTED}`}>{d.waiting}</p>
                 )}
+                <p className={`font-bold text-xs text-center ${TXT_FAINT} mt-2`}>{d.startInfo}</p>
               </div>
             </div>
           </div>
@@ -999,11 +1061,6 @@ export default function HanabiApp() {
               {gameHeader}
               {tokensRow}
               {stacksRow}
-              {!short && (
-                <div className="lg:hidden flex flex-wrap justify-center gap-x-1.5 gap-y-1" data-testid="players-strip">
-                  {pub.players.map(p => playerStripItem(p))}
-                </div>
-              )}
               {pub.finalTurnsLeft !== null && (
                 <div className="anim-pop rounded-2xl border-2 px-3 py-1 text-center font-extrabold text-sm"
                   style={{ borderColor: GOLD, color: GOLD, background: '#1E1845' }}
@@ -1011,15 +1068,8 @@ export default function HanabiApp() {
                   {d.finalRound(pub.finalTurnsLeft)}
                 </div>
               )}
-              {actionBanner && (
-                <div key={actionBanner.key} className="anim-pop rounded-2xl border-2 px-3 py-1 text-center font-extrabold text-sm"
-                  style={{ borderColor: actionBanner.bad ? RED : GOLD, color: actionBanner.bad ? '#FF8A7A' : GOLD, background: '#1E1845' }}
-                  data-testid="last-action-banner">
-                  {actionBanner.text}
-                </div>
-              )}
               {opponentsList}
-              {myHandRow}
+              {!(clueMode && clueTargetId) && myHandRow}
               {actionBar}
               {!short && <div className="lg:hidden">{chatButton}</div>}
             </div>
@@ -1035,6 +1085,30 @@ export default function HanabiApp() {
                 <ChatPanel chat={pub.chat} myId={joined.playerId} d={d} height="flex" onChat={onChat} reactions={HB_REACTIONS} />
               </div>
             </aside>
+          </div>
+        )}
+
+        {phase === 'playing' && actionBanner && (
+          <div className="fixed inset-0 z-40 bg-black/55 flex items-center justify-center p-5" data-testid="event-overlay" onClick={() => setActionBanner(null)}>
+            <div key={actionBanner.key} className={`anim-pop w-full max-w-[340px] rounded-[24px] border-[3px] bg-[#1E1845] px-5 py-5 text-center shadow-[0_6px_0_#0A0818] ${actionBanner.bad ? 'border-[#E4572E]' : 'border-[#F5B02E]'}`}>
+              <p className={`disp font-extrabold tracking-[0.22em] text-sm ${actionBanner.bad ? 'text-[#FF8A7A]' : 'text-[#F5B02E]'}`}>{actionBanner.title}</p>
+              <div className="flex items-center justify-center gap-3 mt-3">
+                {actionBanner.card && <HanabiCard card={actionBanner.card} size={62} />}
+                {actionBanner.clueKind === 'color' && (
+                  <span className="w-[62px] h-[86px] rounded-[10px] border-[3px] flex items-center justify-center" style={{ background: COLOR_HEX[actionBanner.clueValue as Color], borderColor: COLOR_HEX[actionBanner.clueValue as Color] }}>
+                    <IcoShape color={actionBanner.clueValue as Color} size={30} />
+                  </span>
+                )}
+                {actionBanner.clueKind === 'number' && (
+                  <span className="w-[62px] h-[86px] rounded-[10px] border-[3px] border-[#14102E] bg-[#F5B02E] text-[#14102E] disp font-extrabold text-4xl flex items-center justify-center">{actionBanner.clueValue}</span>
+                )}
+                {actionBanner.bad
+                  ? <span className="w-14 h-14 rounded-full border-[3px] border-[#E4572E] text-[#FF8A7A] flex items-center justify-center"><IcoCross size={26} /></span>
+                  : <span className="w-14 h-14 rounded-full border-[3px] border-[#34C77B] text-[#34C77B] flex items-center justify-center"><IcoBurst size={28} color="#34C77B" /></span>}
+              </div>
+              <p className={`disp font-extrabold text-xl leading-snug mt-3 ${TXT}`} data-testid="last-action-banner">{actionBanner.text}</p>
+              <p className={`font-bold text-sm mt-1 ${TXT_MUTED}`}>{actionBanner.sub}</p>
+            </div>
           </div>
         )}
 
@@ -1055,19 +1129,22 @@ export default function HanabiApp() {
             </div>
             <div className="md:grid md:grid-cols-2 md:gap-8 lg:items-start">
               <div>
-                <div className={`rounded-[24px] border-[3px] px-4 ${short ? 'py-1' : 'py-2'} text-center shadow-[0_5px_0_#0A0818]`}
-                  style={{ borderColor: pub.lost ? RED : GOLD, background: pub.lost ? '#1E1845' : 'linear-gradient(160deg,#F5B02E33,#1E1845 72%)' }}>
-                  <p className="disp font-extrabold tracking-[0.22em] text-xs text-[#F5B02E]">{d.results.toUpperCase()}</p>
-                  <h2 className="disp font-extrabold text-2xl sm:text-3xl leading-none mt-2 text-[#F2EDFF]" data-testid="results-title">
-                    <IcoTrophy size={30} className="inline-block mr-2" />{pub.lost ? d.exploded : d.resultsWin}
-                  </h2>
-                  <p className={`font-bold text-sm ${TXT_MUTED} mt-2 hidden lg:block`}>{d.resultsSub}</p>
-                  <p className={short ? 'disp font-extrabold text-3xl leading-tight mt-1' : 'disp font-extrabold text-4xl leading-tight mt-2'} style={{ color: pub.lost ? RED : GOLD }} data-testid="results-score" data-score={pub.score}>
-                    <RollingNumber value={pub.score} /> <span className="text-xl">{d.resultsScore(pub.score).replace(/^\d+\s*/, '')}</span>
+                <div className={`rounded-[24px] border-[3px] px-4 ${short ? 'py-2' : 'py-3'} text-center shadow-[0_5px_0_#0A0818]`}
+                  style={{ borderColor: pub.lost ? RED : '#34C77B', background: '#1E1845' }}>
+                  <p className="disp font-extrabold tracking-[0.22em] text-xs" style={{ color: pub.lost ? '#FF8A7A' : '#34C77B' }}>
+                    {pub.lost ? d.exploded.toUpperCase() : pub.score === 25 ? d.resultsWin.toUpperCase() : d.results.toUpperCase()}
                   </p>
-                  <p className={`disp font-extrabold text-lg leading-none mt-1 ${TXT}`}>{bandLabel}</p>
+                  <h2 className="hidden" data-testid="results-title">{pub.lost ? d.exploded : d.resultsWin}</h2>
+                  <p className="disp font-extrabold leading-none mt-2 text-[#F2EDFF]" data-testid="results-score" data-score={pub.score}>
+                    <span className={short ? 'text-5xl' : 'text-6xl'}><RollingNumber value={pub.score} /></span>
+                    <span className={`text-2xl ${TXT_MUTED}`}> / 25</span>
+                  </p>
+                  <p className={`disp font-extrabold text-xl leading-none mt-2 ${TXT}`}>{pub.lost ? d.exploded : bandLabel}</p>
+                  <p className={`font-bold text-sm ${TXT_MUTED} mt-1.5`}>
+                    {pub.lost ? d.resultsReasonBoom : pub.score === 25 ? d.resultsReasonWin : d.resultsReasonDeck}
+                  </p>
                 </div>
-                <div className={`${PANEL} px-3 ${short ? 'py-1' : 'py-2'} mt-2`}>
+                <div className="mt-2.5">
                   <h3 className={`disp font-extrabold text-[13px] tracking-[0.14em] ${TXT_MUTED}`}>{d.finalStacks.toUpperCase()}</h3>
                   <div className="flex justify-between mt-1.5 px-0.5" data-testid="stacks-row">
                     {COLORS.map(c => {
@@ -1077,34 +1154,30 @@ export default function HanabiApp() {
                           {top > 0 ? (
                             <HanabiCard card={{ color: c, number: top }} size={stackSize} mini />
                           ) : (
-                            <span className="rounded-[10px] border-[3px] border-dashed flex items-center justify-center font-extrabold text-[#7E74B3]"
-                              style={{ width: stackSize, height: Math.round(stackSize * 1.38), borderColor: COLOR_HEX[c], opacity: 0.55, fontSize: stackSize * 0.42 }}>0</span>
+                            <span className="rounded-[10px] border-[3px] border-dashed flex items-center justify-center"
+                              style={{ width: stackSize, height: Math.round(stackSize * 1.38), borderColor: COLOR_HEX[c], opacity: 0.55 }}>
+                              <span className="rounded-full" style={{ width: stackSize * 0.3, height: stackSize * 0.3, background: COLOR_HEX[c] }} />
+                            </span>
                           )}
-                          <span className="font-extrabold text-[10px] leading-none" style={{ color: COLOR_HEX[c] }}>{d.colorName(c)}</span>
+                          <span className="font-extrabold text-[11px] leading-none" style={{ color: COLOR_HEX[c] }}>{COLOR_LETTER[c]}</span>
                         </span>
                       );
                     })}
                   </div>
                 </div>
-                <div className={`${PANEL} px-3 ${short ? 'py-1' : 'py-2'} mt-2`}>
-                  <h3 className={`disp font-extrabold text-[13px] tracking-[0.14em] ${TXT_MUTED}`}>{d.playersTitle.toUpperCase()}</h3>
-                  <div className="mt-1.5 flex flex-col gap-1">
-                    {pub.players.map(p => (
-                      <div key={p.id} data-testid="results-player" data-player-id={p.id} data-points={pub.score} data-score={pub.score} className={`flex items-center gap-2 rounded-xl bg-[#14102E] border border-[#3A2F6B] px-2.5 ${short ? 'py-0' : 'py-0.5'}`}>
-                        <span className="flex-none">{avatarNode(p.id, 22)}</span>
-                        <span className={`font-bold text-sm ${TXT} truncate flex-1 min-w-0`}>{p.name}{pub.winnerIds.includes(p.id) ? ' · 👑' : ''}</span>
-                        <span className="inline-flex items-center gap-1 font-extrabold text-sm" style={{ color: GOLD }}>
-                          <IcoBurst size={14} /> {pub.score}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                <div className="mt-2.5 flex flex-col gap-1" data-testid="score-scale">
+                  {([['≤5', d.band0], ['6–10', d.band1], ['11–15', d.band2], ['16–20', d.band3], ['21–24', d.band4], ['25', d.band5]] as const).map(([range, label], i) => (
+                    <div key={range} className={`flex items-center justify-between rounded-xl border-2 px-3 ${short ? 'py-0.5' : 'py-1'} ${!pub.lost && band === i ? 'bg-[#F5B02E] border-[#14102E] text-[#14102E]' : 'bg-[#14102E] border-[#3A2F6B] ' + TXT}`}>
+                      <span className="font-extrabold text-sm">{range}</span>
+                      <span className="font-extrabold text-sm inline-flex items-center gap-1">{!pub.lost && band === i && <IcoBurst size={13} color="#14102E" />}{label}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
               <div>
-                <div className={`${PANEL} px-3 py-2 mt-2 lg:mt-0`}>
+                <div className={`${PANEL} px-3 py-2 mt-2 md:mt-0`}>
                   <h3 className={`disp font-extrabold text-[13px] tracking-[0.14em] ${TXT_MUTED}`}>{d.recapTitle.toUpperCase()}</h3>
-                  <div className={`flex flex-col gap-1 mt-1.5 ${short ? 'max-h-[120px]' : 'max-h-[120px] sm:max-h-[190px] lg:max-h-[400px]'} overflow-y-auto`}>
+                  <div className={`flex flex-col gap-1 mt-1.5 ${short ? 'max-h-[96px]' : 'max-h-[120px] sm:max-h-[190px] lg:max-h-[400px]'} overflow-y-auto`}>
                     {pub.rounds.map((r, i) => (
                       <div key={i} data-testid="recap-row" className="flex items-center gap-2 rounded-xl bg-[#14102E] border border-[#3A2F6B] px-2.5 py-1">
                         <span className={`font-bold text-sm ${TXT} break-words leading-snug flex-1 min-w-0`}>
@@ -1116,8 +1189,8 @@ export default function HanabiApp() {
                 </div>
                 {me?.isHost ? (
                   <div className="flex flex-row gap-2 mt-2">
-                    <button className={`${BTN} btn-amber flex-1 !py-2`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
-                    <button className={`${BTN} bg-[#1E1845] border-2 border-[#3A2F6B] text-[#F2EDFF] flex-1 !py-2`} onClick={() => getNet().nightAction('playAgain')}>{d.backLobby}</button>
+                    <button className={`${BTN} btn-amber flex-1 !py-2.5`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
+                    <button className={`${BTN} bg-[#1E1845] border-2 border-[#3A2F6B] text-[#F2EDFF] flex-1 !py-2.5`} onClick={() => getNet().nightAction('playAgain')}>{d.backLobby}</button>
                   </div>
                 ) : (
                   <p className={`font-bold text-sm text-center mt-2 ${TXT_MUTED}`}>{d.waiting}</p>
@@ -1127,6 +1200,7 @@ export default function HanabiApp() {
           </div>
           );
         })()}
+
       </div>
 
       {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
