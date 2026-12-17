@@ -1,0 +1,1709 @@
+{
+  "artboards": [
+    {
+      "file": "DX-Home.dc.html",
+      "x": 0,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Dixit — Trang chủ",
+      "page": "page-dx",
+      "is_interactive": true
+    },
+    {
+      "file": "DX-Lobby.dc.html",
+      "x": 430,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Dixit — Phòng chờ",
+      "page": "page-dx"
+    },
+    {
+      "file": "DX-Lobby-Solo.dc.html",
+      "x": 860,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Dixit — Phòng chờ (chơi một mình với bot)",
+      "page": "page-dx"
+    },
+    {
+      "file": "DX-Clue.dc.html",
+      "x": 1290,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Dixit — Kể chuyện: chọn lá và gõ gợi ý",
+      "page": "page-dx"
+    },
+    {
+      "file": "DX-Clue-Wait.dc.html",
+      "x": 1720,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Dixit — Chờ người kể nghĩ gợi ý",
+      "page": "page-dx"
+    },
+    {
+      "file": "DX-Submit.dc.html",
+      "x": 2150,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Dixit — Nộp 1 lá theo gợi ý",
+      "page": "page-dx"
+    },
+    {
+      "file": "DX-Submit2.dc.html",
+      "x": 0,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Dixit — Nộp 2 lá (3 người chơi)",
+      "page": "page-dx"
+    },
+    {
+      "file": "DX-Submit-Done.dc.html",
+      "x": 430,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Dixit — Đã nộp lá, chờ mọi người",
+      "page": "page-dx"
+    },
+    {
+      "file": "DX-Submit-Wait.dc.html",
+      "x": 860,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Dixit — Người kể chờ mọi người nộp lá",
+      "page": "page-dx"
+    },
+    {
+      "file": "DX-Vote.dc.html",
+      "x": 1290,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Dixit — Bầu lá của người kể",
+      "page": "page-dx"
+    },
+    {
+      "file": "DX-Vote-Done.dc.html",
+      "x": 1720,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Dixit — Đã bầu xong",
+      "page": "page-dx"
+    },
+    {
+      "file": "DX-Vote-Story.dc.html",
+      "x": 2150,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Dixit — Người kể chờ mọi người bầu",
+      "page": "page-dx"
+    },
+    {
+      "file": "DX-Reveal.dc.html",
+      "x": 0,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "Dixit — Lật điểm (một số đoán đúng)",
+      "page": "page-dx"
+    },
+    {
+      "file": "DX-Reveal-All.dc.html",
+      "x": 430,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "Dixit — Lật điểm (tất cả đoán đúng)",
+      "page": "page-dx"
+    },
+    {
+      "file": "DX-Results.dc.html",
+      "x": 860,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "Dixit — Kết quả",
+      "page": "page-dx"
+    },
+    {
+      "file": "DX-Results-Tie.dc.html",
+      "x": 1290,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "Dixit — Hòa điểm",
+      "page": "page-dx"
+    },
+    {
+      "file": "DX-Guide.dc.html",
+      "x": 1720,
+      "y": 3008,
+      "w": 390,
+      "h": 1560,
+      "title": "Dixit — Cách chơi",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Home.dc.html",
+      "x": 0,
+      "y": 4828,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Trang chủ (laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Lobby.dc.html",
+      "x": 1340,
+      "y": 4828,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Phòng chờ (laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Lobby-Solo.dc.html",
+      "x": 2680,
+      "y": 4828,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Phòng chờ (chơi một mình với bot, laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Clue.dc.html",
+      "x": 0,
+      "y": 5688,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Kể chuyện: chọn lá và gõ gợi ý (laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Clue-Wait.dc.html",
+      "x": 1340,
+      "y": 5688,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Chờ người kể nghĩ gợi ý (laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Submit.dc.html",
+      "x": 2680,
+      "y": 5688,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Nộp 1 lá theo gợi ý (laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Submit2.dc.html",
+      "x": 0,
+      "y": 6548,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Nộp 2 lá (3 người chơi) (laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Submit-Done.dc.html",
+      "x": 1340,
+      "y": 6548,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Đã nộp lá, chờ mọi người (laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Submit-Wait.dc.html",
+      "x": 2680,
+      "y": 6548,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Người kể chờ mọi người nộp lá (laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Vote.dc.html",
+      "x": 0,
+      "y": 7408,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Bầu lá của người kể (laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Vote-Done.dc.html",
+      "x": 1340,
+      "y": 7408,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Đã bầu xong (laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Vote-Story.dc.html",
+      "x": 2680,
+      "y": 7408,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Người kể chờ mọi người bầu (laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Reveal.dc.html",
+      "x": 0,
+      "y": 8268,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Lật điểm, một số đoán đúng (laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Reveal-All.dc.html",
+      "x": 1340,
+      "y": 8268,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Lật điểm, tất cả đoán đúng (laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Results.dc.html",
+      "x": 2680,
+      "y": 8268,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Kết quả (laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Results-Tie.dc.html",
+      "x": 0,
+      "y": 9128,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Hòa điểm (laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "Desktop-DX-Guide.dc.html",
+      "x": 1340,
+      "y": 9128,
+      "w": 1280,
+      "h": 800,
+      "title": "Dixit — Cách chơi (laptop)",
+      "page": "page-dx"
+    },
+    {
+      "file": "NM-Home.dc.html",
+      "x": 0,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "6 Nimmt! — Trang chủ",
+      "page": "page-nm",
+      "is_interactive": true
+    },
+    {
+      "file": "NM-Lobby.dc.html",
+      "x": 430,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "6 Nimmt! — Phòng chờ",
+      "page": "page-nm"
+    },
+    {
+      "file": "NM-Lobby-Solo.dc.html",
+      "x": 860,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "6 Nimmt! — Phòng chờ (chơi một mình với bot)",
+      "page": "page-nm"
+    },
+    {
+      "file": "NM-Choose.dc.html",
+      "x": 1290,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "6 Nimmt! — Chọn lá để úp",
+      "page": "page-nm"
+    },
+    {
+      "file": "NM-Choose-Sel.dc.html",
+      "x": 1720,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "6 Nimmt! — Xác nhận úp lá",
+      "page": "page-nm"
+    },
+    {
+      "file": "NM-Choose-Wait.dc.html",
+      "x": 2150,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "6 Nimmt! — Chờ mọi người úp",
+      "page": "page-nm"
+    },
+    {
+      "file": "NM-Resolve.dc.html",
+      "x": 0,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "6 Nimmt! — Lật và đặt lá",
+      "page": "page-nm"
+    },
+    {
+      "file": "NM-Choose-Row.dc.html",
+      "x": 430,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "6 Nimmt! — Lá quá thấp — chọn hàng",
+      "page": "page-nm"
+    },
+    {
+      "file": "NM-Choose-Row-Wait.dc.html",
+      "x": 860,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "6 Nimmt! — Chờ người khác chọn hàng",
+      "page": "page-nm"
+    },
+    {
+      "file": "NM-Sixth.dc.html",
+      "x": 1290,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "6 Nimmt! — Lá thứ 6",
+      "page": "page-nm"
+    },
+    {
+      "file": "NM-Took-Low.dc.html",
+      "x": 1720,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "6 Nimmt! — Lấy hàng vì lá quá thấp",
+      "page": "page-nm"
+    },
+    {
+      "file": "NM-Round.dc.html",
+      "x": 2150,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "6 Nimmt! — Hết vòng",
+      "page": "page-nm"
+    },
+    {
+      "file": "NM-Results.dc.html",
+      "x": 0,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "6 Nimmt! — Kết quả (mốc 66)",
+      "page": "page-nm"
+    },
+    {
+      "file": "NM-Results-Tie.dc.html",
+      "x": 430,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "6 Nimmt! — Kết quả (mốc 100, hòa)",
+      "page": "page-nm"
+    },
+    {
+      "file": "NM-Results-33.dc.html",
+      "x": 860,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "6 Nimmt! — Kết quả (mốc 33)",
+      "page": "page-nm"
+    },
+    {
+      "file": "NM-Guide.dc.html",
+      "x": 1290,
+      "y": 3008,
+      "w": 390,
+      "h": 1560,
+      "title": "6 Nimmt! — Cách chơi",
+      "page": "page-nm"
+    },
+    {
+      "file": "Desktop-NM-Home.dc.html",
+      "x": 0,
+      "y": 4828,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Nimmt! — Trang chủ (laptop)",
+      "page": "page-nm"
+    },
+    {
+      "file": "Desktop-NM-Lobby.dc.html",
+      "x": 1340,
+      "y": 4828,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Nimmt! — Phòng chờ (laptop)",
+      "page": "page-nm"
+    },
+    {
+      "file": "Desktop-NM-Lobby-Solo.dc.html",
+      "x": 2680,
+      "y": 4828,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Nimmt! — Phòng chờ (chơi một mình với bot, laptop)",
+      "page": "page-nm"
+    },
+    {
+      "file": "Desktop-NM-Choose.dc.html",
+      "x": 0,
+      "y": 5688,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Nimmt! — Chọn lá để úp (laptop)",
+      "page": "page-nm"
+    },
+    {
+      "file": "Desktop-NM-Choose-Sel.dc.html",
+      "x": 1340,
+      "y": 5688,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Nimmt! — Xác nhận úp lá (laptop)",
+      "page": "page-nm"
+    },
+    {
+      "file": "Desktop-NM-Choose-Wait.dc.html",
+      "x": 2680,
+      "y": 5688,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Nimmt! — Chờ mọi người úp (laptop)",
+      "page": "page-nm"
+    },
+    {
+      "file": "Desktop-NM-Resolve.dc.html",
+      "x": 0,
+      "y": 6548,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Nimmt! — Lật và đặt lá (laptop)",
+      "page": "page-nm"
+    },
+    {
+      "file": "Desktop-NM-Choose-Row.dc.html",
+      "x": 1340,
+      "y": 6548,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Nimmt! — Lá quá thấp — chọn hàng (laptop)",
+      "page": "page-nm"
+    },
+    {
+      "file": "Desktop-NM-Choose-Row-Wait.dc.html",
+      "x": 2680,
+      "y": 6548,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Nimmt! — Chờ người khác chọn hàng (laptop)",
+      "page": "page-nm"
+    },
+    {
+      "file": "Desktop-NM-Sixth.dc.html",
+      "x": 0,
+      "y": 7408,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Nimmt! — Lá thứ 6 (laptop)",
+      "page": "page-nm"
+    },
+    {
+      "file": "Desktop-NM-Took-Low.dc.html",
+      "x": 1340,
+      "y": 7408,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Nimmt! — Lấy hàng vì lá quá thấp (laptop)",
+      "page": "page-nm"
+    },
+    {
+      "file": "Desktop-NM-Round.dc.html",
+      "x": 2680,
+      "y": 7408,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Nimmt! — Hết vòng (laptop)",
+      "page": "page-nm"
+    },
+    {
+      "file": "Desktop-NM-Results.dc.html",
+      "x": 0,
+      "y": 8268,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Nimmt! — Kết quả (mốc 66, laptop)",
+      "page": "page-nm"
+    },
+    {
+      "file": "Desktop-NM-Results-Tie.dc.html",
+      "x": 1340,
+      "y": 8268,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Nimmt! — Kết quả (mốc 100, hòa, laptop)",
+      "page": "page-nm"
+    },
+    {
+      "file": "Desktop-NM-Results-33.dc.html",
+      "x": 2680,
+      "y": 8268,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Nimmt! — Kết quả (mốc 33, laptop)",
+      "page": "page-nm"
+    },
+    {
+      "file": "Desktop-NM-Guide.dc.html",
+      "x": 0,
+      "y": 9128,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Nimmt! — Cách chơi (laptop)",
+      "page": "page-nm"
+    },
+    {
+      "file": "SH-Home.dc.html",
+      "x": 0,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Trang chủ",
+      "page": "page-sh",
+      "is_interactive": true
+    },
+    {
+      "file": "SH-Lobby.dc.html",
+      "x": 430,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Phòng chờ",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Lobby-Solo.dc.html",
+      "x": 860,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Phòng chờ (chơi một mình với bot)",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Role-Liberal.dc.html",
+      "x": 1290,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Vai Tự do",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Role-Fascist.dc.html",
+      "x": 1720,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Vai Phát xít (thấy đồng đội)",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Role-Hitler.dc.html",
+      "x": 2150,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Vai Hitler (bàn 7+ người)",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Role-Hitler-Known.dc.html",
+      "x": 0,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Vai Hitler (bàn 5–6 người)",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Nominate.dc.html",
+      "x": 430,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Đề cử Thủ tướng",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Nominate-Wait.dc.html",
+      "x": 860,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Chờ đề cử",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Vote.dc.html",
+      "x": 1290,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Bỏ phiếu Ja!/Nein",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Vote-Wait.dc.html",
+      "x": 1720,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Chờ bỏ phiếu",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Vote-Passed.dc.html",
+      "x": 2150,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Chính phủ được bầu",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Vote-Failed.dc.html",
+      "x": 0,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Bầu cử thất bại",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Chaos.dc.html",
+      "x": 430,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Hỗn loạn",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-President-Discard.dc.html",
+      "x": 860,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Tổng thống bỏ 1 lá",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-President-Discard-Wait.dc.html",
+      "x": 1290,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Chờ Tổng thống bỏ lá",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Chancellor-Discard.dc.html",
+      "x": 1720,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Thủ tướng ban hành 1 lá",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Chancellor-Discard-Wait.dc.html",
+      "x": 2150,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Chờ Thủ tướng ban hành",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Enacted-Liberal.dc.html",
+      "x": 0,
+      "y": 3912,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Ban hành chính sách Tự do",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Enacted-Fascist.dc.html",
+      "x": 430,
+      "y": 3912,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Ban hành chính sách Phát xít",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Veto-Ask.dc.html",
+      "x": 860,
+      "y": 3912,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Thủ tướng xin phủ quyết",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Veto-Answer.dc.html",
+      "x": 1290,
+      "y": 3912,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Tổng thống trả lời phủ quyết",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Veto-Wait.dc.html",
+      "x": 1720,
+      "y": 3912,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Chờ trả lời phủ quyết",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Veto-Passed.dc.html",
+      "x": 2150,
+      "y": 3912,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Phủ quyết thành công",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Investigate.dc.html",
+      "x": 0,
+      "y": 4816,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Điều tra lòng trung thành",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Investigate-Result.dc.html",
+      "x": 430,
+      "y": 4816,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Kết quả điều tra",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Special.dc.html",
+      "x": 860,
+      "y": 4816,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Bầu cử đặc biệt",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Peek.dc.html",
+      "x": 1290,
+      "y": 4816,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Xem trước chính sách",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Execute.dc.html",
+      "x": 1720,
+      "y": 4816,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Xử tử",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Execute-Confirm.dc.html",
+      "x": 2150,
+      "y": 4816,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Xác nhận xử tử",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Executed.dc.html",
+      "x": 0,
+      "y": 5720,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Đã xử tử",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Power-Wait.dc.html",
+      "x": 430,
+      "y": 5720,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Chờ dùng quyền Tổng thống",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Results-Lib.dc.html",
+      "x": 860,
+      "y": 5720,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Phe Tự do thắng (5 chính sách)",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Results-Lib-Exec.dc.html",
+      "x": 1290,
+      "y": 5720,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Phe Tự do thắng (xử tử Hitler)",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Results-Fas.dc.html",
+      "x": 1720,
+      "y": 5720,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Phe Phát xít thắng (6 chính sách)",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Results-Fas-Hitler.dc.html",
+      "x": 2150,
+      "y": 5720,
+      "w": 390,
+      "h": 844,
+      "title": "Secret Hitler — Phe Phát xít thắng (Hitler làm Thủ tướng)",
+      "page": "page-sh"
+    },
+    {
+      "file": "SH-Guide.dc.html",
+      "x": 0,
+      "y": 6624,
+      "w": 390,
+      "h": 1750,
+      "title": "Secret Hitler — Cách chơi",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Home.dc.html",
+      "x": 0,
+      "y": 8634,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Trang chủ (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Lobby.dc.html",
+      "x": 1340,
+      "y": 8634,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Phòng chờ (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Lobby-Solo.dc.html",
+      "x": 2680,
+      "y": 8634,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Phòng chờ (chơi một mình với bot, laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Role-Liberal.dc.html",
+      "x": 0,
+      "y": 9494,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Vai Tự do (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Role-Fascist.dc.html",
+      "x": 1340,
+      "y": 9494,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Vai Phát xít (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Role-Hitler.dc.html",
+      "x": 2680,
+      "y": 9494,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Vai Hitler (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Role-Hitler-Known.dc.html",
+      "x": 0,
+      "y": 10354,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Vai Hitler 5–6 người (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Nominate.dc.html",
+      "x": 1340,
+      "y": 10354,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Đề cử Thủ tướng (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Nominate-Wait.dc.html",
+      "x": 2680,
+      "y": 10354,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Chờ đề cử (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Vote.dc.html",
+      "x": 0,
+      "y": 11214,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Bỏ phiếu Ja!/Nein (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Vote-Wait.dc.html",
+      "x": 1340,
+      "y": 11214,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Chờ bỏ phiếu (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Vote-Passed.dc.html",
+      "x": 2680,
+      "y": 11214,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Chính phủ được bầu (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Vote-Failed.dc.html",
+      "x": 0,
+      "y": 12074,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Bầu cử thất bại (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Chaos.dc.html",
+      "x": 1340,
+      "y": 12074,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Hỗn loạn (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-President-Discard.dc.html",
+      "x": 2680,
+      "y": 12074,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Tổng thống bỏ 1 lá (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-President-Discard-Wait.dc.html",
+      "x": 0,
+      "y": 12934,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Chờ Tổng thống bỏ lá (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Chancellor-Discard.dc.html",
+      "x": 1340,
+      "y": 12934,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Thủ tướng ban hành 1 lá (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Chancellor-Discard-Wait.dc.html",
+      "x": 2680,
+      "y": 12934,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Chờ Thủ tướng ban hành (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Enacted-Liberal.dc.html",
+      "x": 0,
+      "y": 13794,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Ban hành chính sách Tự do (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Enacted-Fascist.dc.html",
+      "x": 1340,
+      "y": 13794,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Ban hành chính sách Phát xít (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Veto-Ask.dc.html",
+      "x": 2680,
+      "y": 13794,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Thủ tướng xin phủ quyết (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Veto-Answer.dc.html",
+      "x": 0,
+      "y": 14654,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Tổng thống trả lời phủ quyết (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Veto-Wait.dc.html",
+      "x": 1340,
+      "y": 14654,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Chờ trả lời phủ quyết (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Veto-Passed.dc.html",
+      "x": 2680,
+      "y": 14654,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Phủ quyết thành công (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Investigate.dc.html",
+      "x": 0,
+      "y": 15514,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Điều tra lòng trung thành (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Investigate-Result.dc.html",
+      "x": 1340,
+      "y": 15514,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Kết quả điều tra (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Special.dc.html",
+      "x": 2680,
+      "y": 15514,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Bầu cử đặc biệt (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Peek.dc.html",
+      "x": 0,
+      "y": 16374,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Xem trước chính sách (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Execute.dc.html",
+      "x": 1340,
+      "y": 16374,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Xử tử (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Execute-Confirm.dc.html",
+      "x": 2680,
+      "y": 16374,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Xác nhận xử tử (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Executed.dc.html",
+      "x": 0,
+      "y": 17234,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Đã xử tử (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Power-Wait.dc.html",
+      "x": 1340,
+      "y": 17234,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Chờ dùng quyền Tổng thống (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Results-Lib.dc.html",
+      "x": 2680,
+      "y": 17234,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Phe Tự do thắng (5 chính sách) (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Results-Lib-Exec.dc.html",
+      "x": 0,
+      "y": 18094,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Phe Tự do thắng (xử tử Hitler) (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Results-Fas.dc.html",
+      "x": 1340,
+      "y": 18094,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Phe Phát xít thắng (6 chính sách) (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Results-Fas-Hitler.dc.html",
+      "x": 2680,
+      "y": 18094,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Phe Phát xít thắng (Hitler làm Thủ tướng) (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "Desktop-SH-Guide.dc.html",
+      "x": 0,
+      "y": 18954,
+      "w": 1280,
+      "h": 800,
+      "title": "Secret Hitler — Cách chơi (laptop)",
+      "page": "page-sh"
+    },
+    {
+      "file": "HN-Home.dc.html",
+      "x": 0,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Trang chủ",
+      "page": "page-hn",
+      "is_interactive": true
+    },
+    {
+      "file": "HN-Lobby.dc.html",
+      "x": 430,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Phòng chờ",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Lobby-Solo.dc.html",
+      "x": 860,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Phòng chờ (chơi một mình với bot)",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Turn.dc.html",
+      "x": 1290,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Tới lượt bạn",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Turn-Select.dc.html",
+      "x": 1720,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Chọn 1 lá",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Play-Confirm.dc.html",
+      "x": 2150,
+      "y": 1200,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Xác nhận đánh lá",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Discard-Confirm.dc.html",
+      "x": 0,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Xác nhận bỏ lá",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Discard-Full.dc.html",
+      "x": 430,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Không bỏ được (đủ 8 token)",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Clue-Target.dc.html",
+      "x": 860,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Chọn người để gợi ý",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Clue-Pick.dc.html",
+      "x": 1290,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Chọn màu hoặc số",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Clue-None.dc.html",
+      "x": 1720,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Hết token gợi ý",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Wait.dc.html",
+      "x": 2150,
+      "y": 2104,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Chờ người khác",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Final.dc.html",
+      "x": 0,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Vòng cuối",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Ev-Clue.dc.html",
+      "x": 430,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Có người gợi ý",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Ev-Play.dc.html",
+      "x": 860,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Đánh đúng",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Ev-Complete.dc.html",
+      "x": 1290,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Hoàn thành pháo hoa",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Ev-Misplay.dc.html",
+      "x": 1720,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Đánh sai, mất cầu chì",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Ev-Discard.dc.html",
+      "x": 2150,
+      "y": 3008,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Bỏ bài",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Results.dc.html",
+      "x": 0,
+      "y": 3912,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Kết quả",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Results-Win.dc.html",
+      "x": 430,
+      "y": 3912,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Kết quả (thắng 25 điểm)",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Results-Boom.dc.html",
+      "x": 860,
+      "y": 3912,
+      "w": 390,
+      "h": 844,
+      "title": "Hanabi — Kết quả (nổ cầu chì)",
+      "page": "page-hn"
+    },
+    {
+      "file": "HN-Guide.dc.html",
+      "x": 1290,
+      "y": 3912,
+      "w": 390,
+      "h": 1760,
+      "title": "Hanabi — Cách chơi",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Home.dc.html",
+      "x": 0,
+      "y": 5932,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Trang chủ (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Lobby.dc.html",
+      "x": 1340,
+      "y": 5932,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Phòng chờ (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Lobby-Solo.dc.html",
+      "x": 2680,
+      "y": 5932,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Phòng chờ (chơi một mình với bot, laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Turn.dc.html",
+      "x": 0,
+      "y": 6792,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Tới lượt bạn (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Turn-Select.dc.html",
+      "x": 1340,
+      "y": 6792,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Chọn 1 lá (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Play-Confirm.dc.html",
+      "x": 2680,
+      "y": 6792,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Xác nhận đánh lá (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Discard-Confirm.dc.html",
+      "x": 0,
+      "y": 7652,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Xác nhận bỏ lá (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Discard-Full.dc.html",
+      "x": 1340,
+      "y": 7652,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Không bỏ được (đủ 8 token) (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Clue-Target.dc.html",
+      "x": 2680,
+      "y": 7652,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Chọn người để gợi ý (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Clue-Pick.dc.html",
+      "x": 0,
+      "y": 8512,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Chọn màu hoặc số (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Clue-None.dc.html",
+      "x": 1340,
+      "y": 8512,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Hết token gợi ý (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Wait.dc.html",
+      "x": 2680,
+      "y": 8512,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Chờ người khác (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Final.dc.html",
+      "x": 0,
+      "y": 9372,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Vòng cuối (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Ev-Clue.dc.html",
+      "x": 1340,
+      "y": 9372,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Có người gợi ý (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Ev-Play.dc.html",
+      "x": 2680,
+      "y": 9372,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Đánh đúng (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Ev-Complete.dc.html",
+      "x": 0,
+      "y": 10232,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Hoàn thành pháo hoa (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Ev-Misplay.dc.html",
+      "x": 1340,
+      "y": 10232,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Đánh sai, mất cầu chì (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Ev-Discard.dc.html",
+      "x": 2680,
+      "y": 10232,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Bỏ bài (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Results.dc.html",
+      "x": 0,
+      "y": 11092,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Kết quả (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Results-Win.dc.html",
+      "x": 1340,
+      "y": 11092,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Kết quả (thắng 25 điểm) (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Results-Boom.dc.html",
+      "x": 2680,
+      "y": 11092,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Kết quả (nổ cầu chì) (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Desktop-HN-Guide.dc.html",
+      "x": 0,
+      "y": 11952,
+      "w": 1280,
+      "h": 800,
+      "title": "Hanabi — Cách chơi (laptop)",
+      "page": "page-hn"
+    },
+    {
+      "file": "Hub-Home-fon2.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 1674,
+      "title": "Sảnh · Chọn game copy",
+      "page": "page-hub",
+      "is_interactive": true
+    },
+    {
+      "file": "Desktop-Hub-w99t.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 1280,
+      "h": 1490,
+      "title": "Laptop · Sảnh game copy",
+      "expand": "fill",
+      "page": "page-hub"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "page-hub",
+      "name": "Sảnh (19 game)"
+    },
+    {
+      "id": "page-dx",
+      "name": "Dixit"
+    },
+    {
+      "id": "page-nm",
+      "name": "6 Nimmt!"
+    },
+    {
+      "id": "page-sh",
+      "name": "Secret Hitler"
+    },
+    {
+      "id": "page-hn",
+      "name": "Hanabi"
+    }
+  ]
+}
