@@ -278,6 +278,51 @@ function HanabiArt() {
 }
 
 
+
+/** No Thanks! hub art: the unwanted gift card (35, plum ribbon) pushed
+ *  away under a pile of gold chips, flanked by a safe mint 7 and a
+ *  coral 24 — inline SVG so it scales phone strip to 2x2 tile. */
+function NoThanksArt() {
+  const card = (x: number, y: number, w: number, h: number, bg: string, ribbon: string, num: string, tilt = 0) => (
+    <g transform={`rotate(${tilt} ${x + w / 2} ${y + h / 2})`}>
+      <rect x={x} y={y} width={w} height={h} rx="12" fill={bg} stroke="#0B2E35" strokeWidth="4" />
+      <rect x={x} y={y + h * 0.2} width={w} height={h * 0.12} fill={ribbon} />
+      <rect x={x + w * 0.42} y={y + h * 0.2} width={w * 0.16} height={h * 0.8} fill={ribbon} opacity="0.92" />
+      <path d={`M${x + w / 2} ${y + h * 0.2} c${-w * 0.18} 0 ${-w * 0.24} ${-h * 0.1} ${-w * 0.17} ${-h * 0.15} c${w * 0.06} ${-h * 0.05} ${w * 0.17} ${h * 0.03} ${w * 0.17} ${h * 0.15} c0 ${-h * 0.12} ${w * 0.11} ${-h * 0.2} ${w * 0.17} ${-h * 0.15} c${w * 0.07} ${h * 0.05} ${w * 0.01} ${h * 0.15} ${-w * 0.17} ${h * 0.15}Z`} fill={ribbon} stroke="#0B2E35" strokeWidth="3" strokeLinejoin="round" />
+      <circle cx={x + w / 2} cy={y + h * 0.64} r={w * 0.27} fill="#FFF6E0" stroke="#0B2E35" strokeWidth="3.4" />
+      <text x={x + w / 2} y={y + h * 0.64 + w * 0.13} textAnchor="middle" fontSize={w * 0.34} fontWeight="800" fill="#0B2E35" className="disp">{num}</text>
+    </g>
+  );
+  const chip = (cx: number, cy: number, r: number) => (
+    <g>
+      <circle cx={cx} cy={cy} r={r} fill="#F5B02E" stroke="#B8860B" strokeWidth="3" />
+      <circle cx={cx} cy={cy} r={r * 0.62} fill="none" stroke="#B8860B" strokeWidth="2.2" strokeDasharray="4 3" />
+      <text x={cx} y={cy + r * 0.36} textAnchor="middle" fontSize={r * 0.95} fontWeight="800" fill="#7A5200" className="disp">1</text>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" aria-hidden>
+      <rect x="0" y="0" width="480" height="280" fill="#0B2E35" />
+      {['#2EC4B6', '#F5B02E', '#FF6B4A', '#B565D8'].map((c, row) => (
+        <g key={row} opacity="0.5">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map(col => (
+            <circle key={col} cx={col * 64 + 24 + (row % 2) * 32} cy={row * 34 + 20} r="5" fill={c} />
+          ))}
+        </g>
+      ))}
+      {card(36, 104, 92, 128, '#DFF7F2', '#2EC4B6', '7', -10)}
+      {card(188, 78, 104, 144, '#F0E0F7', '#B565D8', '35', 0)}
+      {card(352, 104, 92, 128, '#FFE3D6', '#FF6B4A', '24', 10)}
+      {chip(150, 226, 21)}{chip(186, 240, 21)}{chip(168, 208, 21)}
+      {chip(312, 226, 21)}{chip(330, 206, 21)}
+      <g transform="rotate(-3 240 252)">
+        <rect x="138" y="232" width="204" height="42" rx="12" fill="#FF6B4A" stroke="#0B2E35" strokeWidth="3" />
+        <text x="240" y="261" textAnchor="middle" fontSize="22" fontWeight="800" fill="#FFFFFF" className="disp">NO THANKS!</text>
+      </g>
+    </svg>
+  );
+}
+
 /** Trio hub art: three golden avocado 7s fanned over fiesta bunting,
  *  flanked by a tomato 2 and a pumpkin 11 — inline SVG so it scales
  *  cleanly from the phone strip to the 2x2 tile. */
@@ -599,7 +644,8 @@ export default function Hub() {
   };
 
   const games = [
-    { id: 'trio', name: d.trioName, min: 3, max: 6, art: null, pos: '50% 50%', feature: true },
+    { id: 'no-thanks', name: d.ntName, min: 3, max: 7, art: null, pos: '50% 50%', feature: true },
+    { id: 'trio', name: d.trioName, min: 3, max: 6, art: null, pos: '50% 50%' },
     { id: 'for-sale', name: d.fsName, min: 3, max: 6, art: null, pos: '50% 50%' },
     { id: 'hanabi', name: d.hbName, min: 2, max: 5, art: null, pos: '50% 50%' },
     { id: 'secret-hitler', name: d.shName, min: 5, max: 10, art: null, pos: '50% 50%' },
@@ -691,7 +737,7 @@ export default function Hub() {
                 className="relative block col-span-2 lg:row-span-2 aspect-[19/10] lg:aspect-auto lg:h-full rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] bg-[#14102E] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                {g.id === 'trio' ? <TrioArt /> : g.id === 'for-sale' ? <ForSaleArt /> : g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
+                {g.id === 'no-thanks' ? <NoThanksArt /> : g.id === 'trio' ? <TrioArt /> : g.id === 'for-sale' ? <ForSaleArt /> : g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
                 <span className="absolute top-2.5 left-3 disp text-white font-extrabold text-[22px] lg:text-[30px] leading-none [text-shadow:0_2px_8px_rgba(0,0,0,0.6)]">{g.name}</span>
                 <span className="absolute top-0 right-0 bg-[#E4572E] text-white text-[11px] lg:text-[12px] font-black px-2.5 py-1 rounded-bl-[14px] tracking-wide">{d.newBadge}</span>
                 <span className="absolute bottom-2 left-2 flex flex-col items-start gap-1.5">
@@ -713,7 +759,7 @@ export default function Hub() {
                 className="relative block aspect-[4/3] lg:aspect-[9/5] [@media(min-width:1024px)_and_(max-height:720px)]:aspect-[21/10] rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                {g.id === 'trio' ? <TrioArt /> : g.id === 'for-sale' ? <ForSaleArt /> : g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : (
+                {g.id === 'no-thanks' ? <NoThanksArt /> : g.id === 'trio' ? <TrioArt /> : g.id === 'for-sale' ? <ForSaleArt /> : g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : (
                   <img src={g.art ?? ''} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: g.pos }} draggable={false} />
                 )}
                 <span className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-black/30 to-transparent pointer-events-none" />
