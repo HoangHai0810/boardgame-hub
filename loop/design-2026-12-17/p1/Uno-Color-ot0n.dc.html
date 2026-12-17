@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Uno — Chọn màu</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button,input{font:inherit}
+@keyframes rise{0%{opacity:0;transform:translateY(40px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes spinc{to{transform:rotate(360deg)}}
+.sheet{animation:rise .45s cubic-bezier(.2,.9,.3,1.1) both}
+.wheel{animation:spinc 8s linear infinite}
+a{transition:transform .15s ease}
+a:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.sheet,.wheel{animation:none}}
+/*dc-polish*/
+@keyframes dcRise{from{opacity:0;transform:translateY(14px)}}
+@keyframes dcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+x-dc>div>*{animation:dcRise .55s cubic-bezier(.2,.8,.2,1) backwards}
+x-dc>div>*:nth-child(2){animation-delay:.05s}
+x-dc>div>*:nth-child(3){animation-delay:.1s}
+x-dc>div>*:nth-child(4){animation-delay:.15s}
+x-dc>div>*:nth-child(5){animation-delay:.2s}
+x-dc>div>*:nth-child(6){animation-delay:.25s}
+x-dc>div>*:nth-child(n+7){animation-delay:.3s}
+a,button{transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+a[href]:hover,button:hover{filter:brightness(1.06)}
+a:active,button:active{transform:translateY(2px)}
+.art{animation:dcFloat 3.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){x-dc>div>*,.art{animation:none}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;background:#15122B;font-family:'Nunito',system-ui,sans-serif;color:#F4EFFF;display:flex;flex-direction:column;align-items:center;overflow:hidden">
+  <div style="margin-top:56px;text-align:center;padding:0 24px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.16em;color:#F5B02E">BẠN VỪA ĐÁNH LÁ ĐA SẮC</div>
+    <h1 style="margin:6px 0 0;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:40px;line-height:1;color:#FFF3CF">Chọn màu tiếp theo</h1>
+    <p style="margin:8px 0 0;font-size:15px;font-weight:700;line-height:1.4;color:#CFC8F5">Lá +4: người kế tiếp bốc 4 lá và mất lượt. Bạn chọn màu cho lượt sau; màn này ở lại đến khi bạn chọn.</p>
+  </div>
+  <div class="wheel" style="margin-top:28px;width:120px;height:120px;border-radius:60px;border:4px solid #0B0918;background:conic-gradient(#C23B32 0 25%,#F5B02E 0 50%,#0E7C6B 0 75%,#2B63D1 0)"></div>
+
+  <div class="sheet" style="margin-top:auto;width:100%;background:#FFF3CF;border-top:3px solid #2B2016;border-radius:28px 28px 0 0;padding:20px 20px 28px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+      <sc-for list="{{ colors }}" as="c" hint-placeholder-count="4">
+        <a href="Uno-Table-q0c6.dc.html" style="height:112px;border-radius:20px;border:3px solid #2B2016;background:{{ c.bg }};box-shadow:0 5px 0 #2B2016;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:{{ c.fg }};text-decoration:none">
+          <div style="width:34px;height:52px;border-radius:50%;background:#FFFBEF;transform:rotate(-22deg);border:2px solid #2B2016"></div>
+          <span style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:22px;line-height:1">{{ c.name }}</span>
+        </a>
+      </sc-for>
+    </div>
+    <div style="text-align:center;font-size:14px;font-weight:700;color:#6A5A44;line-height:1.4">Bạn còn 6 lá. Bơ chỉ còn 1 lá — nên chọn màu Bơ khó đánh.</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { colors: [
+      { name: 'Đỏ', bg: '#C23B32', fg: '#fff' }, { name: 'Vàng', bg: '#F5B02E', fg: '#2B2016' },
+      { name: 'Xanh lá', bg: '#0E7C6B', fg: '#fff' }, { name: 'Xanh dương', bg: '#2B63D1', fg: '#fff' },
+    ] };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Skull — Cách chơi</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}*{box-sizing:border-box}button,input{font:inherit}
+@keyframes dcRise{from{opacity:0;transform:translateY(14px)}}
+@keyframes dcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(245,176,46,.7)}50%{box-shadow:0 0 0 8px rgba(245,176,46,0)}}
+x-dc>div>*{animation:dcRise .5s cubic-bezier(.2,.8,.2,1) backwards}
+x-dc>div>*:nth-child(2){animation-delay:.05s}x-dc>div>*:nth-child(3){animation-delay:.1s}x-dc>div>*:nth-child(4){animation-delay:.15s}x-dc>div>*:nth-child(n+5){animation-delay:.2s}
+a{text-decoration:none}
+a,button{transition:transform .15s ease,filter .15s ease}a[href]:hover,button:hover{filter:brightness(1.07)}a:active,button:active{transform:translateY(2px)}
+.art{animation:dcFloat 3.6s ease-in-out infinite}.turn{animation:ring 1.4s ease-out infinite}
+.hc{transition:transform .25s cubic-bezier(.2,.8,.2,1)}.hc:hover{transform:translateY(-26px) rotate(0) scale(1.06)!important;z-index:50!important}
+@keyframes flipIn{from{transform:perspective(900px) rotateY(88deg) scale(.9);opacity:0}60%{transform:perspective(900px) rotateY(-8deg)}to{transform:perspective(900px) rotateY(0);opacity:1}}
+@keyframes floatUp{0%{transform:translateY(20px) scale(.6);opacity:0}20%{opacity:.9}100%{transform:translateY(-190px) scale(1.1);opacity:0}}
+@keyframes pop{0%{transform:scale(.6) rotate(-6deg);opacity:0}70%{transform:scale(1.08) rotate(2deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(245,176,46,.0),0 14px 22px rgba(0,0,0,.5)}50%{box-shadow:0 0 28px 6px rgba(245,176,46,.55),0 14px 22px rgba(0,0,0,.5)}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.flip{animation:flipIn .9s cubic-bezier(.2,.8,.2,1) backwards .15s}.pop{animation:pop .7s cubic-bezier(.2,.9,.3,1.3) backwards .25s}.glow>div:first-child{animation:glow 2s ease-in-out infinite}.beat{animation:beat 1.2s ease-in-out infinite}
+.fh{position:absolute;bottom:20px;animation:floatUp 4s ease-in infinite;color:#F472B6}
+@media (prefers-reduced-motion:reduce){.flip,.pop,.glow>div:first-child,.beat,.fh{animation:none}x-dc>div>*,.art,.turn{animation:none}.hc{transition:none}}
+@keyframes sparkle{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes legal{0%,100%{box-shadow:0 0 0 0 rgba(245,176,46,.0)}50%{box-shadow:0 0 0 3px rgba(245,176,46,.8)}}
+@keyframes dig{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(14deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.sp{animation:sparkle 1.8s ease-in-out infinite}.sp2{animation:sparkle 2.4s ease-in-out infinite .6s}.dig{transform-origin:50% 90%;animation:dig 1.6s ease-in-out infinite}.lg{animation:legal 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.sp,.sp2,.dig,.lg{animation:none}}
+@keyframes sw{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.nd{transform-origin:160px 172px;animation:sw 3.2s ease-in-out infinite}
+@keyframes wedgein{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.wd{transform-origin:160px 172px;animation:wedgein .7s cubic-bezier(.2,.9,.3,1.2) backwards .2s}
+@keyframes pulse2{0%,100%{box-shadow:0 0 0 0 rgba(240,138,29,.6)}50%{box-shadow:0 0 0 7px rgba(240,138,29,0)}}
+.tg{animation:pulse2 1.5s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.nd,.wd,.tg{animation:none}}
+@keyframes flip{0%{transform:perspective(500px) rotateY(90deg)}100%{transform:perspective(500px) rotateY(0)}}
+.fl{animation:flip .5s cubic-bezier(.2,.8,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){.fl{animation:none}}
+@keyframes jpop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.jp{animation:jpop .35s cubic-bezier(.2,.8,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){.jp{animation:none}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:1620px;background:radial-gradient(120% 45% at 50% 0%,#4A1F33 0%,#150D12 58%);font-family:'Nunito',system-ui,sans-serif;color:#FBEFF3;display:flex;flex-direction:column;overflow:hidden"><div style="display:flex;align-items:center;gap:10px;padding:14px 16px 0"><a href="SK-Home.dc.html" aria-label="Quay lại" style="flex:none;width:44px;height:44px;border-radius:14px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#FBEFF3;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a><div style="flex:1;min-width:0;line-height:1.05"><div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:24px;color:#FBEFF3">Cách chơi</div><div style="font-size:13px;font-weight:800;color:#E3C9D2">Skull · mỗi vòng 4 bước</div></div></div>
+  <div style="display:flex;flex-direction:column;gap:12px;padding-top:12px;padding-bottom:24px"><div style="margin:0 14px;padding:14px;border-radius:18px;border:2px solid #5E3A4A;background:#241620;display:flex;flex-direction:column;gap:10px"><div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:19px;color:#F5B02E">Mỗi người có 4 đĩa</div><div style="display:flex;gap:18px;justify-content:center"><div style="text-align:center"><span style="flex:none;width:56px;height:56px;border-radius:50%;background:#C73A4E;border:2.5px solid #FFD1D8;box-shadow:0 2px 0 #05030A;display:inline-flex;align-items:center;justify-content:center;"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><g fill="#FFD1D8"><circle cx="12" cy="7" r="3.6"/><circle cx="17" cy="11" r="3.6"/><circle cx="15" cy="17" r="3.6"/><circle cx="9" cy="17" r="3.6"/><circle cx="7" cy="11" r="3.6"/></g><circle cx="12" cy="12" r="3.2" fill="#8E1F34"/></svg></span><div style="font-size:13px;font-weight:800;color:#E3C9D2;margin-top:4px">Hoa hồng ×3</div></div><div style="text-align:center"><span style="flex:none;width:56px;height:56px;border-radius:50%;background:#0F0A0D;border:2.5px solid #F2E6CF;box-shadow:0 2px 0 #05030A;display:inline-flex;align-items:center;justify-content:center;"><svg width="32" height="32" viewBox="0 0 24 24" style="color:#F2E6CF" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8c0 3 1.5 5 3.5 6.2V20h9v-2.8C18.5 16 20 14 20 11a8 8 0 0 0-8-8z" fill="currentColor"/><circle cx="9" cy="11.5" r="1.9" fill="#14101C"/><circle cx="15" cy="11.5" r="1.9" fill="#14101C"/></svg></span><div style="font-size:13px;font-weight:800;color:#E3C9D2;margin-top:4px">Đầu lâu ×1</div></div></div></div><div style="margin:0 14px;padding:14px;border-radius:18px;border:2px solid #5E3A4A;background:#241620;display:flex;flex-direction:column;gap:10px"><div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:19px;color:#F5B02E">Mỗi vòng</div><div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:12px"><div style="flex:none;width:38px;height:38px;border-radius:50%;background:#F5B02E;color:#2B2016;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:19px">1</div><div><div style="font-weight:800;font-size:16px;color:#FFF3CF">Úp đĩa mở màn</div><div style="font-size:14px;font-weight:700;color:#E3C9D2;line-height:1.45">Mọi người cùng lúc úp 1 đĩa xuống thảm của mình — hoa hồng hay đầu lâu, chỉ bạn biết.</div></div></div><div style="display:flex;gap:12px"><div style="flex:none;width:38px;height:38px;border-radius:50%;background:#F5B02E;color:#2B2016;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:19px">2</div><div><div style="font-weight:800;font-size:16px;color:#FFF3CF">Đặt thêm hoặc thách đấu</div><div style="font-size:14px;font-weight:700;color:#E3C9D2;line-height:1.45">Lần lượt, mỗi người úp thêm 1 đĩa lên chồng của mình, hoặc mở đấu giá bằng một con số.</div></div></div><div style="display:flex;gap:12px"><div style="flex:none;width:38px;height:38px;border-radius:50%;background:#F5B02E;color:#2B2016;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:19px">3</div><div><div style="font-weight:800;font-size:16px;color:#FFF3CF">Đấu giá</div><div style="font-size:14px;font-weight:700;color:#E3C9D2;line-height:1.45">Số tố từ 1 tới tổng số đĩa trên bàn. Mỗi người tố cao hơn hoặc bỏ, đến khi chỉ còn 1 người giữ tố — đó là người thách đấu.</div></div></div><div style="display:flex;gap:12px"><div style="flex:none;width:38px;height:38px;border-radius:50%;background:#F5B02E;color:#2B2016;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:19px">4</div><div><div style="font-weight:800;font-size:16px;color:#FFF3CF">Lật đĩa</div><div style="font-size:14px;font-weight:700;color:#E3C9D2;line-height:1.45">Người thách đấu lật đúng số đĩa đã tố, chồng của mình trước rồi tới chồng người khác. Toàn hoa hồng: thắng +1 điểm. Gặp đầu lâu: thua và mất 1 đĩa.</div></div></div></div></div><div style="margin:0 14px;padding:14px;border-radius:18px;border:2px solid #5E3A4A;background:#241620;display:flex;flex-direction:column;gap:10px"><div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:19px;color:#F5B02E">Thắng thua</div><div style="font-size:14px;font-weight:700;color:#E3C9D2;line-height:1.5"><b style="color:#FFF3CF">Thắng:</b> 2 thử thách là vô địch.</div><div style="font-size:14px;font-weight:700;color:#E3C9D2;line-height:1.5"><b style="color:#FFF3CF">Bị loại:</b> mất đĩa cuối cùng. Chỉ còn 1 người thì người đó thắng ngay.</div><div style="font-size:14px;font-weight:700;color:#E3C9D2;line-height:1.5"><b style="color:#FFF3CF">Vòng sau:</b> người thách đấu đi trước (nếu bị loại thì chủ đầu lâu đi trước).</div></div><div style="margin:0 14px;padding:14px;border-radius:18px;border:2px solid #5E3A4A;background:#241620;display:flex;flex-direction:column;gap:10px"><div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:19px;color:#F5B02E">Mẹo bluff</div><div style="font-size:14px;font-weight:700;color:#E3C9D2;line-height:1.5"><b style="color:#FFF3CF">Dụ:</b> úp đầu lâu đầu tiên để người khác thách đấu bạn rồi lật phải nó.</div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1620}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
