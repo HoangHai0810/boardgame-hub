@@ -1,0 +1,1154 @@
+
+=== JO-Home ===
+MỘT TỪ BÍ MẬT · 3–7 NGƯỜI
+Just One
+Cả bàn cùng đoán một từ. Gợi ý trùng nhau là bị hủy!
+TÊN CỦA BẠN
+Tạo phòng mới
+HOẶC VÀO PHÒNG
+Vào phòng
+3–7 người · ~20 phút · Hợp tác toàn bàn
+
+=== JO-Lobby ===
+Phòng chờ
+Just One · 3–7 người
+MÃ PHÒNG
+K7QX2
+Chép link
+NGƯỜI CHƠI · 6/7
+Hải (Bạn)
+Bơ
+Gấu
+Mít
+Sóc
+Thỏ
+Cài đặt ván
+Ngôn ngữ từ trên thẻ
+Tiếng Việt
+English
+Thời gian mỗi pha
+30s
+60s
+90s
+Tự do
+Bắt đầu ván
+Bộ bài 13 thẻ · đoán đúng cả bàn +1 điểm
+
+=== JO-Pick ===
+Lượt 9 · Chọn số
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+2
+3
+4
+5
+Bạn là người đoán!
+Đừng nhìn thẻ. Chọn một số 1–5 — từ ở số đó là từ bí mật.
+1
+2
+3
+4
+5
+Chốt số 3
+Hải
+Bơ
+Gấu
+Mít
+Sóc
+đoán
+Thỏ
+
+=== JO-Pick-Wait ===
+Lượt 9 · Chọn số
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+4
+Rồng
+5
+Cà phê
+Sóc đang chọn số…
+Giữ thẻ quay mặt về phía mọi người, đừng để Sóc thấy.
+Hải
+Bơ
+Gấu
+Mít
+Sóc
+đoán
+Thỏ
+
+=== JO-Clue ===
+Lượt 9 · Viết gợi ý
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+TỪ BÍ MẬT
+4
+Rồng
+5
+Cà phê
+Viết gợi ý của bạn
+Một từ gợi ý…
+Một từ thôi, không dùng chính từ bí mật.
+Gửi gợi ý
+Hải
+xong
+Bơ
+đang viết…
+Gấu
+xong
+Mít
+đang viết…
+Sóc
+đoán
+Thỏ
+xong
+
+=== JO-Clue2 ===
+Lượt 9 · Viết gợi ý
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+TỪ BÍ MẬT
+4
+Rồng
+5
+Cà phê
+Viết gợi ý của bạn
+Lấp lánh
+Gợi ý thứ hai…
+3–4 người: viết 2 gợi ý khác nhau.
+Gửi gợi ý
+Hải
+xong
+Bơ
+đang viết…
+Gấu
+xong
+Mít
+đang viết…
+Sóc
+đoán
+Thỏ
+xong
+
+=== JO-Clue-Err ===
+Lượt 9 · Viết gợi ý
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+TỪ BÍ MẬT
+4
+Rồng
+5
+Cà phê
+Viết gợi ý của bạn
+Kim cương
+Gợi ý không được là từ bí mật
+Gửi gợi ý
+Hải
+xong
+Bơ
+đang viết…
+Gấu
+xong
+Mít
+đang viết…
+Sóc
+đoán
+Thỏ
+xong
+
+=== JO-Clue-Sent ===
+Lượt 9 · Viết gợi ý
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+TỪ BÍ MẬT
+4
+Rồng
+5
+Cà phê
+Đã gửi!
+Mỏ
+Chờ mọi người viết xong — 4/5 người.
+Hải
+xong
+Bơ
+xong
+Gấu
+xong
+Mít
+đang viết…
+Sóc
+đoán
+Thỏ
+xong
+
+=== JO-Eyes ===
+Lượt 9 · So gợi ý
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+Thẻ đang được che
+Nhắm mắt lại…
+Mọi người đang viết và so gợi ý. Đừng nhìn màn hình!
+Hải
+xong
+Bơ
+xong
+Gấu
+xong
+Mít
+xong
+Sóc
+đoán
+Thỏ
+xong
+
+=== JO-Compare ===
+Lượt 9 · So gợi ý
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+Nhẫn
+Hải
+Trùng · đã hủy
+Lấp lánh
+Gấu
+Trùng · đã hủy
+Nhẫn
+Mít
+Trùng · đã hủy
+Đắt
+Thỏ
+Còn lại
+Mỏ
+Bơ (Bạn)
+Còn lại
+Đang so gợi ý…
+Gợi ý trùng nhau sẽ bị hủy. Sóc vẫn nhắm mắt.
+Hải
+Bơ
+Gấu
+Mít
+Sóc
+đoán
+Thỏ
+
+=== JO-Guess ===
+Lượt 9 · Đoán
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+GỢI Ý CÒN LẠI
+Đắt
+Còn lại
+Mỏ
+(Bạn)
+Còn lại
+3 gợi ý bị hủy vì trùng
+Lượt bạn đoán!
+Kim cương
+Chỉ được đoán một lần duy nhất.
+Đoán
+Bỏ qua
+Hải
+Bơ
+Gấu
+Mít
+Sóc
+đoán
+Thỏ
+
+=== JO-Guess-Wait ===
+Lượt 9 · Đoán
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+TỪ BÍ MẬT
+4
+Rồng
+5
+Cà phê
+GỢI Ý CÒN LẠI
+Đắt
+Còn lại
+Mỏ
+(Bạn)
+Còn lại
+Sóc đang đoán…
+Bạn thấy từ bí mật. Đừng gợi ý thêm nhé!
+Hải
+Bơ
+Gấu
+Mít
+Sóc
+đoán
+Thỏ
+
+=== JO-Correct ===
+Lượt 9 · Đoán
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+TỪ BÍ MẬT
+4
+Rồng
+5
+Cà phê
+GỢI Ý CÒN LẠI
+Đắt
+Còn lại
+Mỏ
+(Bạn)
+Còn lại
+Sóc đang đoán…
+Bạn thấy từ bí mật. Đừng gợi ý thêm nhé!
+Hải
+Bơ
+Gấu
+Mít
+Sóc
+đoán
+Thỏ
+ĐOÁN ĐÚNG
+TỪ BÍ MẬT
+Kim cương
+Sóc đoán “Kim cương”
++1 điểm cho cả bàn
+Lượt tiếp theo
+
+=== JO-Wrong ===
+Lượt 9 · Đoán
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+TỪ BÍ MẬT
+4
+Rồng
+5
+Cà phê
+GỢI Ý CÒN LẠI
+Đắt
+Còn lại
+Mỏ
+(Bạn)
+Còn lại
+Sóc đang đoán…
+Bạn thấy từ bí mật. Đừng gợi ý thêm nhé!
+Hải
+Bơ
+Gấu
+Mít
+Sóc
+đoán
+Thỏ
+ĐOÁN SAI
+TỪ BÍ MẬT
+Kim cương
+Sóc đoán “Ngọc”
+Mất thẻ này và 1 thẻ trên cùng bộ bài
+Lượt tiếp theo
+
+=== JO-Pass ===
+Lượt 9 · Đoán
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+TỪ BÍ MẬT
+4
+Rồng
+5
+Cà phê
+GỢI Ý CÒN LẠI
+Đắt
+Còn lại
+Mỏ
+(Bạn)
+Còn lại
+Sóc đang đoán…
+Bạn thấy từ bí mật. Đừng gợi ý thêm nhé!
+Hải
+Bơ
+Gấu
+Mít
+Sóc
+đoán
+Thỏ
+ĐÃ BỎ QUA
+TỪ BÍ MẬT
+Kim cương
+Sóc bỏ qua lượt đoán
+Chỉ mất thẻ này
+Lượt tiếp theo
+
+=== JO-Cancelled ===
+Lượt 9 · So gợi ý
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+Nhẫn
+Hải
+Trùng · đã hủy
+Lấp lánh
+Gấu
+Trùng · đã hủy
+Nhẫn
+Mít
+Trùng · đã hủy
+Đắt
+Thỏ
+Còn lại
+Mỏ
+Bơ (Bạn)
+Còn lại
+Đang so gợi ý…
+Gợi ý trùng nhau sẽ bị hủy. Sóc vẫn nhắm mắt.
+Hải
+Bơ
+Gấu
+Mít
+Sóc
+đoán
+Thỏ
+MỌI GỢI Ý BỊ HỦY
+TỪ BÍ MẬT
+Kim cương
+5 gợi ý đều trùng nhau
+Mất thẻ này, không ai được đoán
+Lượt tiếp theo
+
+=== JO-Results ===
+Kết quả
+Ván 1
+ĐIỂM CỦA CẢ BÀN
+11 / 13
+Rất tốt! Tự hào được rồi!
+10 thắng
+3 mất
+còn 0 thẻ
+TỪNG LƯỢT
+Sóc · “Kim cương”
+Đúng
+Gấu · “Rồng”
+Đúng
+Mít · “Biển”
+Sai
+Thỏ · “Cà phê”
+Bỏ qua
+Hải · “Vàng”
+Đúng
+… và 8 lượt nữa
+Chơi ván tiếp
+Về phòng chờ
+
+=== JO-Guide ===
+Cách chơi
+Just One · mỗi lượt 5 bước
+Mỗi lượt
+1
+Chọn từ bí mật
+Người đoán rút thẻ không nhìn, quay mặt thẻ về mọi người rồi chọn số 1–5. Từ ở số đó là từ bí mật.
+2
+Viết gợi ý
+Mọi người còn lại viết bí mật 1 từ gợi ý (3–4 người: 2 gợi ý khác nhau). Gợi ý quá hiển nhiên dễ bị trùng!
+3
+So và hủy
+Người đoán nhắm mắt. Gợi ý trùng nhau, cùng họ từ hoặc không hợp lệ đều bị hủy.
+4
+Đoán một lần
+Người đoán mở mắt, chỉ thấy gợi ý còn lại. Đoán đúng +1 điểm; sai thì mất thẻ này và 1 thẻ trên bộ bài; bỏ qua mất thẻ này.
+5
+Đổi người đoán
+Người bên trái đoán tiếp. Hết 13 thẻ là kết thúc — điểm là số thẻ đoán đúng.
+Gợi ý hợp lệ
+Được: từ riêng, từ ghép, tên riêng, số, từ tượng thanh, chữ viết tắt.
+Không được: bản dịch của từ bí mật, từ cùng họ, từ bịa, hoặc chính từ bí mật.
+Thang điểm
+13
+Hoàn hảo!
+12
+Ấn tượng
+11
+Rất tốt
+9–10
+Tốt
+7–8
+Trung bình
+4–6
+Không tệ
+0–3
+Ôi…
+
+=== Desktop-JO-Home ===
+Sảnh game
+MỘT TỪ BÍ MẬT · 3–7 NGƯỜI
+Just One
+Cả bàn cùng đoán một từ. Gợi ý trùng nhau là bị hủy!
+Cách chơi
+Vào cuộc nào!
+TÊN CỦA BẠN
+Tạo phòng mới
+HOẶC VÀO PHÒNG CỦA BẠN BÈ
+Vào phòng
+3–7 người
+~20 phút
+Hợp tác
+
+=== Desktop-JO-Lobby ===
+ĐANG CHỜ BẠN BÈ
+Just One
+MÃ PHÒNG
+K7QX2
+Chép link
+Phòng chờ · 6/7 người
+Hải (Bạn)
+Bơ
+Gấu
+Mít
+Sóc
+Thỏ
+Cài đặt ván
+Ngôn ngữ từ trên thẻ
+Tiếng Việt
+English
+Thời gian mỗi pha
+30s
+60s
+90s
+Tự do
+Bắt đầu ván
+
+=== Desktop-JO-Pick ===
+Lượt 9 · Chọn số
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+2
+3
+4
+5
+Bạn là người đoán!
+Đừng nhìn thẻ. Chọn một số 1–5 — từ ở số đó là từ bí mật.
+1
+2
+3
+4
+5
+Chốt số 3
+NGƯỜI CHƠI
+Hải
+Bơ (Bạn)
+Gấu
+Mít
+Sóc
+người đoán
+Thỏ
+
+=== Desktop-JO-Pick-Wait ===
+Lượt 9 · Chọn số
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+4
+Rồng
+5
+Cà phê
+Sóc đang chọn số…
+Giữ thẻ quay mặt về phía mọi người, đừng để Sóc thấy.
+NGƯỜI CHƠI
+Hải
+Bơ (Bạn)
+Gấu
+Mít
+Sóc
+người đoán
+Thỏ
+
+=== Desktop-JO-Clue ===
+Lượt 9 · Viết gợi ý
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+TỪ BÍ MẬT
+4
+Rồng
+5
+Cà phê
+Viết gợi ý của bạn
+Một từ gợi ý…
+Một từ thôi, không dùng chính từ bí mật.
+Gửi gợi ý
+NGƯỜI CHƠI
+Hải
+xong
+Bơ (Bạn)
+đang viết…
+Gấu
+xong
+Mít
+đang viết…
+Sóc
+người đoán
+Thỏ
+xong
+
+=== Desktop-JO-Clue2 ===
+Lượt 9 · Viết gợi ý
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+TỪ BÍ MẬT
+4
+Rồng
+5
+Cà phê
+Viết gợi ý của bạn
+Lấp lánh
+Gợi ý thứ hai…
+3–4 người: viết 2 gợi ý khác nhau.
+Gửi gợi ý
+NGƯỜI CHƠI
+Hải
+xong
+Bơ (Bạn)
+đang viết…
+Gấu
+xong
+Mít
+đang viết…
+Sóc
+người đoán
+Thỏ
+xong
+
+=== Desktop-JO-Clue-Err ===
+Lượt 9 · Viết gợi ý
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+TỪ BÍ MẬT
+4
+Rồng
+5
+Cà phê
+Viết gợi ý của bạn
+Kim cương
+Gợi ý không được là từ bí mật
+Gửi gợi ý
+NGƯỜI CHƠI
+Hải
+xong
+Bơ (Bạn)
+đang viết…
+Gấu
+xong
+Mít
+đang viết…
+Sóc
+người đoán
+Thỏ
+xong
+
+=== Desktop-JO-Clue-Sent ===
+Lượt 9 · Viết gợi ý
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+TỪ BÍ MẬT
+4
+Rồng
+5
+Cà phê
+Đã gửi!
+Mỏ
+Chờ mọi người viết xong — 4/5 người.
+NGƯỜI CHƠI
+Hải
+xong
+Bơ (Bạn)
+xong
+Gấu
+xong
+Mít
+đang viết…
+Sóc
+người đoán
+Thỏ
+xong
+
+=== Desktop-JO-Eyes ===
+Lượt 9 · So gợi ý
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+Thẻ đang được che
+Nhắm mắt lại…
+Mọi người đang viết và so gợi ý. Đừng nhìn màn hình!
+NGƯỜI CHƠI
+Hải
+xong
+Bơ (Bạn)
+xong
+Gấu
+xong
+Mít
+xong
+Sóc
+người đoán
+Thỏ
+xong
+
+=== Desktop-JO-Compare ===
+Lượt 9 · So gợi ý
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+Nhẫn
+Hải
+Trùng · đã hủy
+Lấp lánh
+Gấu
+Trùng · đã hủy
+Nhẫn
+Mít
+Trùng · đã hủy
+Đắt
+Thỏ
+Còn lại
+Mỏ
+Bơ (Bạn)
+Còn lại
+Đang so gợi ý…
+Gợi ý trùng nhau sẽ bị hủy. Sóc vẫn nhắm mắt.
+NGƯỜI CHƠI
+Hải
+Bơ (Bạn)
+Gấu
+Mít
+Sóc
+người đoán
+Thỏ
+
+=== Desktop-JO-Guess ===
+Lượt 9 · Đoán
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+GỢI Ý CÒN LẠI
+Đắt
+Còn lại
+Mỏ
+(Bạn)
+Còn lại
+3 gợi ý bị hủy vì trùng
+Lượt bạn đoán!
+Kim cương
+Chỉ được đoán một lần duy nhất.
+Đoán
+Bỏ qua
+NGƯỜI CHƠI
+Hải
+Bơ (Bạn)
+Gấu
+Mít
+Sóc
+người đoán
+Thỏ
+
+=== Desktop-JO-Guess-Wait ===
+Lượt 9 · Đoán
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+TỪ BÍ MẬT
+4
+Rồng
+5
+Cà phê
+GỢI Ý CÒN LẠI
+Đắt
+Còn lại
+Mỏ
+(Bạn)
+Còn lại
+Sóc đang đoán…
+Bạn thấy từ bí mật. Đừng gợi ý thêm nhé!
+NGƯỜI CHƠI
+Hải
+Bơ (Bạn)
+Gấu
+Mít
+Sóc
+người đoán
+Thỏ
+
+=== Desktop-JO-Correct ===
+Lượt 9 · Đoán
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+TỪ BÍ MẬT
+4
+Rồng
+5
+Cà phê
+GỢI Ý CÒN LẠI
+Đắt
+Còn lại
+Mỏ
+(Bạn)
+Còn lại
+Sóc đang đoán…
+Bạn thấy từ bí mật. Đừng gợi ý thêm nhé!
+NGƯỜI CHƠI
+Hải
+Bơ (Bạn)
+Gấu
+Mít
+Sóc
+người đoán
+Thỏ
+ĐOÁN ĐÚNG
+TỪ BÍ MẬT
+Kim cương
+Sóc đoán “Kim cương”
++1 điểm cho cả bàn
+Lượt tiếp theo
+
+=== Desktop-JO-Wrong ===
+Lượt 9 · Đoán
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+TỪ BÍ MẬT
+4
+Rồng
+5
+Cà phê
+GỢI Ý CÒN LẠI
+Đắt
+Còn lại
+Mỏ
+(Bạn)
+Còn lại
+Sóc đang đoán…
+Bạn thấy từ bí mật. Đừng gợi ý thêm nhé!
+NGƯỜI CHƠI
+Hải
+Bơ (Bạn)
+Gấu
+Mít
+Sóc
+người đoán
+Thỏ
+ĐOÁN SAI
+TỪ BÍ MẬT
+Kim cương
+Sóc đoán “Ngọc”
+Mất thẻ này và 1 thẻ trên cùng bộ bài
+Lượt tiếp theo
+
+=== Desktop-JO-Pass ===
+Lượt 9 · Đoán
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+1
+Biển
+2
+Cầu thang
+3
+Kim cương
+TỪ BÍ MẬT
+4
+Rồng
+5
+Cà phê
+GỢI Ý CÒN LẠI
+Đắt
+Còn lại
+Mỏ
+(Bạn)
+Còn lại
+Sóc đang đoán…
+Bạn thấy từ bí mật. Đừng gợi ý thêm nhé!
+NGƯỜI CHƠI
+Hải
+Bơ (Bạn)
+Gấu
+Mít
+Sóc
+người đoán
+Thỏ
+ĐÃ BỎ QUA
+TỪ BÍ MẬT
+Kim cương
+Sóc bỏ qua lượt đoán
+Chỉ mất thẻ này
+Lượt tiếp theo
+
+=== Desktop-JO-Cancelled ===
+Lượt 9 · So gợi ý
+Sóc đang đoán
+38s
+6 thắng
+2 mất
+còn 4 thẻ
+Nhẫn
+Hải
+Trùng · đã hủy
+Lấp lánh
+Gấu
+Trùng · đã hủy
+Nhẫn
+Mít
+Trùng · đã hủy
+Đắt
+Thỏ
+Còn lại
+Mỏ
+Bơ (Bạn)
+Còn lại
+Đang so gợi ý…
+Gợi ý trùng nhau sẽ bị hủy. Sóc vẫn nhắm mắt.
+NGƯỜI CHƠI
+Hải
+Bơ (Bạn)
+Gấu
+Mít
+Sóc
+người đoán
+Thỏ
+MỌI GỢI Ý BỊ HỦY
+TỪ BÍ MẬT
+Kim cương
+5 gợi ý đều trùng nhau
+Mất thẻ này, không ai được đoán
+Lượt tiếp theo
+
+=== Desktop-JO-Results ===
+ĐIỂM CỦA CẢ BÀN
+11 / 13
+Rất tốt! Tự hào được rồi!
+10 thắng
+3 mất
+còn 0 thẻ
+Chơi ván tiếp
+Về phòng chờ
+TỪNG LƯỢT
+Sóc · “Kim cương”
+Đúng
+Gấu · “Rồng”
+Đúng
+Mít · “Biển”
+Sai
+Thỏ · “Cà phê”
+Bỏ qua
+Hải · “Vàng”
+Đúng
+Bơ · “Sao”
+Đúng
+Gấu · “Lửa”
+Đúng
+… và 6 lượt nữa
+
+=== Desktop-JO-Guide ===
+Sảnh game
+Just One
+Cách chơi
+Just One · mỗi lượt 5 bước
+Mỗi lượt
+1
+Chọn từ bí mật
+Người đoán rút thẻ không nhìn, quay mặt thẻ về mọi người rồi chọn số 1–5. Từ ở số đó là từ bí mật.
+2
+Viết gợi ý
+Mọi người còn lại viết bí mật 1 từ gợi ý (3–4 người: 2 gợi ý khác nhau). Gợi ý quá hiển nhiên dễ bị trùng!
+3
+So và hủy
+Người đoán nhắm mắt. Gợi ý trùng nhau, cùng họ từ hoặc không hợp lệ đều bị hủy.
+4
+Đoán một lần
+Người đoán mở mắt, chỉ thấy gợi ý còn lại. Đoán đúng +1 điểm; sai thì mất thẻ này và 1 thẻ trên bộ bài; bỏ qua mất thẻ này.
+5
+Đổi người đoán
+Người bên trái đoán tiếp. Hết 13 thẻ là kết thúc — điểm là số thẻ đoán đúng.
+Gợi ý hợp lệ
+Được: từ riêng, từ ghép, tên riêng, số, từ tượng thanh, chữ viết tắt.
+Không được: bản dịch của từ bí mật, từ cùng họ, từ bịa, hoặc chính từ bí mật.
+Thang điểm
+13
+Hoàn hảo!
+12
+Ấn tượng
+11
+Rất tốt
+9–10
+Tốt
+7–8
+Trung bình
+4–6
+Không tệ
+0–3
+Ôi…

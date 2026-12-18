@@ -155,7 +155,7 @@ const dict = {
     tieBreak: 'Hòa hạt vàng — cùng thắng',
     // Cards guide
     cardGuide: 'Các lá bài làm gì?',
-    gotIt: 'Đã hiểu',
+    gotIt: 'Đã hiểu', howNext: 'Tiếp', howBack: 'Quay lại',
     // Feed
     feedStart: 'Ván bắt đầu!',
     feedRoundStart: (r: number) => `Vòng ${r} bắt đầu — chia bài!`,
@@ -321,7 +321,7 @@ const dict = {
     sharedWin: 'Tied — shared win!',
     tieBreak: 'Tied on nuggets — shared win',
     cardGuide: 'What do the cards do?',
-    gotIt: 'Got it',
+    gotIt: 'Got it', howNext: 'Next', howBack: 'Back',
     feedStart: 'Game started!',
     feedRoundStart: (r: number) => `Round ${r} — cards dealt!`,
     feedPlacePath: (n: string) => `${n} placed a path card`,

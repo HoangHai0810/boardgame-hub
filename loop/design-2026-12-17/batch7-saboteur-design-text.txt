@@ -1,0 +1,77 @@
+## SB-Home.dc.html
+VI | EN | ĐÀO VÀNG · 3–10 NGƯỜI | Saboteur | Đào hầm tìm vàng, nhưng có kẻ đang phá hoại. | Phá cuốc | Sửa đèn | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG | Vào phòng | Xem các lá bài và cách chia vàng
+
+## SB-Lobby.dc.html
+Phòng chờ | Saboteur · 3–10 người | MÃ PHÒNG | K7QX2 | Chép link | Hải (Bạn) | Chủ phòng | Mít | Bơ | Sóc | Gấu | Thời gian mỗi lượt | 45s | 60s | 90s | Tự do | Hết giờ tự bỏ 1 lá. | Chia bài, bắt đầu! | Cần ít nhất 3 người.
+
+## SB-Role.dc.html
+Vai bí mật của bạn | Đừng cho ai thấy màn hình | VAI CỦA BẠN | Thợ mỏ | Đào tới vàng | Thợ mỏ | Đã xem, bắt đầu đào
+
+## SB-Role-Sab.dc.html
+Vai bí mật của bạn | Đừng cho ai thấy màn hình | VAI CỦA BẠN | Kẻ phá hoại | Chặn đường, giấu mặt | Kẻ phá hoại | Đã xem, bắt đầu đào
+
+## SB-Table.dc.html
+Vòng 1/3 | Bộ rút: 28 lá | 42s | Thợ mỏ | Mít | 5 | Bơ | 6 | Sóc | 4 | Gấu | 6 | ? | ? | ? | Lượt của bạn! | Phá đèn | Bản đồ | Bỏ lá | Đặt lá
+
+## SB-Place.dc.html
+Đặt lá đường | Chạm ô sáng để đặt | ? | ? | ? | + | + | Xoay | 2 chỗ đặt được | Huỷ | Đặt vào đây
+
+## SB-Break.dc.html
+Phá dụng cụ | Chọn người bị phá | Phá đèn | Mít | Bơ | Sóc | Gấu | Người đã hỏng đèn mờ đi, không phá thêm được. | Huỷ | Phá đèn của Bơ
+
+## SB-Map.dc.html
+Bản đồ | Xem lén 1 lá đích | ? | ? | ? | Bản đồ | Lá giữa có vàng | Chỉ mình bạn thấy | Xong, úp lại
+
+## SB-Reveal.dc.html
+Đã mở lá đích | Vòng 1/3 | ? | ? | Thợ mỏ tìm thấy vàng! | Chia vàng
+
+## SB-GoldPick.dc.html
+Chia vàng | Chọn 1 lá úp | 18s | Hải | Bơ | Gấu | Sóc | Vàng giữ bí mật đến hết game. | Lấy lá này
+
+## SB-RoundEnd.dc.html
+Hết vòng 1 | Vai đã lộ diện | Thợ mỏ thắng vòng 1! | Hải | Thợ mỏ | Mít | Kẻ phá hoại | — | Bơ | Thợ mỏ | Sóc | Thợ mỏ | Gấu | Kẻ phá hoại | — | Vòng 2 | Chỉ chủ phòng bắt đầu vòng mới.
+
+## SB-Results.dc.html
+Kết quả | Sau 3 vòng | Hải thắng! | Nhiều hạt vàng nhất | 1 | Hải | 11 | 2 | Bơ | 9 | 3 | Sóc | 6 | 4 | Gấu | 4 | 5 | Mít | 2 | Chơi ván nữa | Về phòng chờ
+
+## SB-Guide.dc.html
+Cách chơi | Saboteur · 3 vòng | Hai vai bí mật | Thợ mỏ | Nối đường tới vàng | Kẻ phá hoại | Chặn đường, giấu mặt | Lá đường (40 lá) | Mỗi lá phải khớp mọi ô kề và nối được về điểm xuất phát. Lá có đá chắn là ngõ cụt. | Lá hành động (27 lá) | Phá cuốc | Phá một dụng cụ của người khác: cuốc, đèn hoặc xe goòng. | Sửa đèn | Sửa dụng cụ hỏng. Có lá sửa được 2 loại. | Bản đồ | Xem lén 1 trong 3 lá đích. | Sập hầm | Gỡ một lá đường khỏi mỏ. | Vàng (28 lá) | 1 | 16 lá | 2 | 8 lá | 3 | 4 lá | Thợ mỏ thắng: mỗi thợ mỏ nhặt 1 lá vàng úp. Kẻ phá hoại thắng: chia đủ 4 hạt (1 người) hoặc 3 hạt mỗi người.
+
+## Desktop-SB-Home.dc.html
+Sảnh game | ĐÀO VÀNG · 3–10 NGƯỜI | Saboteur | Đào hầm tìm vàng, nhưng có kẻ đang phá hoại. | Phá cuốc | Sửa đèn | VI | EN | Cách chơi | Xuống hầm nào! | Tạo phòng và gửi mã cho bạn bè, hoặc nhập mã để vào. | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG CỦA BẠN BÈ | Vào phòng | 3–10 người | ~30 phút | 3 vòng đào vàng
+
+## Desktop-SB-Lobby.dc.html
+ĐÀO VÀNG · 3–10 NGƯỜI | Saboteur | ? | ? | ? | Phòng chờ | MÃ PHÒNG | K7QX2 | Chép link | Hải (Bạn) | Chủ phòng | Mít | Bơ | Sóc | Gấu | Thời gian mỗi lượt | 45s | 60s | 90s | Tự do | Hết giờ tự bỏ 1 lá. | Chia bài, bắt đầu! | Cách chơi
+
+## Desktop-SB-Role.dc.html
+Sảnh game | VAI BÍ MẬT | Xem vai của bạn | Thợ mỏ hay Kẻ phá hoại? Che màn hình, đừng để ai thấy. | Vai bí mật của bạn | Đừng cho ai thấy màn hình | VAI CỦA BẠN | Thợ mỏ | Đào tới vàng | Thợ mỏ | Đã xem, bắt đầu đào
+
+## Desktop-SB-Role-Sab.dc.html
+Sảnh game | KẺ PHÁ HOẠI | Bạn là Kẻ phá hoại | Giả làm thợ mỏ, làm hỏng đường hầm và không để lộ thân phận. | Vai bí mật của bạn | Đừng cho ai thấy màn hình | VAI CỦA BẠN | Kẻ phá hoại | Chặn đường, giấu mặt | Kẻ phá hoại | Đã xem, bắt đầu đào
+
+## Desktop-SB-Table.dc.html
+Vòng 1/3 | Bộ rút: 28 lá | 42s | Mít | 5 | Bơ | 6 | Sóc | 4 | Gấu | 6 | ? | ? | ? | + | + | Lượt của bạn! | Bài trên tay | Thợ mỏ | Phá đèn | Bản đồ | Chạm lá, rồi chạm ô sáng trên mỏ. | Xoay lá | Bỏ lá | Đặt lá
+
+## Desktop-SB-Place.dc.html
+Đặt lá đường | Chạm ô sáng để đặt | ? | ? | ? | + | + | Xoay | 2 chỗ đặt được | Huỷ | Đặt vào đây
+
+## Desktop-SB-Break.dc.html
+Phá dụng cụ | Chọn người bị phá | Phá đèn | Mít | Bơ | Sóc | Gấu | Người đã hỏng đèn mờ đi, không phá thêm được. | Huỷ | Phá đèn của Bơ
+
+## Desktop-SB-Map.dc.html
+Bản đồ | Xem lén 1 lá đích | ? | ? | ? | Bản đồ | Lá giữa có vàng | Chỉ mình bạn thấy | Xong, úp lại
+
+## Desktop-SB-Reveal.dc.html
+Đã mở lá đích | Vòng 1/3 | ? | ? | Thợ mỏ tìm thấy vàng! | Chia vàng
+
+## Desktop-SB-GoldPick.dc.html
+Chia vàng | Chọn 1 lá úp | 18s | Hải | Bơ | Gấu | Sóc | Vàng giữ bí mật đến hết game. | Lấy lá này
+
+## Desktop-SB-RoundEnd.dc.html
+HẾT VÒNG 1 | Thợ mỏ thắng vòng 1! | Vòng 2 | Hải | Thợ mỏ | Mít | Kẻ phá hoại | — | Bơ | Thợ mỏ | Sóc | Thợ mỏ | Gấu | Kẻ phá hoại | —
+
+## Desktop-SB-Results.dc.html
+KẾT QUẢ CHUNG CUỘC | Hải thắng! | Nhiều hạt vàng nhất | 1 | Hải | 11 | 2 | Bơ | 9 | 3 | Sóc | 6 | 4 | Gấu | 4 | 5 | Mít | 2 | Chơi ván nữa | Về phòng chờ
+
+## Desktop-SB-Guide.dc.html
+Sảnh game | CÁCH CHƠI | Hai vai, một mỏ vàng | Thợ mỏ nối đường tới vàng. Kẻ phá hoại giấu mặt và chặn đường. | Phá cuốc | Sửa đèn | Cách chơi | Saboteur · 3 vòng | Hai vai bí mật | Thợ mỏ | Nối đường tới vàng | Kẻ phá hoại | Chặn đường, giấu mặt | Lá đường (40 lá) | Mỗi lá phải khớp mọi ô kề và nối được về điểm xuất phát. Lá có đá chắn là ngõ cụt. | Lá hành động (27 lá) | Phá cuốc | Phá một dụng cụ của người khác: cuốc, đèn hoặc xe goòng. | Sửa đèn | Sửa dụng cụ hỏng. Có lá sửa được 2 loại. | Bản đồ | Xem lén 1 trong 3 lá đích. | Sập hầm | Gỡ một lá đường khỏi mỏ. | Vàng (28 lá) | 1 | 16 lá | 2 | 8 lá | 3 | 4 lá | Thợ mỏ thắng: mỗi thợ mỏ nhặt 1 lá vàng úp. Kẻ phá hoại thắng: chia đủ 4 hạt (1 người) hoặc 3 hạt mỗi người.

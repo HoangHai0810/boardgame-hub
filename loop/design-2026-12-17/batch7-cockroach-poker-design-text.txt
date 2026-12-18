@@ -1,0 +1,101 @@
+## PG-Home.dc.html [200]
+NÓI DỐI · 2–6 NGƯỜI | Poker Gián | Chuyền lá úp, nói thật hay nói dối. Đủ 4 con giống nhau là thua! | Dơi | Gián | Nhện | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG | Vào phòng | 2–6 người · ~15 phút · Chơi được với bot
+
+## PG-Lobby.dc.html [200]
+Phòng chờ | Poker Gián · 2–6 người | MÃ PHÒNG | K7QX2 | Chép link | NGƯỜI CHƠI · 5/6 | + Thêm bot | Hải (Bạn) | Bơ | Gấu | Mít | BOT | Sóc | BOT | Cài đặt ván | Thời gian mỗi lượt | 30s | 60s | 90s | Tự do | Bắt đầu ván | 64 lá (8 loại × 8 lá) · đủ 4 lá ngửa cùng loại hoặc hết bài thì thua
+
+## PG-Lobby-Solo.dc.html [200]
+Phòng chờ | Poker Gián · 2–6 người | MÃ PHÒNG | K7QX2 | Chép link | NGƯỜI CHƠI · 3/6 | + Thêm bot | Hải (Bạn) | An | BOT | Bình | BOT | Cài đặt ván | Thời gian mỗi lượt | 30s | 60s | 90s | Tự do | Bắt đầu ván | 64 lá (8 loại × 8 lá) · đủ 4 lá ngửa cùng loại hoặc hết bài thì thua
+
+## PG-Offer.dc.html [200]
+Lá 7 · Chuyền lá | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | lượt bạn | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Chuyền lá đi | Bước 1/3 — chạm 1 loại bài trên tay để chuyền. | Gián ×3 | Dơi ×2 | Ruồi ×1 | Cóc ×3 | Chuột ×2 | Bọ cạp ×1 | Nhện ×1
+
+## PG-Offer-Target.dc.html [200]
+Lá 7 · Chuyền lá | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | lượt bạn | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Chuyền cho ai? | Đã chọn: Dơi | Hải | Gấu | Mít | Sóc | Bước 2/3 — chạm người nhận.
+
+## PG-Offer-Claim.dc.html [200]
+Lá 7 · Chuyền lá | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | lượt bạn | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Nói đó là con gì? | Chuyền úp cho Gấu — nói thật hay dối đều được | Gián | Dơi | Ruồi | Cóc | Chuột | Bọ cạp | Nhện | Bọ xít | Bước 3/3 — chạm con bạn muốn nói. | Chuyền lá
+
+## PG-Offer-Wait.dc.html [200]
+Lá 7 · Chuyền lá | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | đang chuyền… | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Gấu đang chuyền lá… | Họ sẽ chuyền úp cho một người và nói đó là con gì.
+
+## PG-Decide.dc.html [200]
+Lá 7 · Quyết định | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | lượt bạn | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | chuyền cho bạn | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Đoán hay chuyền? | Gấu chuyền cho bạn | nói: | Dơi | Nói “Đúng/Sai” trước khi xem lá — hoặc liếc lá rồi chuyền tiếp. | Đúng | Sai | Xem lá rồi chuyền
+
+## PG-Must.dc.html [200]
+Lá 7 · Phải đoán | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | lượt bạn | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Bạn là người cuối chưa thấy lá — phải đoán! | Gấu chuyền cho bạn | nói: | Dơi | Nói “Đúng” hoặc “Sai” trước khi xem lá. | Đúng | Sai
+
+## PG-Decide-Wait.dc.html [200]
+Lá 7 · Chờ đoán | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | Mít | BOT | · 13 lá | ×2 | đang quyết… | Sóc | · 13 lá | chưa có lá ngửa | Mít đang quyết… | Gấu chuyền cho Mít | nói: | Dơi | Họ đoán Đúng/Sai, hoặc liếc lá rồi chuyền tiếp.
+
+## PG-Pass.dc.html [200]
+Lá 7 · Chuyền tiếp | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | lượt bạn | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Nhện | CHỈ MÌNH BẠN THẤY | Gấu nói: Dơi | Chuyền cho ai chưa thấy lá, nói con gì? | Hải | Gấu | đã thấy | Mít | đã thấy | Sóc | Gián | Dơi | Ruồi | Cóc | Chuột | Bọ cạp | Nhện | Bọ xít | Chuyền lá
+
+## PG-Pass-Wait.dc.html [200]
+Lá 7 · Chờ chuyền | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | Mít | BOT | · 13 lá | ×2 | đang chuyền… | Sóc | · 13 lá | chưa có lá ngửa | Mít đang chuyền tiếp… | Lá này đã qua tay Gấu và Mít. Còn Hải và Sóc chưa thấy.
+
+## PG-Reveal-Right.dc.html [200]
+Lá 7 · Quyết định | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | lượt bạn | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | chuyền cho bạn | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Đoán hay chuyền? | Gấu chuyền cho bạn | nói: | Dơi | Nói “Đúng/Sai” trước khi xem lá — hoặc liếc lá rồi chuyền tiếp. | Đúng | Sai | Xem lá rồi chuyền | ĐOÁN ĐÚNG | Dơi | Lá thật là Dơi | Bạn đoán “Đúng” — Gấu đã nói thật | Gấu nhận lá phạt (đặt ngửa trước mặt) | Lá tiếp theo
+
+## PG-Reveal-Wrong.dc.html [200]
+Lá 7 · Quyết định | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | lượt bạn | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | chuyền cho bạn | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Đoán hay chuyền? | Gấu chuyền cho bạn | nói: | Dơi | Nói “Đúng/Sai” trước khi xem lá — hoặc liếc lá rồi chuyền tiếp. | Đúng | Sai | Xem lá rồi chuyền | ĐOÁN SAI | Nhện | Lá thật là Nhện | Bạn đoán “Đúng” — nhưng Gấu nói dối | Bạn nhận lá phạt (đặt ngửa trước mặt) | Lá tiếp theo
+
+## PG-Results.dc.html [200]
+Kết quả | Ván 1 | NGƯỜI THUA | Gấu thua! | Đủ 4 con Dơi trước mặt! | Những người còn lại cùng thắng! | TỪNG LÁ ĐÃ XỬ LÝ | Hải→Gấu | Nói: Dơi · Lá thật: Dơi · Gấu nhận | Đoán đúng | Gấu→Mít | Nói: Chuột · Lá thật: Dơi · Mít nhận | Đoán sai | Mít→Sóc | Nói: Ruồi · Lá thật: Ruồi · Mít nhận | Đoán đúng | Chơi ván tiếp | Về phòng chờ
+
+## PG-Results-Empty.dc.html [200]
+Kết quả | Ván 1 | NGƯỜI THUA | Sóc thua! | Hết bài khi phải bắt đầu lượt! | Tay không còn lá nào | Những người còn lại cùng thắng! | TỪNG LÁ ĐÃ XỬ LÝ | Hải→Gấu | Nói: Dơi · Lá thật: Dơi · Gấu nhận | Đoán đúng | Gấu→Mít | Nói: Chuột · Lá thật: Dơi · Mít nhận | Đoán sai | Mít→Sóc | Nói: Ruồi · Lá thật: Ruồi · Mít nhận | Đoán đúng | Chơi ván tiếp | Về phòng chờ
+
+## PG-Guide.dc.html [200]
+Cách chơi | Poker Gián · mỗi lượt 3 bước | 8 loại bài | Gián | Dơi | Ruồi | Cóc | Chuột | Bọ cạp | Nhện | Bọ xít | Bộ bài: 64 lá, 8 loại × 8 lá, chia hết cho mọi người. | Mỗi lượt | 1 | Chuyền lá và nói | Chọn 1 lá trên tay, chuyền úp cho một người và nói đó là con gì — nói thật hay nói dối đều được. | 2 | Đoán hoặc chuyền tiếp | Người nhận nói “Đúng/Sai” TRƯỚC khi xem lá, hoặc liếc lá rồi chuyền úp cho người chưa thấy lá và nói lại (có thể đổi lời). Người cuối cùng bắt buộc phải đoán. | 3 | Ai nhận lá phạt | Đoán đúng thì người vừa chuyền nhận lá; đoán sai thì người đoán giữ lá. Lá đặt ngửa trước mặt, người nhận đi trước ở lá sau. | Thắng thua | Thua: đủ 4 lá ngửa cùng loại trước mặt, hoặc hết bài khi phải bắt đầu lượt. | Thắng: tất cả những người còn lại cùng thắng. | Mẹo bluff | Chuyền cho người đã có 3 lá cùng loại và nói đúng loại đó — họ không dám nói “Sai”.
+
+## Desktop-PG-Home.dc.html [200]
+Sảnh game | NÓI DỐI · 2–6 NGƯỜI | Poker Gián | Chuyền lá úp, nói thật hay nói dối. Đủ 4 con giống nhau là thua! | Dơi | Gián | Nhện | Cách chơi | Vào cuộc nào! | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG CỦA BẠN BÈ | Vào phòng | 2–6 người | ~15 phút | Có bot
+
+## Desktop-PG-Lobby.dc.html [200]
+ĐANG CHỜ BẠN BÈ | Poker Gián | Dơi | Gián | Nhện | MÃ PHÒNG | K7QX2 | Chép link | Phòng chờ · 5/6 | + Thêm bot | Hải (Bạn) | Bơ | Gấu | Mít | BOT | Sóc | BOT | Cài đặt ván | Thời gian mỗi lượt | 30s | 60s | 90s | Tự do | Bắt đầu ván
+
+## Desktop-PG-Lobby-Solo.dc.html [200]
+ĐANG CHỜ BẠN BÈ | Poker Gián | Dơi | Gián | Nhện | MÃ PHÒNG | K7QX2 | Chép link | Phòng chờ · 3/6 | + Thêm bot | Hải (Bạn) | An | BOT | Bình | BOT | Cài đặt ván | Thời gian mỗi lượt | 30s | 60s | 90s | Tự do | Bắt đầu ván
+
+## Desktop-PG-Offer.dc.html [200]
+Lá 7 · Chuyền lá | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | lượt bạn | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Chuyền lá đi | Bước 1/3 — chạm 1 loại bài trên tay để chuyền. | Gián ×3 | Dơi ×2 | Ruồi ×1 | Cóc ×3 | Chuột ×2 | Bọ cạp ×1 | Nhện ×1
+
+## Desktop-PG-Offer-Target.dc.html [200]
+Lá 7 · Chuyền lá | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | lượt bạn | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Chuyền cho ai? | Đã chọn: Dơi | Hải | Gấu | Mít | Sóc | Bước 2/3 — chạm người nhận.
+
+## Desktop-PG-Offer-Claim.dc.html [200]
+Lá 7 · Chuyền lá | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | lượt bạn | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Nói đó là con gì? | Chuyền úp cho Gấu — nói thật hay dối đều được | Gián | Dơi | Ruồi | Cóc | Chuột | Bọ cạp | Nhện | Bọ xít | Bước 3/3 — chạm con bạn muốn nói. | Chuyền lá
+
+## Desktop-PG-Offer-Wait.dc.html [200]
+Lá 7 · Chuyền lá | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | đang chuyền… | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Gấu đang chuyền lá… | Họ sẽ chuyền úp cho một người và nói đó là con gì.
+
+## Desktop-PG-Decide.dc.html [200]
+Lá 7 · Quyết định | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | lượt bạn | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | chuyền cho bạn | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Đoán hay chuyền? | Gấu chuyền cho bạn | nói: | Dơi | Nói “Đúng/Sai” trước khi xem lá — hoặc liếc lá rồi chuyền tiếp. | Đúng | Sai | Xem lá rồi chuyền
+
+## Desktop-PG-Must.dc.html [200]
+Lá 7 · Phải đoán | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | lượt bạn | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Bạn là người cuối chưa thấy lá — phải đoán! | Gấu chuyền cho bạn | nói: | Dơi | Nói “Đúng” hoặc “Sai” trước khi xem lá. | Đúng | Sai
+
+## Desktop-PG-Decide-Wait.dc.html [200]
+Lá 7 · Chờ đoán | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | Mít | BOT | · 13 lá | ×2 | đang quyết… | Sóc | · 13 lá | chưa có lá ngửa | Mít đang quyết… | Gấu chuyền cho Mít | nói: | Dơi | Họ đoán Đúng/Sai, hoặc liếc lá rồi chuyền tiếp.
+
+## Desktop-PG-Pass.dc.html [200]
+Lá 7 · Chuyền tiếp | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | lượt bạn | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Nhện | CHỈ MÌNH BẠN THẤY | Gấu nói: Dơi | Chuyền cho ai chưa thấy lá, nói con gì? | Hải | Gấu | đã thấy | Mít | đã thấy | Sóc | Gián | Dơi | Ruồi | Cóc | Chuột | Bọ cạp | Nhện | Bọ xít | Chuyền lá
+
+## Desktop-PG-Pass-Wait.dc.html [200]
+Lá 7 · Chờ chuyền | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | Mít | BOT | · 13 lá | ×2 | đang chuyền… | Sóc | · 13 lá | chưa có lá ngửa | Mít đang chuyền tiếp… | Lá này đã qua tay Gấu và Mít. Còn Hải và Sóc chưa thấy.
+
+## Desktop-PG-Reveal-Right.dc.html [200]
+Lá 7 · Quyết định | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | lượt bạn | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | chuyền cho bạn | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Đoán hay chuyền? | Gấu chuyền cho bạn | nói: | Dơi | Nói “Đúng/Sai” trước khi xem lá — hoặc liếc lá rồi chuyền tiếp. | Đúng | Sai | Xem lá rồi chuyền | ĐOÁN ĐÚNG | Dơi | Lá thật là Dơi | Bạn đoán “Đúng” — Gấu đã nói thật | Gấu nhận lá phạt (đặt ngửa trước mặt) | Lá tiếp theo
+
+## Desktop-PG-Reveal-Wrong.dc.html [200]
+Lá 7 · Quyết định | Đủ 4 lá ngửa cùng loại là thua | Hải | · 13 lá | ×1 | ×1 | Bơ (Bạn) | · 13 lá | ×1 | lượt bạn | Gấu | · 12 lá | ×3 | 3 lá cùng loại! | chuyền cho bạn | Mít | BOT | · 13 lá | ×2 | Sóc | · 13 lá | chưa có lá ngửa | Đoán hay chuyền? | Gấu chuyền cho bạn | nói: | Dơi | Nói “Đúng/Sai” trước khi xem lá — hoặc liếc lá rồi chuyền tiếp. | Đúng | Sai | Xem lá rồi chuyền | ĐOÁN SAI | Nhện | Lá thật là Nhện | Bạn đoán “Đúng” — nhưng Gấu nói dối | Bạn nhận lá phạt (đặt ngửa trước mặt) | Lá tiếp theo
+
+## Desktop-PG-Results.dc.html [200]
+NGƯỜI THUA | Gấu thua! | Đủ 4 con Dơi trước mặt! | Những người còn lại cùng thắng! | Chơi ván tiếp | Về phòng chờ | TỪNG LÁ ĐÃ XỬ LÝ | Hải→Gấu | Nói: Dơi · Lá thật: Dơi · Gấu nhận | Đoán đúng | Gấu→Mít | Nói: Chuột · Lá thật: Dơi · Mít nhận | Đoán sai | Mít→Sóc | Nói: Ruồi · Lá thật: Ruồi · Mít nhận | Đoán đúng | Sóc→Hải | Nói: Cóc · Lá thật: Nhện · Hải nhận | Đoán sai
+
+## Desktop-PG-Results-Empty.dc.html [200]
+NGƯỜI THUA | Sóc thua! | Hết bài khi phải bắt đầu lượt! | Tay không còn lá nào | Những người còn lại cùng thắng! | Chơi ván tiếp | Về phòng chờ | TỪNG LÁ ĐÃ XỬ LÝ | Hải→Gấu | Nói: Dơi · Lá thật: Dơi · Gấu nhận | Đoán đúng | Gấu→Mít | Nói: Chuột · Lá thật: Dơi · Mít nhận | Đoán sai | Mít→Sóc | Nói: Ruồi · Lá thật: Ruồi · Mít nhận | Đoán đúng | Sóc→Hải | Nói: Cóc · Lá thật: Nhện · Hải nhận | Đoán sai
+
+## Desktop-PG-Guide.dc.html [200]
+Sảnh game | Poker Gián | Dơi | Gián | Nhện | Cách chơi | Poker Gián · mỗi lượt 3 bước | 8 loại bài | Gián | Dơi | Ruồi | Cóc | Chuột | Bọ cạp | Nhện | Bọ xít | Bộ bài: 64 lá, 8 loại × 8 lá, chia hết cho mọi người. | Mỗi lượt | 1 | Chuyền lá và nói | Chọn 1 lá trên tay, chuyền úp cho một người và nói đó là con gì — nói thật hay nói dối đều được. | 2 | Đoán hoặc chuyền tiếp | Người nhận nói “Đúng/Sai” TRƯỚC khi xem lá, hoặc liếc lá rồi chuyền úp cho người chưa thấy lá và nói lại (có thể đổi lời). Người cuối cùng bắt buộc phải đoán. | 3 | Ai nhận lá phạt | Đoán đúng thì người vừa chuyền nhận lá; đoán sai thì người đoán giữ lá. Lá đặt ngửa trước mặt, người nhận đi trước ở lá sau. | Thắng thua | Thua: đủ 4 lá ngửa cùng loại trước mặt, hoặc hết bài khi phải bắt đầu lượt. | Thắng: tất cả những người còn lại cùng thắng. | Mẹo bluff | Chuyền cho người đã có 3 lá cùng loại và nói đúng loại đó — họ không dám nói “Sai”.
