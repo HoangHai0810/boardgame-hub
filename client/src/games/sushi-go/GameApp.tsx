@@ -298,13 +298,13 @@ function SushiCard({ kind, name, ability, size = 'md', dipped = false }: {
   const artH = size === 'lg' ? 'h-[92px]' : size === 'xl' ? 'h-[108px]' : size === 'sm' ? 'h-[58px]' : size === 'xs' ? 'h-[46px]' : size === 'grid' ? 'h-[64px]' : 'h-[72px]';
   const nameCls = size === 'grid' ? 'text-[10px]' : size === 'sm' ? 'text-[9px]' : size === 'xs' ? 'text-[8px]' : 'text-[11px]';
   const showMiniIcon = size !== 'sm' && size !== 'grid' && size !== 'xs';
-  const abCls = size === 'sm' ? 'text-[9px] leading-[1.15]'
+  const abCls = size === 'sm' ? 'text-[8px] leading-[1.15] whitespace-nowrap'
     : size === 'xs' ? 'text-[8px] leading-[1.15] whitespace-nowrap'
     : (size === 'lg' || size === 'xl') ? 'text-[10px] leading-[1.25]'
     : 'text-[11px] leading-[1.2] whitespace-nowrap';
   const abClamp = (size === 'grid' || size === 'xs') ? '' : (size === 'lg' || size === 'xl') ? 'line-clamp-3' : 'line-clamp-2';
   const badge = cardBadge(kind);
-  const badgeCls = size === 'sm' ? 'w-4 h-4 text-[9px]' : size === 'xs' ? 'w-3.5 h-3.5 text-[8px]' : 'w-5 h-5 text-[10px]';
+  const badgeCls = (size === 'sm' ? 'h-4 text-[9px]' : size === 'xs' ? 'h-3.5 text-[8px]' : 'h-5 text-[10px]') + (badge === '×3' ? ' px-1' : size === 'sm' ? ' w-4' : size === 'xs' ? ' w-3.5' : ' w-5');
   return (
     <span className={`relative inline-flex flex-none flex-col overflow-hidden rounded-xl border-[3px] border-[#2B2016] ${w}`} style={{ background: cardGradient(kind), boxShadow: CARD_SHADOW }}>
       <span className="flex items-center gap-1 px-1.5 pt-1 pb-0.5">
@@ -318,7 +318,7 @@ function SushiCard({ kind, name, ability, size = 'md', dipped = false }: {
       </span>
       {/* v60: grid strips run edge-to-edge (mx-0.5) so the 12-char
           11px hints ("nhất+6·nhì+3") fit without clipping. */}
-      <span className={`${(size === 'grid' || size === 'xs') ? 'mx-0.5 px-0.5' : 'mx-1.5 px-1'} mt-1 mb-1 rounded-md bg-[#FFFBef] text-[#2B2016] font-bold text-center py-0.5 ${abCls} ${abClamp}`}>{ability}</span>
+      <span className={`${(size === 'grid' || size === 'xs' || size === 'sm') ? 'mx-0.5 px-0.5' : 'mx-1.5 px-1'} mt-1 mb-1 rounded-md bg-[#FFFBef] text-[#2B2016] font-bold text-center py-0.5 ${abCls} ${abClamp}`}>{ability}</span>
     </span>
   );
 }
@@ -398,6 +398,7 @@ function MiniTile({ kind, count, dippedCount, size = 'md', dipTestId = false }: 
 function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
   const [page, setPage] = useState(0);
   const vp = useViewportFlags();
+  const compact = vp.short || (typeof window !== 'undefined' && window.innerHeight <= 760);
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3" onClick={onClose}>
       <div className={`${PANEL_CLS} relative max-w-lg w-full text-[#FFF3CF] p-4 sm:p-5 [@media(max-height:700px)]:p-3`} onClick={e => e.stopPropagation()} data-testid="help-modal">
@@ -412,10 +413,10 @@ function HelpModal({ d, onClose }: { d: any; onClose: () => void }) {
           <div className="grid grid-cols-3 [@media(max-height:700px)]:grid-cols-4 gap-2 [@media(max-height:700px)]:gap-1.5">
             {ALL_KINDS.map(k => (
               <div key={k} className="text-center">
-                <SushiCard kind={k} name={cardShort(d, { id: '', kind: k } as Card)} ability={cardHint(d, { id: '', kind: k } as Card)} size={vp.short ? 'xs' : 'sm'} />
+                <SushiCard kind={k} name={cardShort(d, { id: '', kind: k } as Card)} ability={cardHint(d, { id: '', kind: k } as Card)} size={compact ? 'xs' : 'sm'} />
                 {/* Short viewports: the tutorial page already spells out
                     every scoring rule; captions would overflow the modal. */}
-                <span className="block font-bold text-[10px] leading-tight text-[#D8CDB4] mt-1 [@media(max-height:700px)]:hidden">{cardAbility(d, { id: '', kind: k } as Card)}</span>
+                <span className="block font-bold text-[10px] leading-tight text-[#D8CDB4] mt-1 [@media(max-height:760px)]:hidden">{cardAbility(d, { id: '', kind: k } as Card)}</span>
               </div>
             ))}
           </div>
@@ -469,7 +470,7 @@ export default function SushiGoApp() {
   const inviteCode = (() => { const r = new URLSearchParams(location.search).get('room'); return r ? r.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5) : ''; })();
   const inviteMode = !!inviteCode && !forceCreate;
   const vp = useViewportFlags();
-  const handSize: 'xs' | 'grid' | 'md' = vp.short ? 'xs' : vp.lg ? 'md' : 'grid';
+  const handSize: 'xs' | 'grid' | 'lg' = vp.short ? 'xs' : vp.lg ? 'lg' : 'grid';
   const [pub, setPub] = useState<Pub | null>(null);
   const [priv, setPriv] = useState<Priv | null>(null);
   const [joined, setJoined] = useState<{ code: string; playerId: string; isHost: boolean } | null>(null);
@@ -805,7 +806,7 @@ export default function SushiGoApp() {
   })();
 
   const chatPreviewBar = pub && lastChat && (
-    <button className="lg:hidden w-full text-left bg-[#432019] border-2 border-[#7A3A2C] rounded-2xl px-3 py-2 [@media(max-height:700px)]:py-1.5 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
+    <button className="lg:hidden [@media(max-height:700px)]:hidden w-full text-left bg-[#432019] border-2 border-[#7A3A2C] rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
       <span className="font-bold text-sm text-[#D8CDB4] shrink-0 flex items-center gap-1"><IcoChat /> {lastChat.fromName}: </span>
       <span className="font-bold text-sm truncate flex-1 min-w-0 text-[#FFF3CF]">{chatPreview(d, lastChat.text, SUSHI_REACTIONS)}</span>
       {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
@@ -825,7 +826,7 @@ export default function SushiGoApp() {
    *  chopsticks stage while chopsticks mode is on (never both). The
    *  stage sheet is narrower than the table column, so its grid stays
    *  4-wide even on laptop (7 md cards would overlap). */
-  const handGrid = (colsCls = 'grid-cols-4 lg:grid-cols-7') => pub && (
+  const handGrid = (colsCls = 'grid-cols-4 sm:grid-cols-7') => pub && (
     <div key={roundTurnKey} data-testid="hand-grid" data-pass-direction={pub.passDirection}
       className={`grid ${colsCls} gap-1.5 mt-1.5 ${pub.turnCount > 1 ? (pub.passDirection === 'left' ? 'anim-pass-l' : 'anim-pass-r') : ''}`}>
       {showBacks ? (
@@ -998,7 +999,7 @@ export default function SushiGoApp() {
                   boxes, not the rotated corners) — mb-3 left the page 1px
                   scrollable (scrollHeight 801, measured). */}
               <div className="mt-8 [@media(max-height:700px)]:mt-2 overflow-hidden lg:mt-auto lg:pt-4 lg:mb-5 lg:h-auto lg:overflow-visible">
-                <div className="lg:hidden [@media(max-height:700px)]:scale-[0.7] [@media(max-height:700px)]:origin-bottom [@media(max-height:700px)]:-mb-6"><CardFan d={d} size="md" /></div>
+                <div className="lg:hidden scale-[0.92] origin-bottom [@media(max-height:700px)]:scale-[0.7] [@media(max-height:700px)]:-mb-6"><CardFan d={d} size="md" /></div>
                 {/* lg fan stays md: lg cards end ~6px past the fold (diag). */}
                 <div className="hidden lg:block"><CardFan d={d} size="md" overlap="-space-x-6" /></div>
               </div>
@@ -1031,7 +1032,7 @@ export default function SushiGoApp() {
               <p className="text-center mt-4 [@media(max-height:700px)]:mt-2">
                 <button className="font-bold text-sm text-[#FFF3CF] underline" onClick={() => setShowHelp(true)}>{d.howLink}</button>
               </p>
-              <p className="text-center mt-3 [@media(max-height:700px)]:mt-1.5 font-bold text-sm text-[#D8CDB4]">{d.landingFoot} · {d.footRounds}</p>
+              <p className="text-center mt-3 [@media(max-height:700px)]:hidden font-bold text-sm text-[#D8CDB4]">{d.landingFoot} · {d.footRounds}</p>
             </div>
           </div>
           {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
@@ -1042,7 +1043,7 @@ export default function SushiGoApp() {
 
   return (
     <div className="min-h-dvh bg-[#2B1512] text-[#FFF3CF] transition-colors duration-1000">
-      <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-3 [@media(max-height:700px)]:py-2">
+      <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 py-3 [@media(max-height:700px)]:py-1">
 {phase !== 'lobby' && (        <TopBar logo={<SushiArt kind="salmon" size={28} />} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone="navy" />)}
         {phase !== 'lobby' && phase !== 'playing' && phase !== 'roundEnd' && phase !== 'results' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
@@ -1056,8 +1057,8 @@ export default function SushiGoApp() {
               <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px] text-center">{d.kicker}</p>
               <h2 className="disp text-[#FFF3CF] font-extrabold text-5xl leading-none mt-2 text-center">{d.title}</h2>
               <p className="text-[#F4EFFF] font-bold mt-2 leading-snug text-center">{d.subtitle}</p>
-              <div className="mt-auto pt-8 h-[132px] overflow-hidden">
-                <CardFan d={d} size="md" />
+              <div className="mt-auto pt-2 h-[142px] overflow-hidden">
+                <div className="scale-[0.92] origin-bottom"><CardFan d={d} size="md" /></div>
               </div>
             </div>
             <div className="min-w-0">
@@ -1085,7 +1086,7 @@ export default function SushiGoApp() {
 
               <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-4 mt-2 [@media(max-height:700px)]:mt-1">
                 <div className={`${PANEL_CLS} p-2.5 [@media(max-height:700px)]:p-2 text-[#FFF3CF]`}>
-                  <div className="flex items-baseline justify-between gap-2">
+                  <div className="flex items-baseline justify-between gap-2 [@media(max-height:700px)]:hidden">
                     <h3 className="disp font-extrabold text-xl [@media(max-height:700px)]:text-lg">{d.players}</h3>
                     <span className="font-bold text-[#D8CDB4] text-sm">{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
                   </div>
@@ -1118,7 +1119,7 @@ export default function SushiGoApp() {
 
                 {/* Rule options — host only; bare labels, no long subtitles (B-05) */}
                 <div className={`${PANEL_CLS} p-2.5 [@media(max-height:700px)]:p-2 mt-2 [@media(max-height:700px)]:mt-1 lg:mt-0 text-[#FFF3CF]`}>
-                  <h3 className="disp font-extrabold text-xl [@media(max-height:700px)]:text-lg">{d.rulesTitle}{!joined.isHost && <span className="text-sm font-bold text-[#D8CDB4]"> ({d.hostOnlyShort})</span>}</h3>
+                  <h3 className="disp font-extrabold text-xl [@media(max-height:700px)]:hidden">{d.rulesTitle}{!joined.isHost && <span className="text-sm font-bold text-[#D8CDB4]"> ({d.hostOnlyShort})</span>}</h3>
                   <div className="mt-2 [@media(max-height:700px)]:mt-1 space-y-2 [@media(max-height:700px)]:space-y-1">
                     <div>
                       <div className="font-extrabold leading-tight">{d.rulePickSeconds}</div>
@@ -1154,7 +1155,7 @@ export default function SushiGoApp() {
                         <button className="hidden lg:block disp px-4 py-3 rounded-2xl font-extrabold hard push bg-[#2B1512] border-2 border-[#7A3A2C] text-[#FFF3CF]" onClick={() => setShowHelp(true)}>{d.how}</button>
                       </div>
                       {connected < MIN_PLAYERS && <p className="text-center font-bold text-[#FF8A80] text-xs mt-2">{d.need2}</p>}
-                      {connected >= MIN_PLAYERS && <p className="text-center font-bold text-[#D8CDB4] text-xs mt-2 hidden sm:block [@media(max-height:700px)]:hidden">{d.stillNeed(MAX_PLAYERS - connected)}</p>}
+                      {connected >= MIN_PLAYERS && connected < MAX_PLAYERS && <p className="text-center font-bold text-[#D8CDB4] text-xs mt-2 hidden sm:block [@media(max-height:700px)]:hidden">{d.stillNeed(MAX_PLAYERS - connected)}</p>}
                     </>
                   ) : (
                     <p className="text-center font-bold text-[#D8CDB4] mt-2">{d.waiting}</p>
@@ -1188,7 +1189,7 @@ export default function SushiGoApp() {
               {/* opponents: avatar, score, tableau mini-cards, picked state.
                   2026-12-02: a grid, not a scroll strip — at 5 players the
                   old strip hid opponents 3-4 off-screen on phones. */}
-              <div className={`grid gap-2 mt-2 ${others.length <= 1 ? 'grid-cols-1' : 'grid-cols-2'} lg:grid-cols-4`}>
+              <div className={`grid gap-2 mt-2 ${others.length <= 1 ? 'grid-cols-1' : 'grid-cols-2'} sm:grid-cols-4`}>
                 {others.map((p, oi) => {
                   const groups = groupTableau(p.tableau, p.dipped);
                   const picked = pub.picksMade.includes(p.id);
@@ -1220,7 +1221,7 @@ export default function SushiGoApp() {
                         {groups.map(g => (
                           <MiniTile key={g.kind} kind={g.kind} count={g.count} dippedCount={g.dippedCount} size="sm" />
                         ))}
-                        {groups.length === 0 && <span className="font-bold text-xs text-[#D8CDB4]">—</span>}
+                        {groups.length === 0 && <span className="font-bold text-xs text-[#D8CDB4] [@media(max-height:700px)]:hidden">—</span>}
                       </div>
                     </div>
                   );
@@ -1244,7 +1245,7 @@ export default function SushiGoApp() {
                     <div className="rounded-2xl border-2 border-dashed border-[#7A3A2C] px-2.5 py-1.5 mt-1">
                       <div className="flex gap-1.5 overflow-x-auto">
                         {me && groupTableau(me.tableau, me.dipped).map(g => (
-                          <MiniTile key={g.kind} kind={g.kind} count={g.count} dippedCount={g.dippedCount} size="md" dipTestId />
+                          <MiniTile key={g.kind} kind={g.kind} count={g.count} dippedCount={g.dippedCount} size={vp.short ? 'sm' : 'md'} dipTestId />
                         ))}
                       </div>
                     </div>
@@ -1339,8 +1340,8 @@ export default function SushiGoApp() {
             <div className="hidden lg:flex flex-col rounded-[28px] border-2 border-[#7A3A2C] p-6 relative overflow-hidden" style={{ background: `radial-gradient(ellipse 90% 45% at 50% 0%, #5C1E0E 0%, ${BG} 65%)` }}>
               <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px] text-center">{d.roundOver(pub.round).toUpperCase()}</p>
               <h2 className="disp text-[#FFF3CF] font-extrabold text-4xl leading-tight mt-2 text-center">{d.roundEndPanelTitle}</h2>
-              <div className="mt-auto pt-8 h-[132px] overflow-hidden">
-                <CardFan d={d} size="md" />
+              <div className="mt-auto pt-2 h-[142px] overflow-hidden">
+                <div className="scale-[0.92] origin-bottom"><CardFan d={d} size="md" /></div>
               </div>
             </div>
             <div className="min-w-0 flex flex-col min-h-[calc(100dvh-120px)]">
@@ -1348,11 +1349,11 @@ export default function SushiGoApp() {
                 <button className="w-10 h-10 flex-none rounded-xl bg-[#432019] border-2 border-[#7A3A2C] push text-[#FFF3CF] flex items-center justify-center" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="left" /></button>
                 <div>
                   <h2 className="disp font-extrabold text-2xl leading-none text-[#FFF3CF]">{d.roundOver(pub.round)}</h2>
-                  <p className="font-bold text-sm text-[#D8CDB4] mt-1">{d.roundScored}</p>
+                  <p className="font-bold text-sm text-[#D8CDB4] mt-1 [@media(max-height:760px)]:hidden">{d.roundScored}</p>
                 </div>
               </div>
-              <div className={`${PANEL_CLS} !rounded-[28px] p-3 [@media(max-height:700px)]:p-2 mt-3 [@media(max-height:700px)]:mt-2 text-[#FFF3CF] flex-1 flex flex-col`}>
-                <div className="space-y-1.5 [@media(max-height:700px)]:space-y-[3px]">
+              <div className={`${PANEL_CLS} !rounded-[28px] p-3 [@media(max-height:760px)]:p-2 mt-3 [@media(max-height:760px)]:mt-2 text-[#FFF3CF] flex-1 flex flex-col`}>
+                <div className="space-y-1.5 [@media(max-height:760px)]:space-y-[3px]">
                   {(() => {
                     const maxMaki = Math.max(0, ...pub.players.map(x => lastRoundScore.per[x.id]?.maki ?? 0));
                     // v60 category order: Tempura → Sashimi → Dumpling →
@@ -1373,7 +1374,7 @@ export default function SushiGoApp() {
                       const isMakiTop = b.maki > 0 && b.maki === maxMaki;
                       return (
                         <div key={p.id} data-testid="round-score-row" data-revealed={revealedCats >= 6 ? 'true' : 'false'}
-                          className={`anim-enter rounded-2xl px-3 [@media(max-height:700px)]:px-2 py-2 [@media(max-height:700px)]:py-1 border-2 ${p.id === joined.playerId ? 'bg-[#2B1512] border-[#F5B02E]' : 'bg-[#2B1512] border-[#7A3A2C]'}`}
+                          className={`anim-enter rounded-2xl px-3 [@media(max-height:760px)]:px-2 py-2 [@media(max-height:760px)]:py-1 border-2 ${p.id === joined.playerId ? 'bg-[#2B1512] border-[#F5B02E]' : 'bg-[#2B1512] border-[#7A3A2C]'}`}
                           style={{ animationDelay: stagger(pi) }}>
                           <div className="flex items-center gap-2.5">
                             <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={vp.short ? 26 : 36} fallback={<CatAvatar seed={p.id} size={vp.short ? 26 : 36} />} /></span>
@@ -1401,7 +1402,7 @@ export default function SushiGoApp() {
                   })()}
                 </div>
                 {revealedCats >= 6 && (
-                  <p data-testid="maki-footnote" className="anim-enter font-bold text-sm [@media(max-height:700px)]:text-xs text-[#D8CDB4] mt-2.5 [@media(max-height:700px)]:mt-1.5 leading-snug">
+                  <p data-testid="maki-footnote" className="anim-enter font-bold text-sm [@media(max-height:760px)]:hidden text-[#D8CDB4] mt-2.5 leading-snug">
                     {(() => {
                       // Maki outcome line (2026-12-02 design; the board's
                       // sample names contradict its own chips, so this is
@@ -1448,7 +1449,7 @@ export default function SushiGoApp() {
                   {(pub.winners ?? []).map(playerName).join(' · ')} {d.winner}
                 </h2>
                 <p className="text-[#D8CDB4] font-bold text-sm lg:text-base mt-0.5 [@media(max-height:700px)]:hidden">{(pub.winners ?? []).length > 1 ? d.sharedWin : d.winnerSub}</p>
-                <p className="inline-block mt-1 rounded-full border-2 border-[#7A3A2C] bg-[#432019] px-3 py-0.5 font-bold text-xs text-[#FFF3CF]">{d.tieBreak}</p>
+                <p className="inline-block mt-1 rounded-full border-2 border-[#7A3A2C] bg-[#432019] px-3 py-0.5 font-bold text-xs text-[#FFF3CF] [@media(max-height:700px)]:hidden">{d.tieBreak}</p>
               </div>
               <div className="mt-3 lg:mt-0 text-left">
                 <div className="space-y-1.5 [@media(max-height:700px)]:space-y-[3px]">
@@ -1490,7 +1491,7 @@ export default function SushiGoApp() {
                     });
                   })()}
                 </div>
-                <div className="mt-2 [@media(max-height:700px)]:mt-1.5 rounded-2xl px-3 py-1.5 [@media(max-height:700px)]:py-1 border-2 border-[#7A3A2C] bg-[#432019] text-[#FFF3CF] [@media(max-height:700px)]:flex [@media(max-height:700px)]:items-center [@media(max-height:700px)]:gap-2">
+                <div className="mt-2 [@media(max-height:700px)]:hidden rounded-2xl px-3 py-1.5 border-2 border-[#7A3A2C] bg-[#432019] text-[#FFF3CF]">
                   <div className="disp font-extrabold text-sm [@media(max-height:700px)]:text-xs">{d.standings}</div>
                   <div className="mt-0.5 space-y-0.5 [@media(max-height:700px)]:mt-0 [@media(max-height:700px)]:flex [@media(max-height:700px)]:flex-wrap [@media(max-height:700px)]:gap-x-3 [@media(max-height:700px)]:space-y-0">
                     {[...pub.players].filter(p => p.wins > 0).sort((a, b) => b.wins - a.wins || b.score - a.score).map(p => (

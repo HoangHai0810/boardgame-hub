@@ -57,6 +57,13 @@ const CARD_EFFECTS = (d: any): Record<CardKind, string> => ({
   spy: d.effSpy, guard: d.effGuard, priest: d.effPriest, baron: d.effBaron, handmaid: d.effHandmaid,
   prince: d.effPrince, chancellor: d.effChancellor, king: d.effKing, countess: d.effCountess, princess: d.effPrincess,
 });
+/* Batch 5: the card face prints a SHORT effect (the full text lives in
+ * the guide) — the full strings were line-clamp-truncated with an
+ * ellipsis on every hand card ("Đoán 1 lá (trừ Guard) trên ta…"). */
+const CARD_EFFECTS_SHORT = (d: any): Record<CardKind, string> => ({
+  spy: d.effShortSpy, guard: d.effShortGuard, priest: d.effShortPriest, baron: d.effShortBaron, handmaid: d.effShortHandmaid,
+  prince: d.effShortPrince, chancellor: d.effShortChancellor, king: d.effShortKing, countess: d.effShortCountess, princess: d.effShortPrincess,
+});
 /** Uno-hotfix: the remaining emoji that acted as icons are inline SVG
  *  (letter / shield / speaker), same size as the glyph they replace.
  *  Reactions + quick-chat text are player-sent content and keep theirs. */
@@ -91,15 +98,15 @@ function IcoSpeaker({ muted, size = 18 }: { muted: boolean; size?: number }) {
  *  values, names and counts are the 2019 edition, not the design's
  *  2012 numbering. Layout: art fills the card, value badge top-left,
  *  name + effect in a band at the bottom (the design's card layout). */
-function LLCardFace({ card, d, size = 'md', hideEffect = false }: { card: Card; d: any; size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg'; hideEffect?: boolean }) {
+function LLCardFace({ card, d, size = 'md', hideEffect = false }: { card: Card; d: any; size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'; hideEffect?: boolean }) {
   // v58.1: 'xxs' (28x40) is for the final-hand recap rows at 6p — the xs
   // card (48px tall) drove each row to ~52px and the phone round-end
   // overflowed by ~56px. The recap row names the card in text, so the
   // tiny art + value badge suffice.
-  const box = size === 'lg' ? 'w-[92px] h-[134px]' : size === 'sm' ? 'w-[46px] h-[66px]' : size === 'xs' ? 'w-[34px] h-[48px]' : size === 'xxs' ? 'w-[28px] h-[40px]' : 'w-[76px] h-[112px]';
-  const val = size === 'sm' ? 'text-sm w-5 h-5' : size === 'xs' || size === 'xxs' ? 'text-[10px] w-4 h-4' : size === 'lg' ? 'text-lg w-7 h-7' : 'text-base w-6 h-6';
-  const nm = size === 'sm' || size === 'xs' || size === 'xxs' ? 'hidden' : size === 'lg' ? 'text-[11px]' : (CARD_NAMES[card.kind].length > 8 ? 'text-[8px]' : 'text-[9px]');
-  const eff = CARD_EFFECTS(d)[card.kind];
+  const box = size === 'xl' ? 'w-[116px] h-[168px]' : size === 'lg' ? 'w-[92px] h-[134px]' : size === 'sm' ? 'w-[46px] h-[66px]' : size === 'xs' ? 'w-[34px] h-[48px]' : size === 'xxs' ? 'w-[28px] h-[40px]' : 'w-[76px] h-[112px]';
+  const val = size === 'sm' ? 'text-sm w-5 h-5' : size === 'xs' || size === 'xxs' ? 'text-[10px] w-4 h-4' : size === 'xl' ? 'text-xl w-8 h-8' : size === 'lg' ? 'text-lg w-7 h-7' : 'text-base w-6 h-6';
+  const nm = size === 'sm' || size === 'xs' || size === 'xxs' ? 'hidden' : size === 'xl' ? 'text-[13px]' : size === 'lg' ? 'text-[11px]' : (CARD_NAMES[card.kind].length > 8 ? 'text-[7px] tracking-tight' : 'text-[9px]');
+  const eff = CARD_EFFECTS_SHORT(d)[card.kind];
   return (
     <span className={`relative inline-flex flex-none flex-col rounded-xl border-[3px] border-[#2B2016] overflow-hidden ${box}`} style={{ background: CARD_COLORS[card.kind] }}>
       <img src={LL_ART[card.kind]} alt="" className="relative w-full flex-1 min-h-0 object-cover" draggable={false} />
@@ -107,7 +114,7 @@ function LLCardFace({ card, d, size = 'md', hideEffect = false }: { card: Card; 
       {size !== 'sm' && size !== 'xs' && size !== 'xxs' && (
         <span className="relative px-1 pt-1 pb-1.5">
           <span className={`block disp font-extrabold ${nm} leading-none text-white drop-shadow-[0_1px_0_rgba(0,0,0,0.35)] uppercase text-center truncate`}>{CARD_NAMES[card.kind]}</span>
-          {!hideEffect && <span className="mx-0.5 mt-1 rounded-md bg-white/95 px-1 py-0.5 text-[8px] leading-[1.15] font-bold text-[#2B2016] text-center line-clamp-2">{eff}</span>}
+          {!hideEffect && <span className="mx-0.5 mt-1 rounded-md bg-white/95 px-1 py-0.5 text-[7.5px] leading-[1.15] font-bold text-[#2B2016] text-center line-clamp-3">{eff}</span>}
         </span>
       )}
     </span>
@@ -142,7 +149,7 @@ function LLCardStrip({ d }: { d: any }) {
     { kind: 'princess', cls: 'rotate-[14deg] translate-y-1' },
   ];
   return (
-    <div aria-hidden className="hidden lg:flex justify-center items-end -space-x-2 px-6 pt-2 pb-3">
+    <div aria-hidden className="hidden lg:flex [@media(max-height:760px)]:!hidden justify-center items-end -space-x-2 px-6 pt-2 pb-3">
       {fan.map(f => (
         <span key={f.kind} className={f.cls}>
           <LLCardFace card={{ id: `strip-${f.kind}`, kind: f.kind, value: CARD_VALUE[f.kind] }} d={d} size="sm" hideEffect />
@@ -214,7 +221,7 @@ function FinalHandRows({ pub, playerName, d }: { pub: Pub; playerName: (id?: str
               {card && <span className="block font-bold text-xs [@media(max-height:700px)]:text-[10px] leading-tight text-[#F5C6DD]">{d.holdsCard(CARD_NAMES[card.kind], card.value)}</span>}
             </span>
             {thumb && (
-              <span className="anim-card-flip inline-block" style={{ animationDelay: stagger(valueRank.get(p.id) ?? ri, 300) }}>
+              <span className="anim-card-flip inline-block" style={{ animationDelay: stagger(valueRank.get(p.id) ?? ri, 110) }}>
                 <LLCardFace card={thumb} d={d} size="xxs" />
               </span>
             )}
@@ -837,7 +844,7 @@ export default function LoveLetterApp() {
     </aside>
   );
   const chatPreviewBar = pub && lastChat && (
-    <button className="lg:hidden w-full text-left bg-[#FFFBef] hard-sm rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
+    <button className="lg:hidden [@media(max-height:700px)]:hidden w-full text-left bg-[#FFFBef] hard-sm rounded-2xl px-3 py-2 mb-2 flex items-center gap-2" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
       <span className="font-bold text-sm text-[#5C4B33] shrink-0">{lastChat.fromName}: </span>
       <span className="font-bold text-sm truncate flex-1 min-w-0">{chatPreview(d, lastChat.text, LL_REACTIONS)}</span>
       {unreadChat > 0 && <span className="flex-none bg-[#C23B32] text-white text-xs font-extrabold rounded-full min-w-6 h-6 px-1.5 flex items-center justify-center">{unreadChat}</span>}
@@ -883,9 +890,9 @@ export default function LoveLetterApp() {
       );
     }
     return (
-      <div className="min-h-dvh lg:flex lg:flex-col text-[#FFFBEF]" style={{ background: 'radial-gradient(120% 90% at 50% 0%, #7A1F55 0%, #2A0A1E 100%)' }}>
+      <div className="min-h-dvh lg:flex lg:flex-col overflow-x-clip text-[#FFFBEF]" style={{ background: 'radial-gradient(120% 90% at 50% 0%, #7A1F55 0%, #2A0A1E 100%)' }}>
         <div className="max-w-md lg:max-w-5xl mx-auto lg:flex-1 lg:flex lg:flex-col lg:w-full lg:min-h-0">
-          <div className="flex items-center gap-2 px-3 pt-3">
+          <div className="flex items-center gap-2 px-3 pt-3 [@media(max-height:700px)]:pt-2">
             <button className="disp font-extrabold text-[#FFF3CF] text-sm bg-[#23233F] border-2 border-[#3D3D63] rounded-full px-3 py-2.5 push" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>
             <span className="flex-1" />
             <button title={muted ? d.soundOff : d.soundOn} aria-label={muted ? d.soundOff : d.soundOn} className="w-11 h-11 push rounded-full bg-[#23233F] border-2 border-[#3D3D63] text-[#FFF3CF] flex items-center justify-center" onClick={toggleMuted}><IcoSpeaker muted={muted} size={20} /></button>
@@ -896,10 +903,10 @@ export default function LoveLetterApp() {
           </div>
           <div className="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-stretch lg:px-6 lg:flex-1 lg:min-h-0">
             <div className="lg:flex lg:flex-col lg:justify-between lg:py-4">
-          <div className="text-center px-4 pt-6">
+          <div className="text-center px-4 pt-6 [@media(max-height:700px)]:pt-2">
             <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
-            <h1 className="disp text-[#FFF3CF] font-extrabold text-5xl lg:text-6xl leading-none mt-2">{d.title}</h1>
-            <p className="text-[#F5C6DD] font-bold mt-2 leading-snug">{d.subtitle}</p>
+            <h1 className="disp text-[#FFF3CF] font-extrabold text-5xl lg:text-6xl [@media(max-height:700px)]:text-4xl leading-none mt-2 [@media(max-height:700px)]:mt-1">{d.title}</h1>
+            <p className="text-[#F5C6DD] font-bold mt-2 [@media(max-height:700px)]:mt-1 leading-snug">{d.subtitle}</p>
           </div>
           {/* Deck row (laptop only, v58): face-down cards mid-column, so
            * the art — not empty plum — carries the stretched column.
@@ -912,7 +919,7 @@ export default function LoveLetterApp() {
               </span>
             ))}
           </div>
-          <div className="flex justify-center items-end mt-5 lg:mt-8 lg:mb-4 lg:scale-150 [@media(max-width:360px)]:scale-[0.84] -space-x-3">
+          <div className="flex justify-center items-end mt-5 lg:mt-8 lg:mb-4 lg:scale-150 origin-bottom [@media(max-width:360px)]:scale-[0.84] [@media(max-height:700px)]:mt-1 [@media(max-height:700px)]:-mb-5 [@media(max-height:700px)]:scale-[0.72] lg:[@media(max-height:700px)]:scale-125 -space-x-1">
             <span className="rotate-[-18deg] translate-y-2"><span className="anim-deal-in block" style={{ animationDelay: stagger(0) }}><LLCardFace card={{ id: 'fan-spy', kind: 'spy', value: 0 }} d={d} size="md" hideEffect /></span></span>
             <span className="rotate-[-9deg] translate-y-1"><span className="anim-deal-in block" style={{ animationDelay: stagger(1) }}><LLCardFace card={{ id: 'fan-guard', kind: 'guard', value: 1 }} d={d} size="md" hideEffect /></span></span>
             <span className="z-10 -translate-y-1"><span className="anim-deal-in block" style={{ animationDelay: stagger(2) }}><LLCardFace card={{ id: 'fan-princess', kind: 'princess', value: 9 }} d={d} size="md" hideEffect /></span></span>
@@ -921,35 +928,35 @@ export default function LoveLetterApp() {
           </div>
             </div>
           {/* Form sits directly on the plum bg (v57) — no cream panel. */}
-          <div className="rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 lg:py-6 mt-5 lg:mt-0 lg:flex lg:flex-col lg:justify-center">
+          <div className="rounded-t-[28px] lg:rounded-[28px] px-4 pt-4 pb-6 lg:py-6 mt-5 lg:mt-0 [@media(max-height:700px)]:pt-2 [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:mt-3 lg:flex lg:flex-col lg:justify-center">
             {/* Redesign (LL-Home laptop): form heading on the right column. */}
             <div className="hidden lg:block mb-4">
               <h2 className="disp font-extrabold text-3xl leading-none">{d.joinHeading}</h2>
               <p className="text-[#F5C6DD] font-bold mt-1.5 leading-snug">{d.joinSub}</p>
             </div>
             <label className="disp font-extrabold text-sm">{d.name}</label>
-            <input className="inp w-full px-4 py-3 lg:py-4 font-bold mt-1" placeholder="VD: An"
+            <input className="inp w-full px-4 py-3 lg:py-4 [@media(max-height:700px)]:py-2 font-bold mt-1" placeholder="VD: An"
               value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
-            {!joinMode && (<button className={`${BTN} btn-amber w-full mt-3 lg:mt-5`} disabled={!name.trim() || !!status}
+            {!joinMode && (<button className={`${BTN} btn-amber w-full mt-3 lg:mt-5 [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:!py-2`} disabled={!name.trim() || !!status}
               onClick={() => { setError(''); getNet().createRoom(name.trim()); }}>{d.create}</button>)}
-            {!name.trim() && <p className="text-center font-bold text-[#F5C6DD] text-sm mt-2">{d.nameFirst}</p>}
-            {!joinMode && (<div className="flex items-center gap-3 mt-4 lg:my-6 mb-3">
+            {!name.trim() && <p className="text-center font-bold text-[#F5C6DD] text-sm mt-2 [@media(max-height:700px)]:mt-1 [@media(max-height:700px)]:text-xs">{d.nameFirst}</p>}
+            {!joinMode && (<div className="flex items-center gap-3 mt-4 lg:my-6 mb-3 [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:mb-2">
               <span className="flex-1 border-t-2 border-[#6B2253]" />
               <span className="disp font-extrabold text-xs text-[#F5C6DD] tracking-wide">{d.orJoinFriend}</span>
               <span className="flex-1 border-t-2 border-[#6B2253]" />
             </div>)}
             <div className="flex gap-2">
-              <input className="inp flex-1 min-w-0 px-4 py-3 lg:py-4 font-bold uppercase" placeholder={d.codePh}
+              <input className="inp flex-1 min-w-0 px-4 py-3 lg:py-4 [@media(max-height:700px)]:py-2 font-bold uppercase" placeholder={d.codePh}
                 value={roomCodeInput} maxLength={5} onChange={e => setRoomCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
                 onKeyDown={e => { if (e.key === 'Enter' && roomCodeInput.trim() && name.trim()) getNet().joinRoom(roomCodeInput.trim(), name.trim()); }} />
-              <button className={`${BTN} flex-none lg:py-4 text-[#FFFBEF]`} style={{ background: '#DB2777' }} disabled={!name.trim() || !roomCodeInput.trim() || !!status}
+              <button className={`${BTN} flex-none lg:py-4 [@media(max-height:700px)]:!py-2 text-[#FFFBEF]`} style={{ background: '#DB2777' }} disabled={!name.trim() || !roomCodeInput.trim() || !!status}
                 onClick={() => { setError(''); getNet().joinRoom(roomCodeInput.trim(), name.trim()); }}>{d.join}</button>
             </div>
             {joinMode && (<p className="text-center mt-3"><button className="font-bold text-sm text-[#F5C6DD] underline" onClick={() => setForceCreate(true)}>{d.create}</button></p>)}
             {status && <p className="text-center font-bold mt-3">{status} <button className="text-red-500 font-extrabold ml-1" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><span className="inline-flex items-center gap-1"><IcoClose size={11} /> {d.cancelConnect}</span></button></p>}
             {error && <><p className="text-center font-bold text-red-600 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
-            {!status && !error && <p className="text-center text-[#F5C6DD] font-bold text-sm mt-4 lg:mt-6">{d.landingFoot}</p>}
-            <p className="text-center mt-3 lg:mt-5">
+            {!status && !error && <p className="text-center text-[#F5C6DD] font-bold text-sm mt-4 lg:mt-6 [@media(max-height:700px)]:hidden">{d.landingFoot}</p>}
+            <p className="text-center mt-3 lg:mt-5 [@media(max-height:700px)]:mt-2">
               <button className="font-bold text-sm text-[#F5C6DD] underline" onClick={() => setShowHelp(true)}>{d.viewCards}</button>
             </p>
           </div>
@@ -975,7 +982,7 @@ export default function LoveLetterApp() {
       `}</style>
       <div className={`max-w-3xl lg:max-w-6xl mx-auto px-3 py-3 [@media(max-height:700px)]:py-2${phase === 'lobby' ? ' lg:flex-1 lg:flex lg:flex-col lg:w-full lg:min-h-0' + (pub?.players.length === 1 ? ' lg:pb-0' : '') : ''}`}>
         <TopBar logo={<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#DB2777" stroke="#2B2016" strokeWidth="1.5" /><path d="M3.5 7.5 12 13.5 20.5 7.5" fill="none" stroke="#FFF3CF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>} d={d} lang={lang} muted={muted} onToggleMuted={toggleMuted} onHelp={() => setShowHelp(true)} onToggleLang={() => setLang(l => { const n: Lang = l === 'en' ? 'vi' : 'en'; localStorage.setItem('ct_lang', n); return n; })} voice={voice} tone={tone} />
-        {phase !== 'lobby' && (<button className="disp font-extrabold text-[#F5B02E] text-sm mb-2 [@media(max-height:700px)]:mb-1" onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
+        {phase !== 'lobby' && (<button className={`disp font-extrabold text-[#F5B02E] text-sm mb-2 [@media(max-height:700px)]:mb-1${phase !== 'playing' ? ' [@media(max-height:700px)]:hidden' : ''}`} onClick={() => { location.href = location.pathname; }}>{d.backToHub}</button>)}
         {connLost && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.connLost}</div>}
         {migrating && <div className="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-2 mb-2 font-bold text-amber-800 text-center">{d.statusMigrating}</div>}
         {error && <><div className="bg-red-100 border-2 border-red-400 rounded-2xl px-3 py-2 mb-2 font-bold text-red-700 text-center">{error}</div><RetryDefaultButton d={d} /></>}
@@ -986,7 +993,7 @@ export default function LoveLetterApp() {
               <button className="w-11 h-11 flex-none rounded-2xl bg-[#3D1230] border-2 border-[#6B2253] hard-xs push font-extrabold text-xl text-[#FFFBEF]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}>‹</button>
               <div className="min-w-0">
                 <h2 className="disp font-extrabold text-xl sm:text-2xl [@media(max-height:700px)]:text-lg leading-none">{d.title} · {d.lobby}</h2>
-                <p className="font-bold text-[#F5C6DD] text-sm mt-1 hidden sm:block">{d.waiting}</p>
+                <p className="font-bold text-[#F5C6DD] text-sm mt-1 hidden sm:block [@media(max-height:760px)]:!hidden">{d.waiting}</p>
               </div>
             </div>
             {/* Laptop: hero + settings left, room code + players right
@@ -1005,7 +1012,7 @@ export default function LoveLetterApp() {
                * it — not empty plum — fills the grid height under the
                * room-code panel; lg:flex-col lets the card-back fan
                * below sit at the panel foot via mt-auto. Phone untouched. */}
-              <div className="rounded-[24px] border-[3px] border-[#2B2016] p-2 mt-2 hard text-[#FFFBEF] lg:flex-1 lg:flex lg:flex-col" style={{ background: '#3D1230' }}>
+              <div className="rounded-[24px] border-[3px] border-[#2B2016] p-2 [@media(max-height:700px)]:p-1.5 mt-2 [@media(max-height:700px)]:mt-1.5 hard text-[#FFFBEF] lg:flex-1 lg:flex lg:flex-col" style={{ background: '#3D1230' }}>
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="disp font-extrabold text-lg">{d.players} <span className="font-bold text-[#F5C6DD] text-sm whitespace-nowrap">{connected}/{MAX_PLAYERS}</span></h3>
                   {/* Add-bot lives in the header (v57): the player list grows
@@ -1042,7 +1049,7 @@ export default function LoveLetterApp() {
                     <span className="rounded-full border border-[#F5C6DD]/40 px-2.5 py-1 text-xs font-extrabold">{d.oneSetAside}</span>
                   </div>
                 </div>
-                <button className={`${BTN} bg-[#FFFBef] text-[#C23B32] w-full mt-2 hidden lg:block`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
+                <button className={`${BTN} bg-[#FFFBef] text-[#C23B32] w-full mt-2 [@media(max-height:760px)]:!py-2 hidden lg:block`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
                 {/* Laptop-only card-back fan (v58): art, not text — fills
                  * the stretched panel's foot where ~230px of plain plum
                  * sat in the 1-player lobby. Same 4-back motif as the
@@ -1059,33 +1066,33 @@ export default function LoveLetterApp() {
                 )}
               </div>
               </div>
-              <div className="order-2 lg:order-1 min-w-0 mt-2 lg:mt-0 lg:flex lg:flex-col lg:min-h-0">
+              <div className="order-2 lg:order-1 min-w-0 mt-2 [@media(max-height:700px)]:mt-1.5 lg:mt-0 lg:flex lg:flex-col lg:min-h-0">
                 {/* Laptop hero (board-07): title + 4-card fan. Stretches
                  * (lg:flex-1) so the art panel — not empty plum — takes
                  * the laptop's extra height. Slimmed lg:py so the panel
                  * fits the 800px viewport with the bottom art strip. */}
-                <div className="hidden lg:flex flex-col items-center justify-center rounded-[24px] border-[3px] border-[#2B2016] hard p-6 lg:py-4 lg:flex-1 text-center" style={{ background: '#3D1230' }}>
+                <div className="hidden lg:flex flex-col items-center justify-center rounded-[24px] border-[3px] border-[#2B2016] hard p-6 lg:py-4 lg:[@media(max-height:760px)]:py-2 lg:flex-1 text-center" style={{ background: '#3D1230' }}>
                   <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">PHÒNG {pub!.roomCode}</p>
-                  <h2 className="disp font-extrabold text-4xl text-[#FFFBEF] mt-2">{d.title}</h2>
+                  <h2 className="disp font-extrabold text-4xl lg:[@media(max-height:760px)]:text-3xl text-[#FFFBEF] mt-2">{d.title}</h2>
                   <p className="font-bold text-[#F5C6DD] text-sm mt-1">{d.subtitle}</p>
-                  <div className="flex justify-center items-end mt-5 lg:mt-4 lg:scale-125 -space-x-3">
+                  <div className="flex justify-center items-end mt-5 lg:mt-8 lg:scale-125 lg:[@media(max-height:760px)]:scale-100 -space-x-3">
                     <span className="rotate-[-18deg] translate-y-2"><LLCardFace card={{ id: 'hero-guard', kind: 'guard', value: 1 }} d={d} size="md" hideEffect /></span>
                     <span className="rotate-[-9deg] translate-y-1"><LLCardFace card={{ id: 'hero-priest', kind: 'priest', value: 2 }} d={d} size="md" hideEffect /></span>
                     <span className="z-10 -translate-y-1"><LLCardFace card={{ id: 'hero-princess', kind: 'princess', value: 9 }} d={d} size="md" hideEffect /></span>
                     <span className="rotate-[9deg] translate-y-1"><LLCardFace card={{ id: 'hero-king', kind: 'king', value: 7 }} d={d} size="md" hideEffect /></span>
                   </div>
                 </div>
-                <div className="rounded-[24px] border-[3px] border-[#2B2016] p-3 [@media(max-height:700px)]:p-2 mt-2 lg:mt-4 hard text-[#FFFBEF]" style={{ background: '#3D1230' }}>
-                <h3 className="disp font-extrabold text-xl [@media(max-height:700px)]:text-lg">{d.settingsTitle}</h3>
+                <div className="rounded-[24px] border-[3px] border-[#2B2016] p-3 [@media(max-height:700px)]:p-1.5 mt-2 lg:mt-4 lg:[@media(max-height:760px)]:mt-2 hard text-[#FFFBEF]" style={{ background: '#3D1230' }}>
+                <h3 className="disp font-extrabold text-xl [@media(max-height:700px)]:hidden">{d.settingsTitle}</h3>
                 {joined.isHost && (
                   <div className="mt-2 [@media(max-height:700px)]:mt-1 space-y-2 [@media(max-height:700px)]:space-y-1">
                     <div>
-                      <div className="disp font-extrabold text-sm mb-1">{d.turnTime}</div>
+                      <div className="disp font-extrabold text-sm mb-1 [@media(max-height:700px)]:hidden">{d.turnTime}</div>
                       <div className="flex gap-1.5">
                         {[30, 60, 90].map(v => (
                           <button key={v} data-testid="pill-turnSeconds" data-val={String(v)}
                             onClick={() => { const n = Date.now(); if (n - turnSecondsGuard.current < 500) return; turnSecondsGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { turnSeconds: v } }); }}
-                            className={`flex-1 px-1 py-2 min-h-[40px] rounded-full border-2 font-extrabold text-sm push ${pub!.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-white border-[#C9BFA5] text-[#5C4B33]'}`}>{d.secondsUnit(v)}</button>
+                            className={`flex-1 px-1 py-2 [@media(max-height:700px)]:py-1 min-h-[40px] [@media(max-height:700px)]:min-h-[34px] rounded-full border-2 font-extrabold text-sm push ${pub!.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-white border-[#C9BFA5] text-[#5C4B33]'}`}>{d.secondsUnit(v)}</button>
                         ))}
                       </div>
                     </div>
@@ -1106,7 +1113,7 @@ export default function LoveLetterApp() {
                 )}
                 {joined.isHost ? (
                   <>
-                    <button className={`${BTN} btn-amber w-full mt-2`} disabled={connected < MIN_PLAYERS}
+                    <button className={`${BTN} btn-amber w-full mt-2 [@media(max-height:700px)]:!py-2.5`} disabled={connected < MIN_PLAYERS}
                       onClick={() => { setError(''); getNet().startGame(); }}>{d.start}</button>
                     {connected < MIN_PLAYERS && <p className="text-center font-bold text-[#FF9D9D] text-sm mt-2">{d.need2}</p>}
                   </>
@@ -1187,8 +1194,9 @@ export default function LoveLetterApp() {
                    * turn start): a plain div, not a button — a tappable
                    * affordance that does nothing is a dead button. */}
                   <div ref={drawPileRef} data-testid="draw-pile" className={`text-center ${chancellorFx ? 'animate-pulse' : ''}`}>
-                    <span className="[@media(max-height:700px)]:hidden inline-block"><LLCardBack size="lg" /></span>
-                    <span className="hidden [@media(max-height:700px)]:inline-block"><LLCardBack size="md" /></span>
+                    <span className="hidden lg:inline-block [@media(max-height:700px)]:!hidden"><LLCardBack size="lg" /></span>
+                    <span className="lg:hidden [@media(max-height:700px)]:hidden inline-block"><LLCardBack size="md" /></span>
+                    <span className="hidden [@media(max-height:700px)]:inline-block"><LLCardBack size="sm" /></span>
                     <span className="flex items-center justify-center gap-1 font-extrabold text-[#FFF3CF] text-sm mt-1.5 [@media(max-height:700px)]:mt-1"><IcoCard size={15} /> {pub.deckCount}</span>
                   </div>
                   {/* Redesign 2026-12-02: the drawn card is NOT duplicated
@@ -1238,13 +1246,18 @@ export default function LoveLetterApp() {
 
               {/* last play banner — one line, all sizes (the Diễn biến
                * feed panel was removed v57; this banner is the feed now) */}
-              {playText(pub?.lastPlay) && (
-                <div className="mt-2 [@media(max-height:700px)]:mt-1.5 bg-[#FFFBef] border-2 border-[#E5DCC0] rounded-2xl px-3 py-1.5 [@media(max-height:700px)]:py-1 font-bold text-[13px] [@media(max-height:700px)]:text-xs text-[#5C4B33] flex items-center gap-1.5">{playText(pub?.lastPlay)}{playMark(pub?.lastPlay)}</div>
-              )}
-              {/* my peek memory (private) */}
-              {mySeen && (
-                <div className="mt-2 [@media(max-height:700px)]:mt-1.5 bg-[#EAF3FF] border-2 border-[#2E7CD6] rounded-2xl px-3 py-2 [@media(max-height:700px)]:py-1 font-bold text-sm [@media(max-height:700px)]:text-xs text-[#1D4E8A]">
-                  {d.peekChip(playerName(mySeen.targetId))}: {CARD_NAMES[mySeen.card.kind]} ({mySeen.card.value})
+              {(playText(pub?.lastPlay) || mySeen) && (
+                <div className="mt-2 [@media(max-height:700px)]:mt-1.5 flex gap-2">
+                  {playText(pub?.lastPlay) && (
+                    <div className="flex-1 min-w-0 bg-[#FFFBef] border-2 border-[#E5DCC0] rounded-2xl px-3 py-1.5 [@media(max-height:700px)]:py-1 font-bold text-[13px] [@media(max-height:700px)]:text-xs text-[#5C4B33] flex items-center gap-1.5"><span className="truncate">{playText(pub?.lastPlay)}</span>{playMark(pub?.lastPlay)}</div>
+                  )}
+                  {/* my peek memory (private) — rides in the banner row so
+                   *  it never adds a row to the table height */}
+                  {mySeen && (
+                    <div className="flex-none bg-[#EAF3FF] border-2 border-[#2E7CD6] rounded-2xl px-3 py-1.5 [@media(max-height:700px)]:py-1 font-bold text-sm [@media(max-height:700px)]:text-xs text-[#1D4E8A] flex items-center" title={d.peekChip(playerName(mySeen.targetId))}>
+                      {playerName(mySeen.targetId)}: {CARD_NAMES[mySeen.card.kind]} ({mySeen.card.value})
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1269,7 +1282,8 @@ export default function LoveLetterApp() {
                       <span key={c.id} className="flex-none anim-card-fall" style={{ animationDelay: stagger(hi) }}>
                       <button data-testid="hand-card" data-card-id={c.id} disabled={!playable} onClick={(e) => doPlay(c, e.currentTarget)} aria-label={CARD_NAMES[c.kind]}
                         className={`relative flex-none rounded-xl transition ${playable ? 'hover:-translate-y-2 cursor-pointer ring-4 ring-[#F5B02E]' : 'cursor-default'} ${myTurn && forcedCountess && !playable ? 'opacity-50 grayscale' : ''} ${optPlayed === c.id ? 'opacity-30 scale-90 pointer-events-none' : ''}`}>
-                        <span className="[@media(max-height:700px)]:hidden inline-block"><LLCardFace card={c} d={d} size="lg" /></span>
+                        <span className="hidden lg:inline-block [@media(max-height:760px)]:!hidden"><LLCardFace card={c} d={d} size="xl" /></span>
+                        <span className="[@media(max-height:700px)]:hidden lg:[@media(min-height:761px)]:hidden inline-block"><LLCardFace card={c} d={d} size="lg" /></span>
                         <span className="hidden [@media(max-height:700px)]:inline-block"><LLCardFace card={c} d={d} size="md" /></span>
                         {myTurn && myHand.length === 2 && hi === myHand.length - 1 && (
                           <span aria-hidden className="absolute top-1 right-1 z-10 w-3.5 h-3.5 rounded-full bg-[#F5B02E] border-2 border-[#2B2016] animate-pulse" />
@@ -1285,7 +1299,7 @@ export default function LoveLetterApp() {
                   <span className="overflow-x-auto"><DiscardChips pile={me?.discardPile ?? []} /></span>
                 </div>
               </div>
-              {chatPreviewBar}
+              {(!me || me.inRound) && chatPreviewBar}
             </div>
             {chatAside}
           </div>
@@ -1304,19 +1318,19 @@ export default function LoveLetterApp() {
                 : d.reasonTie}
               {' '}
               {pub.roundWinners.map((id, i) => (
-                <span key={id}>{i > 0 ? ', ' : ''}{playerName(id)} <span className="anim-award-pop inline-block font-extrabold text-[#F5B02E]">{d.tokensEarned(1)}</span></span>
+                <span key={id}>{i > 0 ? ', ' : ''}{playerName(id)}{' '}<span className="anim-award-pop inline-block font-extrabold text-[#F5B02E]">{d.tokensEarned(1)}</span></span>
               ))}
             </p>
             {pub.roundResult?.spyFavorId && (
               <p className="text-[#F5B02E] font-bold mt-1 [@media(max-height:700px)]:mt-0.5 text-sm [@media(max-height:700px)]:text-xs">{d.spyFavor(playerName(pub.roundResult.spyFavorId))}</p>
             )}
             {/* Laptop: final hands left, standings right (board-09). */}
-            <div className="lg:grid lg:grid-cols-2 lg:gap-4 mt-1 text-left">
+            <div className="lg:grid lg:grid-cols-2 lg:gap-4 [@media(min-width:640px)_and_(max-height:700px)]:grid [@media(min-width:640px)_and_(max-height:700px)]:grid-cols-2 [@media(min-width:640px)_and_(max-height:700px)]:gap-3 mt-1 text-left">
               <div className="rounded-[24px] border-[3px] border-[#2B2016] p-1.5 [@media(max-height:700px)]:p-1 hard" style={{ background: '#3D1230' }}>
                 <div className="disp font-extrabold text-[11px] tracking-[0.18em] text-[#F5B02E]">{d.finalHand.toUpperCase()}</div>
                 <FinalHandRows pub={pub} playerName={playerName} d={d} />
               </div>
-              <div data-testid="standings-panel" className="rounded-[24px] border-[3px] border-[#2B2016] p-1.5 [@media(max-height:700px)]:p-1 mt-2 lg:mt-0 hard" style={{ background: '#3D1230' }}>
+              <div data-testid="standings-panel" className="rounded-[24px] border-[3px] border-[#2B2016] p-1.5 [@media(max-height:700px)]:p-1 mt-2 lg:mt-0 [@media(min-width:640px)_and_(max-height:700px)]:mt-0 hard" style={{ background: '#3D1230' }}>
                 <div className="disp font-extrabold text-lg [@media(max-height:700px)]:text-base text-[#FFFBEF]">{d.standings}</div>
                 {/* v58.1: the token-race line is gone here — every row already
                     shows "❤ N/3" with the target. (Results keeps its own
@@ -1359,14 +1373,14 @@ export default function LoveLetterApp() {
               <span className="ll-float-heart absolute right-[20%] top-14 text-[#F9A8D4]" style={{ animationDelay: '1.2s' }}><IcoHeart size={17} /></span>
               <span className="ll-float-heart absolute right-[8%] top-8 text-[#F472B6]" style={{ animationDelay: '.4s' }}><IcoHeart size={20} /></span>
               <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.results.toUpperCase()} · {lang === 'vi' ? `Vòng ${pub.round}` : `Round ${pub.round}`}</p>
-              <h2 className="disp font-extrabold text-xl sm:text-3xl mt-0.5">{d.winnerReceives(playerName(pub.sessionWinner))}</h2>
+              <h2 className="disp font-extrabold text-xl sm:text-3xl [@media(max-height:700px)]:text-xl mt-0.5">{d.winnerReceives(playerName(pub.sessionWinner))}</h2>
               <p className="text-[#F5C6DD] font-bold mt-0.5 text-sm">{d.winnerSub(pub.tokensToWin)}</p>
               {pub.sessionWinner && pub.roundResult?.hands?.[pub.sessionWinner] && (
                 /* v60: the winner's final card is duplicated in the
                    "BÀI CUỐI CÙNG" winner row below — at 5–6 players on
                    phone the hero card is hidden so the whole results
                    screen fits one viewport (laptop keeps it). */
-                <div className={`justify-center mt-1.5 ${pub.players.length > 4 ? 'hidden sm:flex' : 'flex'}`}>
+                <div className={`justify-center mt-1.5 [@media(max-height:700px)]:!hidden ${pub.players.length > 4 ? 'hidden sm:flex' : 'flex'}`}>
                   {/* Phone: the winner card is sm (66px) so the 6-player
                       results fit 844px; laptop keeps md. */}
                   <span className="sm:hidden inline-block rounded-2xl ring-4 ring-[#F5B02E] shadow-[0_0_36px_rgba(245,176,46,0.45)]">
@@ -1379,13 +1393,13 @@ export default function LoveLetterApp() {
               )}
             </div>
             {/* Laptop: final hands left, standings right (board-09). */}
-            <div className="lg:grid lg:grid-cols-2 lg:gap-4 mt-1 text-left">
+            <div className="lg:grid lg:grid-cols-2 lg:gap-4 [@media(min-width:640px)_and_(max-height:700px)]:grid [@media(min-width:640px)_and_(max-height:700px)]:grid-cols-2 [@media(min-width:640px)_and_(max-height:700px)]:gap-3 mt-1 text-left">
               <div className="rounded-[24px] border-[3px] border-[#2B2016] p-1.5 hard" style={{ background: '#3D1230' }}>
                 <div className="disp font-extrabold text-[11px] tracking-[0.18em] text-[#F5B02E]">{d.finalHand.toUpperCase()}</div>
                 <FinalHandRows pub={pub} playerName={playerName} d={d} />
               </div>
-              <div className="rounded-[24px] border-[3px] border-[#2B2016] p-1.5 mt-2 lg:mt-0 hard" style={{ background: '#3D1230' }}>
-                <div className="disp font-extrabold text-lg text-[#FFFBEF]">{d.standings}</div>
+              <div className="rounded-[24px] border-[3px] border-[#2B2016] p-1.5 [@media(max-height:700px)]:p-1 mt-2 lg:mt-0 [@media(min-width:640px)_and_(max-height:700px)]:mt-0 hard" style={{ background: '#3D1230' }}>
+                <div className="disp font-extrabold text-lg [@media(max-height:700px)]:text-base text-[#FFFBEF]">{d.standings}</div>
                 <p className="font-bold text-xs text-[#F5C6DD]">{d.heartsGridTitle(pub.tokensToWin)}</p>
                 <div className="mt-1 space-y-0">
                   {[...pub.players].sort((a, b) => b.tokens - a.tokens || b.roundWins - a.roundWins).map(p => (
@@ -1401,7 +1415,7 @@ export default function LoveLetterApp() {
                     </div>
                   ))}
                 </div>
-                <div className={`mt-1.5 bg-[#2A0A1E]/60 rounded-2xl px-3 py-1 font-bold text-sm text-[#FFFBEF] ${pub.players.length > 4 ? 'hidden sm:block' : ''}`}>
+                <div className={`mt-1.5 bg-[#2A0A1E]/60 rounded-2xl px-3 py-1 font-bold text-sm text-[#FFFBEF] [@media(max-height:700px)]:!hidden ${pub.players.length > 4 ? 'hidden sm:block' : ''}`}>
                   {d.recordTitle}: {d.recordLine(myRecord.w, myRecord.l, myRecord.tokens)}
                 </div>
               </div>
@@ -1432,7 +1446,7 @@ export default function LoveLetterApp() {
                     <button key={p.id} data-testid="pick-target" data-player-id={p.id}
                       disabled={!isValid}
                       onClick={() => onPickTarget(p.id)}
-                      className={`relative flex flex-col items-center gap-0.5 rounded-2xl px-1.5 py-1.5 font-extrabold push text-center ${pickTarget === p.id ? 'bg-[#F5B02E] text-[#2B2016] ring-4 ring-[#F5B02E]/50' : 'bg-[#2A0A1E] text-[#FFFBEF] border-2 border-[#6B2253]'} ${p.protected && p.inRound ? 'ring-2 ring-[#F5B02E] shadow-[0_0_12px_rgba(245,176,46,0.6)]' : ''} ${!isValid ? 'opacity-50' : ''}`}>
+                      className={`relative flex flex-col items-center gap-0.5 rounded-2xl px-1.5 py-1.5 [@media(max-height:700px)]:py-1 font-extrabold push text-center ${pickTarget === p.id ? 'bg-[#F5B02E] text-[#2B2016] ring-4 ring-[#F5B02E]/50' : 'bg-[#2A0A1E] text-[#FFFBEF] border-2 border-[#6B2253]'} ${p.protected && p.inRound ? 'ring-2 ring-[#F5B02E] shadow-[0_0_12px_rgba(245,176,46,0.6)]' : ''} ${!isValid ? 'opacity-50' : ''}`}>
                       <PlayerAvatar avatarId={p.avatar} size={26} fallback={<MouseAvatar seed={p.id} size={26} state={p.inRound ? 'awake' : 'dead'} />} />
                       <span className="w-full truncate text-[12px] leading-tight">{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}</span>
                       <span className={`text-[10px] font-bold leading-tight ${pickTarget === p.id ? 'text-[#5C4B33]' : 'text-[#F5C6DD]'}`}>{d.discardedCount(p.discardPile.length)}</span>
@@ -1444,7 +1458,7 @@ export default function LoveLetterApp() {
               </div>
               {myPending.type === 'guard' && (
                 <>
-                  <div className="disp font-extrabold text-base mt-2 text-left text-[#F5B02E]">2 · {d.chooseGuess}</div>
+                  <div className="disp font-extrabold text-base mt-2 [@media(max-height:700px)]:mt-1.5 text-left text-[#F5B02E]">2 · {d.chooseGuess}</div>
                   {/* Redesign 2026-12-02 (LL-Guess): guess tiles carry the
                    *  card art (3×3 grid, no scroll) — all 9 guessable kinds
                    *  of the 2019 edition, Spy and Chancellor included (the
@@ -1458,11 +1472,11 @@ export default function LoveLetterApp() {
                       return (
                         <button key={k} data-testid="pick-guess" data-card-kind={k} aria-label={CARD_NAMES[k]}
                           onClick={() => onPickGuess(k)}
-                          className={`relative flex flex-col items-center gap-0.5 rounded-xl border-[3px] px-1 py-1 font-extrabold push ${pickGuess === k ? 'border-[#F5B02E] bg-[#F5B02E] text-[#2B2016]' : 'border-[#2B2016] text-white'}`}
+                          className={`relative flex flex-col [@media(max-height:700px)]:flex-row items-center gap-0.5 [@media(max-height:700px)]:gap-1.5 rounded-xl border-[3px] px-1 py-1 font-extrabold push ${pickGuess === k ? 'border-[#F5B02E] bg-[#F5B02E] text-[#2B2016]' : 'border-[#2B2016] text-white'}`}
                           style={{ background: pickGuess === k ? undefined : CARD_COLORS[k] }}>
                           <LLCardFace card={{ id: `guess-${k}`, kind: k, value: CARD_VALUE[k] }} d={d} size="xs" />
-                          <span className="w-full truncate text-[11px] leading-tight text-center">{CARD_NAMES[k]}</span>
-                          <span className="text-[10px] font-bold opacity-90 leading-tight">{d.remaining(remaining)}</span>
+                          <span className="w-full [@media(max-height:700px)]:w-auto [@media(max-height:700px)]:flex-1 [@media(max-height:700px)]:text-left truncate text-[11px] leading-tight text-center">{CARD_NAMES[k]}</span>
+                          <span className="text-[10px] font-bold opacity-90 leading-tight flex-none">{d.remaining(remaining)}</span>
                           {pickGuess === k && <span className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#0E7C6B] text-white flex items-center justify-center border-2 border-[#2B2016]"><IcoCheck size={13} /></span>}
                         </button>
                       );
