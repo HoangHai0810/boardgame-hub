@@ -1,0 +1,69 @@
+prep done 63 files
+PASS tests/6-nimmt.bots.test.mjs
+PASS tests/6-nimmt.logic.test.mjs
+PASS tests/cheese-thief.bots.test.mjs
+PASS tests/cockroach-poker.bots.test.mjs
+PASS tests/cockroach-poker.logic.test.mjs
+PASS tests/codenames.logic.test.mjs
+PASS tests/coup.bots.test.mjs
+PASS tests/coup.logic.test.mjs
+PASS tests/defaults.test.mjs
+PASS tests/dixit.bots.test.mjs
+PASS tests/dixit.logic.test.mjs
+PASS tests/flip-7.bots.test.mjs
+PASS tests/flip-7.logic.test.mjs
+PASS tests/for-sale.bots.test.mjs
+PASS tests/for-sale.logic.test.mjs
+PASS tests/gian-diep.bots.test.mjs
+PASS tests/gian-diep.logic.test.mjs
+PASS tests/hanabi.bots.test.mjs
+PASS tests/hanabi.logic.test.mjs
+PASS tests/host-succession.test.mjs
+PASS tests/just-one.logic.test.mjs
+PASS tests/logic.test.mjs
+PASS tests/love-letter.bots.test.mjs
+PASS tests/love-letter.logic.test.mjs
+PASS tests/ma-soi.bots.test.mjs
+PASS tests/ma-soi.host.test.mjs
+PASS tests/ma-soi.logic.test.mjs
+PASS tests/meo-no.bots.test.mjs
+PASS tests/meo-no.hostEngine.test.mjs
+PASS tests/meo-no.logic.test.mjs
+FAIL tests/mqtt.transport.test.mjs (exit 1)
+    at node:internal/modules/esm/loader:636:32 {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.22.1
+PASS tests/no-thanks.bots.test.mjs
+PASS tests/no-thanks.logic.test.mjs
+FAIL tests/playagain.hostEngine.test.mjs (exit 1)
+✖ failing tests:
+
+test at tests/playagain.hostEngine.test.mjs:1:1
+✖ tests/playagain.hostEngine.test.mjs (91.971939ms)
+  'test failed'
+PASS tests/saboteur.bots.test.mjs
+PASS tests/saboteur.logic.test.mjs
+PASS tests/secret-hitler.bots.test.mjs
+PASS tests/secret-hitler.logic.test.mjs
+PASS tests/skull.bots.test.mjs
+PASS tests/skull.logic.test.mjs
+PASS tests/sushi-go.bots-host.test.mjs
+PASS tests/sushi-go.bots.test.mjs
+PASS tests/sushi-go.hostEngine.test.mjs
+PASS tests/sushi-go.logic.test.mjs
+PASS tests/the-resistance.avalon.test.mjs
+PASS tests/the-resistance.bots.test.mjs
+PASS tests/the-resistance.hostEngine.test.mjs
+PASS tests/the-resistance.logic.test.mjs
+PASS tests/trio.bots.test.mjs
+PASS tests/trio.logic.test.mjs
+PASS tests/uno.bots.test.mjs
+PASS tests/uno.logic.test.mjs
+PASS tests/wavelength.bots.test.mjs
+PASS tests/wavelength.hostEngine.test.mjs
+PASS tests/wavelength.logic.test.mjs
+=== 53 passed, 2 failed ===
+cleaned 63 generated files
+DONE

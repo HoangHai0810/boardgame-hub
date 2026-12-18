@@ -1,0 +1,119 @@
+## SK-Home.dc.html [200]
+BLUFF THUẦN TÚY · 3–6 NGƯỜI | Skull | Úp đĩa, bluff và tố. Lật phải đầu lâu là thua! | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG | Vào phòng | 3–6 người · ~15 phút · Chơi được với bot
+
+## SK-Lobby.dc.html [200]
+Phòng chờ | Skull · 3–6 người | MÃ PHÒNG | K7QX2 | Chép link | NGƯỜI CHƠI · 5/6 | + Thêm bot | Hải (Bạn) | Bơ | Gấu | Mít | BOT | Sóc | BOT | Cài đặt ván | Thời gian mỗi lượt | 30s | 60s | 90s | Tự do | Bắt đầu ván | Mỗi người 4 đĩa (3 hoa hồng + 1 đầu lâu) · thắng 2 thử thách là vô địch
+
+## SK-Lobby-Solo.dc.html [200]
+Phòng chờ | Skull · 3–6 người | MÃ PHÒNG | K7QX2 | Chép link | NGƯỜI CHƠI · 3/6 | + Thêm bot | Hải (Bạn) | An | BOT | Bình | BOT | Cài đặt ván | Thời gian mỗi lượt | 30s | 60s | 90s | Tự do | Bắt đầu ván | Mỗi người 4 đĩa (3 hoa hồng + 1 đầu lâu) · thắng 2 thử thách là vô địch
+
+## SK-Ante.dc.html [200]
+Vòng 3 · Úp đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | chưa đặt | Bơ | còn 4 | chưa đặt | Gấu | còn 4 | chưa đặt | Mít | BOT | còn 4 | chưa đặt | Sóc | còn 4 | chưa đặt | Úp 1 đĩa mở màn | Chạm 1 đĩa để úp xuống — hoa hồng hay đầu lâu, chỉ bạn biết! | Hoa hồng | Hoa hồng | Hoa hồng | Đầu lâu | Đĩa trên tay:
+
+## SK-Ante-Wait.dc.html [200]
+Vòng 3 · Úp đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | Gấu | còn 4 | Mít | BOT | còn 4 | Sóc | còn 4 | chưa đặt | đang úp… | Đã úp xong | Chờ mọi người — còn Sóc đang úp đĩa (4/5). | Hoa hồng | Hoa hồng | Đầu lâu | Đĩa trên tay:
+
+## SK-Place.dc.html [200]
+Vòng 3 · Đặt đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | lượt bạn | Gấu | còn 4 | Mít | BOT | còn 4 | Sóc | còn 4 | Đặt thêm hay thách đấu? | Chạm 1 đĩa để đặt thêm lên chồng, hoặc thách đấu ngay. | Hoa hồng | Hoa hồng | Đầu lâu | Thách đấu | Đĩa trên tay:
+
+## SK-Place-Wait.dc.html [200]
+Vòng 3 · Đặt đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | Gấu | còn 4 | đang chọn… | Mít | BOT | còn 4 | Sóc | còn 4 | Gấu đang chọn… | Họ sẽ đặt thêm 1 đĩa hoặc thách đấu. | Đĩa trên tay:
+
+## SK-Place-Must.dc.html [200]
+Vòng 3 · Đặt đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | lượt bạn | Gấu | còn 4 | Mít | BOT | còn 4 | Sóc | còn 4 | Hết đĩa — bạn phải thách đấu! | Cả 4 đĩa đã đặt hết. Hãy mở tố ngay. | Thách đấu | Đĩa trên tay:
+
+## SK-Bid.dc.html [200]
+Vòng 3 · Đấu giá | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | lượt bạn | Gấu | còn 4 | Mít | BOT | còn 4 | Sóc | còn 4 | Bạn tố được bao nhiêu? | − | 3 | trên 8 đĩa trên bàn | + | Tố số đĩa bạn lật được toàn hoa hồng. | Tố 3 đĩa | Hủy | Đĩa trên tay:
+
+## SK-Bid-Turn.dc.html [200]
+Vòng 3 · Đấu giá | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | lượt bạn | Gấu | còn 4 | tố 4 | Mít | BOT | còn 4 | Sóc | còn 4 | Lượt bạn tố — tố cao hơn hay bỏ? | Đang tố: 4 · Gấu đang giữ | − | 5 | trên 8 đĩa trên bàn | + | Tố 5 | Bỏ | Đĩa trên tay:
+
+## SK-Bid-Wait.dc.html [200]
+Vòng 3 · Đấu giá | Thắng 2 thử thách là vô địch | Hải | còn 4 | đã bỏ | Bơ | còn 4 | Gấu | còn 4 | giữ tố 4 | Mít | BOT | còn 4 | đang quyết… | Sóc | còn 4 | Mít đang quyết định… | Gấu đang giữ tố 4. Hải đã bỏ. | Đĩa trên tay:
+
+## SK-Flip.dc.html [200]
+Vòng 3 · Lật đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | thách đấu · tố 4 | Gấu | còn 4 | Mít | BOT | còn 4 | Sóc | còn 4 | Lật đĩa! Còn 3 đĩa | Chạm chồng của bạn để lật đĩa trên cùng — chồng của bạn lật trước. | Đã lật 1/4 | Đĩa trên tay:
+
+## SK-Flip-Wait.dc.html [200]
+Vòng 3 · Lật đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | Gấu | còn 4 | tố 4 · đang lật | Mít | BOT | còn 4 | Sóc | còn 4 | Gấu đang lật… | Đã lật 3/4 · toàn hoa hồng cho đến giờ. | Đĩa trên tay:
+
+## SK-Win.dc.html [200]
+Vòng 3 · Lật đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | Gấu | còn 4 | tố 4 · đang lật | Mít | BOT | còn 4 | Sóc | còn 4 | Gấu đang lật… | Đã lật 3/4 · toàn hoa hồng cho đến giờ. | Đĩa trên tay: | THẮNG THỬ THÁCH | Gấu thắng! | Lật 4 đĩa toàn hoa hồng · +1 điểm | Vòng tiếp theo
+
+## SK-Fail.dc.html [200]
+Vòng 3 · Lật đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | Gấu | còn 4 | tố 4 · đang lật | Mít | BOT | còn 4 | Sóc | còn 4 | Gấu đang lật… | Đã lật 3/4 · toàn hoa hồng cho đến giờ. | Đĩa trên tay: | GẶP ĐẦU LÂU | Đầu lâu của Sóc | Gấu thua thử thách và sẽ mất 1 đĩa | Vòng tiếp theo
+
+## SK-Lose.dc.html [200]
+Vòng 3 · Mất đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | Gấu | còn 4 | tố 4 · đang lật | Mít | BOT | còn 4 | Sóc | còn 4 | Gặp đầu lâu của chính bạn! | Chạm 1 đĩa trên tay để loại bỏ vĩnh viễn — chỉ bạn biết mình mất đĩa nào. | Hoa hồng | Hoa hồng | Hoa hồng | Đầu lâu | Đĩa trên tay:
+
+## SK-Lost.dc.html [200]
+Vòng 3 · Lật đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | Gấu | còn 4 | tố 4 · đang lật | Mít | BOT | còn 4 | Sóc | còn 4 | Gấu đang lật… | Đã lật 3/4 · toàn hoa hồng cho đến giờ. | Đĩa trên tay: | MẤT 1 ĐĨA | Gấu mất 1 đĩa | Còn 3 đĩa · loại đĩa nào chỉ Gấu biết | Vòng tiếp theo
+
+## SK-Elim.dc.html [200]
+Vòng 3 · Lật đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | Gấu | còn 4 | tố 4 · đang lật | Mít | BOT | còn 4 | Sóc | còn 4 | Gấu đang lật… | Đã lật 3/4 · toàn hoa hồng cho đến giờ. | Đĩa trên tay: | BỊ LOẠI | Bạn đã hết đĩa | Bạn bị loại. Vẫn xem được ván đến hết. | Vòng tiếp theo
+
+## SK-Results.dc.html [200]
+Kết quả | Ván 1 | VÔ ĐỊCH | Gấu vô địch! | Thắng 2 thử thách | TỪNG THỬ THÁCH | Hải · tố 3 | Đầu lâu của Gấu | Thua | Gấu · tố 4 | Thắng | Bơ · tố 2 | Đầu lâu của Mít | Thua | Mít · tố 3 | Đầu lâu của Sóc | Thua | Gấu · tố 3 | Thắng | Chơi ván tiếp | Về phòng chờ
+
+## SK-Guide.dc.html [200]
+Cách chơi | Skull · mỗi vòng 4 bước | Mỗi người có 4 đĩa | Hoa hồng ×3 | Đầu lâu ×1 | Mỗi vòng | 1 | Úp đĩa mở màn | Mọi người cùng lúc úp 1 đĩa xuống thảm của mình — hoa hồng hay đầu lâu, chỉ bạn biết. | 2 | Đặt thêm hoặc thách đấu | Lần lượt, mỗi người úp thêm 1 đĩa lên chồng của mình, hoặc mở đấu giá bằng một con số. | 3 | Đấu giá | Số tố từ 1 tới tổng số đĩa trên bàn. Mỗi người tố cao hơn hoặc bỏ, đến khi chỉ còn 1 người giữ tố — đó là người thách đấu. | 4 | Lật đĩa | Người thách đấu lật đúng số đĩa đã tố, chồng của mình trước rồi tới chồng người khác. Toàn hoa hồng: thắng +1 điểm. Gặp đầu lâu: thua và mất 1 đĩa. | Thắng thua | Thắng: 2 thử thách là vô địch. | Bị loại: mất đĩa cuối cùng. Chỉ còn 1 người thì người đó thắng ngay. | Vòng sau: người thách đấu đi trước (nếu bị loại thì chủ đầu lâu đi trước). | Mẹo bluff | Dụ: úp đầu lâu đầu tiên để người khác thách đấu bạn rồi lật phải nó.
+
+## Desktop-SK-Home.dc.html [200]
+Sảnh game | BLUFF THUẦN TÚY · 3–6 NGƯỜI | Skull | Úp đĩa, bluff và tố. Lật phải đầu lâu là thua! | Cách chơi | Vào cuộc nào! | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG CỦA BẠN BÈ | Vào phòng | 3–6 người | ~15 phút | Có bot
+
+## Desktop-SK-Lobby.dc.html [200]
+ĐANG CHỜ BẠN BÈ | Skull | MÃ PHÒNG | K7QX2 | Chép link | Phòng chờ · 5/6 | + Thêm bot | Hải (Bạn) | Bơ | Gấu | Mít | BOT | Sóc | BOT | Cài đặt ván | Thời gian mỗi lượt | 30s | 60s | 90s | Tự do | Bắt đầu ván
+
+## Desktop-SK-Lobby-Solo.dc.html [200]
+ĐANG CHỜ BẠN BÈ | Skull | MÃ PHÒNG | K7QX2 | Chép link | Phòng chờ · 3/6 | + Thêm bot | Hải (Bạn) | An | BOT | Bình | BOT | Cài đặt ván | Thời gian mỗi lượt | 30s | 60s | 90s | Tự do | Bắt đầu ván
+
+## Desktop-SK-Ante.dc.html [200]
+Vòng 3 · Úp đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | chưa đặt | Bơ | còn 4 | chưa đặt | Gấu | còn 4 | chưa đặt | Mít | BOT | còn 4 | chưa đặt | Sóc | còn 4 | chưa đặt | Úp 1 đĩa mở màn | Chạm 1 đĩa để úp xuống — hoa hồng hay đầu lâu, chỉ bạn biết! | Hoa hồng | Hoa hồng | Hoa hồng | Đầu lâu | Đĩa trên tay:
+
+## Desktop-SK-Ante-Wait.dc.html [200]
+Vòng 3 · Úp đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | Gấu | còn 4 | Mít | BOT | còn 4 | Sóc | còn 4 | chưa đặt | đang úp… | Đã úp xong | Chờ mọi người — còn Sóc đang úp đĩa (4/5). | Hoa hồng | Hoa hồng | Đầu lâu | Đĩa trên tay:
+
+## Desktop-SK-Place.dc.html [200]
+Vòng 3 · Đặt đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | lượt bạn | Gấu | còn 4 | Mít | BOT | còn 4 | Sóc | còn 4 | Đặt thêm hay thách đấu? | Chạm 1 đĩa để đặt thêm lên chồng, hoặc thách đấu ngay. | Hoa hồng | Hoa hồng | Đầu lâu | Thách đấu | Đĩa trên tay:
+
+## Desktop-SK-Place-Wait.dc.html [200]
+Vòng 3 · Đặt đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | Gấu | còn 4 | đang chọn… | Mít | BOT | còn 4 | Sóc | còn 4 | Gấu đang chọn… | Họ sẽ đặt thêm 1 đĩa hoặc thách đấu. | Đĩa trên tay:
+
+## Desktop-SK-Place-Must.dc.html [200]
+Vòng 3 · Đặt đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | lượt bạn | Gấu | còn 4 | Mít | BOT | còn 4 | Sóc | còn 4 | Hết đĩa — bạn phải thách đấu! | Cả 4 đĩa đã đặt hết. Hãy mở tố ngay. | Thách đấu | Đĩa trên tay:
+
+## Desktop-SK-Bid.dc.html [200]
+Vòng 3 · Đấu giá | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | lượt bạn | Gấu | còn 4 | Mít | BOT | còn 4 | Sóc | còn 4 | Bạn tố được bao nhiêu? | − | 3 | trên 8 đĩa trên bàn | + | Tố số đĩa bạn lật được toàn hoa hồng. | Tố 3 đĩa | Hủy | Đĩa trên tay:
+
+## Desktop-SK-Bid-Turn.dc.html [200]
+Vòng 3 · Đấu giá | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | lượt bạn | Gấu | còn 4 | tố 4 | Mít | BOT | còn 4 | Sóc | còn 4 | Lượt bạn tố — tố cao hơn hay bỏ? | Đang tố: 4 · Gấu đang giữ | − | 5 | trên 8 đĩa trên bàn | + | Tố 5 | Bỏ | Đĩa trên tay:
+
+## Desktop-SK-Bid-Wait.dc.html [200]
+Vòng 3 · Đấu giá | Thắng 2 thử thách là vô địch | Hải | còn 4 | đã bỏ | Bơ | còn 4 | Gấu | còn 4 | giữ tố 4 | Mít | BOT | còn 4 | đang quyết… | Sóc | còn 4 | Mít đang quyết định… | Gấu đang giữ tố 4. Hải đã bỏ. | Đĩa trên tay:
+
+## Desktop-SK-Flip.dc.html [200]
+Vòng 3 · Lật đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | thách đấu · tố 4 | Gấu | còn 4 | Mít | BOT | còn 4 | Sóc | còn 4 | Lật đĩa! Còn 3 đĩa | Chạm chồng của bạn để lật đĩa trên cùng — chồng của bạn lật trước. | Đã lật 1/4 | Đĩa trên tay:
+
+## Desktop-SK-Flip-Wait.dc.html [200]
+Vòng 3 · Lật đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | Gấu | còn 4 | tố 4 · đang lật | Mít | BOT | còn 4 | Sóc | còn 4 | Gấu đang lật… | Đã lật 3/4 · toàn hoa hồng cho đến giờ. | Đĩa trên tay:
+
+## Desktop-SK-Win.dc.html [200]
+Vòng 3 · Lật đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | Gấu | còn 4 | tố 4 · đang lật | Mít | BOT | còn 4 | Sóc | còn 4 | Gấu đang lật… | Đã lật 3/4 · toàn hoa hồng cho đến giờ. | Đĩa trên tay: | THẮNG THỬ THÁCH | Gấu thắng! | Lật 4 đĩa toàn hoa hồng · +1 điểm | Vòng tiếp theo
+
+## Desktop-SK-Fail.dc.html [200]
+Vòng 3 · Lật đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | Gấu | còn 4 | tố 4 · đang lật | Mít | BOT | còn 4 | Sóc | còn 4 | Gấu đang lật… | Đã lật 3/4 · toàn hoa hồng cho đến giờ. | Đĩa trên tay: | GẶP ĐẦU LÂU | Đầu lâu của Sóc | Gấu thua thử thách và sẽ mất 1 đĩa | Vòng tiếp theo
+
+## Desktop-SK-Lose.dc.html [200]
+Vòng 3 · Mất đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | Gấu | còn 4 | tố 4 · đang lật | Mít | BOT | còn 4 | Sóc | còn 4 | Gặp đầu lâu của chính bạn! | Chạm 1 đĩa trên tay để loại bỏ vĩnh viễn — chỉ bạn biết mình mất đĩa nào. | Hoa hồng | Hoa hồng | Hoa hồng | Đầu lâu | Đĩa trên tay:
+
+## Desktop-SK-Lost.dc.html [200]
+Vòng 3 · Lật đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | Gấu | còn 4 | tố 4 · đang lật | Mít | BOT | còn 4 | Sóc | còn 4 | Gấu đang lật… | Đã lật 3/4 · toàn hoa hồng cho đến giờ. | Đĩa trên tay: | MẤT 1 ĐĨA | Gấu mất 1 đĩa | Còn 3 đĩa · loại đĩa nào chỉ Gấu biết | Vòng tiếp theo
+
+## Desktop-SK-Elim.dc.html [200]
+Vòng 3 · Lật đĩa | Thắng 2 thử thách là vô địch | Hải | còn 4 | Bơ | còn 4 | Gấu | còn 4 | tố 4 · đang lật | Mít | BOT | còn 4 | Sóc | còn 4 | Gấu đang lật… | Đã lật 3/4 · toàn hoa hồng cho đến giờ. | Đĩa trên tay: | BỊ LOẠI | Bạn đã hết đĩa | Bạn bị loại. Vẫn xem được ván đến hết. | Vòng tiếp theo
+
+## Desktop-SK-Results.dc.html [200]
+VÔ ĐỊCH | Gấu vô địch! | Thắng 2 thử thách | Chơi ván tiếp | Về phòng chờ | TỪNG THỬ THÁCH | Hải · tố 3 | Đầu lâu của Gấu | Thua | Gấu · tố 4 | Thắng | Bơ · tố 2 | Đầu lâu của Mít | Thua | Mít · tố 3 | Đầu lâu của Sóc | Thua | Gấu · tố 3 | Thắng
+
+## Desktop-SK-Guide.dc.html [200]
+Sảnh game | Skull | Cách chơi | Skull · mỗi vòng 4 bước | Mỗi người có 4 đĩa | Hoa hồng ×3 | Đầu lâu ×1 | Mỗi vòng | 1 | Úp đĩa mở màn | Mọi người cùng lúc úp 1 đĩa xuống thảm của mình — hoa hồng hay đầu lâu, chỉ bạn biết. | 2 | Đặt thêm hoặc thách đấu | Lần lượt, mỗi người úp thêm 1 đĩa lên chồng của mình, hoặc mở đấu giá bằng một con số. | 3 | Đấu giá | Số tố từ 1 tới tổng số đĩa trên bàn. Mỗi người tố cao hơn hoặc bỏ, đến khi chỉ còn 1 người giữ tố — đó là người thách đấu. | 4 | Lật đĩa | Người thách đấu lật đúng số đĩa đã tố, chồng của mình trước rồi tới chồng người khác. Toàn hoa hồng: thắng +1 điểm. Gặp đầu lâu: thua và mất 1 đĩa. | Thắng thua | Thắng: 2 thử thách là vô địch. | Bị loại: mất đĩa cuối cùng. Chỉ còn 1 người thì người đó thắng ngay. | Vòng sau: người thách đấu đi trước (nếu bị loại thì chủ đầu lâu đi trước). | Mẹo bluff | Dụ: úp đầu lâu đầu tiên để người khác thách đấu bạn rồi lật phải nó.
