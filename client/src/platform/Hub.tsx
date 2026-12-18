@@ -322,6 +322,39 @@ function NoThanksArt() {
   );
 }
 
+/** Flip 7 hub art: seven rainbow number cards fanned on green felt
+ *  with a Freeze card at the edge — inline SVG so it scales cleanly
+ *  from the phone strip to the 2x2 tile. */
+function Flip7Art() {
+  const card = (x: number, y: number, w: number, h: number, color: string, num: string, copies: string, tilt = 0) => (
+    <g transform={`rotate(${tilt} ${x + w / 2} ${y + h / 2})`}>
+      <rect x={x} y={y} width={w} height={h} rx="12" fill="#FFF8E7" stroke={color} strokeWidth="5" />
+      <rect x={x} y={y} width={w} height={h * 0.19} fill={color} />
+      {[0.22, 0.5, 0.78].map((f, i) => (
+        <circle key={i} cx={x + w * f} cy={y + h * 0.095} r={w * 0.055} fill="#FFF8E7" opacity="0.9" />
+      ))}
+      <text x={x + w / 2} y={y + h * 0.72} textAnchor="middle" fontSize={w * 0.52} fontWeight="800" fill={color} className="disp">{num}</text>
+      <text x={x + w / 2} y={y + h * 0.9} textAnchor="middle" fontSize={w * 0.17} fontWeight="800" fill={color} className="disp">{copies}</text>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" aria-hidden>
+      <rect x="0" y="0" width="480" height="280" fill="#0E3B2E" />
+      {['#EC4899', '#F2762E', '#A3C614', '#14B8A6', '#2E7CD6', '#D946EF'].map((c, i) => (
+        <circle key={i} cx={36 + i * 82} cy={i % 2 ? 252 : 26} r="5" fill={c} opacity="0.65" />
+      ))}
+      <g transform="translate(0 14)">
+      {card(18, 108, 84, 116, '#F2762E', '3', '×3', -12)}
+      {card(84, 92, 90, 124, '#A3C614', '5', '×5', -7)}
+      {card(152, 80, 96, 132, '#14B8A6', '7', '×7', -3)}
+      {card(222, 74, 102, 140, '#F5B02E', '9', '×9', 0)}
+      {card(296, 80, 96, 132, '#6366F1', '10', '×10', 3)}
+      {card(364, 96, 88, 122, '#D946EF', '12', '×12', 8)}
+      </g>
+    </svg>
+  );
+}
+
 /** Trio hub art: three golden avocado 7s fanned over fiesta bunting,
  *  flanked by a tomato 2 and a pumpkin 11 — inline SVG so it scales
  *  cleanly from the phone strip to the 2x2 tile. */
@@ -642,7 +675,7 @@ export default function Hub() {
   // MỚI tile, the rest follow release order. For Sale / Trio / Hanabi
   // (shipped after the design) slot in by release order at the end.
   const games = [
-    { id: 'no-thanks', name: d.ntName, min: 3, max: 7, art: null, pos: '50% 50%', feature: true },
+    { id: 'flip-7', name: d.f7Name, min: 3, max: 8, art: null, pos: '50% 50%', feature: true },
     { id: 'cheese-thief', name: d.cheeseName, min: 4, max: 8, art: HUB_ART.cheese, pos: '50% 42%' },
     { id: 'ma-soi', name: d.wolfName, min: 6, max: 12, art: HUB_ART.wolf, pos: '50% 50%' },
     { id: 'uno', name: d.unoName, min: 2, max: 10, art: HUB_ART.uno, pos: '50% 50%' },
@@ -664,6 +697,7 @@ export default function Hub() {
     { id: 'hanabi', name: d.hbName, min: 2, max: 5, art: null, pos: '50% 50%' },
     { id: 'for-sale', name: d.fsName, min: 3, max: 6, art: null, pos: '50% 50%' },
     { id: 'trio', name: d.trioName, min: 3, max: 6, art: null, pos: '50% 50%' },
+    { id: 'no-thanks', name: d.ntName, min: 3, max: 7, art: null, pos: '50% 50%' },
   ];
 
   const chip = (g: (typeof games)[number], extra = '') => (
@@ -735,7 +769,7 @@ export default function Hub() {
                 className="relative block col-span-2 lg:row-span-2 aspect-[19/10] lg:aspect-auto lg:h-full rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] bg-[#14102E] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                {g.id === 'no-thanks' ? <NoThanksArt /> : g.id === 'trio' ? <TrioArt /> : g.id === 'for-sale' ? <ForSaleArt /> : g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
+                {g.id === 'flip-7' ? <Flip7Art /> : g.id === 'no-thanks' ? <NoThanksArt /> : g.id === 'trio' ? <TrioArt /> : g.id === 'for-sale' ? <ForSaleArt /> : g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : <GridArt />}
                 <span className="absolute top-2.5 left-3 disp text-white font-extrabold text-[22px] lg:text-[30px] leading-none [text-shadow:0_2px_8px_rgba(0,0,0,0.6)]">{g.name}</span>
                 <span className="absolute top-0 right-0 bg-[#E4572E] text-white text-[11px] lg:text-[12px] font-black px-2.5 py-1 rounded-bl-[14px] tracking-wide">{d.newBadge}</span>
                 <span className="absolute bottom-2 left-2 flex flex-col items-start gap-1.5">
@@ -757,7 +791,7 @@ export default function Hub() {
                 className="relative block aspect-[4/3] lg:aspect-[9/5] [@media(min-width:1024px)_and_(max-height:720px)]:aspect-[21/10] rounded-[22px] overflow-hidden border-[3px] border-[#0D0824] shadow-[0_4px_0_#0D0824] no-underline anim-hub-in lift-6"
                 style={{ animationDelay: stagger(gi) }}
               >
-                {g.id === 'no-thanks' ? <NoThanksArt /> : g.id === 'trio' ? <TrioArt /> : g.id === 'for-sale' ? <ForSaleArt /> : g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : g.id === 'codenames' ? <GridArt /> : (
+                {g.id === 'flip-7' ? <Flip7Art /> : g.id === 'no-thanks' ? <NoThanksArt /> : g.id === 'trio' ? <TrioArt /> : g.id === 'for-sale' ? <ForSaleArt /> : g.id === 'hanabi' ? <HanabiArt /> : g.id === 'secret-hitler' ? <SecretHitlerArt /> : g.id === '6-nimmt' ? <NimmtArt /> : g.id === 'cockroach-poker' ? <CockroachArt /> : g.id === 'skull' ? <SkullArt /> : g.id === 'just-one' ? <JustOneArt /> : g.id === 'codenames' ? <GridArt /> : (
                   <img src={g.art ?? ''} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: g.pos }} draggable={false} />
                 )}
                 <span className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-black/30 to-transparent pointer-events-none" />

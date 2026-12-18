@@ -29,6 +29,7 @@ const HanabiApp = lazy(() => import('../games/hanabi/GameApp'));
 const ForSaleApp = lazy(() => import('../games/for-sale/GameApp'));
 const TrioApp = lazy(() => import('../games/trio/GameApp'));
 const NoThanksApp = lazy(() => import('../games/no-thanks/GameApp'));
+const Flip7App = lazy(() => import('../games/flip-7/GameApp'));
 
 export interface GameDef {
   id: string;
@@ -60,6 +61,7 @@ export const GAMES: GameDef[] = [
   { id: 'for-sale', component: ForSaleApp },
   { id: 'trio', component: TrioApp },
   { id: 'no-thanks', component: NoThanksApp },
+  { id: 'flip-7', component: Flip7App },
 ];
 
 export const GAME_IDS = new Set(GAMES.filter(g => !g.comingSoon).map(g => g.id));

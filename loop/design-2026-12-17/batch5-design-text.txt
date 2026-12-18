@@ -1,0 +1,140 @@
+## Desktop-LL-Guess.dc.html
+Đánh Lính gác | Chọn người và đoán lá bài của họ | 1 · CHỌN NGƯỜI | Mít | 2 lá đã bỏ | Bơ | Được bảo vệ | Na | Bị loại | 2 · ĐOÁN LÁ BÀI (KHÔNG ĐƯỢC ĐOÁN LÍNH GÁC) | 2 | Giáo sĩ | còn 2 | 3 | Nam tước | còn 2 | 4 | Hầu gái | còn 2 | 5 | Hoàng tử | còn 2 | 6 | Quốc vương | còn 1 | 7 | Nữ bá tước | còn 1 | 8 | Công chúa | còn 1 | Đoán: Hầu gái cho Mít
+
+## Desktop-LL-Guide.dc.html
+Sảnh game | 1 | LÍNH GÁC | Đoán bài một người chơi (trừ Lính gác). Đúng thì họ bị loại. | 2 | GIÁO SĨ | Xem bài trên tay một người chơi. | 4 | HẦU GÁI | Được bảo vệ đến hết lượt kế tiếp của bạn. | 6 | QUỐC VƯƠNG | Đổi bài với một người chơi khác. | 8 | CÔNG CHÚA | Nếu bạn bị buộc bỏ lá này, bạn bị loại. | CÁCH CHƠI | 8 lá bài | Mỗi lượt rút một lá, đánh một lá. Ai còn lá cao nhất cuối vòng thắng. | 8 lá bài | 16 lá · số càng cao càng mạnh | Mỗi lượt: bốc 1 lá, đánh 1 lá theo hiệu lực. Hết chồng bài, ai giữ lá cao nhất thắng ván. Còn lại một người là người đó thắng. | 1 | LÍNH GÁC | Lính gác | x5 | Đoán bài một người chơi (trừ Lính gác). Đúng thì họ bị loại. | 2 | GIÁO SĨ | Giáo sĩ | x2 | Xem bài trên tay một người chơi. | 3 | NAM TƯỚC | Nam tước | x2 | So bài với một người. Ai thấp hơn bị loại. | 4 | HẦU GÁI | Hầu gái | x2 | Được bảo vệ đến hết lượt kế tiếp của bạn. | 5 | HOÀNG TỬ | Hoàng tử | x2 | Chọn một người bỏ bài và bốc lá mới. | 6 | QUỐC VƯƠNG | Quốc vương | x1 | Đổi bài với một người chơi khác. | 7 | NỮ BÁ TƯỚC | Nữ bá tước | x1 | Phải đánh lá này nếu cầm cùng Quốc vương hoặc Hoàng tử. | 8 | CÔNG CHÚA | Công chúa | x1 | Nếu bạn bị buộc bỏ lá này, bạn bị loại.
+
+## Desktop-LL-Home.dc.html
+Sảnh game | TRÒ CHƠI BÀI · 2–6 NGƯỜI | Love Letter | Đưa bức thư đến tay Công chúa. Chỉ với 21 lá bài. | 1 | LÍNH GÁC | Đoán bài một người chơi (trừ Lính gác). Đúng thì họ bị loại. | 2 | GIÁO SĨ | Xem bài trên tay một người chơi. | 4 | HẦU GÁI | Được bảo vệ đến hết lượt kế tiếp của bạn. | 6 | QUỐC VƯƠNG | Đổi bài với một người chơi khác. | 8 | CÔNG CHÚA | Nếu bạn bị buộc bỏ lá này, bạn bị loại. | VI | EN | Cách chơi | Vào bàn nào! | Tạo phòng và gửi mã cho bạn bè, hoặc nhập mã để vào. | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG CỦA BẠN BÈ | Vào phòng | 2–6 người | ~20 phút | Một lá trên tay
+
+## Desktop-LL-Lobby.dc.html
+PHÒNG K7QX2 | Love Letter | 8 | CÔNG CHÚA | Nếu bạn bị buộc bỏ lá này, bạn bị loại. | 6 | QUỐC VƯƠNG | Đổi bài với một người chơi khác. | 1 | LÍNH GÁC | Đoán bài một người chơi (trừ Lính gác). Đúng thì họ bị loại. | 2 | GIÁO SĨ | Xem bài trên tay một người chơi. | MÃ PHÒNG | K7QX2 | Chép link | Hải | Chủ phòng | Sẵn sàng | Mít | Sẵn sàng | Bơ | Sẵn sàng | Na | Đang chờ | Bắt đầu ván
+
+## Desktop-LL-Results.dc.html
+KẾT THÚC VÁN 4 | Bơ nhận bức thư! | 8 | CÔNG CHÚA | Nếu bạn bị buộc bỏ lá này, bạn bị loại. | Bơ · Thắng ván | Giữ Công chúa (8) đến cuối | 8 | Hải | Giữ Quốc vương (6) | 6 | Mít | Giữ Nam tước (3) | 3 | Na | Bị loại ở lượt 2 | Chơi ván tiếp | Về phòng chờ
+
+## Desktop-LL-Table.dc.html
+Lượt của bạn | Phòng K7QX2 · Ván 4 | Chồng bài: 7 | Mít | 1 | 3 | Bơ | ĐƯỢC BẢO VỆ | 4 | Na | BỊ LOẠI | 2 | 5 | 7 | Hoàng tử: chọn một người bỏ bài và bốc lá mới. Có thể chọn chính mình. | 3 | NAM TƯỚC | So bài với một người. Ai thấp hơn bị loại. | 5 | HOÀNG TỬ | Chọn một người bỏ bài và bốc lá mới. | Đánh Hoàng tử | Giữ lại Nam tước | Diễn biến | Mít đánh Lính gác, đoán Bơ giữ Nam tước. Sai. | Bơ đánh Hầu gái, được bảo vệ. | Na bị Nam tước loại. | Đến lượt bạn. Bạn bốc Hoàng tử. | Xem 8 lá bài
+
+## Desktop-Meo-Explode.dc.html
+BẠN VỪA BỐC ĐƯỢC | MÈO NỔ! | MÈO NỔ | TIẾNG TÍCH TẮC CUỐI CÙNG | Bốc trúng là bị loại, trừ khi bạn có Gỡ bom. | MÈO NỔ | Không gỡ được thì bạn bị loại khỏi ván. | Nhưng bạn đang có lá Gỡ bom. | Dùng Gỡ bom, rồi nhét mèo nổ lại chồng bài ở chỗ bạn muốn. | Gỡ bom! | Không có Gỡ bom — xem cảnh bị loại
+
+## Desktop-Meo-Future.dc.html
+CHỈ MÌNH BẠN THẤY | 3 lá trên cùng | Lá bên trái là lá sẽ được bốc đầu tiên. | TẤN CÔNG | Kết thúc lượt. Người kế tiếp phải bốc 2 lần. | Lá 1 | MÈO NỔ | Bốc trúng là bị loại, trừ khi bạn có Gỡ bom. | Lá 2 · nguy hiểm | MÈO THƯỜNG | Không có tác dụng riêng. Chỉ để giữ trên tay. | Lá 3 | Lá thứ 2 là mèo nổ. Hãy cân nhắc Bỏ lượt hoặc Xáo bài. | Màn này không tự đóng. Đọc xong rồi bấm; bạn xem lại được trong Nhật ký. | Đã rõ, quay lại bàn
+
+## Desktop-Meo-Guide-k2pq-bo1l.dc.html
+← Quay lại bàn | Các lá bài làm gì? | GỠ BOM | Huỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài. | Gỡ bom | Huỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài. | KHÔNG! | Chặn 1 lá hành động khi cửa sổ Không! đang mở. | Không! | Chặn 1 lá hành động khi cửa sổ Không! đang mở. | BỎ LƯỢT | Kết thúc lượt mà không cần bốc bài. | Bỏ lượt | Kết thúc lượt mà không cần bốc bài. | TẤN CÔNG | Kết thúc lượt. Người kế tiếp phải bốc 2 lần. | Tấn công | Kết thúc lượt. Người kế tiếp phải bốc 2 lần. | XÁO BÀI | Xáo trộn chồng bài bốc. | Xáo bài | Xáo trộn chồng bài bốc. | XEM TRƯỚC | Xem riêng 3 lá trên cùng của chồng bài. | Xem trước | Xem riêng 3 lá trên cùng của chồng bài. | XIN BÀI | Chọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn. | Xin bài | Chọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn. | MÈO THƯỜNG | Không có tác dụng riêng. Chỉ để giữ trên tay. | Mèo thường | Không có tác dụng riêng. Chỉ để giữ trên tay. | MÈO NỔ | Bốc trúng là bị loại, trừ khi bạn có Gỡ bom. | Mèo nổ | Bốc trúng là bị loại, trừ khi bạn có Gỡ bom. | Nhật ký ván | Thông báo quan trọng ở lại đến khi bạn bấm Đã hiểu. Mọi thứ đều lưu ở đây để đọc lại. | Mít đánh Tấn công vào bạn | Bạn phải bốc 2 lá liên tiếp. | 02:41 | Na bốc trúng mèo nổ | Na không có Gỡ bom nên bị loại. | 02:30 | Bơ dùng Gỡ bom | Huỷ mèo nổ và nhét nó lại chồng bài. | 02:12 | Bạn dùng Không! | Chặn lá Xin bài của Mít. | 01:55 | Bạn xem trước 3 lá | Chỉ mình bạn thấy 3 lá trên cùng. | 01:20 | Ván bắt đầu | Mỗi người nhận 7 lá và 1 Gỡ bom. | 00:30
+
+## Desktop-Meo-Home.dc.html
+Sảnh game | BÀI MAY RỦI · 2–5 NGƯỜI | Mèo Nổ | Bốc bài lần lượt. Ai bốc trúng mèo nổ mà không có bom gỡ thì bị loại. | KHÔNG! | Chặn 1 lá hành động khi cửa sổ Không! đang mở. | BỎ LƯỢT | Kết thúc lượt mà không cần bốc bài. | MÈO NỔ | Bốc trúng là bị loại, trừ khi bạn có Gỡ bom. | GỠ BOM | Huỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài. | TẤN CÔNG | Kết thúc lượt. Người kế tiếp phải bốc 2 lần. | VI | EN | Cách chơi | Vào bàn nào! | Tạo phòng và gửi mã cho bạn bè, hoặc nhập mã để vào. | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG CỦA BẠN BÈ | Vào phòng | 2–5 người | ~10 phút | Nhớ giữ bom gỡ
+
+## Desktop-Meo-Insert.dc.html
+Gỡ bom thành công | Gỡ bom đã dùng · bạn vẫn còn trong ván | Nhét mèo nổ vào đâu? | Chỉ bạn thấy lựa chọn này. Người khác sẽ không biết nó nằm ở đâu. | 1 | Trên cùng | Người kế tiếp bốc trúng ngay | 2 | Lá thứ 2 | Nổ sau một lượt | 3 | Lá thứ 3 | Nổ sau hai lượt | 9 | Giữa chồng | Khó đoán nhất | 17 | Dưới đáy | An toàn lâu nhất | Chồng đang có 17 lá. Màn này ở lại đến khi bạn chọn xong, rồi lượt chuyển cho người kế.
+
+## Desktop-Meo-Lobby-i9vx-1o88.dc.html
+Sảnh game | Mèo Nổ · Phòng chờ | M | 3 | W | 9 | A | Người chơi | 4 / 5 | Hải (bạn) | Mít | Bơ | Na | Đang chờ… | Luật chơi | Cho phép Không! | Người khác có thể chặn lá bạn vừa đánh | Hiện số lá của mọi người | Ai cũng thấy ai đang còn bao nhiêu lá | Giới hạn 30 giây mỗi lượt | Hết giờ tự bốc bài | Chia bài, bắt đầu! | Còn nhận thêm 1 người · cần tối thiểu 2 người
+
+## Desktop-Meo-Nope.dc.html
+MÍT VỪA ĐÁNH BÀI | Xin bài từ bạn | Xin bài: Mít chọn một người, người đó phải đưa một lá do chính họ chọn. Nếu bạn không chặn, bạn phải đưa Mít một lá. | XIN BÀI | Chọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn. | Chặn lại? | Còn 8 giây | Bạn đang có 1 lá Không!. Đánh ra để huỷ lá Xin bài của Mít. Người khác vẫn có thể Không! lại lá của bạn. | KHÔNG! | Để nó qua | Cửa sổ giữ mở 8 giây và sự kiện này lưu trong Nhật ký. | Luật các lá
+
+## Desktop-Meo-Results-4hfj-p51c.dc.html
+HẾT VÁN | Bơ sống sót! | Bơ là người cuối cùng chưa nổ | 1 | Bơ | Sống sót · còn 5 lá | 2 | Mít | Nổ ở lượt 14 | 3 | Hải (bạn) | Nổ ở lượt 11 · hết Gỡ bom | 4 | Na | Nổ ở lượt 6 | Số ván thắng cả buổi | Bơ | 2 | Mít | 1 | Hải (bạn) | 0 | Chia sẻ kết quả | Chơi ván nữa
+
+## Desktop-Meo-Table-8166-vo1e.dc.html
+Lượt của bạn | Bị Tấn công: bạn phải bốc 2 lần | 24s | Mít đánh Tấn công vào bạn: bạn phải bốc 2 lá liên tiếp. Thông báo ở lại đến khi bạn bấm Đã hiểu, và luôn xem lại được trong Nhật ký. | Đã hiểu | Mít | 6 | Bơ | 3 | Na | 0 | 17 | TẤN CÔNG | Kết thúc lượt. Người kế tiếp phải bốc 2 lần. | Chồng còn 17 lá · 3 mèo nổ | Nguy cơ nổ ~18% | Bỏ lượt — Kết thúc lượt của bạn mà không cần bốc bài. | ? | GỠ BOM | Huỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài. | KHÔNG! | Chặn 1 lá hành động khi cửa sổ Không! đang mở. | BỎ LƯỢT | Kết thúc lượt mà không cần bốc bài. | TẤN CÔNG | Kết thúc lượt. Người kế tiếp phải bốc 2 lần. | XÁO BÀI | Xáo trộn chồng bài bốc. | XEM TRƯỚC | Xem riêng 3 lá trên cùng của chồng bài. | XIN BÀI | Chọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn. | MÈO THƯỜNG | Không có tác dụng riêng. Chỉ để giữ trên tay. | Đánh lá đã chọn | Kết thúc lượt: bốc bài | Nhật ký ván | Mọi thông báo đều lưu ở đây, không tự biến mất. | Mít đánh Tấn công vào bạn | Bạn phải bốc 2 lá liên tiếp. | Bơ bốc 1 lá | Lá bốc được giữ kín. | Na bốc trúng mèo nổ | Na không có Gỡ bom nên bị loại. | Bơ dùng Gỡ bom | Huỷ mèo nổ và nhét nó lại chồng bài, vị trí chỉ Bơ biết. | Đến lượt bạn (bốc 2 lần) | Có thể đánh Tấn công lại để chuyển 4 lần bốc cho người kế. | Hướng dẫn tất cả lá bài | Xem màn kết quả
+
+## Desktop-SG-Chopsticks.dc.html
+Dùng đũa | Chọn 2 lá lượt này | 14s | Đã chọn 2/2 lá. Đũa sẽ quay lại tay bạn và được chuyền cho người kế tiếp. | Cá hồi | 2 | Sashimi | Maki | 3 | Dumpling | Pudding | Tempura | Chọn 2 lá | Hủy, chọn 1 lá
+
+## Desktop-SG-Guide.dc.html
+Sảnh game | Tempura | 2 lá = 5đ | Cá hồi | 2đ · ×3 wasabi | 2 | Wasabi | nigiri sau ×3 | ×3 | Pudding | nhiều +6, ít −6 | Maki | nhất +6, nhì +3 | 2 | CÁCH CHƠI | 12 loại lá | Gom đủ bộ để ghi điểm, chọn một lá rồi chuyền tay. | Cách chơi | 12 loại lá · 3 vòng | Mỗi vòng, mọi người cùng chọn 1 lá trên tay rồi chuyền phần còn lại sang trái. Lá cuối được lật lên bàn. Hết 3 vòng, ai nhiều điểm nhất thắng. | Tempura | Tempura | 2 lá = 5 điểm. Lẻ 1 lá = 0. | Sashimi | Sashimi | 3 lá = 10 điểm. Thiếu lá = 0. | Dumpling | Dumpling | 1 / 2 / 3 / 4 / 5+ lá = 1 / 3 / 6 / 10 / 15 điểm. | Maki | 2 | Maki | Cộng biểu tượng maki. Nhiều nhất +6, nhì +3 (chia đều nếu hòa). | Mực | 3 | Nigiri: Mực / Cá hồi / Trứng | 3 / 2 / 1 điểm. Nếu có Wasabi trước đó thì ×3. | Wasabi | ×3 | Wasabi | Nigiri tiếp theo bắt buộc chấm vào, ×3 điểm. | Đũa | Đũa | Dùng 1 lần để chọn 2 lá trong 1 lượt, rồi trả lại tay. | Pudding | Pudding | Giữ tới cuối game: nhiều nhất +6, ít nhất −6 (2 người không bị trừ).
+
+## Desktop-SG-Home.dc.html
+Sảnh game | CHỌN MÓN · 2–5 NGƯỜI | Sushi Go! | Chọn 1 lá, chuyền tay trái. Gom đủ bộ sushi để ghi điểm. | Tempura | 2 lá = 5đ | Cá hồi | 2đ · ×3 wasabi | 2 | Wasabi | nigiri sau ×3 | ×3 | Pudding | nhiều +6, ít −6 | Maki | nhất +6, nhì +3 | 2 | VI | EN | Cách chơi | Vào bàn nào! | Tạo phòng và gửi mã cho bạn bè, hoặc nhập mã để vào. | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG CỦA BẠN BÈ | Vào phòng | 2–5 người | ~20 phút | 3 vòng chuyền bài
+
+## Desktop-SG-Lobby.dc.html
+CHỌN MÓN · 2–5 NGƯỜI | Sushi Go! | Chọn 1 lá, chuyền tay trái. Gom đủ bộ sushi để ghi điểm. | Tempura | 2 lá = 5đ | Cá hồi | 2đ · ×3 wasabi | 2 | Wasabi | nigiri sau ×3 | ×3 | Pudding | nhiều +6, ít −6 | Maki | nhất +6, nhì +3 | 2 | MÃ PHÒNG | K7QX2 | Chép link | Hải (bạn) | Chủ phòng | Sẵn sàng | Mít | Sẵn sàng | Bơ | Sẵn sàng | Sóc | Đang chờ | Mời thêm hoặc thêm Bot (tối đa 5) | Thời gian chọn lá | 20s | 30s | 45s | Tự do | Vòng 2 chuyền phải | Luật chính thức: vòng 1 và 3 chuyền trái. | Chia bài, bắt đầu! | Cách chơi
+
+## Desktop-SG-Pick.dc.html
+Sảnh game | Tempura | 2 lá = 5đ | Cá hồi | 2đ · ×3 wasabi | 2 | Wasabi | nigiri sau ×3 | ×3 | Pudding | nhiều +6, ít −6 | Maki | nhất +6, nhì +3 | 2 | LƯỢT CỦA BẠN | Chọn một lá | Giữ một lá, chuyền phần còn lại cho người bên cạnh. | Vòng 2/3 | Chuyền sang phải → | 18s | Mít | 9 điểm | Đã chọn | Bơ | 12 điểm | Đang chọn… | Sóc | 7 điểm | Đã chọn | Món đã gom |  6 lá · 11 điểm | ×3 | 3 | ×3 | 2 | Cá hồi: 2 điểm, bạn đang có Wasabi nên nigiri này ×3 = 6 điểm. | Cá hồi | 2 | Sashimi | Maki | 3 | Dumpling | Pudding | Tempura | Trứng | 1 | Chọn lá này | Dùng đũa
+
+## Desktop-SG-Results.dc.html
+KẾT QUẢ CHUNG CUỘC | Hải thắng ván! | Nhiều điểm nhất sau 3 vòng cộng pudding. | 1 | Hải | 5 pudding · Pudding nhiều nhất +6 | 74 | 2 | Bơ | 3 pudding · Pudding giữa | 66 | 3 | Sóc | 1 pudding · Pudding ít nhất −6 | 61 | 4 | Mít | 2 pudding | 55 | Chơi ván nữa | Về phòng chờ
+
+## Desktop-SG-RoundEnd.dc.html
+Sảnh game | Tempura | 2 lá = 5đ | Cá hồi | 2đ · ×3 wasabi | 2 | Wasabi | nigiri sau ×3 | ×3 | Pudding | nhiều +6, ít −6 | Maki | nhất +6, nhì +3 | 2 | HẾT VÒNG | Bảng điểm vòng | Điểm từng loại món được tính, pudding giữ lại đến cuối game. | Hết vòng 2 | Đã tính điểm | Hải | Pudding giữ: 2 | +27 | VÒNG NÀY | Tempura | +5 | Sashimi | +10 | Maki | +3 | Nigiri | +9 | Mít | Pudding giữ: 0 | +19 | VÒNG NÀY | Maki | +6 | Nigiri | +5 | Sóc | Pudding giữ: 1 | +15 | VÒNG NÀY | Dumpling | +3 | Sashimi | +10 | Nigiri | +2 | Bơ | Pudding giữ: 3 | +14 | VÒNG NÀY | Dumpling | +6 | Nigiri | +3 | Tempura | +5 | Maki: Hải nhất (+6), Mít nhì (+3). Pudding được giữ lại và tính ở cuối game. | Chia bài vòng 3 | Chỉ chủ phòng chia bài vòng tiếp.
+
+## Desktop-SG-Table.dc.html
+Vòng 2/3 · chuyền sang phải → | Còn 1 người chưa chọn | 18s | Mít | 9 điểm | Đã chọn | Bơ | 12 điểm | Đang chọn… | Sóc | 7 điểm | Đã chọn | Món đã gom | 6 lá · 11 điểm | ×3 | 3 | ×3 | 2 | Cá hồi | 2đ · ×3 wasabi | 2 | Sashimi | 3 lá = 10đ | Maki | nhất +6, nhì +3 | 3 | Dumpling | càng nhiều càng cao | Pudding | nhiều +6, ít −6 | Tempura | 2 lá = 5đ | Trứng | 1đ · ×3 wasabi | 1 | Lá đang chọn | Cá hồi | 2đ · ×3 wasabi | 2 | Cá hồi: 2 điểm. Bạn đang có Wasabi nên ×3 = 6 điểm. | Chọn lá này | Dùng đũa
+
+## Desktop-SG-Wait.dc.html
+Vòng 2/3 | Chuyền sang phải → | 9s | Cá hồi | 2đ · ×3 wasabi | 2 | Đã chọn Cá hồi | Còn 1 người chưa chọn. Khi đủ người, cả bàn lật bài và chuyền tay cùng lúc. | Bơ đang chọn…
+
+## LL-Guess.dc.html
+Đánh Lính gác | Chọn người và đoán lá bài của họ | 1 · CHỌN NGƯỜI | Mít | 2 lá đã bỏ | Bơ | Được bảo vệ | Na | Bị loại | 2 · ĐOÁN LÁ BÀI (KHÔNG ĐƯỢC ĐOÁN LÍNH GÁC) | 2 | Giáo sĩ | còn 2 | 3 | Nam tước | còn 2 | 4 | Hầu gái | còn 2 | 5 | Hoàng tử | còn 2 | 6 | Quốc vương | còn 1 | 7 | Nữ bá tước | còn 1 | 8 | Công chúa | còn 1 | Đoán: Hầu gái cho Mít
+
+## LL-Guide.dc.html
+8 lá bài | 16 lá · số càng cao càng mạnh | Mỗi lượt: bốc 1 lá, đánh 1 lá theo hiệu lực. Hết chồng bài, ai giữ lá cao nhất thắng ván. Còn lại một người là người đó thắng. | 1 | LÍNH GÁC | Lính gác | x5 | Đoán bài một người chơi (trừ Lính gác). Đúng thì họ bị loại. | 2 | GIÁO SĨ | Giáo sĩ | x2 | Xem bài trên tay một người chơi. | 3 | NAM TƯỚC | Nam tước | x2 | So bài với một người. Ai thấp hơn bị loại. | 4 | HẦU GÁI | Hầu gái | x2 | Được bảo vệ đến hết lượt kế tiếp của bạn. | 5 | HOÀNG TỬ | Hoàng tử | x2 | Chọn một người bỏ bài và bốc lá mới. | 6 | QUỐC VƯƠNG | Quốc vương | x1 | Đổi bài với một người chơi khác. | 7 | NỮ BÁ TƯỚC | Nữ bá tước | x1 | Phải đánh lá này nếu cầm cùng Quốc vương hoặc Hoàng tử. | 8 | CÔNG CHÚA | Công chúa | x1 | Nếu bạn bị buộc bỏ lá này, bạn bị loại.
+
+## LL-Home.dc.html
+VI | EN | BÀI SUY LUẬN · 2–4 NGƯỜI | Love Letter | Đưa bức thư đến tay Công chúa. Chỉ với 16 lá bài. | 8 | CÔNG CHÚA | 6 | QUỐC VƯƠNG | 1 | LÍNH GÁC | 2 | GIÁO SĨ | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG | Vào phòng | Xem 8 lá bài và cách chơi
+
+## LL-Lobby.dc.html
+Phòng chờ | Love Letter · 2–4 người | MÃ PHÒNG | K7QX2 | Chép link | Hải | Chủ phòng | Sẵn sàng | Mít | Sẵn sàng | Bơ | Sẵn sàng | Na | Đang chờ | Mời thêm người hoặc thêm Bot | Luật cho 4 người | Thắng 4 tim | 16 lá | 1 lá úp bỏ ra | Bắt đầu ván | Cần ít nhất 2 người sẵn sàng.
+
+## LL-Results.dc.html
+KẾT THÚC VÁN 4 | Bơ nhận bức thư! | 8 | CÔNG CHÚA | Nếu bạn bị buộc bỏ lá này, bạn bị loại. | BÀI CUỐI CÙNG | Bơ · Thắng ván | Giữ Công chúa (8) đến cuối | 8 | Hải | Giữ Quốc vương (6) | 6 | Mít | Giữ Nam tước (3) | 3 | Na | Bị loại ở lượt 2 | TIM THƯ · THẮNG 4 LÀ CHIẾN THẮNG | Hải | Mít | Bơ | Na | Chơi ván tiếp | Về phòng chờ
+
+## LL-Table.dc.html
+Lượt của bạn | Bạn vừa bốc Hoàng tử | 7 | Mít | 1 | 3 | Bơ | ĐƯỢC BẢO VỆ | 4 | Na | BỊ LOẠI | 2 | 5 | Hoàng tử: chọn một người bỏ bài rồi bốc lá mới. Bạn cũng có thể chọn chính mình. | Mít bỏ Lính gác (1) vừa rồi nhưng đoán sai. | 3 | NAM TƯỚC | So bài với một người. Ai thấp hơn bị loại. | 5 | HOÀNG TỬ | Chọn một người bỏ bài và bốc lá mới. | Giữ Nam tước | Đánh Hoàng tử
+
+## Meo-Explode-g8dm-lip1.dc.html
+BẠN VỪA BỐC ĐƯỢC | MÈO NỔ! | MÈO NỔ | TIẾNG TÍCH TẮC CUỐI CÙNG | Bốc trúng là bị loại, trừ khi bạn có Gỡ bom. | MÈO NỔ | Không gỡ được thì bạn bị loại khỏi ván. | Nhưng bạn đang có lá Gỡ bom. | Dùng Gỡ bom, rồi nhét mèo nổ lại chồng bài ở chỗ bạn muốn. | Gỡ bom! | Không có Gỡ bom — xem cảnh bị loại
+
+## Meo-Future-urxw-yfop.dc.html
+CHỈ MÌNH BẠN THẤY | 3 lá trên cùng | Lá bên trái là lá sẽ được bốc đầu tiên. | TẤN CÔNG | Kết thúc lượt. Người kế tiếp phải bốc 2 lần. | Lá 1 | MÈO NỔ | Bốc trúng là bị loại, trừ khi bạn có Gỡ bom. | Lá 2 · nguy hiểm | MÈO THƯỜNG | Không có tác dụng riêng. Chỉ để giữ trên tay. | Lá 3 | Lá thứ 2 là mèo nổ. Hãy cân nhắc Bỏ lượt hoặc Xáo bài. | Màn này không tự đóng. Đọc xong rồi bấm; bạn xem lại được trong Nhật ký. | Đã rõ, quay lại bàn
+
+## Meo-Guide-n1xa-edre.dc.html
+← Quay lại bàn | HƯỚNG DẪN | Các lá bài làm gì? | GỠ BOM | Huỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài. | Gỡ bom | Huỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài. | KHÔNG! | Chặn 1 lá hành động khi cửa sổ Không! đang mở. | Không! | Chặn 1 lá hành động khi cửa sổ Không! đang mở. | BỎ LƯỢT | Kết thúc lượt mà không cần bốc bài. | Bỏ lượt | Kết thúc lượt mà không cần bốc bài. | TẤN CÔNG | Kết thúc lượt. Người kế tiếp phải bốc 2 lần. | Tấn công | Kết thúc lượt. Người kế tiếp phải bốc 2 lần. | XÁO BÀI | Xáo trộn chồng bài bốc. | Xáo bài | Xáo trộn chồng bài bốc. | XEM TRƯỚC | Xem riêng 3 lá trên cùng của chồng bài. | Xem trước | Xem riêng 3 lá trên cùng của chồng bài. | XIN BÀI | Chọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn. | Xin bài | Chọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn. | MÈO THƯỜNG | Không có tác dụng riêng. Chỉ để giữ trên tay. | Mèo thường | Không có tác dụng riêng. Chỉ để giữ trên tay. | MÈO NỔ | Bốc trúng là bị loại, trừ khi bạn có Gỡ bom. | Mèo nổ | Bốc trúng là bị loại, trừ khi bạn có Gỡ bom. | Nhật ký ván | Thông báo quan trọng ở lại đến khi bạn bấm Đã hiểu. Mọi thứ đều lưu ở đây để đọc lại. | Mít đánh Tấn công vào bạn | Bạn phải bốc 2 lá liên tiếp. | 02:41 | Na bốc trúng mèo nổ | Na không có Gỡ bom nên bị loại. | 02:30 | Bơ dùng Gỡ bom | Huỷ mèo nổ và nhét nó lại chồng bài. | 02:12 | Bạn dùng Không! | Chặn lá Xin bài của Mít. | 01:55 | Bạn xem trước 3 lá | Chỉ mình bạn thấy 3 lá trên cùng. | 01:20 | Ván bắt đầu | Mỗi người nhận 7 lá và 1 Gỡ bom. | 00:30
+
+## Meo-Home-g8zu-h5pp.dc.html
+Sảnh game | VI | EN | BÀI MAY RỦI · 2–5 NGƯỜI | Mèo Nổ | Bốc bài lần lượt. Ai bốc trúng mèo nổ mà không có bom gỡ thì bị loại. | KHÔNG! | Chặn 1 lá hành động khi cửa sổ Không! đang mở. | MÈO NỔ | Bốc trúng là bị loại, trừ khi bạn có Gỡ bom. | GỠ BOM | Huỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài. | TÊN CỦA BẠN | Tạo phòng | HOẶC VÀO PHÒNG CỦA BẠN BÈ | Vào phòng | 2–5 người · ván khoảng 10 phút · chơi trên điện thoại hoặc laptop
+
+## Meo-Insert-m1u6-7hxh.dc.html
+Gỡ bom thành công | Gỡ bom đã dùng · bạn vẫn còn trong ván | Nhét mèo nổ vào đâu? | Chỉ bạn thấy lựa chọn này. Người khác sẽ không biết nó nằm ở đâu. | 1 | Trên cùng | Người kế tiếp bốc trúng ngay | 2 | Lá thứ 2 | Nổ sau một lượt | 3 | Lá thứ 3 | Nổ sau hai lượt | 9 | Giữa chồng | Khó đoán nhất | 17 | Dưới đáy | An toàn lâu nhất | Chồng đang có 17 lá. Màn này ở lại đến khi bạn chọn xong, rồi lượt chuyển cho người kế.
+
+## Meo-Lobby-ze47-8hx8.dc.html
+Mèo Nổ · Phòng chờ | MÃ PHÒNG | M | 3 | W | 9 | A | Sao chép | Người chơi | 4 / 5 | Hải | Mít | Bơ | Na | Luật chơi | Cho phép Không! | Người khác có thể chặn lá bạn vừa đánh | Hiện số lá của mọi người | Ai cũng thấy ai đang còn bao nhiêu lá | Giới hạn 30 giây mỗi lượt | Hết giờ tự bốc bài | Chia bài, bắt đầu! | Còn nhận thêm 1 người · cần tối thiểu 2 người
+
+## Meo-Nope-ua1j-9dto.dc.html
+MÍT VỪA ĐÁNH BÀI | Xin bài từ bạn | Xin bài: Mít chọn một người, người đó phải đưa một lá do chính họ chọn. Nếu bạn không chặn, bạn phải đưa Mít một lá. | XIN BÀI | Chọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn. | Chặn lại? | Còn 8 giây | Bạn đang có 1 lá Không!. Đánh ra để huỷ lá Xin bài của Mít. Người khác vẫn có thể Không! lại lá của bạn. | KHÔNG! | Để nó qua | Cửa sổ giữ mở 8 giây và sự kiện này lưu trong Nhật ký. | Luật các lá
+
+## Meo-Results-bcqb-ikd0.dc.html
+HẾT VÁN | Bơ sống sót! | Bơ là người cuối cùng chưa nổ | 1 | Bơ | Sống sót · còn 5 lá | 2 | Mít | Nổ ở lượt 14 | 3 | Hải (bạn) | Nổ ở lượt 11 · hết Gỡ bom | 4 | Na | Nổ ở lượt 6 | Số ván thắng cả buổi | Bơ | 2 | Mít | 1 | Hải (bạn) | 0 | Chia sẻ kết quả | Chơi ván nữa
+
+## Meo-Table-mh8c-y9z9.dc.html
+Lượt của bạn | 24s | Mít đánh Tấn công vào bạn: bạn phải bốc 2 lá liên tiếp. | Đã hiểu | Mít | 6 | Bơ | 3 | Na | 0 | 17 | TẤN CÔNG | Kết thúc lượt. Người kế tiếp phải bốc 2 lần. | Chồng còn 17 lá · 3 mèo nổ | Nguy cơ nổ ~18% | Bỏ lượt — Kết thúc lượt của bạn mà không cần bốc bài. | ? | GỠ BOM | Huỷ mèo nổ vừa bốc, rồi nhét nó lại chồng bài. | KHÔNG! | Chặn 1 lá hành động khi cửa sổ Không! đang mở. | BỎ LƯỢT | Kết thúc lượt mà không cần bốc bài. | TẤN CÔNG | Kết thúc lượt. Người kế tiếp phải bốc 2 lần. | XÁO BÀI | Xáo trộn chồng bài bốc. | XEM TRƯỚC | Xem riêng 3 lá trên cùng của chồng bài. | XIN BÀI | Chọn một người, họ phải đưa bạn 1 lá tuỳ họ chọn. | MÈO THƯỜNG | Không có tác dụng riêng. Chỉ để giữ trên tay. | Đánh lá đã chọn | Bốc bài
+
+## SG-Chopsticks.dc.html
+Dùng đũa | Chọn 2 lá lượt này | 14s | Đã chọn 2/2 lá. Đũa sẽ quay lại tay bạn và được chuyền cho người kế tiếp. | Cá hồi | 2 | Sashimi | Maki | 3 | Dumpling | Pudding | Tempura | Chọn 2 lá | Hủy, chọn 1 lá
+
+## SG-Guide.dc.html
+Cách chơi | 12 loại lá · 3 vòng | Mỗi vòng, mọi người cùng chọn 1 lá trên tay rồi chuyền phần còn lại sang trái. Lá cuối được lật lên bàn. Hết 3 vòng, ai nhiều điểm nhất thắng. | Tempura | Tempura | 2 lá = 5 điểm. Lẻ 1 lá = 0. | Sashimi | Sashimi | 3 lá = 10 điểm. Thiếu lá = 0. | Dumpling | Dumpling | 1 / 2 / 3 / 4 / 5+ lá = 1 / 3 / 6 / 10 / 15 điểm. | Maki | 2 | Maki | Cộng biểu tượng maki. Nhiều nhất +6, nhì +3 (chia đều nếu hòa). | Mực | 3 | Nigiri: Mực / Cá hồi / Trứng | 3 / 2 / 1 điểm. Nếu có Wasabi trước đó thì ×3. | Wasabi | ×3 | Wasabi | Nigiri tiếp theo bắt buộc chấm vào, ×3 điểm. | Đũa | Đũa | Dùng 1 lần để chọn 2 lá trong 1 lượt, rồi trả lại tay. | Pudding | Pudding | Giữ tới cuối game: nhiều nhất +6, ít nhất −6 (2 người không bị trừ).
+
+## SG-Home.dc.html
+VI | EN | CHỌN MÓN · 2–5 NGƯỜI | Sushi Go! | Chọn 1 lá, chuyền tay trái. Gom đủ bộ sushi để ghi điểm. | Tempura | Cá hồi | 2 | Wasabi | ×3 | Pudding | Maki | 2 | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG | Vào phòng | Xem 12 lá bài và cách ghi điểm
+
+## SG-Lobby.dc.html
+Phòng chờ | Sushi Go! · 2–5 người | MÃ PHÒNG | K7QX2 | Chép link | Hải (bạn) | Chủ phòng | Sẵn sàng | Mít | Sẵn sàng | Bơ | Sẵn sàng | Sóc | Đang chờ | Mời thêm hoặc thêm Bot (tối đa 5) | Thời gian chọn lá | 20s | 30s | 45s | Tự do | Vòng 2 chuyền phải | Luật chính thức: vòng 1 và 3 chuyền trái. | Chia bài, bắt đầu! | Cần ít nhất 2 người sẵn sàng.
+
+## SG-Pick.dc.html
+Vòng 2/3 | Chuyền sang phải → | 18s | Mít | 9 điểm | Đã chọn | Bơ | 12 điểm | Đang chọn… | Sóc | 7 điểm | Đã chọn | Món đã gom |  6 lá · 11 điểm | ×3 | 3 | ×3 | 2 | Cá hồi: 2 điểm, bạn đang có Wasabi nên nigiri này ×3 = 6 điểm. | Cá hồi | 2 | Sashimi | Maki | 3 | Dumpling | Pudding | Tempura | Trứng | 1 | Chọn lá này | Dùng đũa
+
+## SG-Results.dc.html
+KẾT QUẢ CHUNG CUỘC | Hải thắng ván! | Nhiều điểm nhất sau 3 vòng cộng pudding. | 1 | Hải | 5 pudding · Pudding nhiều nhất +6 | 74 | 2 | Bơ | 3 pudding · Pudding giữa | 66 | 3 | Sóc | 1 pudding · Pudding ít nhất −6 | 61 | 4 | Mít | 2 pudding | 55 | Hòa điểm: ai nhiều pudding hơn thắng | Chơi ván nữa | Về phòng chờ
+
+## SG-RoundEnd.dc.html
+Hết vòng 2 | Đã tính điểm | Hải | Pudding giữ: 2 | +27 | VÒNG NÀY | Tempura | +5 | Sashimi | +10 | Maki | +3 | Nigiri | +9 | Mít | Pudding giữ: 0 | +19 | VÒNG NÀY | Maki | +6 | Nigiri | +5 | Sóc | Pudding giữ: 1 | +15 | VÒNG NÀY | Dumpling | +3 | Sashimi | +10 | Nigiri | +2 | Bơ | Pudding giữ: 3 | +14 | VÒNG NÀY | Dumpling | +6 | Nigiri | +3 | Tempura | +5 | Maki: Hải nhất (+6), Mít nhì (+3). Pudding được giữ lại và tính ở cuối game. | Chia bài vòng 3 | Chỉ chủ phòng chia bài vòng tiếp.
+
+## SG-Wait.dc.html
+Vòng 2/3 | Chuyền sang phải → | 9s | Cá hồi | 2đ · ×3 wasabi | 2 | Đã chọn Cá hồi | Còn 1 người chưa chọn. Khi đủ người, cả bàn lật bài và chuyền tay cùng lúc. | Bơ đang chọn…
