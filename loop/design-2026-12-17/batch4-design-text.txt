@@ -1,0 +1,131 @@
+## Main.dc.html
+VI | EN | TRÒ CHƠI SUY LUẬN · 4–8 NGƯỜI | Chuột Phô Mai | Ai đã trộm phô mai trong lúc mọi người ngủ? | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG CỦA BẠN BÈ | Vào phòng | 4–8 người | 5–15 phút | Chơi ngay, không cần cài | Cách chơi trong 1 phút
+
+## Lobby.dc.html
+Phòng chờ | Ván 1 · đang chờ chủ phòng bắt đầu | MÃ PHÒNG | K | 7 | Q | X | 2 | Chép link | Người chơi | 5/8 · cần ít nhất 4 | Hải | Bạn · chủ phòng | Lan | Thắng 2 ván | Mít | Bơ | Thắng 1 ván | Sóc | Đang chờ… | Đang chờ… | Đang chờ… | Chủ phòng: chạm vào một người chơi để mời họ ra khỏi phòng. | Thời gian thảo luận | 1:00 | 2:00 | 3:00 | Lan: Sẵn sàng chưa mọi người? | 2 | Bắt đầu ván chơi
+
+## Role.dc.html
+VAI BÍ MẬT CỦA BẠN | Che màn hình lại — đừng để ai nhìn thấy. | CHUỘT PHÔ MAI | KẺ TRỘM ĐÊM | Khi số của bạn được gọi vào ban đêm, hãy trộm phô mai! Rồi giả vờ vô tội và né cuộc bỏ phiếu. | CHUỘT PHÔ MAI | SỐ XÚC XẮC CỦA BẠN | 5 | Bạn thức dậy vào giờ thứ 5. | Đã xem vai — Sẵn sàng! | 3/6 người đã sẵn sàng | Vào đêm ngay (chủ phòng)
+
+## Night.dc.html
+BÍ MẬT | Chuột Làng | Xúc xắc 3 · thức ở giờ 3 | Ban đêm | Giờ 3 trên 6 | 9s | 1 | 2 | 3 | 4 | 5 | 6 | Phô mai vẫn còn đây | Bạn đang mở mắt nên nhìn thấy bàn. | Hải (bạn) | Lan | z | Mít | z | Bơ | z | Sóc | z | Tép | z | Bạn thức dậy một mình | Chọn một người để nhìn trộm số xúc xắc của họ. | Lan | Mít | Bơ | Sóc | Tép
+
+## Recruit.dc.html
+BÍ MẬT | Chuột Phô Mai | Xúc xắc 5 · đã trộm phô mai | Chiêu mộ đồng minh | Hết giờ thứ 6 · chỉ mình bạn thấy màn này | 14s | Chọn 1 đồng minh | Đã chọn 0/1 · đồng minh thắng cùng bạn. | Lan | Mời | Mít | Mời | Bơ | Mời | Sóc | Mời | Tép | Mời | Những người khác vẫn đang ngủ. Nếu bạn không chọn kịp, ván vẫn tiếp tục. | Chat
+
+## Day.dc.html
+Ban ngày | Phô mai đã biến mất! Ai là kẻ trộm? | 1:24 | BÍ MẬT | Chuột Làng · Xúc xắc 3 | Bạn đã nhìn trộm: Bơ có số 4 | Hải | Lan | Mít | Bơ | 4 | Sóc | Tép | Lan · 14:02 | Mình thức giờ 2, lúc đó phô mai còn nguyên. | Mít · 14:02 | Mình dậy giờ 5 thì bàn đã trống rồi. | Bơ · 14:03 | Không phải mình nha! | Bạn · 14:03 | Ai thức giờ 4 hoặc 5 nói thử xem. | Mình thấy lạ lắm | Ai thức giờ 5? | Mình vô tội! | Bỏ phiếu ai đây? | Xong rồi — bỏ phiếu ngay! | 2/6 người muốn bỏ phiếu ngay
+
+## Vote.dc.html
+Bỏ phiếu | 3/6 người đã bỏ phiếu | 38s | Chạm vào người bạn nghĩ là Chuột Phô Mai. Phiếu bầu bí mật và không thể đổi. | Lan | Đã bỏ phiếu | Mít | Đang suy nghĩ… | Bơ | Đã bỏ phiếu | Xúc xắc 4 | Sóc | Đang suy nghĩ… | Tép | Đã bỏ phiếu | Hải (bạn) | Bạn — không tự bầu được | Người nhiều phiếu nhất bị tố cáo. Nếu hòa mà có Chuột Phô Mai trong nhóm đầu, kẻ trộm bị bắt.
+
+## Results.dc.html
+KẾT QUẢ VÁN 1 | Chuột Làng thắng! | Đã bắt được Chuột Phô Mai | KẺ TRỘM PHÔ MAI LÀ | Mít | Vai của từng người | Mít | Chuột Phô Mai | 4 | phiếu | 5 | Hải (bạn) | Chuột Làng | 0 | phiếu | 3 | Lan | Chuột Làng | 1 | phiếu | 2 | Bơ | Chuột Làng | 1 | phiếu | 4 | Sóc | Chuột Làng | 0 | phiếu | 1 | Tép | Chuột Làng | 0 | phiếu | 6 | Số ván thắng cả buổi | Lan | 2 | Hải | 1 | Bơ | 1 | Thành tích của bạn | 1 thắng · 0 thua | Chuột Làng: 1/1 ván | Diễn biến đêm qua | 1 | Sóc thức dậy. Phô mai còn trên bàn. | 2 | Lan thức dậy. | 3 | Hải thức dậy một mình và nhìn trộm xúc xắc của Bơ: số 4. | 4 | Bơ thức dậy. | 5 | Mít thức dậy và trộm phô mai. | 6 | Tép thức dậy, thấy bàn đã trống. | Sao chép kết quả để chia sẻ | Chơi lại
+
+## Desktop-Home.dc.html
+TRÒ CHƠI SUY LUẬN · 4–8 NGƯỜI | Chuột Phô Mai | Ai đã trộm phô mai trong lúc mọi người ngủ? | VI | EN | Cách chơi | Vào bàn nào! | Tạo phòng và gửi mã cho bạn bè, hoặc nhập mã để vào. | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG CỦA BẠN BÈ | Vào phòng | 4–8 người | 5–15 phút | Chơi ngay, không cần cài
+
+## Desktop-Lobby.dc.html
+Chuột Phô Mai Phòng chờ · Ván 1 | VI | EN | MÃ PHÒNG | K | 7 | Q | X | 2 | Chép link mời | Người chơi | 5/8 · cần ít nhất 4 | Hải | Bạn · chủ phòng | Lan | Thắng 2 ván | Mít | Bơ | Thắng 1 ván | Sóc | Đang chờ… | Đang chờ… | Đang chờ… | Chủ phòng: chạm vào một người chơi để mời họ ra khỏi phòng. | Thời gian thảo luận | 1:00 | 2:00 | 3:00 | Bắt đầu ván chơi | Trò chuyện | Lan | Sẵn sàng chưa mọi người? | Mít | Chờ mình một chút nhé. | Bạn | Đủ người rồi, mình bắt đầu nha!
+
+## Desktop-Role.dc.html
+VAI BÍ MẬT CỦA BẠN | Che màn hình lại — đừng để ai nhìn thấy. | CHUỘT PHÔ MAI | KẺ TRỘM ĐÊM | Khi số của bạn được gọi vào ban đêm, hãy trộm phô mai! Rồi giả vờ vô tội và né cuộc bỏ phiếu. | CHUỘT PHÔ MAI | SỐ XÚC XẮC CỦA BẠN | Bạn thức dậy vào giờ thứ 5. | Đã xem vai — Sẵn sàng! | 3/6 người đã sẵn sàng | Vào đêm ngay (chủ phòng)
+
+## Desktop-Night.dc.html
+Chuột Phô Mai | BÍ MẬT | Chuột Làng | Xúc xắc 3 · thức ở giờ 3 | Ban đêm | Giờ 3 trên 6 · còn 9 giây | 1 | 2 | 3 | 4 | 5 | 6 | Phô mai vẫn còn đây | Bạn đang mở mắt nên nhìn thấy bàn. | Hải (bạn) | Lan | z | Mít | z | Bơ | z | Sóc | z | Tép | z | Bạn thức dậy một mình | Chọn một người để nhìn trộm số xúc xắc của họ. | Lan | Mít | Bơ | Sóc | Tép | Trò chuyện mở khi đang ngủ | Chưa có tin nhắn nào.
+
+## Desktop-Recruit.dc.html
+Chuột Phô Mai | BÍ MẬT | Chuột Phô Mai | Xúc xắc 5 · đã trộm phô mai | 14s | Chiêu mộ đồng minh | Chọn 1 người · đã chọn 0/1 · đồng minh thắng cùng bạn. Chỉ mình bạn thấy màn này. | Lan | Mời | Mít | Mời | Bơ | Mời | Sóc | Mời | Tép | Mời | Trò chuyện mở khi đang ngủ | Những người khác vẫn đang ngủ. Nếu bạn không chọn kịp, ván vẫn tiếp tục.
+
+## Desktop-Day.dc.html
+Ban ngày | Phô mai đã biến mất! Ai là kẻ trộm? | 1:24 | BÍ MẬT | Chuột Làng · Xúc xắc 3 | Bạn đã nhìn trộm: Bơ có số 4 | Hải (bạn) | Lan | Mít | Bơ | Xúc xắc 4 | Sóc | Tép | Xong rồi — bỏ phiếu ngay! | 2/6 người muốn bỏ phiếu ngay. Khi tất cả đồng ý, thảo luận kết thúc sớm. | Thảo luận | Lan · 14:02 | Mình thức giờ 2, lúc đó phô mai còn nguyên. | Mít · 14:02 | Mình dậy giờ 5 thì bàn đã trống rồi. | Bơ · 14:03 | Không phải mình nha! | Bạn · 14:03 | Ai thức giờ 4 hoặc 5 nói thử xem. | Mình thấy lạ lắm | Ai thức giờ 5? | Mình vô tội! | Bỏ phiếu ai đây?
+
+## Desktop-Vote.dc.html
+Bỏ phiếu | 3/6 người đã bỏ phiếu | 38s | Chọn người bạn nghĩ là Chuột Phô Mai. Phiếu bầu bí mật và không thể đổi. | Lan | Đã bỏ phiếu | Mít | Đang suy nghĩ… | Bơ | Đã bỏ phiếu | Xúc xắc 4 | Sóc | Đang suy nghĩ… | Tép | Đã bỏ phiếu | Hải (bạn) | Bạn — không tự bầu được | Người nhiều phiếu nhất bị tố cáo. Nếu hòa mà có Chuột Phô Mai trong nhóm đầu, kẻ trộm bị bắt.
+
+## Desktop-Results.dc.html
+KẾT QUẢ VÁN 1 | Chuột Làng thắng! | Đã bắt được Chuột Phô Mai | KẺ TRỘM PHÔ MAI LÀ | Mít | Vai của từng người | Mít | Chuột Phô Mai | 4 | phiếu | 5 | Hải (bạn) | Chuột Làng | 0 | phiếu | 3 | Lan | Chuột Làng | 1 | phiếu | 2 | Bơ | Chuột Làng | 1 | phiếu | 4 | Sóc | Chuột Làng | 0 | phiếu | 1 | Tép | Chuột Làng | 0 | phiếu | 6 | Số ván thắng cả buổi | Lan | 2 | Hải | 1 | Bơ | 1 | Thành tích của bạn | 1 thắng · 0 thua | Chuột Làng: 1/1 ván | Diễn biến đêm qua | 1 | Sóc thức dậy. Phô mai còn trên bàn. | 2 | Lan thức dậy. | 3 | Hải thức dậy một mình và nhìn trộm xúc xắc của Bơ: số 4. | 4 | Bơ thức dậy. | 5 | Mít thức dậy và trộm phô mai. | 6 | Tép thức dậy, thấy bàn đã trống. | Sao chép kết quả | Chơi lại
+
+## Desktop-MaSoi-Day-jjb9.dc.html
+Trời sáng · Ngày 2 | Cả làng thảo luận | BÍ MẬT | Vai: Sói | Đồng bọn: Na | 1:40 | Sáng nay, người ta phát hiện: | Lan · Dân làng | bị sói ăn thịt | Cải · Tiên tri | bị hạ độc | Thảo luận! Ai là sói? | Hải | Mít | Bơ | Sóc | Na | Lan | Cải | Tép | Chat cả làng | Mít: Hôm qua mình thấy Bơ đứng gần Lan | Bơ: Không phải mình! Soi Na đi | Bạn: Mình thấy Bơ đáng ngờ thật | Xong rồi — bỏ phiếu ngay! | 3/7 người còn sống muốn bỏ phiếu ngay
+
+## Desktop-MaSoi-Home.dc.html
+Sảnh game | TRÒ CHƠI SUY LUẬN · 6–12 NGƯỜI | Ma Sói | Đêm xuống, sói đi săn. Ban ngày, cả làng tìm sói. | VI | EN | Cách chơi | Vào bàn nào! | Tạo phòng và gửi mã cho bạn bè, hoặc nhập mã để vào. | TÊN CỦA BẠN | Tạo phòng | HOẶC VÀO PHÒNG CỦA BẠN BÈ | Vào phòng | 6–12 người | Thảo luận 2:00 | Nghe voice chat không cần mic
+
+## Desktop-MaSoi-Lobby-sum0.dc.html
+Sảnh game | Ma Sói · Phòng chờ | K | 7 | M | 2 | Người chơi | 8 / 12 | Hải (bạn) | Mít | Bơ | Sóc | Na | Lan | Cải | Tép | Đang chờ… | Đang chờ… | Đang chờ… | Đang chờ… | Vai trong ván này | Sói ×2 | Tiên tri ×1 | Bảo vệ ×1 | Phù thủy ×1 | Dân làng ×3 | Thời gian thảo luận | 1:00 | 2:00 | 3:00 | Bắt đầu ván chơi | Cần tối thiểu 6 người để bắt đầu
+
+## Desktop-MaSoi-Night-k7cs.dc.html
+BÍ MẬT | Vai: Sói | Đồng bọn: Na | Sói | Tiên tri | Bảo vệ | Phù thủy | 22s | Đêm 2 · Sói đi săn | Chọn một người để ăn thịt. Na (đồng bọn) đang chọn: Lan | Hải | Bạn · Sói | Na | Sói | Lan | đã chọn | Mít | Bơ | Sóc | Cải | Tép | Dân làng | Bạn đã chọn Lan | Không ăn ai đêm nay | Chốt lựa chọn | Chat riêng của sói | Na: Ăn Lan đi, nó nghi mình | Ok, mình chọn Lan
+
+## Desktop-MaSoi-Results-sqb0.dc.html
+KẾT QUẢ | Dân làng thắng! | Mọi con sói đã bị loại | Hải (bạn) | Sói | Na | Sói | Mít | Bảo vệ | Bơ | Phù thủy | Sóc | Dân làng | Cải | Tiên tri | Lan | Dân làng | Tép | Dân làng | Số ván thắng cả buổi | Mít | 2 | Bơ | 1 | Sóc | 1 | Thành tích của bạn | 0 thắng · 1 thua | Bạn là Sói | Chia sẻ kết quả | Chơi lại
+
+## Desktop-MaSoi-Role.dc.html
+Sảnh game | VAI BÍ MẬT | Nhận vai | Che màn hình lại, đừng để ai nhìn thấy. | VAI BÍ MẬT CỦA BẠN | Che màn hình lại — đừng để ai nhìn thấy. | TIÊN TRI | PHE DÂN LÀNG | Mỗi đêm soi một người và biết người đó có phải sói không. Giữ bí mật, sói sẽ tìm giết bạn đầu tiên. | TIÊN TRI | Đã xem vai — Sẵn sàng! | 5/8 người đã sẵn sàng | Vào đêm ngay (chủ phòng)
+
+## Desktop-MaSoi-Roles.dc.html
+Sảnh game | CÁC VAI | Danh sách vai | Mỗi vai một khả năng, dân làng và sói đối đầu. | ← Quay lại | BỘ VAI | Các lá vai trong làng | SÓI | PHE SÓI | Mỗi đêm cùng bầy chọn một người để cắn. Ban ngày hãy giả làm dân làng. | SÓI | DÂN LÀNG | PHE DÂN LÀNG | Không có năng lực đặc biệt. Dùng lá phiếu và đôi mắt để tìm ra sói. | DÂN LÀNG | TIÊN TRI | PHE DÂN LÀNG | Mỗi đêm soi một người và biết người đó có phải sói không. Giữ bí mật, sói sẽ tìm giết bạn đầu tiên. | TIÊN TRI | PHÙ THỦY | PHE DÂN LÀNG | Có 1 bình cứu và 1 bình độc, mỗi loại chỉ dùng một lần trong cả ván. | PHÙ THỦY
+
+## Desktop-MaSoi-Vote.dc.html
+Bỏ phiếu loại sói | 3/5 người còn sống đã bỏ phiếu | 38s | Bỏ phiếu kín. Không được bầu cho chính mình, không đổi được phiếu. | Mít | Đã bỏ phiếu | Bơ | Đang suy nghĩ… | Sóc | Đã bỏ phiếu | Na | Đã bỏ phiếu | Hải (bạn) | Bạn — không tự bầu được | Hòa phiếu thì không ai bị loại. Người bị loại sẽ lộ vai trước cả làng.
+
+## Desktop-MaSoi-Witch.dc.html
+BÍ MẬT | Vai: Phù thủy | Thuốc cứu: còn 1 · Thuốc độc: còn 1 | Đêm 2 | Phù thủy pha thuốc | 18s | Sói | Tiên tri | Bảo vệ | Phù thủy | Đêm nay sói tấn công | Lan | Cứu người này (còn 1 lọ) | Dùng thuốc độc giết một người | Hải | Lan | Mít | Bơ | Sóc | Na | Cải | Tép | Không dùng thuốc đêm nay
+
+## Desktop-Uno-Color.dc.html
+BẠN VỪA ĐÁNH LÁ ĐA SẮC | Chọn màu tiếp theo | Lá +4: người kế tiếp bốc 4 lá và mất lượt. Bạn chọn màu cho lượt sau; màn này ở lại đến khi bạn chọn. | Đỏ | Vàng | Xanh lá | Xanh dương | Bạn còn 6 lá. Bơ chỉ còn 1 lá — nên chọn màu Bơ khó đánh.
+
+## Desktop-Uno-Home.dc.html
+Sảnh game | TRÒ CHƠI BÀI · 2–10 NGƯỜI | Uno | Đánh hết bài trước, nhớ hô UNO khi còn một lá. | 5 | 5 | 5 | 9 | 9 | 9 | 7 | 7 | 7 | +2 | +2 | +2 | +4 | +4 | +4 | VI | EN | Cách chơi | Vào bàn nào! | Tạo phòng và gửi mã cho bạn bè, hoặc nhập mã để vào. | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG CỦA BẠN BÈ | Vào phòng | 2–10 người | ~15 phút | Hô UNO khi còn 1 lá
+
+## Desktop-Uno-Lobby-a0dd.dc.html
+Sảnh game | Uno · Phòng chờ | K | 7 | Q | X | 2 | Người chơi | 5 / 10 | Hải (bạn) | Mít | Bơ | Sóc | Na | Đang chờ… | Đang chờ… | Đang chờ… | Đang chờ… | Đang chờ… | Luật chơi | Cộng dồn +2 / +4 | Đỡ bằng lá cùng loại để dồn cho người sau | Bắt buộc hô UNO | Quên hô thì bị phạt rút 2 lá | Rút đến khi có lá đánh được | Mặc định: rút một lá rồi qua lượt | Chia bài, bắt đầu! | Cần tối thiểu 2 người để bắt đầu
+
+## Desktop-Uno-Results-flj8.dc.html
+HẾT VÁN | Mít hết bài! | Mít đánh lá cuối cùng và thắng ván này | 1 | Mít | Hết bài | +62 | 2 | Bơ | Còn 1 lá | 3 | Hải (bạn) | Còn 3 lá · 18 điểm | 4 | Na | Còn 5 lá · 29 điểm | 5 | Sóc | Còn 8 lá · 15 điểm | Số ván thắng cả buổi | Mít | 3 | Hải (bạn) | 1 | Bơ | 1 | Chia sẻ kết quả | Chơi ván nữa
+
+## Desktop-Uno-Table-9708.dc.html
+Lượt của bạn | Đánh một lá đỏ hoặc số 7 | 12s | Bơ chỉ còn 1 lá! Nếu Bơ quên hô UNO, bạn có thể bắt trước khi lượt kế tiếp. | Đã hiểu | Mít | 5 | Bơ | 1 | Sóc | 8 | Na | 3 | UNO | 42 | 5 | 5 | 5 | 7 | 7 | 7 | Màu hiện tại: Đỏ · Chiều: thuận | +2 — người kế tiếp bốc 2 lá và mất lượt. | Cấm: mất lượt | Đảo: đổi chiều | +4: bốc 4, chọn màu | 7 | 7 | 7 | +2 | +2 | +2 | 7 | 7 | 7 | 3 | 3 | 3 | 9 | 9 | 9 | +4 | +4 | +4 | Bốc bài | Hô UNO! | Diễn biến | Na đánh Xanh dương 3 | Mít đánh Đỏ 7 | Bơ hô UNO! | Sóc bốc 1 lá | Đến lượt bạn | Xem màn kết quả
+
+## MaSoi-Day-65tv.dc.html
+Trời sáng · Ngày 2 | Cả làng thảo luận | 1:40 | BÍ MẬT | Vai: Sói | Đồng bọn: Na | Sáng nay, người ta phát hiện: | Lan · Dân làng | bị sói ăn thịt | Cải · Tiên tri | bị hạ độc | Thảo luận! Ai là sói? | Hải | Mít | Bơ | Sóc | Na | Lan | Cải | Tép | Mít: Hôm qua mình thấy Bơ đứng gần Lan | 3 | Xong rồi — bỏ phiếu ngay! | 3/7 người còn sống muốn bỏ phiếu ngay
+
+## MaSoi-Home-0l1k.dc.html
+Sảnh game | VI | EN | TRÒ CHƠI SUY LUẬN · 6–12 NGƯỜI | Ma Sói | Đêm xuống, sói đi săn. Ban ngày, cả làng tìm sói. | TÊN CỦA BẠN | Tạo phòng | HOẶC VÀO PHÒNG CỦA BẠN BÈ | Vào phòng | 6–12 người · thảo luận 2:00 · nghe voice chat không cần mic
+
+## MaSoi-Lobby-jbrp.dc.html
+Ma Sói · Phòng chờ | Đang chờ chủ phòng bắt đầu | MÃ PHÒNG | K | 7 | Q | X | 2 | Chép link | Người chơi | 8/12 · cần ít nhất 6 | Hải | Lan | Mít | Bơ | Sóc | Tép | Na | Cải | Vai trong ván này (8 người) | Sói ×2 | Tiên tri ×1 | Bảo vệ ×1 | Phù thủy ×1 | Dân làng ×3 | Thời gian thảo luận | 1:00 | 2:00 | 3:00 | Bắt đầu ván chơi
+
+## MaSoi-Night-rlmc.dc.html
+BÍ MẬT | Vai: Sói | Đồng bọn: Na | Đêm 2 | Sói đi săn | 22s | Sói | Tiên tri | Bảo vệ | Phù thủy | Chọn một người để ăn thịt đêm nay | Na (đồng bọn) đang chọn: Lan | Hải | Bạn · Sói | Na | Sói | Lan | đã chọn | Mít | Bơ | Sóc | Cải | Tép | Dân làng | Bạn đã chọn Lan | Không ăn ai đêm nay | Quá giờ mà chưa chọn, đêm nay sẽ không ai bị ăn thịt.
+
+## MaSoi-Results-f50x.dc.html
+KẾT QUẢ | Dân làng thắng! | Mọi con sói đã bị loại | Hải (bạn) | Sói | Na | Sói | Mít | Bảo vệ | Bơ | Phù thủy | Sóc | Dân làng | Cải | Tiên tri | Lan | Dân làng | Tép | Dân làng | Số ván thắng cả buổi | Mít | 2 | Bơ | 1 | Sóc | 1 | Thành tích của bạn | 0 thắng · 1 thua | Bạn là Sói | Chia sẻ kết quả | Chơi lại
+
+## MaSoi-Role-2fhi.dc.html
+VAI BÍ MẬT CỦA BẠN | Che màn hình lại — đừng để ai nhìn thấy. | TIÊN TRI | PHE DÂN LÀNG | Mỗi đêm soi một người và biết người đó có phải sói không. Giữ bí mật, sói sẽ tìm giết bạn đầu tiên. | TIÊN TRI | Đã xem vai — Sẵn sàng! | 5/8 người đã sẵn sàng | Vào đêm ngay (chủ phòng)
+
+## MaSoi-Roles-u01u.dc.html
+← Quay lại | BỘ VAI | Các lá vai trong làng | SÓI | PHE SÓI | Mỗi đêm cùng bầy chọn một người để cắn. Ban ngày hãy giả làm dân làng. | SÓI | DÂN LÀNG | PHE DÂN LÀNG | Không có năng lực đặc biệt. Dùng lá phiếu và đôi mắt để tìm ra sói. | DÂN LÀNG | TIÊN TRI | PHE DÂN LÀNG | Mỗi đêm soi một người và biết người đó có phải sói không. Giữ bí mật, sói sẽ tìm giết bạn đầu tiên. | TIÊN TRI | PHÙ THỦY | PHE DÂN LÀNG | Có 1 bình cứu và 1 bình độc, mỗi loại chỉ dùng một lần trong cả ván. | PHÙ THỦY
+
+## MaSoi-Vote-bht7.dc.html
+Bỏ phiếu loại sói | 3/5 người còn sống đã bỏ phiếu | 38s | Bỏ phiếu kín. Không được bầu cho chính mình, không đổi được phiếu. | Mít | Đã bỏ phiếu | Bơ | Đang suy nghĩ… | Sóc | Đã bỏ phiếu | Na | Đã bỏ phiếu | Hải (bạn) | Bạn — không tự bầu được | Hòa phiếu thì không ai bị loại. Người bị loại sẽ lộ vai trước cả làng.
+
+## MaSoi-Witch-fet7.dc.html
+BÍ MẬT | Vai: Phù thủy | Thuốc cứu: còn 1 · Thuốc độc: còn 1 | Đêm 2 | Phù thủy pha thuốc | 18s | Sói | Tiên tri | Bảo vệ | Phù thủy | Đêm nay sói tấn công | Lan | Cứu người này (còn 1 lọ) | Dùng thuốc độc giết một người | Hải | Lan | Mít | Bơ | Sóc | Na | Cải | Tép | Không dùng thuốc đêm nay
+
+## Uno-Color-ot0n.dc.html
+BẠN VỪA ĐÁNH LÁ ĐA SẮC | Chọn màu tiếp theo | Lá +4: người kế tiếp bốc 4 lá và mất lượt. Bạn chọn màu cho lượt sau; màn này ở lại đến khi bạn chọn. | Đỏ | Vàng | Xanh lá | Xanh dương | Bạn còn 6 lá. Bơ chỉ còn 1 lá — nên chọn màu Bơ khó đánh.
+
+## Uno-Home-woe2.dc.html
+Sảnh game | VI | EN | BÀI ĐỐI KHÁNG · 2–10 NGƯỜI | Uno | Đánh hết bài trước, nhớ hô UNO khi còn một lá. | 5 | 5 | 5 | 9 | 9 | 9 | 7 | 7 | 7 | +2 | +2 | +2 | +4 | +4 | +4 | TÊN CỦA BẠN | Tạo phòng | HOẶC VÀO PHÒNG CỦA BẠN BÈ | Vào phòng | 2–10 người · ván khoảng 15 phút · chơi trên điện thoại hoặc laptop
+
+## Uno-Lobby-6zx9.dc.html
+Uno · Phòng chờ | MÃ PHÒNG | K | 7 | Q | X | 2 | Sao chép | Người chơi | 5 / 10 | Hải | Mít | Bơ | Sóc | Na | Luật chơi | Cộng dồn +2 / +4 | Đỡ bằng lá cùng loại để dồn cho người sau | Bắt buộc hô UNO | Quên hô thì bị phạt rút 2 lá | Rút đến khi có lá đánh được | Mặc định: rút một lá rồi qua lượt | Chia bài, bắt đầu! | Đang chờ thêm người… cần tối thiểu 2 người
+
+## Uno-Results-l4cc.dc.html
+HẾT VÁN | Mít hết bài! | Mít đánh lá cuối cùng và thắng ván này | 1 | Mít | Hết bài | +62 | 2 | Bơ | Còn 1 lá | 3 | Hải (bạn) | Còn 3 lá · 18 điểm | 4 | Na | Còn 5 lá · 29 điểm | 5 | Sóc | Còn 8 lá · 15 điểm | Số ván thắng cả buổi | Mít | 3 | Hải (bạn) | 1 | Bơ | 1 | Chia sẻ kết quả | Chơi ván nữa
+
+## Uno-Table-q0c6.dc.html
+Lượt của bạn | Đánh một lá đỏ hoặc số 7 | 12s | Bơ chỉ còn 1 lá! Nếu Bơ quên hô UNO, bạn có thể bắt trước khi lượt kế tiếp. | Đã hiểu | Mít | 5 | Bơ | 1 | Sóc | 8 | Na | 3 | UNO | 42 | 5 | 5 | 5 | 7 | 7 | 7 | Màu hiện tại: Đỏ · Chiều: thuận | +2 — người kế tiếp bốc 2 lá và mất lượt. | Cấm: mất lượt | Đảo: đổi chiều | +4: bốc 4, chọn màu | 7 | 7 | 7 | +2 | +2 | +2 | 7 | 7 | 7 | 3 | 3 | 3 | 9 | 9 | 9 | +4 | +4 | +4 | Bốc bài | Hô UNO!

@@ -1255,7 +1255,7 @@ export default function UnoApp() {
                 the lobby fits one viewport; on phone both cards are
                 compacted (smaller avatars/tiles, tighter padding). The
                 rule toggles stay — everything else shrinks. */}
-            <div className="mt-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:items-start">
+            <div className="mt-2 md:grid md:grid-cols-2 md:gap-3 md:items-start">
             <div className="card-cream p-2">
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="disp font-extrabold text-base">{d.players}</h3>
@@ -1263,7 +1263,7 @@ export default function UnoApp() {
               </div>
               <div className="grid grid-cols-5 gap-1 my-1.5">
                 {pub!.players.map(p => (
-                  <div key={p.id} className={`relative rounded-2xl p-1 text-center hard-xs ${p.id === joined.playerId ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white'}`}>
+                  <div key={p.id} data-testid="lobby-player" className={`relative rounded-2xl p-1 text-center hard-xs ${p.id === joined.playerId ? 'bg-amber-200 ring-4 ring-amber-400' : 'bg-white'}`}>
                     {/* Redesign 2026-12-02: host = crown badge, bot = corner
                         pill on the avatar (bot tiles drop the "Bot " name
                         prefix — the pill already says it, and the short
@@ -1288,12 +1288,12 @@ export default function UnoApp() {
               {joined.isHost && <p className="font-bold text-[#8A7B63] text-xs hidden lg:block">{d.kickHint}</p>}
               {joined.isHost && pub!.players.length < MAX_PLAYERS && (
                 <div className="mt-1">
-                  <button className={`${BTN} btn-dark w-full !py-2`} onClick={() => getNet().nightAction('addBot')}>{d.addBot}</button>
+                  <button data-testid="add-bot" className={`${BTN} btn-dark w-full !py-2`} onClick={() => getNet().nightAction('addBot')}>{d.addBot}</button>
                 </div>
               )}
             </div>
             {/* House rules (design "Luật chơi") — host only, live in the lobby */}
-            <div className={`mt-2 lg:mt-0 card-cream ${shortH ? 'p-1.5' : 'p-2'}`}>
+            <div className={`mt-2 md:mt-0 card-cream ${shortH ? 'p-1.5' : 'p-2'}`}>
               <h3 className="disp font-extrabold text-base">{d.rulesTitle}</h3>
               <div className={`mt-1 ${shortH ? 'space-y-0.5' : 'space-y-1'}`}>
                 {([
@@ -1323,7 +1323,7 @@ export default function UnoApp() {
             </div>
             {joined.isHost ? (
               <>
-                <button className={`${BTN} btn-amber w-full mt-2 ${shortH ? '!py-1.5' : '!py-2'}`} disabled={connected < MIN_PLAYERS}
+                <button data-testid="start-game" className={`${BTN} btn-amber w-full mt-2 ${shortH ? '!py-1.5' : '!py-2'}`} disabled={connected < MIN_PLAYERS}
                   onClick={() => { setError(''); getNet().startGame(); }}>{d.start}</button>
                 {connected < MIN_PLAYERS && <p className="text-center font-bold text-red-600 text-sm mt-1.5">{d.need2}</p>}
               </>
@@ -1365,7 +1365,7 @@ export default function UnoApp() {
                   at 10p on phone/zoom). Bot = corner pill on the avatar. */}
               <div className="flex flex-wrap justify-center gap-1.5">
                 {others.map(p => (
-                  <div key={p.id} data-player-id={p.id} className={`relative ${shortH ? 'w-[52px] pt-1.5' : 'w-[64px] sm:w-[76px] pt-2'} rounded-2xl border-2 border-[#2B2016] px-1 pb-1.5 text-center hard-xs ${skipSlam?.id === p.id ? 'anim-pile-shake' : ''} ${shownHandCount(p) === 1 ? 'anim-turn-glow' : ''} ${pub.turn === p.id ? 'bg-[#FFE08A] ring-4 ring-[#F5B02E]' : 'bg-[#FFFBEF]'}`}>
+                  <div key={p.id} data-testid="opponent-chip" data-player-id={p.id} data-turn={pub.turn === p.id ? '1' : '0'} className={`relative ${shortH ? 'w-[52px] pt-1.5' : 'w-[64px] sm:w-[76px] pt-2'} rounded-2xl border-2 border-[#2B2016] px-1 pb-1.5 text-center hard-xs ${skipSlam?.id === p.id ? 'anim-pile-shake' : ''} ${shownHandCount(p) === 1 ? 'anim-turn-glow' : ''} ${pub.turn === p.id ? 'bg-[#FFE08A] ring-4 ring-[#F5B02E]' : 'bg-[#FFFBEF]'}`}>
                     {skipSlam?.id === p.id && <span className="absolute -top-3 -right-2 z-20 anim-badge-pop" aria-hidden><ProhibitIcon size={30} /></span>}
                     {/* v60: the unified turn indicator — gold breathing dot
                         + nudging arrow on the turn player's chip. The
@@ -1576,8 +1576,8 @@ export default function UnoApp() {
             <Confetti />
             {shortH && <button aria-label={d.backToHub} title={d.backToHub} className="disp absolute top-0 left-0 z-10 font-extrabold text-sm rounded-xl px-2.5 py-1.5 push bg-[#23233F] border-2 border-[#3D3D63] text-[#FFF3CF]" onClick={() => { location.href = location.pathname; }}>‹</button>}
             <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.results.toUpperCase()}</p>
-            <h2 className={`disp font-extrabold ${shortH ? 'text-2xl' : denseResults ? 'text-3xl' : 'text-4xl'} mt-2`}>{playerName(pub.winner)} {d.winner}</h2>
-            <p className={`text-[#B9BCE0] font-bold mt-1 ${shortH ? 'text-sm' : ''}`}>{d.winnerSubName(playerName(pub.winner))}</p>
+            <h2 data-testid="results-title" className={`disp font-extrabold ${shortH ? 'text-2xl' : denseResults ? 'text-3xl' : 'text-4xl'} mt-2`}>{playerName(pub.winner)} {d.winner}</h2>
+            <p className={`text-[#B9BCE0] font-bold mt-1 ${shortH ? 'hidden' : ''}`}>{d.winnerSubName(playerName(pub.winner))}</p>
             {pub.forfeitWinner && (
               <p data-testid="forfeit-banner" className="inline-block bg-[#F5B02E] text-[#2B2016] font-extrabold rounded-2xl px-4 py-2 mt-3 hard-xs">{d.forfeitWin(playerName(pub.forfeitWinner))}</p>
             )}
