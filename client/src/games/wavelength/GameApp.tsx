@@ -277,7 +277,7 @@ function LrPictogram({ side }: { side: 'left' | 'right' }) {
 /** Landing hero: the device with its wedges and needle parked. */
 function HeroDial() {
   return (
-    <div className="w-full max-w-[340px] lg:max-w-[420px] mx-auto">
+    <div className="w-full max-w-[340px] lg:max-w-[420px] [@media(max-height:760px)]:max-w-[215px] lg:[@media(max-height:760px)]:max-w-[330px] mx-auto">
       <DialGauge dial={64} target={58} canDrag={false} onDial={() => {}} coop={false} testId="hero-dial" />
     </div>
   );
@@ -659,12 +659,12 @@ export default function WavelengthApp() {
             <div className="lg:flex lg:flex-col lg:justify-center lg:gap-6 lg:py-8">
               <div className="text-center px-4 pt-3 lg:pt-0">
                 <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-[11px]">{d.kicker}</p>
-                <h1 className="disp text-[#FFF6E0] font-extrabold text-4xl sm:text-5xl leading-none mt-1.5 whitespace-nowrap">{d.title}</h1>
-                <p className="text-[#B9BCE0] font-bold mt-2 leading-snug">{d.subtitle}</p>
+                <h1 className="disp text-[#FFF6E0] font-extrabold text-4xl sm:text-5xl [@media(max-height:760px)]:text-3xl leading-none mt-1.5 whitespace-nowrap">{d.title}</h1>
+                <p className="text-[#B9BCE0] font-bold mt-2 leading-snug [@media(max-height:760px)]:hidden lg:[@media(max-height:760px)]:block">{d.subtitle}</p>
               </div>
               <HeroDial />
             </div>
-            <div className="px-4 pt-3 pb-5 lg:mt-0">
+            <div className="px-4 pt-3 pb-5 [@media(max-height:760px)]:pt-1.5 [@media(max-height:760px)]:pb-2 lg:mt-0">
               <div className="hidden lg:block mb-3">
                 <h2 className="disp text-[#FFF6E0] font-extrabold text-3xl leading-none">{d.joinHeading}</h2>
                 <p className="text-[#B9BCE0] font-bold text-sm mt-1.5 leading-snug">{d.joinSub}</p>
@@ -688,7 +688,7 @@ export default function WavelengthApp() {
               </div>
               {joinMode && (<p className="text-center mt-3"><button className={`font-bold text-sm ${TXT_MUTED} underline inline-flex items-center gap-1`} onClick={() => setForceCreate(true)}><IcoPlus size={13} /> {d.create}</button></p>)}
               {statusBlock(false)}
-              {!status && !error && <p className={`text-center ${TXT_MUTED} font-bold text-sm mt-3`}>{d.landingFoot}</p>}
+              {!status && !error && <p className={`text-center ${TXT_MUTED} font-bold text-sm mt-3 [@media(max-height:760px)]:hidden`}>{d.landingFoot}</p>}
               <p className="text-center mt-2">
                 <button className={`font-bold text-sm ${TXT_MUTED} underline`} onClick={() => setShowHelp(true)}>{d.howScoring}</button>
               </p>
@@ -704,7 +704,7 @@ export default function WavelengthApp() {
   const teamCounts = [0, 1].map(ti => pub?.players.filter(p => p.team === ti).length ?? 0);
   const startBlocked = connected < MIN_PLAYERS ? d.needPlayers : (!effCoop && (teamCounts[0] < 2 || teamCounts[1] < 2) ? d.needTeams : '');
 
-  const stripSize = (pub?.players.length ?? 0) > 8 ? 28 : (pub?.players.length ?? 0) > 6 ? 30 : 44;
+  const stripSize = (pub?.players.length ?? 0) > 8 ? 24 : (pub?.players.length ?? 0) > 6 ? 30 : 44;
   const railCrowded = (pub?.players.length ?? 0) > 8;
   const playerStripItem = (p: Pub['players'][number]) => {
     const ts = turnStateOf(p.id);
@@ -712,7 +712,7 @@ export default function WavelengthApp() {
     const mine = p.id === joined.playerId;
     return (
       <div key={p.id} data-testid="player-chip" data-player-id={p.id} data-team={p.team} data-psychic={isPsychic ? '1' : '0'}
-        className="flex flex-col items-center gap-0.5 min-w-0" style={{ width: stripSize + 16 }}>
+        className="flex flex-col items-center gap-0.5 min-w-0" style={{ width: stripSize + ((pub?.players.length ?? 0) > 8 ? 10 : 16) }}>
         <span className="relative flex-none">
           <span className={`block rounded-full overflow-hidden bg-[#221B4A] flex items-center justify-center border-[3px] ${mine ? 'ring-2 ring-amber-400 ring-offset-1 ring-offset-[#14102E]' : ''} ${isPsychic ? 'anim-turn-glow' : ''}`}
             style={{ borderColor: coop ? '#3D3480' : TEAM_COLORS[p.team], width: stripSize, height: stripSize }}>
@@ -723,8 +723,8 @@ export default function WavelengthApp() {
           {p.isHost && <span className="absolute -bottom-0.5 -left-1.5"><IcoCrown size={13} /></span>}
           {ts !== 'idle' && <span className="absolute -bottom-1 -right-1.5"><TurnDot state={ts} size={18} /></span>}
         </span>
-        <span className={`font-extrabold text-[11px] text-center leading-tight truncate w-full ${TXT}`}>
-          {p.name}{mine ? ` (${d.you})` : ''}
+        <span className={`font-extrabold text-[11px] text-center leading-tight truncate w-full ${TXT} [@media(max-height:760px)]:hidden lg:[@media(max-height:760px)]:block`}>
+          {p.name}
         </span>
         {p.isBot && !railCrowded && <span className={`text-[9px] font-extrabold ${TXT_FAINT} -mt-0.5`}>{d.botTag}</span>}
         {!p.connected && <span className="text-[9px] font-bold text-red-400 -mt-0.5">{d.offline}</span>}
@@ -764,7 +764,7 @@ export default function WavelengthApp() {
       <button className="w-10 h-10 flex-none rounded-2xl bg-[#221B4A] border-2 border-[#3D3480] push flex items-center justify-center text-[#FFF6E0]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
       <div className="min-w-0">
         <h2 className={`disp font-extrabold leading-none text-lg ${TXT}`}>{d.roundOf(pub.stage === 'reveal' ? pub.rounds.length : pub.rounds.length + 1)}</h2>
-        <p className={`font-bold text-[13px] ${TXT_MUTED} truncate`}>{headerSub}</p>
+        <p className={`font-bold text-[13px] ${TXT_MUTED} truncate [@media(max-height:760px)]:hidden lg:[@media(max-height:760px)]:block`}>{headerSub}</p>
       </div>
       <span className="flex-1" />
       <TimerPill endsAt={pub.turnEndsAt} />
@@ -776,11 +776,11 @@ export default function WavelengthApp() {
       {coop ? (
         <>
           <div className={`${PANEL} flex-1 px-3 py-1.5 flex items-center gap-2.5`} style={{ borderColor: '#F5B02E' }}>
-            <span className="disp font-extrabold text-3xl leading-none text-[#F5B02E]" data-testid="score-coop" data-score={pub.scores[0]}><RollingNumber value={pub.scores[0]} /></span>
+            <span className="disp font-extrabold text-3xl [@media(max-height:760px)]:text-2xl leading-none text-[#F5B02E]" data-testid="score-coop" data-score={pub.scores[0]}><RollingNumber value={pub.scores[0]} /></span>
             <span className={`font-bold text-[13px] leading-tight ${TXT_MUTED}`}>{d.coopPoints}</span>
           </div>
           <div className={`${PANEL} flex-1 px-3 py-1.5 flex items-center gap-2.5`}>
-            <span className="disp font-extrabold text-3xl leading-none text-[#FFF6E0]"><RollingNumber value={pub.cardsLeft} /></span>
+            <span className="disp font-extrabold text-3xl [@media(max-height:760px)]:text-2xl leading-none text-[#FFF6E0]"><RollingNumber value={pub.cardsLeft} /></span>
             <span className={`font-bold text-[13px] leading-tight ${TXT_MUTED}`}>{d.coopCards}</span>
           </div>
         </>
@@ -790,7 +790,7 @@ export default function WavelengthApp() {
             <span className="w-3.5 h-3.5 rounded-full flex-none" style={{ background: TEAM_COLORS[ti] }} />
             <span className={`disp font-extrabold text-sm sm:text-base ${TXT} truncate`}>{ti === 0 ? d.teamA : d.teamB}</span>
             <span className="flex-1" />
-            <span className="disp font-extrabold text-3xl leading-none" style={{ color: TEAM_COLORS[ti] }} data-testid={`score-${ti}`} data-score={pub.scores[ti]}><RollingNumber value={pub.scores[ti]} /></span>
+            <span className="disp font-extrabold text-3xl [@media(max-height:760px)]:text-2xl leading-none" style={{ color: TEAM_COLORS[ti] }} data-testid={`score-${ti}`} data-score={pub.scores[ti]}><RollingNumber value={pub.scores[ti]} /></span>
           </div>
         ))
       )}
@@ -801,16 +801,17 @@ export default function WavelengthApp() {
     <div className={`${PANEL} px-3 py-2`} data-testid="spectrum-card">
       <div className="flex items-center gap-2">
         <span className={`disp font-extrabold text-base sm:text-lg ${TXT} flex-1 text-left truncate`}>{poles[0]}</span>
+        <span className={`disp font-extrabold text-xs ${TXT_FAINT} flex-none px-1`}>{d.roundOf(pub.stage === 'reveal' ? pub.rounds.length : pub.rounds.length + 1)}</span>
         <span className={`disp font-extrabold text-base sm:text-lg ${TXT} flex-1 text-right truncate`}>{poles[1]}</span>
       </div>
       <div className="h-2 rounded-full mt-1.5" style={{ background: 'linear-gradient(90deg,#2E7CD6,#F5B02E 55%,#F08A1D)' }} aria-hidden />
       {pub.clueText ? (
         <p className="text-center mt-1.5">
           <span className={`font-bold text-xs ${TXT_FAINT} uppercase tracking-wide`}>{d.clueIs}: </span>
-          <span className="disp font-extrabold text-xl text-[#F5B02E]" data-testid="clue-text">{clueDisplay}</span>
+          <span className="disp font-extrabold text-xl [@media(max-height:760px)]:text-lg text-[#F5B02E]" data-testid="clue-text">{clueDisplay}</span>
         </p>
       ) : iAmPsychic && pub.stage === 'clue' ? (
-        <p className={`text-center font-extrabold text-sm text-[#F5B02E] mt-1.5 flex items-center justify-center gap-1.5`}><IcoEye size={15} /> {d.youArePsychic}</p>
+        <p className={`text-center font-extrabold text-sm text-[#F5B02E] mt-1.5 flex items-center justify-center gap-1.5 [@media(max-height:760px)]:hidden lg:[@media(max-height:760px)]:flex`}><IcoEye size={15} /> {d.youArePsychic}</p>
       ) : null}
       {pub.suddenDeath && <p className="text-center font-extrabold text-sm text-[#F87171] mt-1">{d.suddenDeath}{pub.sdGains ? <> <span className="text-[#F5B02E]">{d.sdGains(pub.sdGains[0], pub.sdGains[1])}</span></> : null}</p>}
     </div>
@@ -822,24 +823,24 @@ export default function WavelengthApp() {
         iAmPsychic ? (
           <div>
             <button data-testid="peek-btn"
-              className="w-full flex items-center justify-center gap-2 font-extrabold text-[13px] leading-tight text-[#34D399] bg-[#0E7C6B]/10 border-2 border-[#0E7C6B]/50 rounded-2xl px-3 py-1.5 select-none touch-none"
+              className="w-full flex items-center justify-center gap-2 font-extrabold text-[13px] [@media(max-height:760px)]:text-xs leading-tight text-[#34D399] bg-[#0E7C6B]/10 border-2 border-[#0E7C6B]/50 rounded-2xl px-3 py-1.5 [@media(max-height:760px)]:py-1 select-none touch-none"
               onPointerDown={() => setPeeking(true)} onPointerUp={() => setPeeking(false)} onPointerLeave={() => setPeeking(false)} onPointerCancel={() => setPeeking(false)}
               onContextMenu={e => e.preventDefault()}>
-              <IcoEye size={17} /> {d.peekNote}
+              <IcoEye size={17} /> <span className="[@media(max-height:760px)]:hidden">{d.peekNote}</span><span className="hidden [@media(max-height:760px)]:inline">{d.holdToPeek}</span>
             </button>
-            <input data-testid="clue-input" className={`${INP_DARK} w-full px-3 py-2 font-bold mt-1.5 focus:border-[#F5B02E]`} placeholder={d.cluePh}
+            <input data-testid="clue-input" className={`${INP_DARK} w-full px-3 py-2 [@media(max-height:760px)]:py-1.5 font-bold mt-1.5 focus:border-[#F5B02E]`} placeholder={d.cluePh}
               value={clueInput} maxLength={60} onChange={e => { setClueInput(e.target.value); setClueErr(''); }}
               onKeyDown={e => { if (e.key === 'Enter') submitClue(null); }} />
             {clueErr && <p className="font-bold text-sm text-red-400 mt-1.5 text-center">{clueErr}</p>}
-            <div className="flex flex-wrap items-center gap-1 mt-1.5">
-              <span className={`font-bold text-xs ${TXT_FAINT}`}>{d.quickClue}:</span>
+            <div className="flex flex-wrap [@media(max-height:760px)]:flex-nowrap [@media(max-height:760px)]:overflow-x-auto items-center gap-1 mt-1.5 pb-0.5">
+              <span className={`font-bold text-xs ${TXT_FAINT} [@media(max-height:760px)]:hidden`}>{d.quickClue}:</span>
               {bankOrder.map(bi => (
                 <button key={bi} data-testid="bank-clue" data-idx={bi} disabled={migrating}
-                  className="disp font-bold text-xs bg-[#14102E] border-2 border-[#3D3480] text-[#FFF6E0] rounded-full px-2 py-0.5 push"
+                  className="disp font-bold text-xs [@media(max-height:760px)]:text-[11px] bg-[#14102E] border-2 border-[#3D3480] text-[#FFF6E0] rounded-full px-2 [@media(max-height:760px)]:px-1.5 py-0.5 push [@media(max-height:760px)]:shrink-0 [@media(max-height:760px)]:whitespace-nowrap"
                   onClick={() => submitClue(bi)}>{spec.clues[bi][lang === 'vi' ? 0 : 1]}</button>
               ))}
             </div>
-            <button data-testid="send-clue" className={`${BTN} btn-amber w-full mt-2 !py-2`} disabled={migrating} onClick={() => submitClue(null)}>{d.sendClue}</button>
+            <button data-testid="send-clue" className={`${BTN} btn-amber w-full mt-2 [@media(max-height:760px)]:mt-1.5 !py-2 [@media(max-height:760px)]:!py-1.5`} disabled={migrating} onClick={() => submitClue(null)}>{d.sendClue}</button>
           </div>
         ) : (
           <p className={`font-bold text-sm ${TXT_MUTED} text-center py-2 flex items-center justify-center gap-2`} data-testid="waiting-clue">
@@ -862,7 +863,7 @@ export default function WavelengthApp() {
             <input data-testid="dial-range" type="range" min={0} max={100} step={0.5} value={dialShown}
               className="wl-range w-full mt-2" disabled={migrating}
               onChange={e => sendDial(Number(e.target.value))} />
-            <button data-testid="ready-btn" className={`${BTN} w-full mt-2.5 ${iReady ? 'bg-[#0E7C6B] text-white' : 'btn-amber'}`} disabled={migrating || iReady}
+            <button data-testid="ready-btn" className={`${BTN} w-full mt-2.5 [@media(max-height:760px)]:mt-1.5 [@media(max-height:760px)]:!py-2 ${iReady ? 'bg-[#0E7C6B] text-white' : 'btn-amber'}`} disabled={migrating || iReady}
               onClick={() => getNet().nightAction('readyDial')}>
               {iReady ? <span className="inline-flex items-center gap-1.5"><IcoCheck size={16} /> {d.readyDone}</span> : d.readyBtn}
             </button>
@@ -881,7 +882,7 @@ export default function WavelengthApp() {
                 const voted = pub.lrVotedIds.includes(joined.playerId);
                 return (
                   <button key={side} data-testid={`lr-${side}`}
-                    className={`${BTN} flex-1 !py-3 flex items-center justify-center gap-1.5 ${picked ? 'text-white' : 'bg-[#14102E] border-2 border-[#3D3480] text-[#FFF6E0]'} ${voted && !picked ? 'opacity-50' : ''}`}
+                    className={`${BTN} flex-1 !py-3 [@media(max-height:760px)]:!py-2 flex items-center justify-center gap-1.5 ${picked ? 'text-white' : 'bg-[#14102E] border-2 border-[#3D3480] text-[#FFF6E0]'} ${voted && !picked ? 'opacity-50' : ''}`}
                     style={picked ? { background: TEAM_COLORS[myTeam] } : undefined}
                     disabled={migrating}
                     onClick={() => { setMyLrVote(side); getNet().nightAction('voteSide', undefined, { side }); }}>
@@ -917,10 +918,10 @@ export default function WavelengthApp() {
         {phase === 'lobby' && pub && (() => {
           const crowded = pub.players.length >= 9;
           const codeCard = (
-            <div className="bg-[#221B4A] border-[3px] border-[#F5B02E]/70 rounded-[20px] px-4 py-1.5 flex items-center gap-3 shadow-[0_4px_0_#0A0720]">
+            <div className="bg-[#221B4A] border-[3px] border-[#F5B02E]/70 rounded-[20px] px-4 py-1.5 [@media(max-height:760px)]:py-1 flex items-center gap-3 shadow-[0_4px_0_#0A0720]">
               <div>
                 <div className={`font-extrabold text-[11px] tracking-wide ${TXT_FAINT}`}>{d.roomCode}</div>
-                <div className="disp font-extrabold text-3xl tracking-[0.18em] text-[#FFF6E0] leading-none mt-0.5" data-testid="room-code">{pub.roomCode}</div>
+                <div className="disp font-extrabold text-3xl [@media(max-height:760px)]:text-2xl tracking-[0.18em] text-[#FFF6E0] leading-none mt-0.5" data-testid="room-code">{pub.roomCode}</div>
               </div>
               <span className="flex-1" />
               <button className="disp font-extrabold text-sm bg-[#14102E] border-2 border-[#3D3480] text-[#F5B02E] rounded-full px-3 py-2 push"
@@ -948,7 +949,7 @@ export default function WavelengthApp() {
                 </span>
               )}
             </>);
-            const cls = `flex items-center ${crowded ? 'gap-1.5 px-2' : 'gap-2 px-2.5'} rounded-2xl border-2 w-full text-left ${crowded ? 'py-1' : 'py-1.5'} bg-[#14102E] ${TXT} ${mine ? 'ring-2 ring-amber-400' : ''}`;
+            const cls = `flex items-center ${crowded ? 'gap-1.5 px-2' : 'gap-2 px-2.5'} rounded-2xl border-2 w-full text-left ${crowded ? 'py-1 [@media(max-height:760px)]:py-0.5' : 'py-1.5'} bg-[#14102E] ${TXT} ${mine ? 'ring-2 ring-amber-400' : ''}`;
             const border = { borderColor: effCoop ? '#3D3480' : TEAM_COLORS[p.team] };
             return !effCoop && mine ? (
               <button key={p.id} data-testid="lobby-player" data-player-id={p.id} data-team={p.team} data-switch="1"
@@ -977,7 +978,7 @@ export default function WavelengthApp() {
                 <button className="w-10 h-10 flex-none rounded-2xl bg-[#221B4A] border-2 border-[#3D3480] push flex items-center justify-center text-[#FFF6E0]" onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}><IcoChevron dir="l" size={18} /></button>
                 <div className="min-w-0">
                   <h2 className={`disp font-extrabold leading-none text-xl sm:text-2xl ${TXT}`}>{d.lobby}</h2>
-                  <p className={`font-bold text-[13px] ${TXT_MUTED} mt-0.5`}>{d.lobbyCount(pub.players.length)}</p>
+                  <p className={`font-bold text-[13px] ${TXT_MUTED} mt-0.5 [@media(max-height:760px)]:hidden lg:[@media(max-height:760px)]:block`}>{d.lobbyCount(pub.players.length)}</p>
                 </div>
                 <span className="flex-1" />
                 {me?.isHost && !effCoop && (
@@ -989,7 +990,7 @@ export default function WavelengthApp() {
               </div>
               <div className="lg:hidden mt-2">{codeCard}</div>
               <div className={`${PANEL} ${crowded ? 'p-2 mt-1.5' : 'p-2.5 mt-2'}`}>
-                <div className="flex items-center gap-2">
+                <div className={`flex items-center gap-2 ${crowded ? '[@media(max-height:760px)]:hidden lg:[@media(max-height:760px)]:flex' : ''}`}>
                   <span className={`font-extrabold ${crowded ? 'text-sm' : 'text-base'} ${TXT}`}>{d.playersCount(pub.players.length)}</span>
                   <span className={`font-bold text-sm ${TXT_MUTED}`}>{pub.players.length}/{MAX_PLAYERS}</span>
                 </div>
@@ -1015,32 +1016,32 @@ export default function WavelengthApp() {
                 )}
               </div>
               <div className={`${PANEL} ${crowded ? 'p-2 mt-1.5' : 'p-2.5 mt-2'}`}>
-                <h3 className={`disp font-extrabold ${crowded ? 'text-base' : 'text-xl'} ${TXT}`}>{d.settingsTitle}</h3>
-                <div className="flex gap-1.5 mt-2">
+                <h3 className={`disp font-extrabold ${crowded ? 'text-base' : 'text-xl'} ${TXT} [@media(max-height:760px)]:hidden lg:[@media(max-height:760px)]:block`}>{d.settingsTitle}</h3>
+                <div className="flex gap-1.5 mt-2 [@media(max-height:760px)]:mt-1.5">
                   {(['teams', 'coop'] as const).map(m => (
                     <button key={m} data-testid={`mode-${m}`} aria-pressed={effCoop === (m === 'coop')}
                       disabled={!me?.isHost || pub.players.length < 4}
-                      className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${effCoop === (m === 'coop') ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#14102E] border-[#3D3480] text-[#B9BCE0]'} disabled:opacity-60`}
+                      className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px] [@media(max-height:760px)]:min-h-[30px] [@media(max-height:760px)]:py-1' : 'py-2 min-h-[44px] [@media(max-height:760px)]:min-h-[34px] [@media(max-height:760px)]:py-1'} rounded-full border-2 font-extrabold text-sm push ${effCoop === (m === 'coop') ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#14102E] border-[#3D3480] text-[#B9BCE0]'} disabled:opacity-60`}
                       onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { mode: m } }); }}>
                       {m === 'teams' ? d.modeTeams : d.modeCoop}
                     </button>
                   ))}
                 </div>
                 {pub.players.length < 4 && <p className={`font-bold text-xs ${TXT_FAINT} mt-1`}>{d.modeCoopLocked}</p>}
-                <div className="flex gap-1.5 mt-2">
+                <div className="flex gap-1.5 mt-2 [@media(max-height:760px)]:mt-1.5">
                   {[30, 60, 90, 0].map(v => (
                     <button key={v} data-testid={`turn-seconds-${v}`} aria-pressed={pub.config.turnSeconds === v}
                       disabled={!me?.isHost}
-                      className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${pub.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#14102E] border-[#3D3480] text-[#B9BCE0]'} disabled:opacity-60`}
+                      className={`flex-1 px-1 ${crowded ? 'py-1.5 min-h-[36px] [@media(max-height:760px)]:min-h-[30px] [@media(max-height:760px)]:py-1' : 'py-2 min-h-[44px] [@media(max-height:760px)]:min-h-[34px] [@media(max-height:760px)]:py-1'} rounded-full border-2 font-extrabold text-sm push ${pub.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#14102E] border-[#3D3480] text-[#B9BCE0]'} disabled:opacity-60`}
                       onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { turnSeconds: v } }); }}>
                       {v === 0 ? d.freeTime : d.secondsUnit(v)}
                     </button>
                   ))}
                 </div>
-                <p className={`font-bold text-xs ${TXT_FAINT} ${crowded ? 'mt-1.5' : 'mt-2'}`}>{effCoop ? d.coopInfo : d.startInfo}</p>
+                <p className={`font-bold text-xs ${TXT_FAINT} ${crowded ? 'mt-1.5' : 'mt-2'} [@media(max-height:760px)]:hidden lg:[@media(max-height:760px)]:block`}>{effCoop ? d.coopInfo : d.startInfo}</p>
                 {me?.isHost ? (
                   <>
-                    <button data-testid="start-game" className={`${BTN} btn-amber w-full ${crowded ? 'mt-1.5 !py-2.5' : 'mt-2 !py-3'}`} disabled={!!startBlocked}
+                    <button data-testid="start-game" className={`${BTN} btn-amber w-full ${crowded ? 'mt-1.5 !py-2.5' : 'mt-2 !py-3'} [@media(max-height:760px)]:!py-2`} disabled={!!startBlocked}
                       onClick={() => { setError(''); getNet().startGame(); }}>{d.start}</button>
                     {startBlocked && <p className={`font-bold text-sm text-center mt-1.5 ${TXT_MUTED}`}>{startBlocked}</p>}
                   </>
@@ -1060,7 +1061,7 @@ export default function WavelengthApp() {
               {gameHeader}
               {scoreBar}
               {spectrumCard}
-              <div className={`w-full ${pub.stage === 'clue' && iAmPsychic ? 'max-w-[260px] lg:max-w-[470px]' : railCrowded ? 'max-w-[270px] lg:max-w-[450px]' : 'max-w-[300px] lg:max-w-[470px]'} mx-auto`}
+              <div className={`w-full ${pub.stage === 'clue' && iAmPsychic ? 'max-w-[260px] lg:max-w-[470px]' : railCrowded ? 'max-w-[270px] lg:max-w-[450px]' : 'max-w-[300px] lg:max-w-[470px]'} [@media(max-height:760px)]:max-w-[155px] lg:[@media(max-height:760px)]:max-w-[350px] mx-auto`}
                 onPointerDown={() => { if (iAmPsychic && pub.stage === 'clue') setPeeking(true); }}
                 onPointerUp={() => setPeeking(false)} onPointerLeave={() => setPeeking(false)} onPointerCancel={() => setPeeking(false)}>
                 <DialGauge dial={dialShown} target={targetShown} canDrag={pub.stage === 'guess' && iAmGuesser && !migrating} onDial={sendDial} coop={coop} />
@@ -1070,7 +1071,7 @@ export default function WavelengthApp() {
                 <div className="flex flex-wrap justify-center gap-x-1.5 gap-y-1" data-testid="players-strip">
                   {pub.players.map(p => playerStripItem(p))}
                 </div>
-                <button data-testid="chat-open" className="w-full text-left bg-[#221B4A] border-2 border-[#3D3480] rounded-2xl px-3 py-1 flex items-center gap-2 mt-1.5" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
+                <button data-testid="chat-open" className="w-full text-left bg-[#221B4A] border-2 border-[#3D3480] rounded-2xl px-3 py-1 [@media(max-height:760px)]:py-0.5 flex items-center gap-2 mt-1.5 [@media(max-height:760px)]:mt-1" onClick={() => { setSeenChat(pub.chat.length); setChatSheet(true); }}>
                   {lastChat ? (
                     <>
                       <span className={`font-bold text-sm ${TXT_MUTED} shrink-0 inline-flex items-center gap-1`}><IcoChat size={14} /> {lastChat.fromName}: </span>
@@ -1123,19 +1124,19 @@ export default function WavelengthApp() {
           };
           const ladder = [chartIdx + 1, chartIdx, chartIdx - 1].filter(i => i >= 0 && i < COOP_CHART.length);
           const winnerCard = (
-            <div className="rounded-[24px] border-[3px] px-4 py-3 text-center shadow-[0_5px_0_#0A0720]"
+            <div className="rounded-[24px] border-[3px] px-4 py-3 [@media(max-height:760px)]:py-2 text-center shadow-[0_5px_0_#0A0720]"
               style={{ borderColor: winnerColor, background: coop ? 'linear-gradient(160deg,#3D3480,#1D1750 70%)' : `linear-gradient(160deg,${winnerColor}55,#1D1750 72%)` }}>
               <p className="disp font-extrabold tracking-[0.22em] text-xs text-[#F5B02E]">{coop ? d.coopEyebrow : d.winEyebrow}</p>
               {coop ? (
                 <>
-                  <div className="disp font-extrabold text-5xl lg:text-6xl leading-none mt-1 text-[#FFF6E0]" data-testid="results-title"><RollingNumber value={pub.scores[0]} /></div>
+                  <div className="disp font-extrabold text-5xl lg:text-6xl [@media(max-height:760px)]:text-3xl leading-none mt-1 text-[#FFF6E0]" data-testid="results-title"><RollingNumber value={pub.scores[0]} /></div>
                   <p className={`font-bold text-sm ${TXT_MUTED} mt-1`}>{d.coopScoreLine(pub.scores[0])}</p>
                   <p className="disp font-extrabold text-xl lg:text-2xl leading-tight mt-0.5" style={{ color: pub.scores[0] >= 16 ? '#34D399' : pub.scores[0] >= 10 ? '#F5B02E' : '#F87171' }}>{coopResult(pub.scores[0])[lang]}</p>
                 </>
               ) : (
                 <>
-                  <h2 className="disp font-extrabold text-3xl sm:text-4xl leading-tight mt-1.5 text-[#FFF6E0]" data-testid="results-title">{d.winnerTeam(pub.winner === 0 ? d.teamA : d.teamB)}</h2>
-                  <p className="disp font-extrabold text-4xl leading-none mt-2">
+                  <h2 className="disp font-extrabold text-3xl sm:text-4xl [@media(max-height:760px)]:text-2xl leading-tight mt-1.5 text-[#FFF6E0]" data-testid="results-title">{d.winnerTeam(pub.winner === 0 ? d.teamA : d.teamB)}</h2>
+                  <p className="disp font-extrabold text-4xl [@media(max-height:760px)]:text-2xl leading-none mt-2 [@media(max-height:760px)]:mt-1">
                     <span style={{ color: TEAM_COLORS[0] }}>{pub.scores[0]}</span>
                     <span className={`mx-2 ${TXT_FAINT}`}>-</span>
                     <span style={{ color: TEAM_COLORS[1] }}>{pub.scores[1]}</span>
@@ -1156,7 +1157,7 @@ export default function WavelengthApp() {
                 {coop && (
                   <div className={`${PANEL} px-3 py-2 mt-2`} data-testid="coop-chart">
                     {ladder.map(i => (
-                      <div key={i} className={`flex items-center gap-2 rounded-xl px-2.5 py-1 ${i === chartIdx ? 'bg-[#0E7C6B]/25 border border-[#0E7C6B]' : ''}`}>
+                      <div key={i} className={`flex items-center gap-2 rounded-xl px-2.5 py-1 [@media(max-height:760px)]:py-0.5 ${i === chartIdx ? 'bg-[#0E7C6B]/25 border border-[#0E7C6B]' : ''}`}>
                         <span className={`font-extrabold text-sm tabular-nums ${i === chartIdx ? 'text-[#34D399]' : TXT_MUTED}`}>{bandRange(i)}</span>
                         <span className="flex-1" />
                         <span className={`font-extrabold text-sm ${i === chartIdx ? 'text-[#34D399]' : TXT_MUTED}`}>{COOP_CHART[i][lang]}</span>
@@ -1172,7 +1173,7 @@ export default function WavelengthApp() {
               <div>
                 <div className={`${PANEL} px-3 py-2.5 mt-2 lg:mt-0`}>
                   <h3 className={`disp font-extrabold text-[13px] tracking-[0.14em] ${TXT_MUTED}`}>{d.recapTitle.toUpperCase()}</h3>
-                  <div className="flex flex-col gap-1 mt-1.5 max-h-[190px] lg:max-h-[400px] overflow-y-auto">
+                  <div className="flex flex-col gap-1 mt-1.5 max-h-[190px] [@media(max-height:760px)]:max-h-[70px] lg:max-h-[400px] lg:[@media(max-height:760px)]:max-h-[300px] overflow-y-auto">
                     {pub.rounds.map((r, i) => {
                       const rs = SPECTRA[r.spectrumIdx];
                       const rc = r.clueBankIdx !== null ? rs.clues[r.clueBankIdx]?.[lang === 'vi' ? 0 : 1] ?? r.clueText : r.clueText;
@@ -1188,7 +1189,7 @@ export default function WavelengthApp() {
                   </div>
                 </div>
                 {me?.isHost ? (
-                  <div className="flex flex-col lg:flex-row gap-2 mt-2">
+                  <div className="flex flex-col [@media(max-height:760px)]:flex-row lg:flex-row gap-2 mt-2">
                     <button className={`${BTN} btn-amber flex-1 !py-2.5`} onClick={() => getNet().startGame()}>{d.playAgain}</button>
                     <button className={`${BTN} bg-[#221B4A] border-2 border-[#3D3480] text-[#FFF6E0] flex-1 !py-2.5`} onClick={() => getNet().nightAction('playAgain')}>{d.backLobby}</button>
                   </div>
@@ -1211,11 +1212,11 @@ export default function WavelengthApp() {
         const ptsColor = reveal.points >= 3 ? '#34D399' : reveal.points > 0 ? '#F5B02E' : '#F87171';
         return (
         <div className="fixed inset-0 z-[70] bg-[#0A0720]/70 flex items-center justify-center p-4" data-testid="reveal-overlay" role="dialog" aria-modal="true">
-          <div className="anim-slide-up w-full max-w-md bg-[#14102E] border-[3px] border-[#F5B02E] rounded-[24px] shadow-[0_6px_0_#0A0720] px-4 py-4 flex flex-col items-center">
+          <div className="anim-slide-up w-full max-w-md bg-[#14102E] border-[3px] border-[#F5B02E] rounded-[24px] shadow-[0_6px_0_#0A0720] px-4 py-4 [@media(max-height:760px)]:py-2.5 flex flex-col items-center">
             <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs">{d.revealTitle.toUpperCase()}</p>
             <p className="disp font-extrabold text-2xl text-[#F5B02E] text-center leading-tight mt-1">“{clueDisplay}”</p>
             <p className="font-bold text-[#B9BCE0] text-sm text-center mt-0.5 flex items-center gap-1.5">{poles[0]} <IcoSwap size={13} /> {poles[1]}</p>
-            <div className="w-full max-w-[400px] mt-1">
+            <div className="w-full max-w-[400px] [@media(max-height:760px)]:max-w-[300px] mt-1">
               <DialGauge dial={reveal.dial} target={reveal.target} canDrag={false} onDial={() => {}} coop={coop} testId="reveal-dial" showLrArrow={!coop} />
             </div>
             <div className="anim-award-pop flex items-baseline gap-1 mt-0.5" style={{ animationDelay: '120ms' }}>

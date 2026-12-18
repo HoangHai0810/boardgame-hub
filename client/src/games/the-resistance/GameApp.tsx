@@ -334,7 +334,7 @@ function MissionTrack({ pub, compact, final, wrapTestId, slotTestId }: { pub: Pu
           return (
             <div key={i} className="flex-1 flex flex-col items-center">
               <div data-testid={slotTestId ?? 'mission-slot'} data-result={rec?.result ?? 'pending'} data-size={size}
-                className={`relative ${compact ? 'w-10 h-10 [@media(max-height:700px)]:w-8 [@media(max-height:700px)]:h-8' : 'w-12 h-12 lg:w-14 lg:h-14 [@media(max-height:700px)]:w-10 [@media(max-height:700px)]:h-10'} rounded-full border-[3px] flex items-center justify-center ${bg}`}>
+                className={`relative ${compact ? 'w-10 h-10 [@media(max-height:700px)]:w-7 [@media(max-height:700px)]:h-7' : 'w-12 h-12 lg:w-14 lg:h-14 [@media(max-height:700px)]:w-10 [@media(max-height:700px)]:h-10'} rounded-full border-[3px] flex items-center justify-center ${bg}`}>
                 <span className="disp font-extrabold text-lg lg:text-xl leading-none text-white flex items-center justify-center">{rec?.result === 'success' ? <IcoStar size={compact ? 18 : 22} className="text-white" /> : rec?.result === 'fail' ? <IcoBurst size={compact ? 18 : 22} /> : `${i + 1}`}</span>
                 {failsNeeded(pub.players.length, i) === 2 && <span className="absolute -top-1.5 -right-1.5 bg-[#C23B32] text-white text-[10px] font-extrabold rounded-full px-1.5 py-0.5 leading-none">×2</span>}
               </div>
@@ -352,20 +352,20 @@ function MissionTrack({ pub, compact, final, wrapTestId, slotTestId }: { pub: Pu
  *  and the laptop propose screen. */
 function PickBanner({ d, pub, teamPick, teamSize }: { d: any; pub: Pub; teamPick: string[]; teamSize: number }) {
   return (
-    <div className="rounded-2xl border-2 border-[#F5B02E] bg-[#F5B02E]/10 px-3 py-1.5 [@media(max-height:700px)]:py-1 flex items-center gap-2" data-testid="pick-banner">
+    <div className="rounded-2xl border-2 border-[#F5B02E] bg-[#F5B02E]/10 px-3 py-1.5 [@media(max-height:700px)]:py-0.5 flex items-center gap-2" data-testid="pick-banner">
       <span className="flex-none"><IcoCrown size={20} /></span>
-      <span className="disp font-extrabold text-[15px] text-[#FFFDF6] flex-1 leading-tight">{d.pickBanner(teamSize)}</span>
+      <span className="disp font-extrabold text-[15px] [@media(max-height:700px)]:text-sm text-[#FFFDF6] flex-1 leading-tight">{d.pickBanner(teamSize)}</span>
       <span className="flex items-center gap-1.5 flex-none">
         {teamPick.map(id => {
           const pp = pub.players.find(x => x.id === id);
           return pp ? (
-            <span key={id} className="w-8 h-8 rounded-full overflow-hidden ring-2 ring-[#F5B02E] bg-[#1B2A45] flex items-center justify-center">
+            <span key={id} className="w-8 h-8 [@media(max-height:700px)]:w-6 [@media(max-height:700px)]:h-6 rounded-full overflow-hidden ring-2 ring-[#F5B02E] bg-[#1B2A45] flex items-center justify-center">
               <PlayerAvatar avatarId={pp.avatar} size={28} fallback={<MouseAvatar seed={id} size={28} state="awake" />} />
             </span>
           ) : null;
         })}
         {Array.from({ length: Math.max(0, teamSize - teamPick.length) }).map((_, i) => (
-          <span key={`empty-${i}`} className="w-8 h-8 rounded-full border-2 border-dashed border-[#F5B02E]/60" />
+          <span key={`empty-${i}`} className="w-8 h-8 [@media(max-height:700px)]:w-6 [@media(max-height:700px)]:h-6 rounded-full border-2 border-dashed border-[#F5B02E]/60" />
         ))}
       </span>
     </div>
@@ -452,8 +452,8 @@ function StageHeader({ title, sub, endsAt }: { title: string; sub: string; endsA
   return (
     <div className="flex items-start justify-between gap-2">
       <div className="min-w-0">
-        <h2 className="disp font-extrabold text-2xl text-[#FFFDF6] leading-none">{title}</h2>
-        <p className="font-bold text-[#A8B8D0] text-sm mt-1">{sub}</p>
+        <h2 className="disp font-extrabold text-2xl [@media(max-height:700px)]:text-xl text-[#FFFDF6] leading-none">{title}</h2>
+        <p className="font-bold text-[#A8B8D0] text-sm [@media(max-height:700px)]:text-xs mt-1 [@media(max-height:700px)]:mt-0.5">{sub}</p>
       </div>
       <TimerPill endsAt={endsAt} />
     </div>
@@ -552,9 +552,9 @@ function ProposeStage({ d, pub, teamPick, teamSize, myId, onTogglePick, onConfir
         })}
       </div>
       <button data-testid="confirm-team" disabled={teamPick.length !== teamSize || migrating}
-        className={`${BTN} btn-amber w-full mt-auto !py-3.5 [@media(max-height:700px)]:!py-2.5 !text-lg`}
+        className={`${BTN} btn-amber w-full mt-auto !py-3.5 [@media(max-height:700px)]:!py-2 !text-lg`}
         onClick={onConfirm}>{d.confirmTeam}</button>
-      <p className={`font-bold text-sm text-center mt-1.5 [@media(max-height:700px)]:mt-1 ${teamPick.length === teamSize ? 'text-[#F5B02E]' : TXT_MUTED}`}>{d.pickedCount(teamPick.length, teamSize)}</p>
+      <p className={`font-bold text-sm [@media(max-height:700px)]:text-xs text-center mt-1.5 [@media(max-height:700px)]:mt-0.5 ${teamPick.length === teamSize ? 'text-[#F5B02E]' : TXT_MUTED}`}>{d.pickedCount(teamPick.length, teamSize)}</p>
     </>
   );
 }
@@ -695,7 +695,7 @@ function HeroMissions({ d, playerCount }: { d: any; playerCount?: number }) {
           </span>
         ))}
       </div>
-      <Skyline className="w-full max-w-[420px] lg:max-w-[520px] h-[44px] lg:h-[64px] [@media(max-height:700px)]:h-[26px] -mt-1" />
+      <Skyline className="w-full max-w-[420px] lg:max-w-[520px] h-[44px] lg:h-[64px] [@media(max-height:700px)]:h-[16px] -mt-1" />
     </div>
   );
 }
@@ -824,7 +824,7 @@ function AssassinationStage({ d, pub, myId, myRole, assassinId, marks, myMark, p
         <span className="text-[#F87171]"><IcoDagger size={22} /></span>
         <span className="font-extrabold text-[#FFFDF6]">{playerName(assassinId)}{iAmAssassin ? ` (${d.you})` : ''}</span>
       </div>
-      <div className="grid grid-cols-3 gap-2 mt-3" data-testid="assassinate-grid">
+      <div className="grid grid-cols-3 sm:max-lg:grid-cols-5 gap-2 mt-3" data-testid="assassinate-grid">
         {targets.map(p => {
           const markCount = marks[p.id] ?? 0;
           const selected = iAmAssassin ? pick === p.id : myMark === p.id;
@@ -890,22 +890,22 @@ function VoteRevealOverlay({ d, leaderName, team, votes, onDone }: {
     </span>
   );
   return (
-    <div className="fixed inset-0 z-[70] flex flex-col bg-[#0E1A2E] px-4 py-5 [@media(max-height:700px)]:py-3 overflow-auto" data-testid="vote-reveal-overlay" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-[70] flex flex-col bg-[#0E1A2E] px-4 py-5 [@media(max-height:700px)]:py-2 overflow-auto" data-testid="vote-reveal-overlay" role="dialog" aria-modal="true">
       <div className="w-full max-w-md lg:max-w-4xl mx-auto flex flex-col items-center flex-1">
         <p className="disp text-[#F5B02E] font-extrabold tracking-[0.16em] text-[11px] text-center uppercase">{d.voteEyebrow(leaderName, teamNames)}</p>
         <h2 className="disp text-[#FFFDF6] font-extrabold text-2xl lg:text-4xl text-center leading-tight mt-1">{d.votesReveal}</h2>
         <div className="flex-1 flex flex-col justify-center w-full">
-        <div className="grid grid-cols-4 lg:flex lg:flex-wrap lg:justify-center gap-2 lg:gap-3 w-full mt-4 [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:gap-1.5" style={{ perspective: '600px' }}>
+        <div className="grid grid-cols-4 sm:grid-cols-5 lg:flex lg:flex-wrap lg:justify-center gap-2 lg:gap-3 w-full mt-4 [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:gap-1.5" style={{ perspective: '600px' }}>
           {votes.map((v, i) => (
             <div key={v.id} className="flex flex-col items-center min-w-0 lg:w-[92px]">
               <div data-testid="vote-flip-card" data-player-id={v.id} data-vote={v.choice}
-                className={`anim-card-flip w-full lg:w-[76px] aspect-[3/4] max-h-[104px] lg:max-h-[110px] [@media(max-height:700px)]:max-h-[72px] rounded-2xl border-[3px] border-white flex items-center justify-center ${v.choice === 'approve' ? 'bg-[#2E7D5B]' : 'bg-[#C23B32]'}`}
+                className={`anim-card-flip w-full lg:w-[76px] aspect-[3/4] max-h-[104px] lg:max-h-[110px] [@media(max-height:700px)]:max-h-[56px] rounded-2xl border-[3px] border-white flex items-center justify-center ${v.choice === 'approve' ? 'bg-[#2E7D5B]' : 'bg-[#C23B32]'}`}
                 style={{ animationDelay: `${i * 70}ms` }}>
                 <span className="w-10 h-10 lg:w-11 lg:h-11 [@media(max-height:700px)]:w-8 [@media(max-height:700px)]:h-8 rounded-full border-[3px] border-white flex items-center justify-center">
                   {v.choice === 'approve' ? <IcoCheck size={22} className="text-white" /> : <IcoCross size={22} className="text-white" />}
                 </span>
               </div>
-              <span className={`w-10 h-10 [@media(max-height:700px)]:w-8 [@media(max-height:700px)]:h-8 rounded-full overflow-hidden bg-[#1B2A45] flex items-center justify-center mt-1.5 [@media(max-height:700px)]:mt-1 ${v.choice === 'approve' ? 'ring-[3px] ring-[#34D399]' : 'ring-[3px] ring-[#F87171]'}`}>{v.avatar}</span>
+              <span className={`w-10 h-10 [@media(max-height:700px)]:w-6 [@media(max-height:700px)]:h-6 rounded-full overflow-hidden bg-[#1B2A45] flex items-center justify-center mt-1.5 [@media(max-height:700px)]:mt-0.5 ${v.choice === 'approve' ? 'ring-[3px] ring-[#34D399]' : 'ring-[3px] ring-[#F87171]'}`}>{v.avatar}</span>
               <span className="font-extrabold text-[#FFFDF6] text-xs [@media(max-height:700px)]:text-[11px] text-center truncate w-full mt-0.5">{v.name}</span>
             </div>
           ))}
@@ -918,7 +918,7 @@ function VoteRevealOverlay({ d, leaderName, team, votes, onDone }: {
         </div>
         <div className="lg:hidden w-full max-w-[340px] mt-3 mx-auto">{banner}</div>
         </div>
-        <button className={`${BTN} btn-amber w-full max-w-[340px] mt-auto !py-4 [@media(max-height:700px)]:!py-3 !text-lg`} onClick={onDone} data-testid="vote-reveal-continue">
+        <button className={`${BTN} btn-amber w-full max-w-[340px] mt-auto !py-4 [@media(max-height:700px)]:!py-2.5 !text-lg`} onClick={onDone} data-testid="vote-reveal-continue">
           {approved ? d.doMission : d.continueBtn}
         </button>
       </div>
@@ -1525,8 +1525,8 @@ export default function ResistanceApp() {
       <>
         {status && <p className={`text-center font-bold mt-3 ${TXT}`}>{status} <button className="text-red-400 font-extrabold ml-1 inline-flex items-center gap-0.5" onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } try { getNet().leave(); } catch { /* ignore */ } location.href = location.pathname; }}><IcoCross size={12} /> {d.cancelConnect}</button></p>}
         {error && <><p className="text-center font-bold text-red-400 mt-3">{error}</p><RetryDefaultButton d={d} /></>}
-        {!status && !error && <p className={`text-center ${TXT_MUTED} font-bold text-sm mt-4`}>{d.landingFoot}</p>}
-        <p className="text-center mt-3">
+        {!status && !error && <p className={`text-center ${TXT_MUTED} font-bold text-sm mt-4 [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:text-xs`}>{d.landingFoot}</p>}
+        <p className="text-center mt-3 [@media(max-height:700px)]:mt-1">
           <button className={`font-bold text-sm ${TXT_MUTED} underline`} onClick={() => setShowHelp(true)}>{d.how}</button>
         </p>
       </>
@@ -1592,7 +1592,7 @@ export default function ResistanceApp() {
                 value={name} maxLength={20} onChange={e => { setName(e.target.value); sessionStorage.setItem('ct_name', e.target.value); }} />
               {!joinMode && (<button className={`${BTN} btn-amber w-full mt-3 [@media(max-height:700px)]:mt-2`} disabled={!name.trim() || !!status}
                 onClick={() => { setError(''); getNet().createRoom(name.trim()); }}>{d.create}</button>)}
-              {!name.trim() && <p className={`text-center font-bold ${TXT_MUTED} text-sm mt-2`}>{d.nameFirst}</p>}
+              {!name.trim() && <p className={`text-center font-bold ${TXT_MUTED} text-sm mt-2 [@media(max-height:700px)]:hidden`}>{d.nameFirst}</p>}
               {!joinMode && (<div className="flex items-center gap-3 mt-4 mb-3 [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:mb-2">
                 <span className="flex-1 border-t-2 border-[#33415E]" />
                 <span className={`disp font-extrabold text-xs ${TXT_FAINT} tracking-wide`}>{d.orJoinFriend}</span>
@@ -1609,7 +1609,7 @@ export default function ResistanceApp() {
               {landFooter}
             </div>
           </div>
-          {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
+          {showHelp && <HelpModal d={d} isAvalon={isAvalon} onClose={() => setShowHelp(false)} />}
         </div>
       </div>
     );
@@ -1638,24 +1638,24 @@ export default function ResistanceApp() {
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-3 mb-1">
-                <button className={`${lobbyCrowded ? 'w-9 h-9 text-lg' : 'w-11 h-11 text-xl'} flex-none rounded-2xl bg-[#1B2A45] border-2 border-[#33415E] push font-extrabold ${TXT}`} onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}>‹</button>
+                <button className={`${lobbyCrowded ? 'w-9 h-9 text-lg [@media(max-height:760px)]:w-8 [@media(max-height:760px)]:h-8' : 'w-11 h-11 text-xl'} flex-none rounded-2xl bg-[#1B2A45] border-2 border-[#33415E] push font-extrabold ${TXT}`} onClick={() => { location.href = location.pathname; }} aria-label={d.backToHub} title={d.backToHub}>‹</button>
                 <div className="min-w-0">
-                  <h2 className={`disp font-extrabold leading-none ${lobbyCrowded ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'} ${TXT}`}>{d.lobby}</h2>
-                  <p className={`font-bold ${TXT_MUTED} text-sm mt-1`}>{d.title} · 5–10 {lang === 'vi' ? 'người' : 'players'}</p>
+                  <h2 className={`disp font-extrabold leading-none ${lobbyCrowded ? 'text-lg sm:text-xl [@media(max-height:760px)]:text-base' : 'text-xl sm:text-2xl'} ${TXT}`}>{d.lobby}</h2>
+                  <p className={`font-bold ${TXT_MUTED} text-sm mt-1 [@media(max-height:760px)]:hidden`}>{d.title} · 5–10 {lang === 'vi' ? 'người' : 'players'}</p>
                 </div>
               </div>
-              <div className={`bg-[#1B2A45] border-[3px] border-[#F5B02E]/70 rounded-[20px] px-4 ${lobbyCrowded ? 'py-0.5' : 'py-1'} flex items-center gap-3 shadow-[0_4px_0_#081120]`}>
+              <div className={`bg-[#1B2A45] border-[3px] border-[#F5B02E]/70 rounded-[20px] px-4 ${lobbyCrowded ? 'py-0.5 [@media(max-height:760px)]:py-0' : 'py-1'} flex items-center gap-3 shadow-[0_4px_0_#081120]`}>
                 <div className="min-w-0">
                   <div className="disp text-[#F5B02E] font-extrabold text-[11px] tracking-[0.18em]">{d.roomCode}</div>
-                  <div className={`disp font-extrabold ${lobbyCrowded ? 'text-2xl' : 'text-3xl'} tracking-[0.18em] text-[#FFFDF6] leading-none ${lobbyCrowded ? 'mt-0.5' : 'mt-1'}`} data-testid="room-code">{pub!.roomCode}</div>
+                  <div className={`disp font-extrabold ${lobbyCrowded ? 'text-2xl [@media(max-height:760px)]:text-xl' : 'text-3xl'} tracking-[0.18em] text-[#FFFDF6] leading-none ${lobbyCrowded ? 'mt-0.5 [@media(max-height:760px)]:mt-0' : 'mt-1'}`} data-testid="room-code">{pub!.roomCode}</div>
                 </div>
                 <span className="flex-1" />
                 <button className="disp flex-none px-3 py-2 rounded-2xl font-extrabold hard push bg-[#F5B02E] text-[#2B2016] text-sm inline-flex items-center gap-1.5" onClick={async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0] + `?game=the-resistance&room=${pub!.roomCode}`); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1500); } catch { /* ignore */ } }}>{linkCopied ? <><IcoCheck size={14} /> {d.copied}</> : <><IcoLink size={14} /> {d.copyLink}</>}</button>
               </div>
               <div className={lobbyCrowded ? 'mt-1.5' : 'mt-2'}>
-                <div className={`${PANEL} ${lobbyCrowded ? 'p-1.5' : 'p-2.5'}`}>
+                <div className={`${PANEL} ${lobbyCrowded ? 'p-1.5 [@media(max-height:760px)]:p-1' : 'p-2.5'}`}>
                   <div className="flex items-baseline justify-between gap-2">
-                    <h3 className={`disp font-extrabold ${lobbyCrowded ? 'text-lg' : 'text-xl'} ${TXT}`}>{d.players}</h3>
+                    <h3 className={`disp font-extrabold ${lobbyCrowded ? 'text-lg [@media(max-height:760px)]:text-sm' : 'text-xl'} ${TXT}`}>{d.players}</h3>
                     <span className="flex items-center gap-2">
                       {joined.isHost && pub!.players.length < MAX_PLAYERS && (
                         <button data-testid="add-bot" className="disp font-extrabold text-xs bg-[#1B2A45] border-2 border-[#33415E] text-[#7DB4F5] rounded-full px-2.5 py-1 push" onClick={() => { getNet().nightAction('addBot'); }}>+ {d.addBot}</button>
@@ -1663,7 +1663,7 @@ export default function ResistanceApp() {
                       <span className={`font-bold ${TXT_MUTED} text-sm`}>{connected}/{MAX_PLAYERS} · {d.needAtLeast(MIN_PLAYERS)}</span>
                     </span>
                   </div>
-                  <div className={lobbyCrowded ? 'flex flex-col gap-0.5 my-1' : 'flex flex-col gap-1 my-1.5 lg:gap-1 lg:my-1'}>
+                  <div className={lobbyCrowded ? 'flex flex-col gap-0.5 my-1 [@media(max-height:760px)]:gap-[2px] [@media(max-height:760px)]:my-0.5 sm:max-lg:grid sm:max-lg:grid-cols-2' : 'flex flex-col gap-1 my-1.5 lg:gap-1 lg:my-1'}>
                     {pub!.players.map(p => (
                       <div key={p.id} className={`flex items-center ${lobbyCrowded ? 'gap-2 rounded-xl px-2.5 py-0.5 [@media(max-height:700px)]:py-0' : 'gap-2.5 lg:gap-2 rounded-2xl px-3 py-1 lg:py-0.5'} ${p.id === joined.playerId ? 'bg-[#0E1A2E] ring-2 ring-amber-400' : 'bg-[#0E1A2E]'} ${TXT}`}>
                         <span className="flex-none"><PlayerAvatar avatarId={p.avatar} size={lobbyCrowded ? 24 : 32} fallback={<MouseAvatar seed={p.id} size={lobbyCrowded ? 24 : 32} state="awake" />} /></span>
@@ -1676,27 +1676,27 @@ export default function ResistanceApp() {
                         {joined.isHost && p.id !== joined.playerId && (
                           <span role="button" title={p.isBot ? d.removeBot : d.kick}
                             onClick={() => { if (p.isBot) getNet().nightAction('removeBot', p.id); else getNet().kick(p.id); }}
-                            className="flex-none text-xs bg-red-500/20 text-red-300 font-bold rounded-full px-2 py-1 cursor-pointer hover:bg-red-500/30 inline-flex items-center gap-1"><IcoCross size={11} /> {p.isBot ? d.removeBot : d.kick}</span>)}
+                            className="flex-none text-xs [@media(max-height:760px)]:text-[11px] bg-red-500/20 text-red-300 font-bold rounded-full px-2 py-1 [@media(max-height:760px)]:px-1.5 [@media(max-height:760px)]:py-0.5 cursor-pointer hover:bg-red-500/30 inline-flex items-center gap-1"><IcoCross size={11} /> {p.isBot ? d.removeBot : d.kick}</span>)}
                       </div>
                     ))}
                     {10 - pub!.players.length > 0 && (
                       <div className={`rounded-2xl border-2 border-dashed border-[#33415E] px-3 ${lobbyCrowded ? 'py-0.5' : 'py-1.5'} text-center ${TXT_FAINT} font-bold text-xs hidden lg:block`}>{lang === 'vi' ? `Còn ${10 - pub!.players.length} chỗ trống` : `${10 - pub!.players.length} seats left`}</div>
                     )}
                   </div>
-                  <button className={`${BTN} ${lobbyCrowded ? '!py-1.5' : '!py-2'} bg-[#0E1A2E] text-[#F87171] border-2 border-[#33415E] w-full mt-1.5 hidden lg:block`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
+                  <button className={`${BTN} ${lobbyCrowded ? '!py-1.5' : '!py-2'} bg-[#0E1A2E] text-[#F87171] border-2 border-[#33415E] w-full mt-1.5 hidden lg:block [@media(max-height:760px)]:lg:hidden`} onClick={() => { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } getNet().leave(); setJoined(null); setPub(null); setPriv(null); }}>{d.leave}</button>
                 </div>
                 {/* Merged panel (2026-12-02 design TR-Lobby): role split
                     for the current headcount (real ROLE_TABLE numbers)
                     + phase timer in ONE panel, no settings heading.
                     AVALON ANCHOR: this panel is where the mode toggle
                     (Resistance/Avalon) + special-role toggles plug in. */}
-                <div className={`${PANEL} px-3 ${lobbyCrowded ? 'py-1.5 mt-1 [@media(max-height:700px)]:py-1' : 'py-2.5 mt-2'}`}>
+                <div className={`${PANEL} px-3 ${lobbyCrowded ? 'py-1.5 mt-1 [@media(max-height:760px)]:py-1' : 'py-2.5 mt-2'}`}>
                   <div className="flex items-center gap-2 flex-wrap" data-testid="role-split">
                     <span className={`disp font-extrabold ${lobbyCrowded ? 'text-sm' : 'text-base'} ${TXT}`}>{pub!.players.length} {lang === 'vi' ? 'người' : 'players'}</span>
                     <span className={`font-bold text-sm ${TXT_MUTED}`}>{ROLE_TABLE[pub!.players.length] ? (isAvalon ? d.roleSplitAvalon(ROLE_TABLE[pub!.players.length][0], ROLE_TABLE[pub!.players.length][1]) : d.roleSplit(ROLE_TABLE[pub!.players.length][0], ROLE_TABLE[pub!.players.length][1])) : d.needAtLeast(MIN_PLAYERS)}</span>
                     <span className="flex-1" />
                     {ROLE_TABLE[pub!.players.length] && (
-                      <span className="flex items-center gap-2">
+                      <span className="flex items-center gap-2 [@media(max-height:760px)]:hidden">
                         <span className="flex gap-0.5">{Array.from({ length: ROLE_TABLE[pub!.players.length][0] }).map((_, i) => isAvalon ? <IcoShield key={i} size={lobbyCrowded ? 13 : 15} className="text-[#7DB4F5]" /> : <IcoTorch key={i} size={lobbyCrowded ? 13 : 15} />)}</span>
                         <span className="flex gap-0.5">{Array.from({ length: ROLE_TABLE[pub!.players.length][1] }).map((_, i) => isAvalon ? <IcoDagger key={i} size={lobbyCrowded ? 13 : 15} className="text-[#F87171]" /> : <IcoEye key={i} size={lobbyCrowded ? 13 : 15} />)}</span>
                       </span>
@@ -1706,12 +1706,12 @@ export default function ResistanceApp() {
                       guests see the same pills read-only). The engine
                       refuses over-slot Evil toggles and enforces the
                       5-player Percival pairing. */}
-                  <div className={lobbyCrowded ? 'mt-1.5' : 'mt-2.5'}>
+                  <div className={lobbyCrowded ? 'mt-1.5 [@media(max-height:760px)]:mt-1' : 'mt-2.5'}>
                     <div className="flex gap-1.5" role="group" aria-label={d.modeAvalon}>
                       {(['resistance', 'avalon'] as const).map(m => (
                         <button key={m} data-testid={`mode-${m}`} aria-pressed={pub!.config.mode === m} disabled={!joined.isHost}
                           onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { mode: m } }); }}
-                          className={`flex-1 px-1 ${lobbyCrowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push inline-flex items-center justify-center gap-1.5 ${pub!.config.mode === m ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#0E1A2E] border-[#33415E] text-[#A8B8D0]'}`}>
+                          className={`flex-1 px-1 ${lobbyCrowded ? 'py-1.5 min-h-[36px] [@media(max-height:760px)]:py-1 [@media(max-height:760px)]:min-h-[30px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push inline-flex items-center justify-center gap-1.5 ${pub!.config.mode === m ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#0E1A2E] border-[#33415E] text-[#A8B8D0]'}`}>
                           {m === 'avalon' ? <IcoStaff size={15} /> : <IcoTorch size={15} />} {m === 'avalon' ? d.modeAvalon : d.modeResistance}
                         </button>
                       ))}
@@ -1726,7 +1726,7 @@ export default function ResistanceApp() {
                           return (
                             <button key={k} data-testid={`avalon-toggle-${k}`} aria-pressed={on} disabled={!joined.isHost || slotFull}
                               onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { avalon: { [k]: !on } } }); }}
-                              className={`flex-1 min-w-[calc(50%-4px)] lg:min-w-0 px-1 ${lobbyCrowded ? 'py-1 min-h-[32px]' : 'py-1.5 min-h-[40px]'} rounded-full border-2 font-extrabold text-[13px] push inline-flex items-center justify-center gap-1.5 ${on ? (k === 'percival' ? 'bg-[#2E7CD6] border-[#7DB4F5] text-white' : 'bg-[#C23B32] border-[#F87171] text-white') : 'bg-[#0E1A2E] border-[#33415E] text-[#A8B8D0]'} ${slotFull ? 'opacity-40' : ''}`}>
+                              className={`flex-1 min-w-[calc(50%-4px)] [@media(max-height:760px)]:min-w-0 lg:min-w-0 px-1 [@media(max-height:760px)]:text-[11px] [@media(max-height:760px)]:gap-0.5 ${lobbyCrowded ? 'py-1 min-h-[32px] [@media(max-height:760px)]:py-0.5 [@media(max-height:760px)]:min-h-[26px]' : 'py-1.5 min-h-[40px]'} rounded-full border-2 font-extrabold text-[13px] push inline-flex items-center justify-center gap-1.5 ${on ? (k === 'percival' ? 'bg-[#2E7CD6] border-[#7DB4F5] text-white' : 'bg-[#C23B32] border-[#F87171] text-white') : 'bg-[#0E1A2E] border-[#33415E] text-[#A8B8D0]'} ${slotFull ? 'opacity-40' : ''}`}>
                               <CharacterIcon character={k} size={15} /> {charName(d, k)}
                             </button>
                           );
@@ -1735,13 +1735,13 @@ export default function ResistanceApp() {
                     )}
                   </div>
                   {joined.isHost ? (
-                    <div className={lobbyCrowded ? 'mt-1.5' : 'mt-2.5'}>
-                      <div className={`disp font-extrabold text-sm mb-1 ${TXT}`}>{d.turnTime}</div>
+                    <div className={lobbyCrowded ? 'mt-1.5 [@media(max-height:760px)]:mt-1' : 'mt-2.5'}>
+                      <div className={`disp font-extrabold text-sm mb-1 [@media(max-height:760px)]:hidden ${TXT}`}>{d.turnTime}</div>
                       <div className="flex gap-1.5">
                         {[30, 60, 90, 0].map(v => (
                           <button key={v} data-testid={`turn-seconds-${v}`} data-val={String(v)} aria-pressed={pub!.config.turnSeconds === v}
                             onClick={() => { const n = Date.now(); if (n - toggleGuard.current < 500) return; toggleGuard.current = n; getNet().nightAction('setConfig', undefined, { config: { turnSeconds: v } }); }}
-                            className={`flex-1 px-1 ${lobbyCrowded ? 'py-1.5 min-h-[36px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${pub!.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#0E1A2E] border-[#33415E] text-[#A8B8D0]'}`}>{v === 0 ? d.freeTime : d.secondsUnit(v)}</button>
+                            className={`flex-1 px-1 ${lobbyCrowded ? 'py-1.5 min-h-[36px] [@media(max-height:760px)]:py-1 [@media(max-height:760px)]:min-h-[30px]' : 'py-2 min-h-[44px]'} rounded-full border-2 font-extrabold text-sm push ${pub!.config.turnSeconds === v ? 'bg-[#F5B02E] border-[#2B2016] text-[#2B2016]' : 'bg-[#0E1A2E] border-[#33415E] text-[#A8B8D0]'}`}>{v === 0 ? d.freeTime : d.secondsUnit(v)}</button>
                         ))}
                       </div>
                     </div>
@@ -1751,8 +1751,8 @@ export default function ResistanceApp() {
                 </div>
                 {joined.isHost ? (
                   <>
-                    <div className="flex gap-2 mt-2">
-                      <button className={`${BTN} btn-amber flex-1 ${lobbyCrowded ? '!py-2.5' : ''}`} disabled={connected < MIN_PLAYERS}
+                    <div className="flex gap-2 mt-2 [@media(max-height:760px)]:mt-1.5">
+                      <button className={`${BTN} btn-amber flex-1 ${lobbyCrowded ? '!py-2.5 [@media(max-height:760px)]:!py-2' : ''}`} disabled={connected < MIN_PLAYERS}
                         onClick={() => { setError(''); getNet().startGame(); }}>{d.start}</button>
                       <button className={`${BTN} hidden lg:block bg-[#1B2A45] border-2 border-[#33415E] text-[#FFFDF6]`} onClick={() => setShowHelp(true)}>{d.how}</button>
                     </div>
@@ -1820,7 +1820,7 @@ export default function ResistanceApp() {
                     <button key={p.id} data-testid="player-row" data-player-id={p.id}
                       data-in-team={inProposed ? '1' : '0'} data-voted={voted ? '1' : '0'}
                       disabled={!clickable} onClick={() => togglePick(p.id)}
-                      className={`min-w-0 rounded-2xl px-1 py-1.5 lg:py-2.5 border-2 transition flex flex-col items-center ${picked ? 'bg-[#F5B02E]/20 border-[#F5B02E] ring-2 ring-[#F5B02E]' : inProposed ? 'bg-[#1B2A45] border-[#F5B02E]' : 'bg-[#1B2A45] border-[#33415E]'} ${isTurnLeader ? 'ring-4 ring-amber-400' : ''} ${!p.connected ? 'opacity-60' : ''}`}>
+                      className={`min-w-0 rounded-2xl px-1 py-1.5 lg:py-2.5 border-2 transition flex flex-col items-center ${picked ? 'bg-[#F5B02E]/20 border-[#F5B02E] ring-2 ring-[#F5B02E]' : inProposed ? 'bg-[#1B2A45] border-[#F5B02E]' : 'bg-[#1B2A45] border-[#33415E]'} ${isTurnLeader ? 'ring-4 ring-amber-400 anim-turn-glow' : ''} ${!p.connected ? 'opacity-60' : ''}`}>
                       <span className="relative flex-none">
                         <span className={`block rounded-full overflow-hidden ${isTurnLeader ? 'ring-[3px] ring-[#F5B02E]' : ''}`}>
                           <span className="block lg:hidden"><PlayerAvatar avatarId={p.avatar} size={40} fallback={<MouseAvatar seed={p.id} size={40} state="awake" />} /></span>
@@ -1831,7 +1831,7 @@ export default function ResistanceApp() {
                         <span className="absolute -bottom-1 -right-1 z-10"><TurnDot state={isTurnLeader ? 'turn' : (pub.stage === 'vote' && voted) || (pub.stage === 'mission' && inProposed && played) ? 'done' : 'idle'} size={20} /></span>
                         {speakingIds.has(p.id) && <span className="absolute -bottom-1 -left-1 w-3 h-3 rounded-full bg-green-500 border-2 border-[#1B2A45]" aria-hidden />}
                       </span>
-                      <span className={`block font-extrabold text-[13px] lg:text-[15px] leading-tight truncate w-full text-center mt-1.5 lg:mt-2 ${TXT}`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{!p.connected ? ` (${d.offline})` : ''}</span>
+                      <span className={`block font-extrabold text-[12px] lg:text-[15px] leading-tight truncate w-full text-center mt-1.5 lg:mt-2 ${TXT}`}>{p.name}{p.id === joined.playerId ? ` (${d.you})` : ''}{!p.connected ? ` (${d.offline})` : ''}</span>
                     </button>
                   );
                 })}
@@ -1907,7 +1907,7 @@ export default function ResistanceApp() {
              reveal can insert between banner and roles. The
              "Kết quả 5 nhiệm vụ" recap is kept (verified behaviour)
              even though the design board drops it. */
-          <div className="max-w-md lg:max-w-4xl mx-auto lg:grid lg:grid-cols-[1fr_1.15fr] lg:gap-6 lg:items-start">
+          <div className="max-w-md sm:max-lg:max-w-none lg:max-w-4xl mx-auto sm:max-lg:grid sm:max-lg:grid-cols-[1fr_1.15fr] sm:max-lg:gap-4 lg:grid lg:grid-cols-[1fr_1.15fr] lg:gap-6 lg:items-start">
             <div>
               <p className="disp text-[#F5B02E] font-extrabold tracking-[0.22em] text-xs [@media(max-height:700px)]:text-[11px] text-center lg:text-left">{d.results.toUpperCase()} · {d.sessionGame(pub.sessionGame).toUpperCase()}</p>
               <div className="hidden lg:flex justify-center mt-5">
@@ -2059,7 +2059,7 @@ export default function ResistanceApp() {
             onDone={() => setMissionDismissedEntry(missionEntry)} />
         )}
 
-        {showHelp && <HelpModal d={d} onClose={() => setShowHelp(false)} />}
+        {showHelp && <HelpModal d={d} isAvalon={isAvalon} onClose={() => setShowHelp(false)} />}
         <ChatSheet open={chatSheet} onClose={() => setChatSheet(false)} chat={pub?.chat ?? []} myId={joined.playerId} d={d} onChat={onChat} reactions={RES_REACTIONS} />
       </div>
     </div>

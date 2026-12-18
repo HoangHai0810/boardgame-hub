@@ -1,0 +1,47 @@
+## SP-Home.dc.html
+VI | EN | TRÒ CHƠI TÌM GIÁN ĐIỆP · 3–8 NGƯỜI | Ai là Gián Điệp? | Cả nhóm biết địa điểm, trừ một người. Hỏi khéo để lộ ra kẻ lạ mặt. | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG | Vào phòng
+
+## SP-Lobby.dc.html
+Phòng chờ | Ai là Gián Điệp? · 3–8 người | MÃ PHÒNG | K7QX2 | Chép link | Hải | Chủ phòng | Sẵn sàng | Mít | Sẵn sàng | Bơ | Sẵn sàng | Na | Sẵn sàng | Sóc | Đang chờ | Cài đặt ván | Thời gian 8 phút | 12 địa điểm | 1 gián điệp | Bắt đầu ván | Cần ít nhất 3 người. Ai cũng thấy thẻ của mình trên điện thoại riêng.
+
+## SP-Role.dc.html
+Thẻ bí mật của bạn | Đừng cho ai thấy màn hình | ĐỊA ĐIỂM | Ván 2/5 | Nhà hàng | Vai của bạn: Đầu bếp | Trả lời câu hỏi sao cho người trong cuộc hiểu, nhưng đừng lộ quá rõ để gián điệp đoán ra. | Đã xem, sẵn sàng
+
+## SP-Round.dc.html
+Đang hỏi đáp | Ván 2/5 · 5 người chơi | 05:42 | Nhà hàng · Đầu bếp | Chạm giữ để ẩn thẻ | Mít hỏi Bơ. Bơ trả lời xong thì được hỏi người kế tiếp. | ĐỊA ĐIỂM CÓ THỂ · CHẠM ĐỂ GẠCH | Nhà hàng | Sân bay | Tàu ngầm | Bệnh viện | Trường học | Rạp phim | Siêu thị | Công viên | Ngân hàng | Bãi biển | Khách sạn | Trạm vũ trụ | Tố cáo một người
+
+## SP-Spy.dc.html
+Thẻ bí mật của bạn | Đừng cho ai thấy màn hình | BẠN LÀ | Ván 2/5 | Gián điệp | Bạn không biết địa điểm. | Nghe kỹ và đoán trước khi bị lộ. | Bạn có thể đoán địa điểm bất cứ lúc nào. Đoán đúng là bạn thắng ván, đoán sai là thua. | Đã xem, sẵn sàng
+
+## SP-SpyRound.dc.html
+Đang hỏi đáp | Ván 2/5 · 5 người chơi | 05:42 | Bạn là Gián điệp | Gạch bớt địa điểm theo suy đoán | Mít hỏi Bơ. Bơ trả lời xong thì được hỏi người kế tiếp. | ĐỊA ĐIỂM CÓ THỂ · CHẠM ĐỂ GẠCH | Nhà hàng | Sân bay | Tàu ngầm | Bệnh viện | Trường học | Rạp phim | Siêu thị | Công viên | Ngân hàng | Bãi biển | Khách sạn | Trạm vũ trụ | Tố cáo | Đoán địa điểm
+
+## SP-Vote.dc.html
+Bỏ phiếu | Ai là gián điệp? | 00:20 | Cả nhóm phải đồng ý mới tố cáo được. Bơ đang bị nghi, cần thêm 1 phiếu. | Mít | 1 phiếu | Bơ | 3 phiếu | Na | 0 phiếu | Sóc | 1 phiếu | Chốt phiếu cho Bơ | Hủy, quay lại hỏi đáp
+
+## SP-Results.dc.html
+KẾT THÚC VÁN 2 | Bắt được gián điệp! | Gián điệp là Bơ. Địa điểm là Nhà hàng. | ĐỊA ĐIỂM | Nhà hàng | Bơ | Bị cả nhóm tố cáo | Gián điệp | 0 | Hải | Đầu bếp · bắt đúng gián điệp | +2 | Mít | Phục vụ · bắt đúng gián điệp | +2 | Na | Khách · bắt đúng gián điệp | +2 | Sóc | Thu ngân · bắt đúng gián điệp | +2 | Chơi ván tiếp | Về phòng chờ
+
+## Desktop-SP-Home.dc.html
+Sảnh game | TRÒ CHƠI TÌM GIÁN ĐIỆP · 3–8 NGƯỜI | Ai là Gián Điệp? | Cả nhóm biết địa điểm, trừ một người. Hỏi khéo để lộ ra kẻ lạ mặt. | VI | EN | Cách chơi | Vào bàn nào! | Tạo phòng và gửi mã cho bạn bè, hoặc nhập mã để vào. | TÊN CỦA BẠN | Tạo phòng mới | HOẶC VÀO PHÒNG CỦA BẠN BÈ | Vào phòng | 3–8 người | ~15 phút | Hỏi đáp & bỏ phiếu
+
+## Desktop-SP-Lobby.dc.html
+PHÒNG K7QX2 | Ai là Gián Điệp? | Cả nhóm biết địa điểm, trừ một người. Hỏi khéo để lộ ra kẻ lạ mặt. | MÃ PHÒNG | K7QX2 | Chép link | Hải | Chủ phòng | Sẵn sàng | Mít | Sẵn sàng | Bơ | Sẵn sàng | Na | Sẵn sàng | Sóc | Đang chờ | Bắt đầu ván
+
+## Desktop-SP-Role.dc.html
+Sảnh game | THẺ BÍ MẬT | Xem thẻ của bạn | Mọi người chung một địa điểm, trừ gián điệp. Đừng để lộ quá rõ. | Thẻ bí mật của bạn | Đừng cho ai thấy màn hình | ĐỊA ĐIỂM | Ván 2/5 | Nhà hàng | Vai của bạn: Đầu bếp | Trả lời câu hỏi sao cho người trong cuộc hiểu, nhưng đừng lộ quá rõ để gián điệp đoán ra. | Đã xem, sẵn sàng
+
+## Desktop-SP-Round.dc.html
+Đang hỏi đáp | Ván 2/5 · 5 người chơi | 05:42 | Hải | Mít | ĐANG HỎI | Bơ | ĐANG ĐƯỢC HỎI | Na | Sóc | ĐỊA ĐIỂM CÓ THỂ · CHẠM ĐỂ GẠCH | Nhà hàng | Sân bay | Tàu ngầm | Bệnh viện | Trường học | Rạp phim | Siêu thị | Công viên | Ngân hàng | Bãi biển | Khách sạn | Trạm vũ trụ | Tố cáo một người | THẺ CỦA BẠN | Nhà hàng | Vai: Đầu bếp | Câu hỏi gần đây | Sóc hỏi Na: “Bạn đến đây bằng gì?” | Na hỏi Mít: “Ở đây có ồn không?” | Mít hỏi Bơ: “Bạn thường làm gì ở đây?”
+
+## Desktop-SP-Spy.dc.html
+Sảnh game | THẺ GIÁN ĐIỆP | Bạn là gián điệp | Bạn không biết địa điểm. Nghe câu trả lời của mọi người để đoán ra. | Thẻ bí mật của bạn | Đừng cho ai thấy màn hình | BẠN LÀ | Ván 2/5 | Gián điệp | Bạn không biết địa điểm. | Nghe kỹ và đoán trước khi bị lộ. | Bạn có thể đoán địa điểm bất cứ lúc nào. Đoán đúng là bạn thắng ván, đoán sai là thua. | Đã xem, sẵn sàng
+
+## Desktop-SP-SpyRound.dc.html
+Sảnh game | HỎI ĐÁP | Hỏi đáp gián điệp | Thay phiên hỏi nhau để lộ ai không biết địa điểm. | Đang hỏi đáp | Ván 2/5 · 5 người chơi | 05:42 | Bạn là Gián điệp | Gạch bớt địa điểm theo suy đoán | Mít hỏi Bơ. Bơ trả lời xong thì được hỏi người kế tiếp. | ĐỊA ĐIỂM CÓ THỂ · CHẠM ĐỂ GẠCH | Nhà hàng | Sân bay | Tàu ngầm | Bệnh viện | Trường học | Rạp phim | Siêu thị | Công viên | Ngân hàng | Bãi biển | Khách sạn | Trạm vũ trụ | Tố cáo | Đoán địa điểm
+
+## Desktop-SP-Vote.dc.html
+Bỏ phiếu | Ai là gián điệp? | 00:20 | Cả nhóm phải đồng ý mới tố cáo được. Bơ đang bị nghi, cần thêm 1 phiếu. | Mít | 1 phiếu | Bơ | 3 phiếu | Na | 0 phiếu | Sóc | 1 phiếu | Chốt phiếu cho Bơ | Hủy, quay lại hỏi đáp
+
+## Desktop-SP-Results.dc.html
+KẾT THÚC VÁN 2 | Bắt được gián điệp! | Gián điệp là Bơ. Địa điểm là Nhà hàng. | Bơ | Bị cả nhóm tố cáo | Gián điệp | 0 | Hải | Đầu bếp | +2 | Mít | Phục vụ | +2 | Na | Khách | +2 | Sóc | Thu ngân | +2 | Chơi ván tiếp | Về phòng chờ
